@@ -1,0 +1,36 @@
+{
+  "name": "basal-instinct",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "lint:css": "stylelint \"src/styles/**/*.scss\"",
+    "audit:css": "stylelint \"src/styles/**/*.scss\" --max-warnings 0 --report-descriptionless-disables --report-needless-disables --formatter verbose",
+    "check": "npm run lint && npm run lint:css && npm run build"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "latest",
+    "dexcom-share-client": "^1.0.2",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "recharts": "^3.10.1",
+    "vite": "latest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.8.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.4",
+    "globals": "^17.11.0",
+    "sass": "^1.102.0",
+    "sass-embedded": "^1.102.0",
+    "stylelint": "^17.14.1",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "stylelint-declaration-strict-value": "^1.11.1"
+  }
+}
