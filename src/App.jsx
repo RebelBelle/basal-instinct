@@ -6,7 +6,7 @@ import {
   ArrowUpRight,
   Droplets,
   Moon,
-  Sparkles,
+  Star,
   SunMedium,
   UserRound,
   X,
@@ -48,17 +48,28 @@ const sampleReadings = Array.from({ length: 289 }, (_, index) => {
 })
 
 const timeRanges = [1, 3, 6, 12, 24]
-const isDexcomShareSource = (source) => source === 'Dexcom Share'
+const isDexcomShareSource = (source) => source?.startsWith('Dexcom Share')
+
+const TREND_STYLES = Object.freeze({
+  UP_FAST: { label: 'Rising Quickly', Icon: ArrowUp },
+  UP: { label: 'Rising', Icon: ArrowUp },
+  UP_GENTLE: { label: 'Rising Gently', Icon: ArrowUpRight },
+  FLAT: { label: 'Steady', Icon: ArrowRight },
+  DOWN_GENTLE: { label: 'Falling Gently', Icon: ArrowDownRight },
+  DOWN: { label: 'Falling', Icon: ArrowDown },
+  DOWN_FAST: { label: 'Falling Quickly', Icon: ArrowDown },
+  UNKNOWN: { label: 'n/a', Icon: ArrowRight },
+});
 
 const DEXCOM_SHARE_TRENDS = Object.freeze({
-  DoubleUp: { label: 'Rising Quickly', Icon: ArrowUp },
-  SingleUp: { label: 'Rising', Icon: ArrowUp },
-  FortyFiveUp: { label: 'Rising Gently', Icon: ArrowUpRight },
-  Flat: { label: 'Steady', Icon: ArrowRight },
-  FortyFiveDown: { label: 'Falling Gently', Icon: ArrowDownRight },
-  SingleDown: { label: 'Falling', Icon: ArrowDown },
-  DoubleDown: { label: 'Falling Quickly', Icon: ArrowDown },
-})
+  DoubleUp: TREND_STYLES.UP_FAST,
+  SingleUp: TREND_STYLES.UP,
+  FortyFiveUp: TREND_STYLES.UP_GENTLE,
+  Flat: TREND_STYLES.FLAT,
+  FortyFiveDown: TREND_STYLES.DOWN_GENTLE,
+  SingleDown: TREND_STYLES.DOWN,
+  DoubleDown: TREND_STYLES.DOWN_FAST,
+});
 
 const DAY_PART_ICONS = Object.freeze({
   morning: SunMedium,
@@ -114,7 +125,7 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
           )}
         </div>}
         {showShare && (
-          <form className="form-login" onSubmit={handleShare}>
+          <form className="card form-login" onSubmit={handleShare}>
             <label className="form-login-username">
               <span>First Name</span>
               <input required maxLength={50} value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
@@ -324,7 +335,9 @@ function EmptyStateVisual() {
             aria-hidden={scene.id !== activeScene}
           />
         ))}
-        <span className="hero-reading-badge" aria-hidden="true">5.8 <small>mmol/L</small></span>
+        <span className="hero-reading-badge v1" aria-hidden="true">5.8 <small>mmol/L</small></span>
+        <span className="hero-reading-badge v2" aria-hidden="true">7.1 <small>mmol/L</small></span>
+        <span className="hero-reading-badge v3" aria-hidden="true">6.3 <small>mmol/L</small></span>
       </div>
     </div>
   )
@@ -429,10 +442,10 @@ function MetricSummary({ summary }) {
   const readingCount = summary?.readings.length
   const metrics = [
     {
-      label: 'Time in range',
+      label: 'Time in Range',
       value: summary ? `${Math.round(summary.inRange * 100)}%` : '86%',
       detail: summary ? `Across ${readingCount} readings today` : 'A mostly steady day',
-      Icon: Sparkles,
+      Icon: Star,
       tone: 'range',
     },
     {
@@ -448,7 +461,7 @@ function MetricSummary({ summary }) {
       value: summary ? summary.highest.value.toFixed(1) : '10.8',
       unit: GLUCOSE_TARGET.unit,
       detail: `At ${summary ? formatTime(summary.highest.timestamp) : '8:42 AM'}`,
-      Icon: ArrowUpRight,
+      Icon: ArrowUp,
       tone: 'highest',
     },
     {
@@ -456,7 +469,7 @@ function MetricSummary({ summary }) {
       value: summary ? summary.lowest.value.toFixed(1) : '4.2',
       unit: GLUCOSE_TARGET.unit,
       detail: `At ${summary ? formatTime(summary.lowest.timestamp) : '3:18 AM'}`,
-      Icon: ArrowDownRight,
+      Icon: ArrowDown,
       tone: 'lowest',
     },
   ]
@@ -574,15 +587,20 @@ function App() {
   }, [summary, glucoseReadings, rangeHours])
   const currentValue = summary?.latest.value ?? 6.4
   const currentGlucoseState = glucoseStateFor(currentValue)
+  
   const glucoseTrend = isDexcomShareSource(source) && summary?.latest.trend
-    ? DEXCOM_SHARE_TRENDS[summary.latest.trend] || { label: 'n/a', Icon: ArrowRight }
+    ? DEXCOM_SHARE_TRENDS[summary.latest.trend] || TREND_STYLES.UNKNOWN
     : summary
-      ? summary.delta > 0.25
-      ? { label: 'Rising', Icon: ArrowUp }
-      : summary.delta < -0.25
-        ? { label: 'Falling', Icon: ArrowDown }
-        : { label: 'Steady', Icon: ArrowRight }
-      : { label: 'Falling Gently', Icon: ArrowDownRight }
+      ? summary.delta > 1
+        ? TREND_STYLES.UP
+        : summary.delta > 0.25
+          ? TREND_STYLES.UP_GENTLE
+          : summary.delta < -1
+            ? TREND_STYLES.DOWN
+            : summary.delta < -0.25
+              ? TREND_STYLES.DOWN_GENTLE
+              : TREND_STYLES.FLAT
+      : TREND_STYLES.UNKNOWN;
   const TrendIcon = glucoseTrend.Icon
   const latestDate = summary?.latest.timestamp
   const readingAgeMinutes = latestDate ? Math.max(0, Math.floor((Date.now() - latestDate.getTime()) / 60_000)) : null

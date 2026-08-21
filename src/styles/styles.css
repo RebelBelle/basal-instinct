@@ -1172,9 +1172,6 @@ footer {
     width: 100%;
     grid-template-columns: 1fr;
   }
-  .hero-main {
-    padding-top: var(--padding-xl);
-  }
   .hero-layout {
     min-height: auto;
     grid-template-columns: 1fr;
