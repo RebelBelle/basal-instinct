@@ -345,7 +345,7 @@ function EmptyStateVisual() {
 
 function EmptyState({ onImport, share, onShareConnect, onViewData }) {
   return (
-    <main className="hero-main view-enter" id="top">
+    <main className="main hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="empty-heading">
         <div className="hero-copy">
           <p className="eyebrow">{EMPTY_STATE_COPY.eyebrow}</p>
@@ -483,22 +483,15 @@ function MetricSummary({ summary }) {
 
 function LoadingDashboard({ greeting, firstName }) {
   return (
-    <main className="data-main loading-main view-enter" id="top" aria-busy="true" aria-live="polite">
+    <main className="main data-main loading-main view-enter" id="top" aria-busy="true" aria-live="polite">
       <span className="visually-hidden">Loading glucose data</span>
       <section className="data-section primary-data loading-data" aria-label="Loading current glucose and chart">
         <div className="panel-heading">
-          <div className="reading-block" aria-hidden="true">
-            <p className="dashboard-welcome">{greeting}{firstName ? `, ${firstName}` : ''}.</p>
-            <span className="skeleton skeleton-reading" />
-            <span className="skeleton skeleton-trend" />
-            <span className="skeleton skeleton-updated" />
-          </div>
-          <span className="skeleton skeleton-ranges" aria-hidden="true" />
+          <div className="skeleton skeleton-eyebrow" aria-hidden="true"></div>
+          <div className="skeleton skeleton-welcome" aria-hidden="true"></div>
         </div>
         <Card className="card-chart">
-          <div className="skeleton skeleton-chart" aria-hidden="true">
-            <span className="loading-chart-line" />
-          </div>
+          <div className="skeleton skeleton-chart" aria-hidden="true"></div>
         </Card>
       </section>
 
@@ -627,13 +620,11 @@ function App() {
       ) : viewMode === 'empty' ? (
         <EmptyState share={share} onShareConnect={handleShareConnect} onViewData={() => setViewMode('filled')} onImport={(data, name) => { setGlucoseReadings(data); setSource(name); setViewMode('filled') }} />
       ) : (
-      <main className="data-main view-enter" id="top">
+      <main className="main data-main view-enter" id="top">
         <section className="data-section primary-data" aria-labelledby="glucose-heading">
           <div className="panel-heading">
-            <div>
-              <p className="eyebrow">{dateLabel}</p>
-              <h2 className="dashboard-welcome">{greeting}{firstName ? `, ${firstName}` : ''}.</h2>
-            </div>
+            <p className="eyebrow">{dateLabel}</p>
+            <h2 className="dashboard-welcome">{greeting}{firstName ? `, ${firstName}` : ''}.</h2>
           </div>
           <Card className="card-chart">
             <div className="chart-toolbar">

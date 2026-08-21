@@ -207,5 +207,10 @@ export default defineConfig(async ({ mode }) => {
     const { default: nightscoutApiPlugin } = await import('./server/nightscoutApiPlugin.js')
     plugins.push(nightscoutApiPlugin(env))
   }
-  return { plugins }
+  return { 
+    plugins,
+    server: {
+      host: true,
+    },
+  }
 })
