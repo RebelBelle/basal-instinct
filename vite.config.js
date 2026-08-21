@@ -120,9 +120,9 @@ function dexcomShareApiPlugin(env) {
 
   function safeError(error) {
     if (error instanceof AccountError) {
-      return 'Dexcom Share did not accept these credentials. Check them in Dexcom Clarity before trying again.'
+      return 'Your Dexcom username or password are incorrect. Please try again.'
     }
-    return 'Dexcom Share is temporarily unavailable. Your saved credentials were not retried.'
+    return 'Dexcom Share is temporarily unavailable. Try again later.'
   }
 
   async function middleware(request, response, next) {

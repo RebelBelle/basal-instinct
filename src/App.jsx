@@ -138,15 +138,16 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
               <span>Dexcom Password</span>
               <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
             </label>
+            <div className="form-error" role="alert">
+                {share.error && <p>{share.error}</p>}
+                {!share.configured && <p>Add <code>BASAL_INSTINCT_SESSION_SECRET</code> to enable secure live connections.</p>}
+            </div>
             <button className="button button-primary" type="submit" disabled={share.loading}>
               <Droplets size={17} /> Connect Dexcom {empty && <ArrowRight size={16} />}
             </button>
           </form>
         )}
       </>
-      {!share.configured && <p className="import-error">Add <code>BASAL_INSTINCT_SESSION_SECRET</code> to enable secure live connections.</p>}
-      {share.error && <p className="import-error" role="alert">{share.error}</p>}
-      {error && <p className="import-error" role="alert">{error}</p>}
     </div>
   )
 }
@@ -346,10 +347,10 @@ function EmptyStateVisual() {
 function EmptyState({ onImport, share, onShareConnect, onViewData }) {
   return (
     <main className="main hero-main view-enter" id="top">
-      <section className="hero-layout" aria-labelledby="empty-heading">
+      <section className="hero-layout" aria-labelledby="hero-heading">
         <div className="hero-copy">
           <p className="eyebrow">{EMPTY_STATE_COPY.eyebrow}</p>
-          <h1 id="empty-heading">{EMPTY_STATE_COPY.heading}</h1>
+          <h1 id="hero-heading">{EMPTY_STATE_COPY.heading}</h1>
           <DataImport empty onImport={onImport} share={share} onShareConnect={onShareConnect} />
         </div>
         <EmptyStateVisual />
@@ -604,7 +605,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Show Basal Instinct home" onClick={() => setViewMode('empty')}>
+        <a className="brand" href="#top" aria-label="Go Home" onClick={() => setViewMode('empty')}>
           <span className="icon-brand"><Droplets size={19} strokeWidth={2.2} /></span>
           <span className="name-brand">
             <span className="first-brand">basal</span><span className="last-brand">instinct</span>
@@ -631,10 +632,9 @@ function App() {
               <div className={`reading-block reading-block-${currentGlucoseState.id}`}>
                 <h1 className="reading-value" id="glucose-heading">
                   {currentValue.toFixed(1)}
+                  <span className="arrow-trend" title={glucoseTrend.label}><TrendIcon aria-hidden="true" size={32} strokeWidth={3} /></span>
                   <span className="metric-unit">{GLUCOSE_TARGET.unit}</span>
-                  <span className="arrow-trend" title={glucoseTrend.label}><TrendIcon aria-hidden="true" size={24} /></span>
                 </h1>
-                {currentGlucoseState.label && <p className="reading-status">{currentGlucoseState.label}</p>}
                 <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'Updated 2 minutes ago'}</p>
               </div>
               <div className="chart-controls">
@@ -664,7 +664,7 @@ function App() {
           </Card>
         </section>
 
-        <section className="day-rhythm" aria-label="Day rhythm">
+        <section className="card day-rhythm" aria-label="Day Rhythm">
           {dayParts.map((period) => {
             const Icon = DAY_PART_ICONS[period.id]
             return (
