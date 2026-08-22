@@ -5,11 +5,11 @@ import {
   ArrowUp,
   ArrowUpRight,
   Droplets,
+  LogOut,
   Moon,
   Star,
   SunMedium,
-  UserRound,
-  X,
+  UserRound
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DATA_SOURCE_FEATURES } from './config/dataSources.js'
@@ -21,6 +21,7 @@ import {
   getDexcomShareReadings,
   getDexcomShareStatus,
 } from './lib/dexcomShareApi.js'
+import { getNightscoutTreatments } from './lib/nightscoutApi.js'
 import { formatLongDate, formatTime } from './lib/dateFormatters.js'
 import { parseDexcomClarity } from './lib/dexcomClarity.js'
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js'
@@ -336,9 +337,9 @@ function EmptyStateVisual() {
             aria-hidden={scene.id !== activeScene}
           />
         ))}
-        <span className="hero-reading-badge v1" aria-hidden="true">5.8 <small>mmol/L</small></span>
-        <span className="hero-reading-badge v2" aria-hidden="true">7.1 <small>mmol/L</small></span>
-        <span className="hero-reading-badge v3" aria-hidden="true">6.3 <small>mmol/L</small></span>
+        <span className="hero-reading-badge v1" aria-hidden="true">5.8 <small className="metric-unit">mmol/L</small></span>
+        <span className="hero-reading-badge v2" aria-hidden="true">7.1 <small className="metric-unit">mmol/L</small></span>
+        <span className="hero-reading-badge v3" aria-hidden="true">6.3 <small className="metric-unit">mmol/L</small></span>
       </div>
     </div>
   )
@@ -366,7 +367,7 @@ function EmptyState({ onImport, share, onShareConnect, onViewData }) {
         ))}
       </section>
 
-      <ColorAudit onViewData={onViewData} />
+      {/* <ColorAudit onViewData={onViewData} /> */}
     </main>
   )
 }
@@ -416,7 +417,7 @@ function AccountMenu({ firstName, source, onClear }) {
       {isOpen && (
         <div className="dropdown-menu account-dropdown" role="menu">
           <button type="button" className="dropdown-item" role="menuitem" onClick={handleClear}>
-            <X size={16} /> {isLive ? 'Disconnect Dexcom' : 'Remove Imported Data'}
+            <LogOut size={16} /> {isLive ? 'Disconnect Dexcom' : 'Remove CSV Data'}
           </button>
         </div>
       )}
@@ -433,7 +434,7 @@ function Metric({ metric }) {
         <span>{metric.label}</span>
         <Icon className="icon-metric" size={24} aria-hidden="true" />
       </div>
-      <h3>{metric.value}{metric.unit && <span className="metric-unit">{metric.unit}</span>}</h3>
+      <h3>{metric.value}{metric.unit && <small className="metric-unit">{metric.unit}</small>}</h3>
       <small>{metric.detail}</small>
     </Card>
   )
@@ -518,6 +519,7 @@ function App() {
   const [rangeHours, setRangeHours] = useState(6)
   const [firstName, setFirstName] = useState(getUserFirstName)
   const [share, setShare] = useState({ configured: true, connected: false, loading: true, error: '' })
+  const [treatments, setTreatments] = useState([])
 
   async function loadDexcomShare({ preserveExisting = false } = {}) {
     setShare((current) => ({ ...current, loading: true, error: '' }))
@@ -547,6 +549,15 @@ function App() {
       })
       .catch((error) => setShare({ configured: false, connected: false, loading: false, error: error.message }))
   }, [])
+
+  useEffect(() => {
+    getNightscoutTreatments(rangeHours)
+      .then(setTreatments)
+      .catch((error) => {
+        console.error('Failed to load Nightscout treatments:', error)
+        setTreatments([])
+      })
+  }, [rangeHours])
 
   async function handleShareConnect(name, username, password) {
     setShare((current) => ({ ...current, loading: true, error: '' }))
@@ -633,7 +644,7 @@ function App() {
                 <h1 className="reading-value" id="glucose-heading">
                   {currentValue.toFixed(1)}
                   <span className="arrow-trend" title={glucoseTrend.label}><TrendIcon aria-hidden="true" size={32} strokeWidth={3} /></span>
-                  <span className="metric-unit">{GLUCOSE_TARGET.unit}</span>
+                  <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
                 </h1>
                 <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'Updated 2 minutes ago'}</p>
               </div>
@@ -654,7 +665,7 @@ function App() {
               </div>
             </div>
             <Suspense fallback={<div className="chart-wrap skeleton" aria-busy="true"><span className="visually-hidden">Loading glucose chart…</span></div>}>
-              <GlucoseChart data={chartData} rangeHours={rangeHours} />
+              <GlucoseChart data={chartData} treatmentData={treatments} rangeHours={rangeHours} />
             </Suspense>
             <div className="glucose-legend" aria-label="Glucose reading colors">
               <span><i className="icon-legend success" /> In range</span>

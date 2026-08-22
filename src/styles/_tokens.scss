@@ -11,9 +11,10 @@
   --ink: oklch(50% 0.035 307);
   --ink-soft: color-mix(in oklch, var(--ink) 15%, transparent);
   --muted: oklch(70% 0.035 307);
-  --line: oklch(95% 0.035 307);
+  --line: oklch(92% 0.035 307);
   --surface: oklch(98% 0.035 307);
   --surface-soft: color-mix(in oklch, var(--surface) 75%, transparent);
+  --white: oklch(100% 0.035 307);
   --violet: oklch(55% 0.22 307);
   --violet-soft: color-mix(in oklch, var(--violet) 10%, transparent);
   --violet-light: oklch(80% 0.15 307);

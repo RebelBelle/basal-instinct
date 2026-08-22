@@ -2,7 +2,6 @@ import crypto from 'node:crypto'
 import { readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-// Dormant until validated against a real Nightscout site. See docs/NIGHTSCOUT.md.
 export default function nightscoutApiPlugin(env) {
   const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET
   const sessionFile = env.NIGHTSCOUT_SESSION_FILE || path.resolve(process.cwd(), '.nightscout-session.local')
@@ -108,6 +107,22 @@ export default function nightscoutApiPlugin(env) {
     return body
   }
 
+  async function fetchTreatments(connection, hours = 24) {
+    const url = new URL('/api/v1/treatments.json', `${connection.siteUrl}/`)
+    const from = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
+    url.searchParams.set('find[created_at][$gte]', from)
+    url.searchParams.set('count', '500')
+    if (connection.token) url.searchParams.set('token', connection.token)
+    const nightscoutResponse = await fetch(url, { headers: { Accept: 'application/json' } })
+    const body = await nightscoutResponse.json().catch(() => null)
+    if (!nightscoutResponse.ok || !Array.isArray(body)) {
+      throw new Error(nightscoutResponse.status === 401 || nightscoutResponse.status === 403
+        ? 'Nightscout did not accept this read token.'
+        : `Nightscout could not be reached (${nightscoutResponse.status}).`)
+    }
+    return body
+  }
+
   async function middleware(request, response, next) {
     const url = new URL(request.url, 'http://localhost')
     if (!url.pathname.startsWith('/api/nightscout/')) return next()
@@ -153,6 +168,12 @@ export default function nightscoutApiPlugin(env) {
           siteUrl: connection.siteUrl,
           records: entries.filter((entry) => Number(entry.date) >= cutoff),
         })
+      }
+
+      if (url.pathname === '/api/nightscout/treatments') {
+        const hours = Math.min(Math.max(Number(url.searchParams.get('hours')) || 24, 1), 24 * 30)
+        const records = await fetchTreatments(connection, hours)
+        return sendJson(response, 200, { siteUrl: connection.siteUrl, records })
       }
 
       if (url.pathname === '/api/nightscout/disconnect' && request.method === 'POST') {

@@ -1,5 +1,3 @@
-// Dormant client adapter. It is intentionally not imported by the UI.
-// Re-enable only after following docs/NIGHTSCOUT.md.
 const MG_DL_PER_MMOL_L = 18
 
 async function responseBody(response, fallback) {
@@ -45,4 +43,11 @@ export async function disconnectNightscout() {
     await fetch('/api/nightscout/disconnect', { method: 'POST' }),
     'Could not disconnect Nightscout.',
   )
+}
+export async function getNightscoutTreatments(hours = 24) {
+  const body = await responseBody(
+    await fetch(`/api/nightscout/treatments?hours=${hours}`),
+    'Could not load Nightscout treatments.',
+  )
+  return body.records || []
 }
