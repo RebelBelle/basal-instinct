@@ -38,12 +38,32 @@ When a hard-coded value gains a second consumer or represents product policy:
 
 ## Prevent design-token drift
 
-Do not create several near-duplicate values to tune individual components independently. This is a design-system failure even when every value appears only once.
+Treat the design system as a constrained, shared vocabulary rather than a collection of component-level preferences. Colors, typography, spacing, radii, shadows, borders, and motion values must come from the project's token file or other designated design-system source.
 
-- Before introducing a visual value, check the existing tokens and use the closest established semantic role.
-- Reuse one shared token when multiple components express the same role. Component-specific geometry or composition may vary without creating a new foundational value.
-- Add a new token only when it represents a meaningfully different, reusable role. Document that distinction where the token is defined.
-- During UI work, audit the affected value family as a whole, including color, spacing, typography, radius, elevation, borders, and motion. Consolidate arbitrary or near-identical variants instead of preserving accidental differences.
+- Before writing a visual value, inspect the existing tokens and use the established token for that role. Do not approximate it with a nearby literal.
+- Do not introduce raw colors, ad hoc font sizes or weights, arbitrary margins or padding, one-off radii, shadows, borders, or animation timings in component styles when a token can express the decision.
+- Use the shared spacing scale for both `margin` and `padding`. A token's name does not limit the CSS properties it may serve; prefer a neutral spacing scale when maintaining or expanding the system.
+- Keep the palette and typography scale intentionally small. A new component is not, by itself, a reason to add a new color, font weight, text size, or spacing value.
+- Prefer semantic aliases such as `primary`, `surface`, `muted`, `success`, or `danger` over palette values when the usage communicates a role. This allows the visual language to evolve without rewriting consumers.
+- Reuse one shared token when multiple components express the same role. Component-specific composition may vary without creating a new foundational value.
+- Add a token only when no existing token accurately expresses a meaningfully distinct and reusable design decision. Document the distinction at the source and update all equivalent consumers together.
+- Do not add a token merely to disguise a one-off literal. If a value has only one consumer, first determine whether the component should conform to the existing system.
+- Avoid local custom-property aliases that simply rename a global token without adding semantic meaning. They increase vocabulary without improving consistency.
+- During UI work, review the affected value family as a whole. Consolidate accidental or near-identical variants instead of preserving them for visual fidelity to inconsistent legacy code.
+- When implementing from a mockup or reference, translate it into the existing design system. Do not reproduce every sampled value as a new token.
+
+If the system genuinely lacks a needed value, extend it deliberately before using the value in components. Changes that expand a foundational scale or palette should be easy to identify in review and justified by reuse, accessibility, or a distinct semantic role.
+
+## Keep authored styles readable and generated styles disposable
+
+SCSS is source code and must remain optimized for people to read and maintain. Generated CSS is build output and should be optimized for delivery.
+
+- Format SCSS with Prettier. Put declarations on separate lines, alphabetize component declarations with Stylelint, and run both checks in CI.
+- Nest closely related descendants, states, pseudo-classes, and pseudo-elements beneath their component selector when that makes the relationship clearer. Do not create deep nesting or hide unrelated selectors inside a component.
+- Use Stylelint for correctness, design-system constraints, naming conventions, and bounded nesting. Do not weaken its standard baseline merely to preserve inconsistent legacy formatting.
+- Import SCSS source through the application build system and let the production build compile and minify it.
+- Do not manually edit, commit, or reference generated CSS or source maps from the source directory. Keep production output in the ignored build directory.
+- Provide format, format-check, lint, lint-fix, and production-build commands in the project's base setup so these expectations are executable rather than documentation-only.
 
 ## Treat loading as a first-class interface state
 

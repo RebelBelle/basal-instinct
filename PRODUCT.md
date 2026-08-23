@@ -35,6 +35,7 @@ Avoid cold clinical dashboards, alarm-heavy visuals, childish wellness styling, 
 3. **Reveal complexity progressively.** Keep the default view quiet, with deeper context available when the user seeks it.
 4. **Communicate uncertainty honestly.** Separate measurements, estimates, and agent-generated interpretations.
 5. **Keep health data human.** Use warm, direct language and meaningful context instead of clinical density.
+6. **Build with one visual language.** Compose screens from the shared color, type, spacing, shape, elevation, and motion system. Prefer consistency and recognizable patterns over one-off styling or unnecessary visual variety.
 
 ## Accessibility & Inclusion
 

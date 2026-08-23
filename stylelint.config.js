@@ -1,18 +1,12 @@
-const familyFirstClassPattern = /^(?:(?:icon|arrow)-[a-z0-9]+(?:-[a-z0-9]+)*|(?!.*(?:^|-)(?:icon|arrow)(?:-|$))[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/
+const familyFirstClassPattern = /^(?:recharts-[A-Za-z0-9_-]+|(?:icon|arrow)-[a-z0-9]+(?:-[a-z0-9]+)*|(?!.*(?:^|-)(?:icon|arrow)(?:-|$))[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/
 
 export default {
   extends: ['stylelint-config-standard-scss'],
   ignoreFiles: ['dist/**', 'node_modules/**', 'src/styles/styles.css'],
-  plugins: ['stylelint-declaration-strict-value'],
+  plugins: ['stylelint-declaration-strict-value', 'stylelint-order'],
   rules: {
-    'alpha-value-notation': null,
-    'at-rule-empty-line-before': null,
-    'comment-empty-line-before': null,
-    'custom-property-empty-line-before': null,
-    'declaration-block-single-line-max-declarations': null,
-    'hue-degree-notation': null,
-    'media-feature-range-notation': null,
-    'property-no-deprecated': null,
+    'declaration-block-single-line-max-declarations': 1,
+    'max-nesting-depth': 3,
     'selector-class-pattern': [
       familyFirstClassPattern,
       {
@@ -29,6 +23,13 @@ export default {
         message: 'Use a shared font-size or padding token; only zero resets may be literal.',
       },
     ],
-    'value-keyword-case': null,
   },
+  overrides: [
+    {
+      files: ['src/styles/styles.scss'],
+      rules: {
+        'order/properties-alphabetical-order': true,
+      },
+    },
+  ],
 }
