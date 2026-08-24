@@ -11,10 +11,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Droplet } from 'lucide-react'
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js'
 import { mergeTreatments } from '../lib/mergeTreatments.js'
 import { formatClockTime } from '../lib/dateFormatters.js'
+import Icon from '../components/Icon.jsx'
 
 function glucosePointColor(value) {
   if (value < GLUCOSE_TARGET.low) return 'var(--danger)'
@@ -42,12 +42,17 @@ function ChartTooltip({ active, payload }) {
       <strong>{reading.value.toFixed(1)} <small>mmol/L</small></strong>
       <div>
         {reading.basalRate !== null && reading.basalRate !== undefined && (
-        <small>Basal: {reading.basalRate.toFixed(1)} u/hr</small>
+        <small>Basal{reading.suspended && ' Suspended'}: {reading.basalRate.toFixed(1)} u/hr</small>
         )}
       </div>
       <div>
-        {reading.bolusInsulin !== null && reading.bolusInsulin !== undefined && (
-        <small>Food Bolus: {reading.bolusInsulin.toFixed(1)} u</small>
+        {reading.manualBolus !== null && reading.manualBolus !== undefined && (
+          <small>Manual Bolus: {reading.manualBolus.toFixed(2)} u</small>
+        )}
+      </div>
+      <div>
+        {reading.autoCorrectionBolus !== null && reading.autoCorrectionBolus !== undefined && (
+          <small>Auto-Correction Bolus: {reading.autoCorrectionBolus.toFixed(2)} u</small>
         )}
       </div>
     </div>
@@ -146,24 +151,23 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
             {/* Bolus Markers */}
             <Scatter
               dataKey="basalRate"
-              shape={(props) =>
-                props.payload.bolusInsulin
-                ? (
+              shape={(props) => {
+                const { manualBolus, autoCorrectionBolus } = props.payload
+                if (!manualBolus && !autoCorrectionBolus) return null
+
+                const rows = [
+                  manualBolus > 0 && { name: 'Droplet', color: 'var(--sky)' },
+                  autoCorrectionBolus > 0 && { name: 'Zap', color: 'var(--warning)' },
+                ].filter(Boolean)
+
+                return (
                   <g>
-                    <text
-                      x={props.cx}
-                      y={25}
-                      textAnchor="middle"
-                      fontSize={12}
-                      fill="var(--muted)"
-                    >
-                      {props.payload.bolusInsulin}
-                    </text>
-                    <Droplet x={props.cx - 8} y={0} size={16} fill="var(--sky)" strokeWidth={0} />
+                    {rows.map(({ name, color }) => (
+                      <Icon key={name} aria-hidden="true" name={name} size={16} color={color} x={props.cx - 8} y={0} />
+                    ))}
                   </g>
                 )
-                : null
-              }
+              }}
             />
 
             {/* Basal Background Layer */}
@@ -174,7 +178,7 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
               fill="var(--sky)"
               isAnimationActive={true} />
 
-            {/* Zero Bolus */}
+            {/* Zero Basal */}
             <Line
               type="stepAfter"
               dataKey={(point) => (point.basalRate === 0 ? zeroBasalMarkerHeight : null)}

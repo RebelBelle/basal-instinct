@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  Droplet,
   Droplets,
   LogOut,
   Pencil,
@@ -12,6 +13,7 @@ import {
   Star,
   Trash,
   UserRound,
+  Zap,
 } from 'lucide-react'
 
 export const ICONS = Object.freeze({
@@ -20,6 +22,7 @@ export const ICONS = Object.freeze({
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
+  Droplet,
   Droplets,
   LogOut,
   Pencil,
@@ -28,6 +31,7 @@ export const ICONS = Object.freeze({
   Star,
   Trash,
   UserRound,
+  Zap,
 })
 
 export const APP_ICON_NAMES = Object.freeze([
@@ -36,8 +40,10 @@ export const APP_ICON_NAMES = Object.freeze([
   'ArrowRight',
   'ArrowUp',
   'ArrowUpRight',
+  'Droplet',
   'Droplets',
   'LogOut',
   'Star',
   'UserRound',
+  'Zap',
 ])
