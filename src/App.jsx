@@ -1,16 +1,3 @@
-import {
-  ArrowDown,
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  Droplets,
-  LogOut,
-  Moon,
-  Star,
-  SunMedium,
-  UserRound
-} from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DATA_SOURCE_FEATURES } from './config/dataSources.js'
 import { glucoseStateFor, GLUCOSE_FRESHNESS, GLUCOSE_TARGET } from './config/glucose.js'
@@ -26,7 +13,11 @@ import { formatLongDate, formatTime } from './lib/dateFormatters.js'
 import { parseDexcomClarity } from './lib/dexcomClarity.js'
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js'
 import { getGreeting, getUserFirstName, setUserFirstName } from './lib/userContext.js'
+import Button from './components/Button.jsx'
 import Card from './components/Card.jsx'
+import Dropdown from './components/Dropdown.jsx'
+import Icon from './components/Icon.jsx'
+import Input from './components/Input.jsx'
 
 const GlucoseChart = lazy(() => import('./components/GlucoseChart.jsx'))
 
@@ -52,14 +43,14 @@ const timeRanges = [1, 3, 6, 12, 24]
 const isDexcomShareSource = (source) => source?.startsWith('Dexcom Share')
 
 const TREND_STYLES = Object.freeze({
-  UP_FAST: { label: 'Rising Quickly', Icon: ArrowUp },
-  UP: { label: 'Rising', Icon: ArrowUp },
-  UP_GENTLE: { label: 'Rising Gently', Icon: ArrowUpRight },
-  FLAT: { label: 'Steady', Icon: ArrowRight },
-  DOWN_GENTLE: { label: 'Falling Gently', Icon: ArrowDownRight },
-  DOWN: { label: 'Falling', Icon: ArrowDown },
-  DOWN_FAST: { label: 'Falling Quickly', Icon: ArrowDown },
-  UNKNOWN: { label: 'n/a', Icon: ArrowRight },
+  UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
+  UP: { label: 'Rising', icon: 'ArrowUp' },
+  UP_GENTLE: { label: 'Rising Gently', icon: 'ArrowUpRight' },
+  FLAT: { label: 'Steady', icon: 'ArrowRight' },
+  DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
+  DOWN: { label: 'Falling', icon: 'ArrowDown' },
+  DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },
+  UNKNOWN: { label: 'n/a', icon: 'ArrowRight' },
 });
 
 const DEXCOM_SHARE_TRENDS = Object.freeze({
@@ -72,16 +63,10 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleDown: TREND_STYLES.DOWN_FAST,
 });
 
-const DAY_PART_ICONS = Object.freeze({
-  morning: SunMedium,
-  afternoon: SunMedium,
-  evening: Moon,
-})
-
 function DataImport({ onImport, share, onShareConnect, empty = false }) {
   const inputRef = useRef(null)
   const [error, setError] = useState('')
-  const [showShare, setShowShare] = useState(false)
+  const [showLoginForm, setShowLoginForm] = useState(false)
   const [firstName, setFirstName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -105,7 +90,7 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
     try {
       await onShareConnect(firstName, username, password)
       setPassword('')
-      setShowShare(false)
+      setShowLoginForm(false)
     } catch (connectError) {
       setError(connectError.message)
     }
@@ -115,37 +100,49 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
     <div className={`import-area${empty ? ' hero-import' : ''}`}>
       <input ref={inputRef} className="visually-hidden" type="file" accept=".csv,text/csv" onChange={handleFile} />
       <>
-        {(!showShare || DATA_SOURCE_FEATURES.clarityCsvImport) && <div className="data-actions">
-          {!showShare && <button type="button" className={`button ${empty ? 'button-primary' : 'button-secondary'}`} onClick={() => setShowShare(true)} disabled={share.loading || !share.configured} aria-expanded={showShare}>
-            <Droplets size={17} /> Connect Dexcom {empty && <ArrowRight size={16} />}
-          </button>}
+        {(!showLoginForm || DATA_SOURCE_FEATURES.clarityCsvImport) && <div className="data-actions">
+          {!showLoginForm && <Button variant="primary" onClick={() => setShowLoginForm(true)} disabled={share.loading || !share.configured} aria-expanded={showLoginForm}>
+            <Icon name="Droplets" size={17} /> Connect Dexcom <Icon name="ArrowRight" />
+          </Button>}
           {DATA_SOURCE_FEATURES.clarityCsvImport && (
-            <button type="button" className="button button-secondary" onClick={() => inputRef.current?.click()}>
+            <Button variant="secondary" onClick={() => inputRef.current?.click()}>
               Import CSV
-            </button>
+            </Button>
           )}
         </div>}
-        {showShare && (
+        {showLoginForm && (
           <form className="card form-login" onSubmit={handleShare}>
-            <label className="form-login-username">
-              <span>First Name</span>
-              <input required maxLength={50} value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" />
-            </label>
-            <label>
-              <span>Dexcom Username or Email</span>
-              <input required value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" />
-            </label>
-            <label>
-              <span>Dexcom Password</span>
-              <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" />
-            </label>
+            <Input
+              autoComplete="given-name"
+              className="form-login-username"
+              label="First Name"
+              maxLength={50}
+              onChange={(event) => setFirstName(event.target.value)}
+              required
+              value={firstName}
+            />
+            <Input
+              autoComplete="username"
+              label="Dexcom Username or Email"
+              onChange={(event) => setUsername(event.target.value)}
+              required
+              value={username}
+            />
+            <Input
+              autoComplete="current-password"
+              label="Dexcom Password"
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              value={password}
+              variant="password"
+            />
             <div className="form-error" role="alert">
                 {share.error && <p>{share.error}</p>}
                 {!share.configured && <p>Add <code>BASAL_INSTINCT_SESSION_SECRET</code> to enable secure live connections.</p>}
             </div>
-            <button className="button button-primary" type="submit" disabled={share.loading}>
-              <Droplets size={17} /> Connect Dexcom {empty && <ArrowRight size={16} />}
-            </button>
+            <Button type="submit" variant="primary" disabled={share.loading}>
+              <Icon name="Droplets" size={17} /> Connect Dexcom <Icon name="ArrowRight" />
+            </Button>
           </form>
         )}
       </>
@@ -163,7 +160,7 @@ const EMPTY_STATE_COPY = Object.freeze({
   ],
 })
 
-const EMPTY_STATE_SCENES = Object.freeze([
+const HERO_SCENES = Object.freeze([
   {
     id: 'out-and-about',
     src: '/assets/xtina-out-and-about.png',
@@ -308,7 +305,7 @@ function ColorAudit({ onViewData }) {
 }
 
 function EmptyStateVisual() {
-  const [activeScene, setActiveScene] = useState(EMPTY_STATE_SCENES[0].id)
+  const [activeScene, setActiveScene] = useState(HERO_SCENES[0].id)
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -316,8 +313,8 @@ function EmptyStateVisual() {
 
     const sceneTimer = window.setInterval(() => {
       setActiveScene((currentScene) => {
-        const currentIndex = EMPTY_STATE_SCENES.findIndex((scene) => scene.id === currentScene)
-        return EMPTY_STATE_SCENES[(currentIndex + 1) % EMPTY_STATE_SCENES.length].id
+        const currentIndex = HERO_SCENES.findIndex((scene) => scene.id === currentScene)
+        return HERO_SCENES[(currentIndex + 1) % HERO_SCENES.length].id
       })
     }, EMPTY_STATE_SCENE_DURATION_MS)
 
@@ -327,7 +324,7 @@ function EmptyStateVisual() {
   return (
     <div className="hero-visual hero-visual-carousel" aria-label="Inspirational scenes featuring Xtina">
       <div className="hero-carousel-stage" data-scene={activeScene} style={{ '--scene-duration': `${EMPTY_STATE_SCENE_DURATION_MS}ms` }}>
-        {EMPTY_STATE_SCENES.map((scene) => (
+        {HERO_SCENES.map((scene) => (
           <img
             key={scene.id}
             data-scene={scene.id}
@@ -412,27 +409,31 @@ function AccountMenu({ firstName, source, onClear }) {
         onClick={() => setIsOpen((current) => !current)}
         style={firstName ? { backgroundColor: AVATAR_BACKGROUND } : undefined}
       >
-        {!firstName ? <UserRound size={17} /> : firstName.charAt(0).toUpperCase()}
+        {!firstName ? <Icon name="UserRound" size={17} /> : firstName.charAt(0).toUpperCase()}
       </button>
       {isOpen && (
-        <div className="dropdown-menu account-dropdown" role="menu">
-          <button type="button" className="dropdown-item" role="menuitem" onClick={handleClear}>
-            <LogOut size={16} /> {isLive ? 'Disconnect Dexcom' : 'Remove CSV Data'}
-          </button>
-        </div>
+        <Dropdown
+          className="account-dropdown"
+          options={[
+            {
+              id: 'clear-data',
+              icon: 'LogOut',
+              label: isLive ? 'Disconnect Dexcom' : 'Remove CSV Data',
+              onClick: handleClear,
+            },
+          ]}
+        />
       )}
     </div>
   )
 }
 
 function Metric({ metric }) {
-  const Icon = metric.Icon
-
   return (
     <Card className={`metric-item metric-${metric.tone}`}>
       <div className="metric-heading">
         <span>{metric.label}</span>
-        <Icon className="icon-metric" size={24} aria-hidden="true" />
+        <Icon aria-hidden="true" className="icon-metric" name={metric.icon} size={24} />
       </div>
       <h3>{metric.value}{metric.unit && <small className="metric-unit">{metric.unit}</small>}</h3>
       <small>{metric.detail}</small>
@@ -447,7 +448,7 @@ function MetricSummary({ summary }) {
       label: 'Time in Range',
       value: summary ? `${Math.round(summary.inRange * 100)}%` : '86%',
       detail: summary ? `Across ${readingCount} readings today` : 'A mostly steady day',
-      Icon: Star,
+      icon: 'Star',
       tone: 'range',
     },
     {
@@ -455,7 +456,7 @@ function MetricSummary({ summary }) {
       value: summary ? summary.average.toFixed(1) : '7.1',
       unit: GLUCOSE_TARGET.unit,
       detail: 'The day in one number',
-      Icon: Droplets,
+      icon: 'Droplets',
       tone: 'average',
     },
     {
@@ -463,7 +464,7 @@ function MetricSummary({ summary }) {
       value: summary ? summary.highest.value.toFixed(1) : '10.8',
       unit: GLUCOSE_TARGET.unit,
       detail: `At ${summary ? formatTime(summary.highest.timestamp) : '8:42 AM'}`,
-      Icon: ArrowUp,
+      icon: 'ArrowUp',
       tone: 'highest',
     },
     {
@@ -471,7 +472,7 @@ function MetricSummary({ summary }) {
       value: summary ? summary.lowest.value.toFixed(1) : '4.2',
       unit: GLUCOSE_TARGET.unit,
       detail: `At ${summary ? formatTime(summary.lowest.timestamp) : '3:18 AM'}`,
-      Icon: ArrowDown,
+      icon: 'ArrowDown',
       tone: 'lowest',
     },
   ]
@@ -515,7 +516,7 @@ function LoadingDashboard({ greeting, firstName }) {
 function App() {
   const [glucoseReadings, setGlucoseReadings] = useState(null)
   const [source, setSource] = useState('')
-  const [viewMode, setViewMode] = useState('empty')
+  const [viewMode, setViewMode] = useState('home')
   const [rangeHours, setRangeHours] = useState(6)
   const [firstName, setFirstName] = useState(getUserFirstName)
   const [share, setShare] = useState({ configured: true, connected: false, loading: true, error: '' })
@@ -527,14 +528,14 @@ function App() {
       const records = await getDexcomShareReadings(24)
       if (!records.length) throw new Error('Dexcom Share has no glucose readings from the last 24 hours.')
       setGlucoseReadings(records)
-      setSource('Dexcom Share - Live')
-      setViewMode('filled')
+      setSource('Dexcom Share')
+      setViewMode('dashboard')
       setShare((current) => ({ ...current, connected: true, loading: false }))
     } catch (error) {
       if (!preserveExisting) {
         setGlucoseReadings(null)
         setSource('')
-        setViewMode('empty')
+        setViewMode('home')
       }
       setShare((current) => ({ ...current, loading: false, error: error.message }))
       throw error
@@ -575,7 +576,7 @@ function App() {
     if (isDexcomShareSource(source)) await disconnectDexcomShare()
     setGlucoseReadings(null)
     setSource('')
-    setViewMode('empty')
+    setViewMode('home')
     setShare((current) => ({ ...current, connected: false, error: '' }))
   }
   const greeting = getGreeting()
@@ -606,7 +607,6 @@ function App() {
               ? TREND_STYLES.DOWN_GENTLE
               : TREND_STYLES.FLAT
       : TREND_STYLES.UNKNOWN;
-  const TrendIcon = glucoseTrend.Icon
   const latestDate = summary?.latest.timestamp
   const readingAgeMinutes = latestDate ? Math.max(0, Math.floor((Date.now() - latestDate.getTime()) / 60_000)) : null
   const readingIsStale = readingAgeMinutes !== null && readingAgeMinutes > GLUCOSE_FRESHNESS.staleAfterMinutes
@@ -616,8 +616,8 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="#top" aria-label="Go Home" onClick={() => setViewMode('empty')}>
-          <span className="icon-brand"><Droplets size={19} strokeWidth={2.2} /></span>
+        <a className="brand" href="#top" aria-label="Go Home" onClick={() => setViewMode('home')}>
+          <span className="icon-brand"><Icon name="Droplets" size={19} strokeWidth={2.2} /></span>
           <span className="name-brand">
             <span className="first-brand">basal</span><span className="last-brand">instinct</span>
           </span>
@@ -629,8 +629,8 @@ function App() {
 
       {isLoading ? (
         <LoadingDashboard greeting={greeting} firstName={firstName} />
-      ) : viewMode === 'empty' ? (
-        <EmptyState share={share} onShareConnect={handleShareConnect} onViewData={() => setViewMode('filled')} onImport={(data, name) => { setGlucoseReadings(data); setSource(name); setViewMode('filled') }} />
+      ) : viewMode === 'home' ? (
+        <EmptyState share={share} onShareConnect={handleShareConnect} onViewData={() => setViewMode('dashboard')} onImport={(data, name) => { setGlucoseReadings(data); setSource(name); setViewMode('dashboard') }} />
       ) : (
       <main className="main data-main view-enter" id="top">
         <section className="data-section primary-data" aria-labelledby="glucose-heading">
@@ -643,7 +643,7 @@ function App() {
               <div className={`reading-block reading-block-${currentGlucoseState.id}`}>
                 <h1 className="reading-value" id="glucose-heading">
                   {currentValue.toFixed(1)}
-                  <span className="arrow-trend" title={glucoseTrend.label}><TrendIcon aria-hidden="true" size={32} strokeWidth={3} /></span>
+                  <span className="arrow-trend" title={glucoseTrend.label}><Icon aria-hidden="true" name={glucoseTrend.icon} size={32} strokeWidth={3} /></span>
                   <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
                 </h1>
                 <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'Updated 2 minutes ago'}</p>
@@ -676,11 +676,16 @@ function App() {
         </section>
 
         <section className="card day-rhythm" aria-label="Day Rhythm">
-          {dayParts.map((period) => {
-            const Icon = DAY_PART_ICONS[period.id]
-            return (
-              <div className={period.status === 'upcoming' ? 'upcoming' : undefined} key={period.id}>
-                <Icon className="icon-day-rhythm" size={24} />
+          {dayParts.map((period) => (
+              <div
+                className={[
+                  period.label.toLowerCase(),
+                  period.status === 'upcoming' && 'upcoming',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                key={period.id}
+              >
                 <span>{period.label}</span>
                 <strong>
                   {period.status === 'upcoming'
@@ -690,8 +695,7 @@ function App() {
                       : `${Math.round(period.inRange * 100)}% in range`}
                 </strong>
               </div>
-            )
-          })}
+          ))}
         </section>
 
         <section className="overview metrics-overview" aria-label="Glucose summary">
