@@ -399,11 +399,11 @@ function AccountMenu({ firstName, source, onClear }) {
   }
 
   return (
-    <div className="account-menu" ref={menuRef}>
+    <div className="dropdown-container" ref={menuRef}>
       <button
         type="button"
-        className="avatar account-trigger"
-        aria-label={firstName ? `Open profile for ${firstName}` : 'Open profile menu'}
+        className="avatar dropdown-trigger"
+        aria-label={firstName ? `Open profile menu for ${firstName}` : 'Open profile menu'}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}

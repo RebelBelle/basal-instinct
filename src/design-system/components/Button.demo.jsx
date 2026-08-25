@@ -2,6 +2,7 @@ import { ArrowRight, Upload } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 
 export const name = 'Button'
+export const description = 'Triggers primary or secondary actions while preserving native button attributes and a safe button-type default.'
 
 export default function ButtonDemo() {
   return (

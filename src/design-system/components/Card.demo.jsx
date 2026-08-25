@@ -1,6 +1,7 @@
 import Card from '../../components/Card.jsx'
 
 export const name = 'Card'
+export const description = 'Groups related content on the app’s shared raised surface and can render as the semantic HTML element the content requires.'
 
 export default function CardDemo() {
   return (
