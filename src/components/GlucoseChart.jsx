@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Area,
   AreaChart,
@@ -12,6 +13,9 @@ import {
   YAxis,
 } from 'recharts'
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js'
+import { INSULIN_DIA_HOURS_FALLBACK } from '../config/insulin'
+import { calculateIOB } from '../lib/calculateIOB.js'
+import { getDIA } from '../lib/getDIA.js'
 import { mergeTreatments } from '../lib/mergeTreatments.js'
 import { formatClockTime } from '../lib/dateFormatters.js'
 import Icon from '../components/Icon.jsx'
@@ -55,13 +59,30 @@ function ChartTooltip({ active, payload }) {
           <small>Auto-Correction Bolus: {reading.autoCorrectionBolus.toFixed(2)} u</small>
         )}
       </div>
+        {reading.iob != null && (
+          <small>IOB: {reading.iob.toFixed(2)} u</small>
+        )}
     </div>
   )
 }
 
 export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24 }) {
+  const [diaHours, setDiaHours] = useState(INSULIN_DIA_HOURS_FALLBACK)
+
+  useEffect(() => {
+    getDIA(INSULIN_DIA_HOURS_FALLBACK).then(setDiaHours)
+  }, [])
+
   const labels = axisLabels(data, rangeHours)
-  const chartPoints = mergeTreatments(data, treatmentData).map((reading, index) => ({ ...reading, chartIndex: index }))
+  const boluses = treatmentData
+    .filter((t) => t.eventType === 'Combo Bolus' && t.insulin)
+    .map((t) => ({ insulin: Number(t.insulin), timestamp: new Date(t.created_at).getTime() }))
+
+  const chartPoints = mergeTreatments(data, treatmentData).map((reading, index) => ({
+    ...reading,
+    chartIndex: index,
+    iob: calculateIOB(reading.timestamp.getTime(), boluses, diaHours),
+  }))
   const lastIndex = Math.max(chartPoints.length - 1, 0)
   const tickValues = labels.map((_, index) => (index / 6) * lastIndex)
   const tickLabel = (value) => labels[Math.round((value / Math.max(lastIndex, 1)) * 6)] ?? ''

@@ -6,6 +6,14 @@ async function responseBody(response, fallback) {
   return body
 }
 
+export async function getNightscoutProfile() {
+  const body = await responseBody(
+    await fetch('/api/nightscout/profile'),
+    'Could not load Nightscout profile.',
+  )
+  return body.records || []
+}
+
 export async function getNightscoutStatus() {
   return responseBody(await fetch('/api/nightscout/status'), 'Could not check the Nightscout connection.')
 }

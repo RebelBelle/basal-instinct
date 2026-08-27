@@ -1,0 +1,1 @@
+export const INSULIN_DIA_HOURS_FALLBACK = 5

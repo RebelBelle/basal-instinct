@@ -123,6 +123,19 @@ export default function nightscoutApiPlugin(env) {
     return body
   }
 
+  async function fetchProfile(connection) {
+    const url = new URL('/api/v1/profile.json', `${connection.siteUrl}/`)
+    if (connection.token) url.searchParams.set('token', connection.token)
+    const nightscoutResponse = await fetch(url, { headers: { Accept: 'application/json' } })
+    const body = await nightscoutResponse.json().catch(() => null)
+    if (!nightscoutResponse.ok || !Array.isArray(body)) {
+      throw new Error(nightscoutResponse.status === 401 || nightscoutResponse.status === 403
+        ? 'Nightscout did not accept this read token.'
+        : `Nightscout could not be reached (${nightscoutResponse.status}).`)
+    }
+    return body
+  }
+
   async function middleware(request, response, next) {
     const url = new URL(request.url, 'http://localhost')
     if (!url.pathname.startsWith('/api/nightscout/')) return next()
@@ -173,6 +186,11 @@ export default function nightscoutApiPlugin(env) {
       if (url.pathname === '/api/nightscout/treatments') {
         const hours = Math.min(Math.max(Number(url.searchParams.get('hours')) || 24, 1), 24 * 30)
         const records = await fetchTreatments(connection, hours)
+        return sendJson(response, 200, { siteUrl: connection.siteUrl, records })
+      }
+
+      if (url.pathname === '/api/nightscout/profile') {
+        const records = await fetchProfile(connection)
         return sendJson(response, 200, { siteUrl: connection.siteUrl, records })
       }
 
