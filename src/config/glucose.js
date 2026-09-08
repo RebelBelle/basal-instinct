@@ -1,3 +1,5 @@
+export const GLUCOSE_NULL_PLACEHOLDER = '\u2013\u2013'
+
 export const GLUCOSE_TARGET = Object.freeze({
   low: 3.9,
   high: 10,
@@ -23,9 +25,11 @@ export const GLUCOSE_CHART = Object.freeze({
 
 export const GLUCOSE_FRESHNESS = Object.freeze({
   staleAfterMinutes: 12,
+  refreshIntervalMs: 60_000,
 })
 
 export const GLUCOSE_DAY_PARTS = Object.freeze([
+  Object.freeze({ id: 'overnight', label: 'Overnight', startHour: 0, endHour: 5 }),
   Object.freeze({ id: 'morning', label: 'Morning', startHour: 5, endHour: 12 }),
   Object.freeze({ id: 'afternoon', label: 'Afternoon', startHour: 12, endHour: 17 }),
   Object.freeze({ id: 'evening', label: 'Evening', startHour: 17, endHour: 24 }),

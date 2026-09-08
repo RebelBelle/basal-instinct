@@ -34,3 +34,27 @@ export function mergeTreatments(chartPoints, treatments) {
     }
   })
 }
+
+// Treatments have their own timeline, even when there are no CGM readings
+export function treatmentChartPoints(treatments, startTime, endTime) {
+  const times = new Set([startTime, endTime])
+  for (const treatment of treatments) {
+    const start = new Date(treatment.created_at).getTime()
+    const end = start + Number(treatment.duration) * 60000
+    for (const time of [start, end, end + 1]) {
+      if (Number.isFinite(time) && time >= startTime && time <= endTime) times.add(time)
+    }
+  }
+  const points = [...times].sort((a, b) => a - b).map((time) => ({ timestamp: new Date(time), chartTime: time }))
+  return mergeTreatments(points, treatments).map((point) => {
+    const events = treatments.filter((t) => new Date(t.created_at).getTime() === point.chartTime)
+    const manual = events.filter((t) => t.eventType === 'Combo Bolus' && t.notes !== 'Automatic Bolus')
+    const automatic = events.filter((t) => t.notes === 'Automatic Bolus')
+    return {
+      ...point,
+      manualBolus: manual.length ? manual.reduce((sum, t) => sum + Number(t.insulin), 0) : null,
+      autoCorrectionBolus: automatic.length ? automatic.reduce((sum, t) => sum + Number(t.insulin), 0) : null,
+      basalRate: point.suspended ? 0 : point.basalRate,
+    }
+  })
+}

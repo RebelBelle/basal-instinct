@@ -135,6 +135,8 @@ a:focus-visible {
     border: 1px solid var(--line);
     border-radius: var(--border-radius-base);
     box-shadow: 0 10px 20px var(--shadow-color);
+    display: flex;
+    flex-direction: column;
     padding: var(--padding-base);
     position: absolute;
     right: 0;
@@ -149,12 +151,13 @@ a:focus-visible {
       color: inherit;
       cursor: pointer;
       display: flex;
-      gap: 9px;
+      gap: var(--padding-sm);
       min-height: 42px;
       padding: 0 var(--padding-sm);
       width: 100%;
 
-      &:hover {
+      &:hover,
+      &.active {
         background: var(--violet-soft);
       }
     }
@@ -247,6 +250,15 @@ h4 {
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
   padding: var(--padding-lg);
+
+  .card-heading {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .card-body {
+    // TODO: Make this more specific
+  }
 }
 
 .card-chart {
@@ -731,10 +743,8 @@ h4 {
 // Buttons
 .button {
   align-items: center;
-  background: var(--surface);
-  border: 1px solid var(--line);
   border-radius: var(--border-radius-base);
-  box-shadow: 0 10px 25px var(--shadow-color);
+  box-shadow: 0 10px 20px var(--shadow-color);
   color: var(--ink);
   cursor: pointer;
   display: flex;
@@ -746,7 +756,13 @@ h4 {
   padding: 0 var(--padding-base);
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
+  }
+
+  &.button-text {
+    background: transparent;
+    border: 0;
+    color: var(--primary);
   }
 
   &.button-primary {
@@ -981,51 +997,46 @@ h4 {
 
 .day-rhythm {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
+  grid-template-columns: repeat(4, 1fr);
 
-.day-rhythm div {
-  align-items: center;
-  background: no-repeat left center / contain;
-  display: grid;
-  gap: var(--padding-base);
-  grid-template-columns: auto 1fr auto;
-  padding: var(--padding-base) var(--padding-lg);
-  // padding-left: 75px;
+  .day-part {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: var(--padding-base) 0;
 
-  &.morning {
-    //background-image: url('/assets/morning.png');
+    &.upcoming strong {
+      color: var(--muted);
+      opacity: 0.62;
+    }
+
+    + .day-part {
+      border-left: 1px solid var(--line);
+      margin-left: var(--padding-base);
+      padding-left: var(--padding-base);
+    }
+
+    span {
+      color: var(--muted);
+      font-size: var(--font-size-sm);
+    }
+
+    strong {
+      font-size: var(--font-size-base);
+    }
+
+    &.morning {
+      //background-image: url('/assets/morning.png');
+    }
+
+    &.afternoon {
+      //background-image: url('/assets/morning.png');
+    }
+
+    &.evening {
+      //background-image: url('/assets/morning.png');
+    }
   }
-
-  &.afternoon {
-    //background-image: url('/assets/morning.png');
-  }
-
-  &.evening {
-    //background-image: url('/assets/morning.png');
-  }
-}
-
-.day-rhythm div + div {
-  border-left: 1px solid var(--line);
-}
-
-.icon-day-rhythm {
-  color: var(--muted);
-}
-
-.day-rhythm span {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-}
-
-.day-rhythm strong {
-  font-size: var(--font-size-base);
-}
-
-.day-rhythm .upcoming strong {
-  color: var(--muted);
-  opacity: 0.62;
 }
 
 // Footer

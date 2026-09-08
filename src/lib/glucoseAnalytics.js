@@ -1,6 +1,7 @@
 import { GLUCOSE_DAY_PARTS, GLUCOSE_TARGET } from '../config/glucose.js'
 
 export function summarizeDay(allReadings) {
+  if (!allReadings.length) return null
   const latest = allReadings.at(-1)
   const latestDay = latest.timestamp.toDateString()
   const readings = allReadings.filter((reading) => reading.timestamp.toDateString() === latestDay)
@@ -15,7 +16,7 @@ export function summarizeDay(allReadings) {
 }
 
 export function summarizeDayParts(allReadings, now = new Date()) {
-  const latestDay = allReadings.at(-1)?.timestamp.toDateString()
+  const latestDay = allReadings.at(-1)?.timestamp.toDateString() ?? now.toDateString()
   const isToday = latestDay === now.toDateString()
 
   return GLUCOSE_DAY_PARTS.map((period) => {

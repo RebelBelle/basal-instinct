@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DATA_SOURCE_FEATURES } from './config/dataSources.js'
-import { glucoseStateFor, GLUCOSE_FRESHNESS, GLUCOSE_TARGET } from './config/glucose.js'
+import { glucoseStateFor, GLUCOSE_FRESHNESS, GLUCOSE_TARGET, GLUCOSE_NULL_PLACEHOLDER } from './config/glucose.js'
+import { PATTERN_RANGE_OPTIONS } from './config/patterns.js'
 import { AVATAR_BACKGROUND } from './config/avatar.js'
 import {
   connectDexcomShare,
@@ -370,61 +371,16 @@ function EmptyState({ onImport, share, onShareConnect, onViewData }) {
 }
 
 function AccountMenu({ firstName, source, onClear }) {
-  const [isOpen, setIsOpen] = useState(false)
-  const menuRef = useRef(null)
   const isLive = isDexcomShareSource(source)
 
-  useEffect(() => {
-    if (!isOpen) return undefined
-
-    function closeOnOutsideClick(event) {
-      if (!menuRef.current?.contains(event.target)) setIsOpen(false)
-    }
-
-    function closeOnEscape(event) {
-      if (event.key === 'Escape') setIsOpen(false)
-    }
-
-    document.addEventListener('pointerdown', closeOnOutsideClick)
-    document.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick)
-      document.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [isOpen])
-
-  async function handleClear() {
-    await onClear()
-    setIsOpen(false)
-  }
-
   return (
-    <div className="dropdown-container" ref={menuRef}>
-      <button
-        type="button"
-        className="avatar dropdown-trigger"
-        aria-label={firstName ? `Open profile menu for ${firstName}` : 'Open profile menu'}
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((current) => !current)}
-        style={firstName ? { backgroundColor: AVATAR_BACKGROUND } : undefined}
-      >
-        {!firstName ? <Icon name="UserRound" size={17} /> : firstName.charAt(0).toUpperCase()}
-      </button>
-      {isOpen && (
-        <Dropdown
-          className="account-dropdown"
-          options={[
-            {
-              id: 'clear-data',
-              icon: 'LogOut',
-              label: isLive ? 'Disconnect Dexcom' : 'Remove CSV Data',
-              onClick: handleClear,
-            },
-          ]}
-        />
-      )}
-    </div>
+    <Dropdown
+      trigger={!firstName ? <Icon name="UserRound" size={17} /> : firstName.charAt(0).toUpperCase()}
+      triggerLabel={firstName ? `Open profile menu for ${firstName}` : 'Open profile menu'}
+      triggerClassName="avatar"
+      className="account-dropdown"
+      options={[{ id: 'clear-data', icon: 'LogOut', label: isLive ? 'Disconnect Dexcom' : 'Remove CSV Data', onClick: onClear }]}
+    />
   )
 }
 
@@ -446,14 +402,14 @@ function MetricSummary({ summary }) {
   const metrics = [
     {
       label: 'Time in Range',
-      value: summary ? `${Math.round(summary.inRange * 100)}%` : '86%',
-      detail: summary ? `Across ${readingCount} readings today` : 'A mostly steady day',
+      value: summary ? `${Math.round(summary.inRange * 100)}%` : GLUCOSE_NULL_PLACEHOLDER,
+      detail: summary ? `Across ${readingCount} readings today` : 'No readings today',
       icon: 'Star',
       tone: 'range',
     },
     {
       label: 'Average',
-      value: summary ? summary.average.toFixed(1) : '7.1',
+      value: summary ? summary.average.toFixed(1) : GLUCOSE_NULL_PLACEHOLDER,
       unit: GLUCOSE_TARGET.unit,
       detail: 'The day in one number',
       icon: 'Droplets',
@@ -461,17 +417,17 @@ function MetricSummary({ summary }) {
     },
     {
       label: 'Highest',
-      value: summary ? summary.highest.value.toFixed(1) : '10.8',
+      value: summary ? summary.highest.value.toFixed(1) : GLUCOSE_NULL_PLACEHOLDER,
       unit: GLUCOSE_TARGET.unit,
-      detail: `At ${summary ? formatTime(summary.highest.timestamp) : '8:42 AM'}`,
+      detail: summary ? `At ${formatTime(summary.highest.timestamp)}` : 'No readings today',
       icon: 'ArrowUp',
       tone: 'highest',
     },
     {
       label: 'Lowest',
-      value: summary ? summary.lowest.value.toFixed(1) : '4.2',
+      value: summary ? summary.lowest.value.toFixed(1) : GLUCOSE_NULL_PLACEHOLDER,
       unit: GLUCOSE_TARGET.unit,
-      detail: `At ${summary ? formatTime(summary.lowest.timestamp) : '3:18 AM'}`,
+      detail: summary ? `At ${formatTime(summary.lowest.timestamp)}` : 'No readings today',
       icon: 'ArrowDown',
       tone: 'lowest',
     },
@@ -518,15 +474,22 @@ function App() {
   const [source, setSource] = useState('')
   const [viewMode, setViewMode] = useState('home')
   const [rangeHours, setRangeHours] = useState(6)
+  const [now, setNow] = useState(() => new Date())
+
   const [firstName, setFirstName] = useState(getUserFirstName)
   const [share, setShare] = useState({ configured: true, connected: false, loading: true, error: '' })
   const [treatments, setTreatments] = useState([])
+  const [dayRhythmRangeId, setDayRhythmRangeId] = useState('today')
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), GLUCOSE_FRESHNESS.refreshIntervalMs)
+    return () => clearInterval(timer)
+  }, [])
 
   async function loadDexcomShare({ preserveExisting = false } = {}) {
     setShare((current) => ({ ...current, loading: true, error: '' }))
     try {
       const records = await getDexcomShareReadings(24)
-      if (!records.length) throw new Error('Dexcom Share has no glucose readings from the last 24 hours.')
       setGlucoseReadings(records)
       setSource('Dexcom Share')
       setViewMode('dashboard')
@@ -552,12 +515,26 @@ function App() {
   }, [])
 
   useEffect(() => {
-    getNightscoutTreatments(rangeHours)
-      .then(setTreatments)
-      .catch((error) => {
-        console.error('Failed to load Nightscout treatments:', error)
-        setTreatments([])
-      })
+    let cancelled = false
+    let timer
+    async function refreshTreatments() {
+      try {
+        const records = await getNightscoutTreatments(rangeHours)
+        if (!cancelled) setTreatments(records)
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Failed to load Nightscout treatments:', error)
+          setTreatments([])
+        }
+      } finally {
+        if (!cancelled) timer = setTimeout(refreshTreatments, GLUCOSE_FRESHNESS.refreshIntervalMs)
+      }
+    }
+    refreshTreatments()
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   }, [rangeHours])
 
   async function handleShareConnect(name, username, password) {
@@ -580,19 +557,22 @@ function App() {
     setShare((current) => ({ ...current, connected: false, error: '' }))
   }
   const greeting = getGreeting()
-  const displayReadings = glucoseReadings ?? sampleReadings
-  const summary = useMemo(() => glucoseReadings ? summarizeDay(glucoseReadings) : null, [glucoseReadings])
-  const dayParts = useMemo(() => summarizeDayParts(displayReadings), [displayReadings])
+  const isLive = isDexcomShareSource(source)
+  const displayReadings = useMemo(() => {
+    const readings = glucoseReadings ?? sampleReadings
+    return isLive
+      ? readings.filter((reading) => reading.timestamp.toDateString() === now.toDateString() && reading.timestamp <= now)
+      : readings
+  }, [glucoseReadings, isLive, now])
+  const summary = useMemo(() => summarizeDay(displayReadings), [displayReadings])
+  const dayParts = useMemo(() => summarizeDayParts(displayReadings, now), [displayReadings, now])
+  const chartEnd = isLive ? now : displayReadings.at(-1)?.timestamp ?? now
   const chartData = useMemo(() => {
-    if (summary && glucoseReadings) {
-      const cutoff = summary.latest.timestamp.getTime() - rangeHours * 60 * 60 * 1000
-      return glucoseReadings.filter((reading) => reading.timestamp.getTime() >= cutoff)
-    }
-    const samplePoints = rangeHours * 12 + 1
-    return sampleReadings.slice(-samplePoints)
-  }, [summary, glucoseReadings, rangeHours])
-  const currentValue = summary?.latest.value ?? 6.4
-  const currentGlucoseState = glucoseStateFor(currentValue)
+    const cutoff = chartEnd.getTime() - rangeHours * 60 * 60 * 1000
+    return displayReadings.filter((reading) => reading.timestamp.getTime() >= cutoff)
+  }, [displayReadings, chartEnd, rangeHours])
+  const currentValue = summary?.latest.value ?? null
+  const currentGlucoseState = currentValue === null ? null : glucoseStateFor(currentValue)
   
   const glucoseTrend = isDexcomShareSource(source) && summary?.latest.trend
     ? DEXCOM_SHARE_TRENDS[summary.latest.trend] || TREND_STYLES.UNKNOWN
@@ -608,9 +588,9 @@ function App() {
               : TREND_STYLES.FLAT
       : TREND_STYLES.UNKNOWN;
   const latestDate = summary?.latest.timestamp
-  const readingAgeMinutes = latestDate ? Math.max(0, Math.floor((Date.now() - latestDate.getTime()) / 60_000)) : null
+  const readingAgeMinutes = latestDate ? Math.max(0, Math.floor((now.getTime() - latestDate.getTime()) / 60_000)) : null
   const readingIsStale = readingAgeMinutes !== null && readingAgeMinutes > GLUCOSE_FRESHNESS.staleAfterMinutes
-  const dateLabel = formatLongDate(latestDate ?? sampleReadings.at(-1).timestamp)
+  const dateLabel = formatLongDate(chartEnd)
   const isLoading = share.loading && !glucoseReadings
 
   return (
@@ -640,13 +620,13 @@ function App() {
           </div>
           <Card className="card-chart">
             <div className="chart-toolbar">
-              <div className={`reading-block reading-block-${currentGlucoseState.id}`}>
+              <div className={`reading-block${currentGlucoseState ? ` reading-block-${currentGlucoseState.id}` : ''}`}>
                 <h1 className="reading-value" id="glucose-heading">
-                  {currentValue.toFixed(1)}
-                  <span className="arrow-trend" title={glucoseTrend.label}><Icon aria-hidden="true" name={glucoseTrend.icon} size={32} strokeWidth={3} /></span>
+                  {currentValue?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
+                  {currentValue !== null && <span className="arrow-trend" title={glucoseTrend.label}><Icon aria-hidden="true" name={glucoseTrend.icon} size={32} strokeWidth={3} /></span>}
                   <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
                 </h1>
-                <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'Updated 2 minutes ago'}</p>
+                <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'No glucose readings today'}</p>
               </div>
               <div className="chart-controls">
                 <div className="range-switch" role="group" aria-label="Glucose chart time range">
@@ -665,7 +645,7 @@ function App() {
               </div>
             </div>
             <Suspense fallback={<div className="chart-wrap skeleton" aria-busy="true"><span className="visually-hidden">Loading glucose chart…</span></div>}>
-              <GlucoseChart data={chartData} treatmentData={treatments} rangeHours={rangeHours} />
+              <GlucoseChart data={chartData} treatmentData={treatments} rangeHours={rangeHours} endTime={chartEnd} />
             </Suspense>
             <div className="glucose-legend" aria-label="Glucose reading colors">
               <span><i className="icon-legend success" /> In range</span>
@@ -676,9 +656,24 @@ function App() {
         </section>
 
         <section className="card day-rhythm" aria-label="Day Rhythm">
+          <div className="card-heading day-rhythm-heading">
+            <Dropdown
+              trigger={PATTERN_RANGE_OPTIONS.find(o => o.id === dayRhythmRangeId)?.label}
+              triggerLabel="Day rhythm time range"
+              triggerClassName="range-switch"
+              className="range-dropdown-menu"
+              options={PATTERN_RANGE_OPTIONS.map((option) => ({
+                id: option.id,
+                label: option.label,
+                active: option.id === dayRhythmRangeId,
+                onClick: () => setDayRhythmRangeId(option.id),
+              }))}
+            />
+          </div>
           {dayParts.map((period) => (
               <div
                 className={[
+                  'day-part',
                   period.label.toLowerCase(),
                   period.status === 'upcoming' && 'upcoming',
                 ]

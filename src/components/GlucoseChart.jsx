@@ -16,7 +16,7 @@ import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js'
 import { INSULIN_DIA_HOURS_FALLBACK } from '../config/insulin'
 import { calculateIOB } from '../lib/calculateIOB.js'
 import { getDIA } from '../lib/getDIA.js'
-import { mergeTreatments } from '../lib/mergeTreatments.js'
+import { mergeTreatments, treatmentChartPoints } from '../lib/mergeTreatments.js'
 import { formatClockTime } from '../lib/dateFormatters.js'
 import Icon from '../components/Icon.jsx'
 
@@ -26,8 +26,7 @@ function glucosePointColor(value) {
   return 'var(--success)'
 }
 
-function axisLabels(data, rangeHours) {
-  const latest = data.at(-1)?.timestamp ?? new Date()
+function axisLabels(latest, rangeHours) {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(latest.getTime() - rangeHours * 60 * 60 * 1000 * (1 - index / 6))
     const showMinutes = rangeHours <= 3 || index === 6
@@ -43,7 +42,7 @@ function ChartTooltip({ active, payload }) {
   return (
     <div className="chart-tooltip">
       <span>{time}</span>
-      <strong>{reading.value.toFixed(1)} <small>mmol/L</small></strong>
+      {reading.value != null && <strong>{reading.value.toFixed(1)} <small>mmol/L</small></strong>}
       <div>
         {reading.basalRate !== null && reading.basalRate !== undefined && (
         <small>Basal{reading.suspended && ' Suspended'}: {reading.basalRate.toFixed(1)} u/hr</small>
@@ -66,27 +65,31 @@ function ChartTooltip({ active, payload }) {
   )
 }
 
-export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24 }) {
+export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24, endTime = data.at(-1)?.timestamp ?? new Date() }) {
   const [diaHours, setDiaHours] = useState(INSULIN_DIA_HOURS_FALLBACK)
 
   useEffect(() => {
     getDIA(INSULIN_DIA_HOURS_FALLBACK).then(setDiaHours)
   }, [])
 
-  const labels = axisLabels(data, rangeHours)
+  const labels = axisLabels(endTime, rangeHours)
   const boluses = treatmentData
     .filter((t) => t.eventType === 'Combo Bolus' && t.insulin)
     .map((t) => ({ insulin: Number(t.insulin), timestamp: new Date(t.created_at).getTime() }))
 
-  const chartPoints = mergeTreatments(data, treatmentData).map((reading, index) => ({
+  const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000
+  const chartPoints = mergeTreatments(data, treatmentData).map((reading) => ({
     ...reading,
-    chartIndex: index,
-    iob: calculateIOB(reading.timestamp.getTime(), boluses, diaHours),
+    chartTime: reading.timestamp.getTime(),
+    iob: treatmentData.length > 0
+      ? calculateIOB(reading.timestamp.getTime(), boluses, diaHours)
+      : null,
   }))
+  const treatmentPoints = treatmentChartPoints(treatmentData, startTime, endTime.getTime())
   const lastIndex = Math.max(chartPoints.length - 1, 0)
-  const tickValues = labels.map((_, index) => (index / 6) * lastIndex)
-  const tickLabel = (value) => labels[Math.round((value / Math.max(lastIndex, 1)) * 6)] ?? ''
-  const maxBasal = Math.max(...chartPoints.map((point) => point.basalRate ?? 0), 0.1)
+  const tickValues = labels.map((_, index) => startTime + (index / 6) * (endTime.getTime() - startTime))
+  const tickLabel = (value) => labels[tickValues.indexOf(value)] ?? ''
+  const maxBasal = Math.max(...treatmentPoints.map((point) => point.basalRate ?? 0), 0.1)
   const zeroBasalMarkerHeight = maxBasal * 0.04
 
   return (
@@ -102,8 +105,9 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
             <ReferenceLine yAxisId="glucose" y={GLUCOSE_TARGET.high} />
             <XAxis
               type="number"
-              dataKey="chartIndex"
-              domain={[0, lastIndex]}
+              dataKey="chartTime"
+              domain={[startTime, endTime.getTime()]}
+              allowDataOverflow
               ticks={tickValues}
               tick={false}
               tickLine={false}
@@ -116,6 +120,7 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
             <YAxis
               yAxisId="glucose" 
               domain={[GLUCOSE_CHART.min, GLUCOSE_CHART.max]}
+              allowDataOverflow={data.length === 0}
               ticks={[GLUCOSE_CHART.min, GLUCOSE_TARGET.low, GLUCOSE_TARGET.high, GLUCOSE_CHART.max]}
               tickFormatter={(value) => {
                 if (value === GLUCOSE_TARGET.low) return `Low ${value}`
@@ -166,12 +171,13 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
       <div className="chart-panel-basal"
         role="img" aria-label={`Basal insulin rates for the last ${rangeHours} hours.`}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartPoints} margin={{ top: 0, right: 32, bottom: 0, left: 68 }} accessibilityLayer>
-            <YAxis domain={[0, 'dataMax']} width={68} hide />
+          <AreaChart data={treatmentPoints} margin={{ top: 0, right: 32, bottom: 0, left: 68 }} accessibilityLayer>
+            <YAxis domain={[0, maxBasal]} allowDataOverflow width={68} hide />
+            <Tooltip content={<ChartTooltip />} />
 
             {/* Bolus Markers */}
             <Scatter
-              dataKey="basalRate"
+              dataKey={() => 0}
               shape={(props) => {
                 const { manualBolus, autoCorrectionBolus } = props.payload
                 if (!manualBolus && !autoCorrectionBolus) return null
@@ -213,8 +219,9 @@ export default function GlucoseChart({ data, treatmentData = [], rangeHours = 24
             {/* Time Markers */}
             <XAxis
               type="number"
-              dataKey="chartIndex"
-              domain={[0, lastIndex]}
+              dataKey="chartTime"
+              domain={[startTime, endTime.getTime()]}
+              allowDataOverflow
               ticks={tickValues}
               tickFormatter={tickLabel}
               tickLine={false}
