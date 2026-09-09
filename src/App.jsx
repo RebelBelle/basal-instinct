@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DATA_SOURCE_FEATURES } from './config/dataSources.js'
 import { glucoseStateFor, GLUCOSE_FRESHNESS, GLUCOSE_TARGET, GLUCOSE_NULL_PLACEHOLDER } from './config/glucose.js'
 import { PATTERN_RANGE_OPTIONS } from './config/patterns.js'
-import { AVATAR_BACKGROUND } from './config/avatar.js'
 import {
   connectDexcomShare,
   disconnectDexcomShare,
@@ -66,7 +65,7 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
 
 function DataImport({ onImport, share, onShareConnect, empty = false }) {
   const inputRef = useRef(null)
-  const [error, setError] = useState('')
+  const [dataSourceError, setDataSourceError] = useState('')
   const [showLoginForm, setShowLoginForm] = useState(false)
   const [firstName, setFirstName] = useState('')
   const [username, setUsername] = useState('')
@@ -75,11 +74,11 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
   async function handleFile(event) {
     const file = event.target.files?.[0]
     if (!file) return
-    setError('')
+    setDataSourceError('')
     try {
       onImport(parseDexcomClarity(await file.text()), file.name)
     } catch (importError) {
-      setError(importError.message)
+      setDataSourceError(importError.message || 'Could not import this CSV. Please try another Dexcom Clarity export.')
     } finally {
       event.target.value = ''
     }
@@ -87,15 +86,17 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
 
   async function handleShare(event) {
     event.preventDefault()
-    setError('')
+    setDataSourceError('')
     try {
       await onShareConnect(firstName, username, password)
       setPassword('')
       setShowLoginForm(false)
     } catch (connectError) {
-      setError(connectError.message)
+      setDataSourceError(connectError.message || 'Could not connect to Dexcom. Please try again.')
     }
   }
+
+  const visibleError = dataSourceError || share.error || (!share.configured ? 'Dexcom connections are temporarily unavailable. Please try again later.' : '')
 
   return (
     <div className={`import-area${empty ? ' hero-import' : ''}`}>
@@ -111,6 +112,9 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
             </Button>
           )}
         </div>}
+        <div className="form-error" role="alert">
+          {visibleError && <p>{visibleError}</p>}
+        </div>
         {showLoginForm && (
           <form className="card form-login" onSubmit={handleShare}>
             <Input
@@ -137,10 +141,6 @@ function DataImport({ onImport, share, onShareConnect, empty = false }) {
               value={password}
               variant="password"
             />
-            <div className="form-error" role="alert">
-                {share.error && <p>{share.error}</p>}
-                {!share.configured && <p>Add <code>BASAL_INSTINCT_SESSION_SECRET</code> to enable secure live connections.</p>}
-            </div>
             <Button type="submit" variant="primary" disabled={share.loading}>
               <Icon name="Droplets" size={17} /> Connect Dexcom <Icon name="ArrowRight" />
             </Button>
@@ -191,130 +191,6 @@ const HERO_SCENES = Object.freeze([
 
 const EMPTY_STATE_SCENE_DURATION_MS = 4000
 
-function normalizeOklchColor(color) {
-  const number = '([+-]?(?:\\d+\\.?\\d*|\\.\\d+))'
-  const match = color.match(new RegExp(`^oklch\\(\\s*${number}(%?)\\s+${number}\\s+${number}(?:deg)?(?:\\s*\\/\\s*${number}(%?))?\\s*\\)$`, 'i'))
-  if (!match) return color.toLowerCase()
-
-  const format = (value) => Number(Number(value).toFixed(4)).toString()
-  const lightness = match[2] ? Number(match[1]) : Number(match[1]) * 100
-  const hue = ((Number(match[4]) % 360) + 360) % 360
-  const alpha = match[5] === undefined ? 1 : Number(match[5]) / (match[6] ? 100 : 1)
-
-  return `oklch(${format(lightness)}% ${format(match[3])} ${format(hue)}${alpha < 1 ? ` / ${format(alpha)}` : ''})`
-}
-
-const COLOR_FAMILIES = Object.freeze(['Neutrals', 'Reds & Roses', 'Oranges & Yellows', 'Greens', 'Teals', 'Blues', 'Purples'])
-
-function oklchDetails(color) {
-  const match = color.match(/^oklch\(([\d.]+)% ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)$/)
-  if (!match) return { lightness: 97, chroma: 0, hue: 0, alpha: 1 }
-  return { lightness: Number(match[1]), chroma: Number(match[2]), hue: Number(match[3]), alpha: Number(match[4] ?? 1) }
-}
-
-function colorFamily({ chroma, hue }) {
-  if (chroma < 0.04) return 0
-  if (hue < 45 || hue >= 340) return 1
-  if (hue < 110) return 2
-  if (hue < 165) return 3
-  if (hue < 210) return 4
-  if (hue < 270) return 5
-  return 6
-}
-
-function oklchToHex(color) {
-  if (color.startsWith('#')) return color.toUpperCase()
-  const { lightness, chroma, hue, alpha } = oklchDetails(color)
-  const radians = hue * Math.PI / 180
-  const a = chroma * Math.cos(radians)
-  const b = chroma * Math.sin(radians)
-  const l = Math.pow(lightness / 100 + 0.3963377774 * a + 0.2158037573 * b, 3)
-  const m = Math.pow(lightness / 100 - 0.1055613458 * a - 0.0638541728 * b, 3)
-  const s = Math.pow(lightness / 100 - 0.0894841775 * a - 1.291485548 * b, 3)
-  const linearRgb = [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ]
-  const channels = linearRgb.map((channel) => {
-    const encoded = channel <= 0.0031308 ? 12.92 * channel : 1.055 * Math.pow(channel, 1 / 2.4) - 0.055
-    return Math.round(Math.max(0, Math.min(1, encoded)) * 255)
-  })
-  if (alpha < 1) channels.push(Math.round(alpha * 255))
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('').toUpperCase()}`
-}
-
-function collectStylesheetColors() {
-  const colors = new Set()
-  const colorPattern = /oklch\([^)]*\)/g
-
-  function inspectRules(rules) {
-    for (const rule of rules) {
-      for (const color of rule.cssText.match(colorPattern) ?? []) colors.add(normalizeOklchColor(color))
-      if (rule.cssRules) inspectRules(rule.cssRules)
-    }
-  }
-
-  for (const stylesheet of document.styleSheets) {
-    try {
-      inspectRules(stylesheet.cssRules)
-    } catch {
-      // Cross-origin stylesheets cannot be inspected and are not part of this app palette.
-    }
-  }
-
-  const themeColor = document.querySelector('meta[name="theme-color"]')?.content
-  if (themeColor) colors.add(themeColor.toLowerCase())
-  return [...colors]
-}
-
-function ColorAudit({ onViewData }) {
-  const colors = useMemo(() => collectStylesheetColors(), [])
-  const families = useMemo(() => {
-    const swatches = colors
-      .map((color) => ({ color, hex: oklchToHex(color), ...oklchDetails(color) }))
-      .sort((first, second) => colorFamily(first) - colorFamily(second) || second.lightness - first.lightness || first.hue - second.hue)
-      .map((swatch, index) => ({ ...swatch, number: index + 1 }))
-
-    return COLOR_FAMILIES.map((label, family) => ({ label, swatches: swatches.filter((swatch) => colorFamily(swatch) === family) }))
-      .filter(({ swatches: familySwatches }) => familySwatches.length)
-  }, [colors])
-
-  return (
-    <section className="color-audit" aria-labelledby="color-audit-heading">
-      <div className="color-audit-heading">
-        <div>
-          <p className="eyebrow">Palette audit</p>
-          <h2 id="color-audit-heading">All {colors.length} authored colors</h2>
-        </div>
-        <div className="color-audit-actions">
-          <button type="button" onClick={onViewData}>View Data</button>
-        </div>
-      </div>
-      <div className="color-audit-families">
-        {families.map(({ label, swatches }) => (
-          <section className="color-audit-family" key={label} aria-label={label}>
-            <h3>{label} <span>{swatches.length}</span></h3>
-            <ol className="color-audit-swatches">
-              {swatches.map(({ color, hex, number }) => (
-                <li key={color}>
-                  <span
-                    className="color-audit-swatch"
-                    style={{ backgroundColor: color }}
-                    title={`${number}. ${hex} · ${color}`}
-                    role="img"
-                    aria-label={`Color ${number}: ${hex}, ${color}`}
-                  />
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 // New scenes automatically reuse the alternating motion variants.
 function getHeroMotion(index) {
   return index % 2 === 0 ? 'left' : 'right'
@@ -355,7 +231,7 @@ function EmptyStateVisual() {
   )
 }
 
-function EmptyState({ onImport, share, onShareConnect, onViewData }) {
+function EmptyState({ onImport, share, onShareConnect }) {
   return (
     <main className="main hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="hero-heading">
@@ -376,8 +252,6 @@ function EmptyState({ onImport, share, onShareConnect, onViewData }) {
           </div>
         ))}
       </section>
-
-      {/* <ColorAudit onViewData={onViewData} /> */}
     </main>
   )
 }
@@ -459,7 +333,7 @@ function LoadingDashboard({ greeting, firstName }) {
       <section className="data-section primary-data loading-data" aria-label="Loading current glucose and chart">
         <div className="panel-heading">
           <div className="skeleton skeleton-eyebrow" aria-hidden="true"></div>
-          <div className="skeleton skeleton-welcome" aria-hidden="true"></div>
+          <h2 className="dashboard-welcome">{greeting}{firstName ? `, ${firstName}` : ''}.</h2>
         </div>
         <Card className="card-chart">
           <div className="skeleton skeleton-chart" aria-hidden="true"></div>
@@ -622,7 +496,7 @@ function App() {
       {isLoading ? (
         <LoadingDashboard greeting={greeting} firstName={firstName} />
       ) : viewMode === 'home' ? (
-        <EmptyState share={share} onShareConnect={handleShareConnect} onViewData={() => setViewMode('dashboard')} onImport={(data, name) => { setGlucoseReadings(data); setSource(name); setViewMode('dashboard') }} />
+        <EmptyState share={share} onShareConnect={handleShareConnect} onImport={(data, name) => { setGlucoseReadings(data); setSource(name); setViewMode('dashboard') }} />
       ) : (
       <main className="main data-main view-enter" id="top">
         <section className="data-section primary-data" aria-labelledby="glucose-heading">

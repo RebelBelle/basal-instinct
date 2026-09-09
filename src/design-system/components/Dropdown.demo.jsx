@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Button from '../../components/Button.jsx';
 import Dropdown from '../../components/Dropdown.jsx';
 
 export const name = 'Dropdown';
@@ -14,20 +13,17 @@ const OPTION_DEFINITIONS = Object.freeze([
 ]);
 
 export default function DropdownDemo() {
-  const [isOpen, setIsOpen] = useState(true);
+  const [selectedOption, setSelectedOption] = useState(null);
 
   return (
-    <div className="dropdown-container">
-      <Button
-        aria-expanded={isOpen}
-        aria-haspopup="menu"
-        className="dropdown-trigger"
-        onClick={() => setIsOpen((current) => !current)}
-        variant="secondary"
-      >
-        Dropdown
-      </Button>
-      {isOpen && <Dropdown options={OPTION_DEFINITIONS} />}
-    </div>
+    <Dropdown
+      trigger="Dropdown"
+      triggerClassName="button button-secondary"
+      options={OPTION_DEFINITIONS.map((option) => ({
+        ...option,
+        active: selectedOption === option.id,
+        onClick: () => setSelectedOption(option.id),
+      }))}
+    />
   );
 }

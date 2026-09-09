@@ -777,89 +777,6 @@ h4 {
   }
 }
 
-// Color Audit - TEMP: DEV ONLY
-.color-audit {
-  border-top: 1px solid var(--line);
-  margin-top: 72px;
-  padding-top: var(--padding-xl);
-}
-
-.color-audit-heading {
-  align-items: end;
-  display: flex;
-  gap: var(--padding-lg);
-  justify-content: space-between;
-}
-
-.color-audit-actions {
-  align-items: center;
-  display: flex;
-  gap: var(--padding-base);
-}
-
-.color-audit-actions p {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0;
-}
-
-.color-audit-actions button {
-  background: transparent;
-  border: 0;
-  color: var(--violet);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  padding: 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.color-audit-actions button:hover {
-  color: var(--violet);
-}
-
-.color-audit-families {
-  display: grid;
-  gap: var(--padding-lg);
-  margin-top: var(--padding-lg);
-}
-
-.color-audit-family h3 {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0 0 var(--padding-sm);
-}
-
-.color-audit-family h3 span {
-  color: var(--muted);
-  font-weight: var(--font-weight-bold);
-  margin-left: 5px;
-}
-
-.color-audit-swatches {
-  display: grid;
-  gap: 14px 10px;
-  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.color-audit-swatches li {
-  display: grid;
-  place-items: center;
-}
-
-.color-audit-swatch {
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--surface);
-  display: block;
-  height: 28px;
-  width: 28px;
-}
-
 .data-section {
   margin-top: 30px;
   padding-top: var(--padding-lg);
@@ -944,7 +861,7 @@ h4 {
   &.success {
     background: var(--success);
   }
-  
+
   &.warning {
     background: var(--warning);
   }
@@ -1021,15 +938,15 @@ h4 {
     }
 
     &.morning {
-      //background-image: url('/assets/morning.png');
+      // background-image: url('/assets/morning.png');
     }
 
     &.afternoon {
-      //background-image: url('/assets/morning.png');
+      // background-image: url('/assets/morning.png');
     }
 
     &.evening {
-      //background-image: url('/assets/morning.png');
+      // background-image: url('/assets/morning.png');
     }
   }
 }
@@ -1106,16 +1023,6 @@ footer {
 
   .hero-steps {
     grid-template-columns: 1fr;
-  }
-
-  .color-audit-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--padding-sm);
-  }
-
-  .color-audit-swatches {
-    grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
   }
 
   .card-chart .chart-wrap {

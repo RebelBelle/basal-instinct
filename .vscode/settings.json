@@ -1,10 +1,15 @@
 {
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
   "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
     "source.fixAll.stylelint": "explicit"
   },
   "editor.formatOnSave": true,
   "stylelint.validate": ["css", "scss"],
   "[scss]": {
+    "editor.formatOnSave": true,
+    "editor.formatOnSaveMode": "file",
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   }
 }
