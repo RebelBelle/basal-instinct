@@ -177,6 +177,16 @@ const HERO_SCENES = Object.freeze([
     src: '/assets/xtina-puppy-pause.png',
     alt: 'Xtina holding a small dog while wearing a continuous glucose monitor and insulin pump',
   },
+  {
+    id: 'bandana-ready',
+    src: '/assets/xtina-bandana-ready.png',
+    alt: 'Xtina tying a blue bandana around her dog’s neck while wearing a continuous glucose monitor and insulin pump',
+  },
+  {
+    id: 'stretch-buddy',
+    src: '/assets/xtina-stretch-buddy.png',
+    alt: 'Xtina doing a seated side stretch beside her stretching dog, wearing a continuous glucose monitor and insulin pump',
+  },
 ])
 
 const EMPTY_STATE_SCENE_DURATION_MS = 4000
@@ -305,18 +315,20 @@ function ColorAudit({ onViewData }) {
   )
 }
 
+// New scenes automatically reuse the alternating motion variants.
+function getHeroMotion(index) {
+  return index % 2 === 0 ? 'left' : 'right'
+}
+
 function EmptyStateVisual() {
-  const [activeScene, setActiveScene] = useState(HERO_SCENES[0].id)
+  const [activeSceneIndex, setActiveSceneIndex] = useState(0)
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (reducedMotion.matches) return undefined
 
     const sceneTimer = window.setInterval(() => {
-      setActiveScene((currentScene) => {
-        const currentIndex = HERO_SCENES.findIndex((scene) => scene.id === currentScene)
-        return HERO_SCENES[(currentIndex + 1) % HERO_SCENES.length].id
-      })
+      setActiveSceneIndex((currentIndex) => (currentIndex + 1) % HERO_SCENES.length)
     }, EMPTY_STATE_SCENE_DURATION_MS)
 
     return () => window.clearInterval(sceneTimer)
@@ -324,15 +336,15 @@ function EmptyStateVisual() {
 
   return (
     <div className="hero-visual hero-visual-carousel" aria-label="Inspirational scenes featuring Xtina">
-      <div className="hero-carousel-stage" data-scene={activeScene} style={{ '--scene-duration': `${EMPTY_STATE_SCENE_DURATION_MS}ms` }}>
-        {HERO_SCENES.map((scene) => (
+      <div className="hero-carousel-stage" data-motion={getHeroMotion(activeSceneIndex)}>
+        {HERO_SCENES.map((scene, index) => (
           <img
             key={scene.id}
-            data-scene={scene.id}
-            className={`hero-carousel-image${scene.id === activeScene ? ' active' : ''}`}
+            data-motion={getHeroMotion(index)}
+            className={`hero-carousel-image${index === activeSceneIndex ? ' active' : ''}`}
             src={scene.src}
             alt={scene.alt}
-            aria-hidden={scene.id !== activeScene}
+            aria-hidden={index !== activeSceneIndex}
           />
         ))}
         <span className="hero-reading-badge v1" aria-hidden="true">5.8 <small className="metric-unit">mmol/L</small></span>
