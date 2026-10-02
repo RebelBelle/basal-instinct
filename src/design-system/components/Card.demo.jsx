@@ -1,22 +1,41 @@
+import { useState } from 'react'
 import Card from '../../components/Card.jsx'
+import Input from '../../components/Input.jsx'
 
 export const name = 'Card'
-export const description = 'Groups related content on the app’s shared raised surface and can render as the semantic HTML element the content requires.'
+export const description = 'Groups related content on a shared surface. Choose a state to preview its content treatment.'
+
+const STATES = {
+  populated: { label: 'Populated', message: 'A flexible surface for grouping related content.' },
+  loading: { label: 'Loading', message: 'Loading card content…' },
+  empty: { label: 'Empty', message: 'No content to display yet.' },
+  error: { label: 'Error', message: 'Content could not be loaded. Please try again' },
+}
 
 export default function CardDemo() {
-  return (
-    <div className="card-demo-grid">
-      <Card>
-        <p className="card-demo-label">Default</p>
-        <h4>Daily context</h4>
-        <p className="card-demo-copy">A flexible surface for grouping related content.</p>
-      </Card>
+  const [state, setState] = useState('populated')
+  const current = STATES[state]
+  const isLoading = state === 'loading'
 
-      <Card as="article" aria-labelledby="semantic-card-heading">
-        <p className="card-demo-label">Semantic element</p>
-        <h4 id="semantic-card-heading">A calm afternoon</h4>
-        <p className="card-demo-copy">The Card can render as another HTML element while retaining its visual treatment.</p>
+  return (
+    <div className="card-demo">
+      <Input label="Card State" variant="select" value={state} onChange={event => setState(event.target.value)}>
+        {Object.entries(STATES).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+      </Input>
+      <Card as="article" aria-labelledby="card-demo-heading" data-state={state}>
+        <h4 id="card-demo-heading">Daily Context</h4>
+        <div className="card-demo-body" aria-busy={isLoading}>
+          {isLoading ? (
+            <div className="card-demo-skeleton" aria-hidden="true">
+              <span className="skeleton" />
+              <span className="skeleton" />
+            </div>
+          ) : (
+            <p className="card-demo-copy">{current.message}</p>
+          )}
+        </div>
       </Card>
+      <span className="visually-hidden" role="status">{current.message}</span>
     </div>
   )
 }

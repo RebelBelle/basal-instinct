@@ -1,3 +1,4 @@
+import designSystem from './scripts/design-system/eslint-plugin.js'
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import globals from 'globals'
@@ -17,6 +18,8 @@ export default defineConfig([
   },
   {
     files: ['src/**/*.{js,jsx}'],
+    plugins: { 'design-system': designSystem },
+    rules: { 'design-system/contracts': 'error' },
     extends: [
       reactHooks.configs.flat['recommended-latest'],
       reactRefresh.configs.vite,
@@ -24,7 +27,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['vite.config.js', 'server/**/*.js'],
+    files: ['vite.config.js', 'server/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
 ])

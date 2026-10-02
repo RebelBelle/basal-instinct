@@ -54,6 +54,10 @@ Use the shared padding scale instead of introducing one-off component values. Th
 
 Use the smallest coherent set of foundational values. Components that express the same semantic role must reuse the same token, even when their local geometry or composition differs. Do not introduce near-duplicate values for component-by-component tuning. A new token requires a distinct reusable role that can be explained and documented.
 
+## UI Copy
+
+Use title case for short labels and sentence case for descriptive copy, following [the reusable UI-label rule](docs/ENGINEERING_RULES.md#use-title-case-for-ui-labels). Apply it to design-system examples as well as product screens.
+
 ## Typography
 
 Use the five-step fixed `rem` scale for all typography. Choose the closest semantic role instead of introducing one-off sizes; Stylelint rejects raw `font-size` values. `--font-size-sm` is the minimum supported size for interface text.

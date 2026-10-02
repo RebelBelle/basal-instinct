@@ -1,23 +1,37 @@
-const INPUT_VARIANTS = Object.freeze({
-  password: 'password',
-  select: 'select',
-  text: 'text',
-})
+import { useId } from 'react'
+import { variantValue } from '../design-system/contracts/components.js'
 
-export default function Input({ children, className = '', label, variant = 'text', ...props }) {
-  const controlClassName = `input-control input-${variant}`
+export default function Input({
+  children, className = '', error, hint, id, label, variant,
+  'aria-describedby': describedBy, 'aria-invalid': invalid, ...props
+}) {
+  const generatedId = useId()
+  const controlId = id ?? generatedId
+  const supportingId = `${controlId}-supporting`
+  const supportingText = error || hint
+  const inputType = variantValue('Input', variant)
+  const controlClassName = `input-control input-${inputType}`
   const fieldClassName = ['input-field', className].filter(Boolean).join(' ')
+  const controlProps = {
+    ...props,
+    id: controlId,
+    'aria-describedby': [describedBy, supportingText ? supportingId : undefined].filter(Boolean).join(' ') || undefined,
+    'aria-invalid': error ? true : invalid,
+  }
 
   return (
-    <label className={fieldClassName}>
-      <span>{label}</span>
-      {variant === INPUT_VARIANTS.select ? (
-        <select className={controlClassName} {...props}>
+    <div className={fieldClassName}>
+      <label htmlFor={controlId}>{label}</label>
+      {inputType === 'select' ? (
+        <select className={controlClassName} {...controlProps}>
           {children}
         </select>
       ) : (
-        <input className={controlClassName} type={INPUT_VARIANTS[variant]} {...props} />
+        <input className={controlClassName} type={inputType} {...controlProps} />
       )}
-    </label>
+      <p className="input-supporting" data-error={error ? 'true' : undefined} id={supportingId} role="status">
+        {supportingText}
+      </p>
+    </div>
   )
 }

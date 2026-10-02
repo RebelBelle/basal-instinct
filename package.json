@@ -13,7 +13,9 @@
     "lint:css": "npm run format:css:check && stylelint \"src/styles/**/*.scss\"",
     "lint:css:fix": "npm run format:css && stylelint \"src/styles/**/*.scss\" --fix",
     "audit:css": "stylelint \"src/styles/**/*.scss\" --max-warnings 0 --report-descriptionless-disables --report-needless-disables --formatter verbose",
-    "check": "npm run lint && npm run lint:css && npm run build"
+    "check": "npm run lint && npm run lint:css && npm run design-system:check && npm run build",
+    "design-system:generate": "node scripts/design-system/generate.js",
+    "design-system:check": "node scripts/design-system/generate.js --check && node --test scripts/design-system/contracts.test.js"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

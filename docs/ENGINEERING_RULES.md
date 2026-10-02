@@ -86,6 +86,24 @@ Less is more. Product interfaces should say only what the user needs to understa
 - Put security, privacy, and data-handling details in onboarding, consent flows, contextual help, or a dedicated policy surface. Do not repeat them in routine account menus.
 - Remove text that merely describes what the interface already communicates through its label, state, or placement.
 
+## Use title case for UI labels
+
+Use title case for short, authored English UI labels across the application and its design-system examples. Write `Text Input`, `Reload Button`, `Example State`, and `Glucose Summary`, not `Text input`, `Reload button`, `Example state`, or `Glucose summary`.
+
+- Apply this to field labels, buttons, menu items, navigation links, tabs, option names, table headers, chart legends, component and variant names, and short section titles.
+- Capitalize the first and last words and all major words, including verbs. Keep interior articles (`a`, `an`, `the`), coordinating conjunctions (`and`, `but`, `or`, `nor`, `for`, `so`, `yet`), and short prepositions (`at`, `by`, `for`, `in`, `of`, `on`, `to`, `up`, `via`) lowercase. Examples: `Time in Range`, `Username or Email`, `Glucose at a Glance`.
+- Use the same casing for short accessible control and region names. Reuse the visible label when possible; do not derive a human-facing label from a lowercase code identifier.
+- Keep sentences and descriptive copy in sentence case: helper text, instructions and placeholders, error and loading messages, status updates, image descriptions, and conversational or marketing headlines. An HTML heading or `aria-label` attribute does not by itself make text a short label.
+- Preserve official brand and product spelling, acronyms, technical identifiers, units, user-entered text, and externally supplied data. Do not apply English title-case rules to other locales; follow the target language's conventions.
+- Author the correct casing in the source string or translation. Do not use CSS `text-transform: capitalize` or a blanket runtime conversion, which can distort names, units, and localized text.
+- During UI review, check both visible and accessible labels, including examples and shared label configuration. This is an editorial rule; passing automated checks alone does not verify capitalization.
+
+This convention is independent of the framework or product and should be carried into future projects with this ruleset.
+
+## Omit trailing periods from UI error messages
+
+Treat UI error messages as concise messages: use sentence case without a trailing period. Write `Enter a valid password`, not `Enter a valid password.` This applies to field validation, inline errors, error banners, and error-state examples across projects. Preserve internal punctuation when a message has multiple clauses or sentences. Author this in the source copy or translation; do not blindly strip punctuation from external messages or other locales.
+
 ## Write action buttons as Verb Object
 
 Use concise, title-cased action labels in the form “Verb Object” or “Verb Noun,” such as `Connect Dexcom`, `Save Changes`, or `Remove Data`.
@@ -94,7 +112,7 @@ Use concise, title-cased action labels in the form “Verb Object” or “Verb 
 - Keep the same label when a button reveals and submits successive stages of one task unless the action materially changes.
 - Avoid vague labels such as `Submit`, `Continue`, `OK`, or `Click Here`.
 - Keep capitalization in title case for visible action-button labels.
-- Compact value selectors, navigation tabs, and icon-only buttons are exempt because their labels describe a destination, value, or accessible name rather than an action.
+- Compact value selectors, navigation tabs, and icon-only buttons are exempt from the Verb Object structure because their labels describe a destination, value, or accessible name rather than an action. The UI-label capitalization rule still applies.
 
 ## Always declare button types
 

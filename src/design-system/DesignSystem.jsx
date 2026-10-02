@@ -20,17 +20,12 @@ export default function DesignSystem() {
         </a>
       </header>
 
-      <main className="main design-system">
-        <header className="design-system-header">
-          <p className="eyebrow">Basal Instinct</p>
-          <h1>Design System</h1>
-        </header>
-
+      <main className="main">
         <div className="design-system-layout">
           <aside className="design-system-sidebar">
-            <nav aria-label="Design System sections">
+            <nav aria-label="Design System Sections">
               <div className="design-system-nav-group">
-                <h2><a className="design-system-nav-heading" href="#foundations">Foundations</a></h2>
+                <h2 class="eyebrow"><a href="#foundations">Foundations</a></h2>
                 <ul>
                   {foundationDemos.map(({ id, name }) => (
                     <li key={id}>
@@ -41,7 +36,7 @@ export default function DesignSystem() {
               </div>
 
               <div className="design-system-nav-group">
-                <h2><a className="design-system-nav-heading" href="#components">Components</a></h2>
+                <h2 class="eyebrow"><a href="#components">Components</a></h2>
                 <ul>
                   {componentDemos.map(({ id, name }) => (
                     <li key={id}>
@@ -75,7 +70,7 @@ export default function DesignSystem() {
                   <article className="design-system-component" id={id} key={id}>
                     <h3>{name}</h3>
                     <h4>{description}</h4>
-                    <DemoTabs Demo={Demo} id={id} source={source} />
+                    <DemoTabs Demo={Demo} id={id} name={name} source={source} />
                   </article>
                 ))}
               </div>

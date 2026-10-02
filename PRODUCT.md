@@ -12,9 +12,13 @@ The primary job is to check the current glucose state quickly, understand the re
 
 ## Product Purpose
 
-Basal Instinct turns continuous glucose data into a clear one-page view. The first version establishes a trustworthy interface with realistic sample data. Future versions will connect to Dexcom or Tandem Source, expand the visual analysis, and introduce agents that can support both product development and personal glucose reflection.
+Basal Instinct turns continuous glucose data into a clear one-page view. The current prototype supports Dexcom Share data, realistic sample data, and local Dexcom Clarity CSV imports. Further work includes validating the experimental live connection, expanding visual analysis, and exploring agents that can support both product development and personal glucose reflection.
 
-The initial live-data prototype uses the unofficial Dexcom Share service because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian Dexcom account uses the outside-US Share environment. Nightscout adapter code is retained but remains disabled until it can be tested against a real site, while Clarity CSV remains available for retrospective imports. Luka Mini is a useful reference for immediate, glanceable glucose presentation; Diabetes Cockpit is a reference for later contextual aggregation through sources such as Apple Health or Nightscout.
+The initial live-data prototype uses the unofficial Dexcom Share service because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian Dexcom account uses the outside-US Share environment. Nightscout adapter code is retained but remains disabled and absent from the interface until it can be tested against a real site; read [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md) before enabling it. Luka Mini is a reference for a small, glanceable current-glucose experience on macOS. Diabetes Cockpit is a reference for combining retrospective glucose with carbs, insulin, activity, sleep, and other context through Apple Health or Nightscout rather than directly from Dexcom.
+
+Apple Health remains a possible future source. HealthKit is unavailable directly to a browser app, so support would require a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
+
+Basal Instinct does not provide medical advice, replace CGM alerts, or serve as an alarm or dosing system. Local setup and Dexcom connection instructions live in [AGENTS.md](AGENTS.md#local-development).
 
 Success means the user can understand what is happening at a glance, explore patterns without feeling overwhelmed, and distinguish measured facts from generated interpretation.
 
