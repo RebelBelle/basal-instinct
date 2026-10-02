@@ -1,20 +1,38 @@
+import { useState } from 'react'
 import Input from '../../components/Input.jsx'
 
 export const name = 'Input'
-export const description = 'Pairs a visible label with a text, password, or select control using the app’s shared form styling.'
+export const description = 'Pairs a visible label with a text, password, or select control. Choose a state to preview all three variants.'
+
+const STATES = {
+  default: 'Default',
+  disabled: 'Disabled',
+  error: 'Error',
+}
 
 export default function InputDemo() {
+  const [state, setState] = useState('default')
+  const isError = state === 'error'
+  const stateProps = {
+    disabled: state === 'disabled',
+  }
+
   return (
-    <div className="demo-grid-3">
-      <Input label="Text input" placeholder="Enter text" />
-      <Input label="Password input" placeholder="Enter password" variant="password" />
-      <Input defaultValue="" label="Select input" variant="select">
-        <option disabled value="">
-          Choose an option
-        </option>
-        <option value="one">Option one</option>
-        <option value="two">Option two</option>
+    <div className="input-demo">
+      <Input label="Input State" variant="select" value={state} onChange={event => setState(event.target.value)}>
+        {Object.entries(STATES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </Input>
+      <div className="demo-grid-3">
+        <Input label="Text Input" placeholder="Enter text" error={isError ? 'Enter a valid value' : undefined} {...stateProps} />
+        <Input label="Password Input" placeholder="Enter password" variant="password" error={isError ? 'Enter a valid password' : undefined} {...stateProps} />
+        <Input defaultValue="" label="Select Input" variant="select" error={isError ? 'Choose an option' : undefined} {...stateProps}>
+          <option disabled value="">
+            Choose an option
+          </option>
+          <option value="one">Option One</option>
+          <option value="two">Option Two</option>
+        </Input>
+      </div>
     </div>
   )
 }

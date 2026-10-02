@@ -1,29 +1,38 @@
-import { useState } from 'react';
-import Dropdown from '../../components/Dropdown.jsx';
+import { useState } from 'react'
+import Dropdown from '../../components/Dropdown.jsx'
+import Input from '../../components/Input.jsx'
+import { contracts } from '../contracts/components.js'
 
-export const name = 'Dropdown';
-export const description =
-  'Presents a menu of icon-led actions supplied by the parent context.';
+export const name = 'Dropdown'
+export const description = 'Choose a state to preview the menu. The default example includes selected and disabled options.'
 
-const OPTION_DEFINITIONS = Object.freeze([
-  { id: 'view', icon: 'Search', label: 'View' },
-  { id: 'edit', icon: 'Pencil', label: 'Edit' },
-  { id: 'add', icon: 'Plus', label: 'Add' },
-  { id: 'delete', icon: 'Trash', label: 'Delete' },
-]);
+const OPTION_DEFINITIONS = [
+  { id: 'today', label: 'Today' },
+  { id: 'week', label: 'This Week' },
+  { id: 'month', label: 'This Month', disabled: true },
+]
 
 export default function DropdownDemo() {
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [state, setState] = useState(contracts.Dropdown.defaultState)
+  const [selectedOption, setSelectedOption] = useState(OPTION_DEFINITIONS[0].id)
 
   return (
-    <Dropdown
-      trigger="Dropdown"
-      triggerClassName="button button-secondary"
-      options={OPTION_DEFINITIONS.map((option) => ({
-        ...option,
-        active: selectedOption === option.id,
-        onClick: () => setSelectedOption(option.id),
-      }))}
-    />
-  );
+    <div className="dropdown-demo">
+      <Input label="Dropdown State" variant="select" value={state} onChange={event => setState(event.target.value)}>
+        {Object.entries(contracts.Dropdown.states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </Input>
+      <Dropdown
+        key={state}
+        defaultOpen
+        state={state}
+        trigger="Choose Range"
+        triggerClassName="button button-secondary"
+        options={OPTION_DEFINITIONS.map((option) => ({
+          ...option,
+          active: selectedOption === option.id,
+          onClick: () => setSelectedOption(option.id),
+        }))}
+      />
+    </div>
+  )
 }

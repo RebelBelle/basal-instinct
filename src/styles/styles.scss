@@ -125,6 +125,12 @@ a:focus-visible {
 .dropdown-container {
   position: relative;
 
+  .dropdown-trigger:disabled {
+    background: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
   .dropdown-trigger[aria-expanded='true'] {
     outline: 3px solid var(--coral);
     outline-offset: 3px;
@@ -156,11 +162,34 @@ a:focus-visible {
       padding: 0 var(--padding-sm);
       width: 100%;
 
-      &:hover,
+      &:hover:not(:disabled),
       &.active {
         background: var(--violet-soft);
       }
+
+      &:disabled {
+        color: var(--muted);
+        cursor: not-allowed;
+      }
     }
+  }
+}
+
+.dropdown-message {
+  color: var(--muted);
+  padding: var(--padding-sm);
+
+  &[data-state='error'] {
+    color: var(--danger);
+  }
+}
+
+.dropdown-skeleton {
+  display: grid;
+  gap: var(--padding-base);
+
+  .skeleton {
+    height: var(--font-size-base);
   }
 }
 
@@ -179,7 +208,7 @@ main {
     content: '';
     height: 550px;
     left: 50%;
-    position: absolute;
+    position: fixed;
     top: 0;
     transform: translateX(-50%);
     width: 100vw;
@@ -212,7 +241,7 @@ section {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.12em;
-  margin: 0 0 9px;
+  margin: 0 0 var(--padding-sm);
   text-transform: uppercase;
 }
 
@@ -401,7 +430,7 @@ h4 {
 .updated {
   color: var(--muted);
   font-size: var(--font-size-sm);
-  margin: 9px 0 0;
+  margin: var(--padding-sm) 0 0;
 }
 
 // Skeletons
@@ -523,6 +552,16 @@ h4 {
   gap: 7px;
 }
 
+.input-supporting {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+
+  &[data-error='true'] {
+    color: var(--danger);
+  }
+}
+
 .input-control {
   background: var(--surface);
   border: 1px solid var(--muted);
@@ -537,10 +576,38 @@ h4 {
   padding: 0 var(--padding-base);
   width: 100%;
 
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  &.input-select:has(option[value='']:checked) {
+    color: var(--muted);
+  }
+
+  option {
+    color: var(--ink);
+
+    &:disabled {
+      color: var(--muted);
+    }
+  }
+
   &:focus-visible {
     border-color: var(--violet);
     outline: 3px solid var(--coral);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    background: var(--line);
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
   }
 }
 

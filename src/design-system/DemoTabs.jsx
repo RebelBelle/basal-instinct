@@ -9,7 +9,7 @@ function exampleSource(source) {
   return source.replace(/^export const (description|name|section) = .*\n?/gm, '').trim()
 }
 
-export default function DemoTabs({ Demo, id, source }) {
+export default function DemoTabs({ Demo, id, name, source }) {
   const [activeTab, setActiveTab] = useState('preview')
   const tabRefs = useRef({})
 
@@ -31,7 +31,7 @@ export default function DemoTabs({ Demo, id, source }) {
 
   return (
     <div className="design-system-demo-tabs">
-      <div className="design-system-tablist" role="tablist" aria-label={`${id} demo view`}>
+      <div className="design-system-tablist" role="tablist" aria-label={`${name} Demo View`}>
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id
 

@@ -4,48 +4,48 @@ import { describeColor, sortSwatches } from '../colorUtils.js'
 const COLOR_GROUPS = Object.freeze([
   {
     id: 'neutral-palette',
-    name: 'Neutral palette',
+    name: 'Neutral Palette',
     colors: [
       ['--ink', 'Ink'],
-      ['--ink-soft', 'Soft ink'],
+      ['--ink-soft', 'Soft Ink'],
       ['--muted', 'Muted'],
       ['--line', 'Divider'],
       ['--surface', 'Surface'],
-      ['--surface-soft', 'Soft surface'],
-      ['--white', 'Raised surface'],
+      ['--surface-soft', 'Soft Surface'],
+      ['--white', 'Raised Surface'],
       ['--shadow-color', 'Shadow'],
-      ['--skeleton-base', 'Skeleton base'],
-      ['--skeleton-highlight', 'Skeleton highlight'],
+      ['--skeleton-base', 'Skeleton Base'],
+      ['--skeleton-highlight', 'Skeleton Highlight'],
     ],
   },
   {
     id: 'brand-palette',
-    name: 'Brand palette',
+    name: 'Brand Palette',
     colors: [
       ['--violet', 'Violet'],
-      ['--violet-soft', 'Soft violet'],
-      ['--violet-light', 'Light violet'],
+      ['--violet-soft', 'Soft Violet'],
+      ['--violet-light', 'Light Violet'],
       ['--coral', 'Coral'],
-      ['--coral-soft', 'Soft coral'],
+      ['--coral-soft', 'Soft Coral'],
       ['--green', 'Green'],
-      ['--green-soft', 'Soft green'],
+      ['--green-soft', 'Soft Green'],
       ['--sky', 'Sky'],
-      ['--sky-soft', 'Soft sky'],
+      ['--sky-soft', 'Soft Sky'],
     ],
   },
   {
     id: 'theme-colors',
-    name: 'Theme colors',
+    name: 'Theme Colors',
     colors: [
       ['--primary', 'Primary'],
       ['--secondary', 'Secondary'],
       ['--success', 'Success'],
-      ['--success-soft', 'Soft success'],
+      ['--success-soft', 'Soft Success'],
       ['--warning', 'Warning'],
-      ['--warning-soft', 'Soft warning'],
+      ['--warning-soft', 'Soft Warning'],
       ['--danger', 'Danger'],
-      ['--danger-soft', 'Soft danger'],
-      ['--target-fill', 'Target fill'],
+      ['--danger-soft', 'Soft Danger'],
+      ['--target-fill', 'Target Fill'],
     ],
   },
 ])
@@ -90,7 +90,7 @@ export default function ColorsDemo() {
             {group.colors.map(({ token, label, hex }) => (
               <li className="reference-grid-item" key={token}>
                 <span
-                  aria-label={`${label} color`}
+                  aria-label={`${label} Color`}
                   className="color-demo-swatch"
                   data-color-token={token}
                   role="img"

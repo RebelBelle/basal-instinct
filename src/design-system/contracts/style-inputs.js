@@ -1,0 +1,4 @@
+// Custom properties supplied by React instead of the global token stylesheet.
+export const styleInputs = [
+  { name: '--color-demo-swatch', source: 'src/design-system/components/Colors.demo.jsx' },
+]

@@ -243,7 +243,7 @@ function EmptyState({ onImport, share, onShareConnect }) {
         <EmptyStateVisual />
       </section>
 
-      <section className="hero-steps" aria-label="How connecting works">
+      <section className="hero-steps" aria-label="How Connecting Works">
         {EMPTY_STATE_COPY.steps.map(([number, title, description]) => (
           <div className="card" key={number}>
             <h2>{number}</h2>
@@ -262,7 +262,7 @@ function AccountMenu({ firstName, source, onClear }) {
   return (
     <Dropdown
       trigger={!firstName ? <Icon name="UserRound" size={17} /> : firstName.charAt(0).toUpperCase()}
-      triggerLabel={firstName ? `Open profile menu for ${firstName}` : 'Open profile menu'}
+      triggerLabel={firstName ? `Open Profile Menu for ${firstName}` : 'Open Profile Menu'}
       triggerClassName="avatar"
       className="account-dropdown"
       options={[{ id: 'clear-data', icon: 'LogOut', label: isLive ? 'Disconnect Dexcom' : 'Remove CSV Data', onClick: onClear }]}
@@ -320,7 +320,7 @@ function MetricSummary({ summary }) {
   ]
 
   return (
-    <div className="metrics-side" aria-label="Glucose summary metrics">
+    <div className="metrics-side" aria-label="Glucose Summary Metrics">
       {metrics.map((metric) => <Metric key={metric.label} metric={metric} />)}
     </div>
   )
@@ -515,7 +515,7 @@ function App() {
                 <p className={`updated${readingIsStale ? ' stale' : ''}`}>{latestDate ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}` : 'No glucose readings today'}</p>
               </div>
               <div className="chart-controls">
-                <div className="range-switch" role="group" aria-label="Glucose chart time range">
+                <div className="range-switch" role="group" aria-label="Glucose Chart Time Range">
                   {timeRanges.map((hours) => (
                     <button
                       type="button"
@@ -533,8 +533,8 @@ function App() {
             <Suspense fallback={<div className="chart-wrap skeleton" aria-busy="true"><span className="visually-hidden">Loading glucose chart…</span></div>}>
               <GlucoseChart data={chartData} treatmentData={treatments} rangeHours={rangeHours} endTime={chartEnd} />
             </Suspense>
-            <div className="glucose-legend" aria-label="Glucose reading colors">
-              <span><i className="icon-legend success" /> In range</span>
+            <div className="glucose-legend" aria-label="Glucose Reading Colors">
+              <span><i className="icon-legend success" /> In Range</span>
               <span><i className="icon-legend warning" /> Above {GLUCOSE_TARGET.high.toFixed(1)}</span>
               <span><i className="icon-legend danger" /> Below {GLUCOSE_TARGET.low.toFixed(1)}</span>
             </div>
@@ -545,7 +545,7 @@ function App() {
           <div className="card-heading day-rhythm-heading">
             <Dropdown
               trigger={PATTERN_RANGE_OPTIONS.find(o => o.id === dayRhythmRangeId)?.label}
-              triggerLabel="Day rhythm time range"
+              triggerLabel="Day Rhythm Time Range"
               triggerClassName="range-switch"
               className="range-dropdown-menu"
               options={PATTERN_RANGE_OPTIONS.map((option) => ({
@@ -579,7 +579,7 @@ function App() {
           ))}
         </section>
 
-        <section className="overview metrics-overview" aria-label="Glucose summary">
+        <section className="overview metrics-overview" aria-label="Glucose Summary">
           <MetricSummary summary={summary} />
         </section>
       </main>
