@@ -1,9 +1,9 @@
-import designSystem from './scripts/design-system/eslint-plugin.js'
-import js from '@eslint/js'
-import { defineConfig, globalIgnores } from 'eslint/config'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import designSystem from './scripts/design-system/eslint-plugin.js';
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default defineConfig([
   globalIgnores(['dist']),
@@ -30,4 +30,4 @@ export default defineConfig([
     files: ['vite.config.js', 'server/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
-])
+]);

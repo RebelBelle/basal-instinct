@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { DATA_SOURCE_FEATURES } from './config/dataSources.js'
 import { glucoseStateFor, GLUCOSE_FRESHNESS, GLUCOSE_TARGET, GLUCOSE_NULL_PLACEHOLDER } from './config/glucose.js'
-import { PATTERN_RANGE_OPTIONS } from './config/patterns.js'
+//import { PATTERN_RANGE_OPTIONS } from './config/patterns.js'
 import {
   connectDexcomShare,
   disconnectDexcomShare,
@@ -541,7 +541,7 @@ function App() {
           </Card>
         </section>
 
-        <section className="card day-rhythm" aria-label="Day Rhythm">
+        {/* <section className="card day-rhythm" aria-label="Day Rhythm">
           <div className="card-heading day-rhythm-heading">
             <Dropdown
               trigger={PATTERN_RANGE_OPTIONS.find(o => o.id === dayRhythmRangeId)?.label}
@@ -577,7 +577,7 @@ function App() {
                 </strong>
               </div>
           ))}
-        </section>
+        </section> */}
 
         <section className="overview metrics-overview" aria-label="Glucose Summary">
           <MetricSummary summary={summary} />
@@ -585,7 +585,9 @@ function App() {
       </main>
       )}
 
-      <footer><span>Built with care, one reading at a time.</span></footer>
+      <footer>
+        <span>Built with care, one glucose reading at a time</span>
+      </footer>
     </div>
   )
 }

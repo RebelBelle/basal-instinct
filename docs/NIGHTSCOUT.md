@@ -1,9 +1,9 @@
-
 Serves at `http://localhost:1337`. Data is stored in a named Docker volume
 (`mongo-data`), not a bind mount, to avoid macOS filesystem permission issues with
 MongoDB's WiredTiger storage engine.
 
 Notes:
+
 - `INSECURE_USE_HTTP=true` is required in the Nightscout env — without it, Nightscout
   redirects to HTTPS, which this local setup doesn't serve.
 - The web UI's profile-creation form has a redirect-loop bug when unauthenticated;

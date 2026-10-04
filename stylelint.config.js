@@ -1,4 +1,5 @@
-const familyFirstClassPattern = /^(?:recharts-[A-Za-z0-9_-]+|(?:icon|arrow)-[a-z0-9]+(?:-[a-z0-9]+)*|(?!.*(?:^|-)(?:icon|arrow)(?:-|$))[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/
+const familyFirstClassPattern =
+  /^(?:recharts-[A-Za-z0-9_-]+|(?:icon|arrow)-[a-z0-9]+(?:-[a-z0-9]+)*|(?!.*(?:^|-)(?:icon|arrow)(?:-|$))[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 
 export default {
   extends: ['stylelint-config-standard-scss'],
@@ -10,17 +11,26 @@ export default {
     'selector-class-pattern': [
       familyFirstClassPattern,
       {
-        message: 'Use kebab-case and family-first icon-* or arrow-* class names.',
+        message:
+          'Use kebab-case and family-first icon-* or arrow-* class names.',
       },
     ],
     'scale-unlimited/declaration-strict-value': [
-      ['font-size', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left'],
+      [
+        'font-size',
+        'padding',
+        'padding-top',
+        'padding-right',
+        'padding-bottom',
+        'padding-left',
+      ],
       {
         expandShorthand: true,
         ignoreFunctions: true,
         ignoreValues: [0],
         ignoreVariables: true,
-        message: 'Use a shared font-size or padding token; only zero resets may be literal.',
+        message:
+          'Use a shared font-size or padding token; only zero resets may be literal.',
       },
     ],
   },
@@ -32,4 +42,4 @@ export default {
       },
     },
   ],
-}
+};

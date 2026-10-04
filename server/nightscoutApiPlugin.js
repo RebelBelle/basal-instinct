@@ -1,214 +1,311 @@
-import crypto from 'node:crypto'
-import { readFile, rename, writeFile } from 'node:fs/promises'
-import path from 'node:path'
+import crypto from 'node:crypto';
+import { readFile, rename, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 export default function nightscoutApiPlugin(env) {
-  const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET
-  const sessionFile = env.NIGHTSCOUT_SESSION_FILE || path.resolve(process.cwd(), '.nightscout-session.local')
-  const sessionCookie = 'basal_instinct_nightscout_session'
+  const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET;
+  const sessionFile =
+    env.NIGHTSCOUT_SESSION_FILE ||
+    path.resolve(process.cwd(), '.nightscout-session.local');
+  const sessionCookie = 'basal_instinct_nightscout_session';
 
   function sendJson(response, status, body) {
-    response.statusCode = status
-    response.setHeader('Content-Type', 'application/json')
-    response.setHeader('Cache-Control', 'no-store')
-    response.end(JSON.stringify(body))
+    response.statusCode = status;
+    response.setHeader('Content-Type', 'application/json');
+    response.setHeader('Cache-Control', 'no-store');
+    response.end(JSON.stringify(body));
   }
 
   function cookies(request) {
-    return Object.fromEntries((request.headers.cookie || '').split(';').filter(Boolean).map((item) => {
-      const [key, ...value] = item.trim().split('=')
-      return [key, decodeURIComponent(value.join('='))]
-    }))
+    return Object.fromEntries(
+      (request.headers.cookie || '')
+        .split(';')
+        .filter(Boolean)
+        .map((item) => {
+          const [key, ...value] = item.trim().split('=');
+          return [key, decodeURIComponent(value.join('='))];
+        }),
+    );
   }
 
   function storageKey() {
-    return crypto.createHash('sha256').update(`basal-instinct:nightscout:${sessionSecret}`).digest()
+    return crypto
+      .createHash('sha256')
+      .update(`basal-instinct:nightscout:${sessionSecret}`)
+      .digest();
   }
 
   function signedSessionId(sessionId) {
-    const signature = crypto.createHmac('sha256', storageKey()).update(sessionId).digest('base64url')
-    return `${sessionId}.${signature}`
+    const signature = crypto
+      .createHmac('sha256', storageKey())
+      .update(sessionId)
+      .digest('base64url');
+    return `${sessionId}.${signature}`;
   }
 
   function activeSessionId(request) {
-    if (!sessionSecret) return ''
-    const value = cookies(request)[sessionCookie]
-    if (!value) return ''
-    const separator = value.lastIndexOf('.')
-    if (separator < 1) return ''
-    const sessionId = value.slice(0, separator)
-    const supplied = Buffer.from(value.slice(separator + 1))
-    const expected = Buffer.from(signedSessionId(sessionId).slice(separator + 1))
-    return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected) ? sessionId : ''
+    if (!sessionSecret) return '';
+    const value = cookies(request)[sessionCookie];
+    if (!value) return '';
+    const separator = value.lastIndexOf('.');
+    if (separator < 1) return '';
+    const sessionId = value.slice(0, separator);
+    const supplied = Buffer.from(value.slice(separator + 1));
+    const expected = Buffer.from(
+      signedSessionId(sessionId).slice(separator + 1),
+    );
+    return supplied.length === expected.length &&
+      crypto.timingSafeEqual(supplied, expected)
+      ? sessionId
+      : '';
   }
 
   async function readConnection() {
     try {
-      const envelope = JSON.parse(await readFile(sessionFile, 'utf8'))
-      const decipher = crypto.createDecipheriv('aes-256-gcm', storageKey(), Buffer.from(envelope.iv, 'base64url'))
-      decipher.setAuthTag(Buffer.from(envelope.tag, 'base64url'))
-      const plaintext = Buffer.concat([decipher.update(Buffer.from(envelope.data, 'base64url')), decipher.final()])
-      return JSON.parse(plaintext.toString('utf8'))
+      const envelope = JSON.parse(await readFile(sessionFile, 'utf8'));
+      const decipher = crypto.createDecipheriv(
+        'aes-256-gcm',
+        storageKey(),
+        Buffer.from(envelope.iv, 'base64url'),
+      );
+      decipher.setAuthTag(Buffer.from(envelope.tag, 'base64url'));
+      const plaintext = Buffer.concat([
+        decipher.update(Buffer.from(envelope.data, 'base64url')),
+        decipher.final(),
+      ]);
+      return JSON.parse(plaintext.toString('utf8'));
     } catch (error) {
-      if (error.code === 'ENOENT') return null
-      throw new Error('The stored Nightscout connection could not be opened. Remove the local session file and reconnect.', { cause: error })
+      if (error.code === 'ENOENT') return null;
+      throw new Error(
+        'The stored Nightscout connection could not be opened. Remove the local session file and reconnect.',
+        { cause: error },
+      );
     }
   }
 
   async function writeConnection(connection) {
-    const iv = crypto.randomBytes(12)
-    const cipher = crypto.createCipheriv('aes-256-gcm', storageKey(), iv)
-    const data = Buffer.concat([cipher.update(JSON.stringify(connection), 'utf8'), cipher.final()])
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', storageKey(), iv);
+    const data = Buffer.concat([
+      cipher.update(JSON.stringify(connection), 'utf8'),
+      cipher.final(),
+    ]);
     const envelope = JSON.stringify({
       iv: iv.toString('base64url'),
       tag: cipher.getAuthTag().toString('base64url'),
       data: data.toString('base64url'),
-    })
-    const temporaryFile = path.resolve(path.dirname(sessionFile), '.nightscout-session.tmp.local')
-    await writeFile(temporaryFile, envelope, { mode: 0o600 })
-    await rename(temporaryFile, sessionFile)
+    });
+    const temporaryFile = path.resolve(
+      path.dirname(sessionFile),
+      '.nightscout-session.tmp.local',
+    );
+    await writeFile(temporaryFile, envelope, { mode: 0o600 });
+    await rename(temporaryFile, sessionFile);
   }
 
   async function requestBody(request) {
-    const chunks = []
-    let size = 0
+    const chunks = [];
+    let size = 0;
     for await (const chunk of request) {
-      size += chunk.length
-      if (size > 16_384) throw new Error('Connection details are too large.')
-      chunks.push(chunk)
+      size += chunk.length;
+      if (size > 16_384) throw new Error('Connection details are too large.');
+      chunks.push(chunk);
     }
-    return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
+    return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
   }
 
   function normalizedSiteUrl(value) {
-    const url = new URL(value)
-    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
+    const url = new URL(value);
+    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
-      throw new Error('Nightscout must use HTTPS.')
+      throw new Error('Nightscout must use HTTPS.');
     }
-    if (url.username || url.password) throw new Error('Enter the access token separately from the site URL.')
-    url.pathname = url.pathname.replace(/\/$/, '')
-    url.search = ''
-    url.hash = ''
-    return url.toString().replace(/\/$/, '')
+    if (url.username || url.password)
+      throw new Error('Enter the access token separately from the site URL.');
+    url.pathname = url.pathname.replace(/\/$/, '');
+    url.search = '';
+    url.hash = '';
+    return url.toString().replace(/\/$/, '');
   }
 
   async function fetchEntries(connection, count = 289) {
-    const url = new URL('/api/v1/entries/sgv.json', `${connection.siteUrl}/`)
-    url.searchParams.set('count', String(Math.min(Math.max(count, 1), 8640)))
-    if (connection.token) url.searchParams.set('token', connection.token)
-    const nightscoutResponse = await fetch(url, { headers: { Accept: 'application/json' } })
-    const body = await nightscoutResponse.json().catch(() => null)
+    const url = new URL('/api/v1/entries/sgv.json', `${connection.siteUrl}/`);
+    url.searchParams.set('count', String(Math.min(Math.max(count, 1), 8640)));
+    if (connection.token) url.searchParams.set('token', connection.token);
+    const nightscoutResponse = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    const body = await nightscoutResponse.json().catch(() => null);
     if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-        ? 'Nightscout did not accept this read token.'
-        : `Nightscout could not be reached (${nightscoutResponse.status}).`)
+      throw new Error(
+        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
+          ? 'Nightscout did not accept this read token.'
+          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
+      );
     }
-    return body
+    return body;
   }
 
   async function fetchTreatments(connection, hours = 24) {
-    const url = new URL('/api/v1/treatments.json', `${connection.siteUrl}/`)
-    const from = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString()
-    url.searchParams.set('find[created_at][$gte]', from)
-    url.searchParams.set('count', '500')
-    if (connection.token) url.searchParams.set('token', connection.token)
-    const nightscoutResponse = await fetch(url, { headers: { Accept: 'application/json' } })
-    const body = await nightscoutResponse.json().catch(() => null)
+    const url = new URL('/api/v1/treatments.json', `${connection.siteUrl}/`);
+    const from = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+    url.searchParams.set('find[created_at][$gte]', from);
+    url.searchParams.set('count', '500');
+    if (connection.token) url.searchParams.set('token', connection.token);
+    const nightscoutResponse = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    const body = await nightscoutResponse.json().catch(() => null);
     if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-        ? 'Nightscout did not accept this read token.'
-        : `Nightscout could not be reached (${nightscoutResponse.status}).`)
+      throw new Error(
+        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
+          ? 'Nightscout did not accept this read token.'
+          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
+      );
     }
-    return body
+    return body;
   }
 
   async function fetchProfile(connection) {
-    const url = new URL('/api/v1/profile.json', `${connection.siteUrl}/`)
-    if (connection.token) url.searchParams.set('token', connection.token)
-    const nightscoutResponse = await fetch(url, { headers: { Accept: 'application/json' } })
-    const body = await nightscoutResponse.json().catch(() => null)
+    const url = new URL('/api/v1/profile.json', `${connection.siteUrl}/`);
+    if (connection.token) url.searchParams.set('token', connection.token);
+    const nightscoutResponse = await fetch(url, {
+      headers: { Accept: 'application/json' },
+    });
+    const body = await nightscoutResponse.json().catch(() => null);
     if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-        ? 'Nightscout did not accept this read token.'
-        : `Nightscout could not be reached (${nightscoutResponse.status}).`)
+      throw new Error(
+        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
+          ? 'Nightscout did not accept this read token.'
+          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
+      );
     }
-    return body
+    return body;
   }
 
   async function middleware(request, response, next) {
-    const url = new URL(request.url, 'http://localhost')
-    if (!url.pathname.startsWith('/api/nightscout/')) return next()
+    const url = new URL(request.url, 'http://localhost');
+    if (!url.pathname.startsWith('/api/nightscout/')) return next();
 
     try {
       if (url.pathname === '/api/nightscout/status') {
-        const sessionId = activeSessionId(request)
-        const connection = sessionId ? await readConnection() : null
-        const connected = Boolean(connection && connection.sessionId === sessionId)
-        return sendJson(response, 200, { configured: Boolean(sessionSecret), connected })
+        const sessionId = activeSessionId(request);
+        const connection = sessionId ? await readConnection() : null;
+        const connected = Boolean(
+          connection && connection.sessionId === sessionId,
+        );
+        return sendJson(response, 200, {
+          configured: Boolean(sessionSecret),
+          connected,
+        });
       }
 
       if (!sessionSecret) {
-        return sendJson(response, 503, { error: 'Add BASAL_INSTINCT_SESSION_SECRET to the server environment.' })
+        return sendJson(response, 503, {
+          error: 'Add BASAL_INSTINCT_SESSION_SECRET to the server environment.',
+        });
       }
 
-      if (url.pathname === '/api/nightscout/connect' && request.method === 'POST') {
-        const body = await requestBody(request)
+      if (
+        url.pathname === '/api/nightscout/connect' &&
+        request.method === 'POST'
+      ) {
+        const body = await requestBody(request);
         const connection = {
           siteUrl: normalizedSiteUrl(body.siteUrl),
           token: String(body.token || '').trim(),
           connectedAt: new Date().toISOString(),
-        }
-        const entries = await fetchEntries(connection, 1)
-        if (!entries.length) throw new Error('Nightscout connected, but it has no glucose readings yet.')
-        const sessionId = crypto.randomBytes(24).toString('base64url')
-        await writeConnection({ ...connection, sessionId })
-        const secureCookie = request.socket.encrypted || request.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
-        response.setHeader('Set-Cookie', `${sessionCookie}=${signedSessionId(sessionId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000${secureCookie}`)
-        return sendJson(response, 200, { connected: true, siteUrl: connection.siteUrl })
+        };
+        const entries = await fetchEntries(connection, 1);
+        if (!entries.length)
+          throw new Error(
+            'Nightscout connected, but it has no glucose readings yet.',
+          );
+        const sessionId = crypto.randomBytes(24).toString('base64url');
+        await writeConnection({ ...connection, sessionId });
+        const secureCookie =
+          request.socket.encrypted ||
+          request.headers['x-forwarded-proto'] === 'https'
+            ? '; Secure'
+            : '';
+        response.setHeader(
+          'Set-Cookie',
+          `${sessionCookie}=${signedSessionId(sessionId)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000${secureCookie}`,
+        );
+        return sendJson(response, 200, {
+          connected: true,
+          siteUrl: connection.siteUrl,
+        });
       }
 
-      const connection = await readConnection()
+      const connection = await readConnection();
       if (!connection || connection.sessionId !== activeSessionId(request)) {
-        return sendJson(response, 401, { error: 'Nightscout is not connected.' })
+        return sendJson(response, 401, {
+          error: 'Nightscout is not connected.',
+        });
       }
 
       if (url.pathname === '/api/nightscout/readings') {
-        const hours = Math.min(Math.max(Number(url.searchParams.get('hours')) || 24, 1), 24 * 30)
-        const entries = await fetchEntries(connection, Math.ceil(hours * 12) + 12)
-        const cutoff = Date.now() - hours * 60 * 60 * 1000
+        const hours = Math.min(
+          Math.max(Number(url.searchParams.get('hours')) || 24, 1),
+          24 * 30,
+        );
+        const entries = await fetchEntries(
+          connection,
+          Math.ceil(hours * 12) + 12,
+        );
+        const cutoff = Date.now() - hours * 60 * 60 * 1000;
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
           records: entries.filter((entry) => Number(entry.date) >= cutoff),
-        })
+        });
       }
 
       if (url.pathname === '/api/nightscout/treatments') {
-        const hours = Math.min(Math.max(Number(url.searchParams.get('hours')) || 24, 1), 24 * 30)
-        const records = await fetchTreatments(connection, hours)
-        return sendJson(response, 200, { siteUrl: connection.siteUrl, records })
+        const hours = Math.min(
+          Math.max(Number(url.searchParams.get('hours')) || 24, 1),
+          24 * 30,
+        );
+        const records = await fetchTreatments(connection, hours);
+        return sendJson(response, 200, {
+          siteUrl: connection.siteUrl,
+          records,
+        });
       }
 
       if (url.pathname === '/api/nightscout/profile') {
-        const records = await fetchProfile(connection)
-        return sendJson(response, 200, { siteUrl: connection.siteUrl, records })
+        const records = await fetchProfile(connection);
+        return sendJson(response, 200, {
+          siteUrl: connection.siteUrl,
+          records,
+        });
       }
 
-      if (url.pathname === '/api/nightscout/disconnect' && request.method === 'POST') {
-        await writeConnection({ disconnectedAt: new Date().toISOString() })
-        response.setHeader('Set-Cookie', `${sessionCookie}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`)
-        return sendJson(response, 200, { connected: false })
+      if (
+        url.pathname === '/api/nightscout/disconnect' &&
+        request.method === 'POST'
+      ) {
+        await writeConnection({ disconnectedAt: new Date().toISOString() });
+        response.setHeader(
+          'Set-Cookie',
+          `${sessionCookie}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`,
+        );
+        return sendJson(response, 200, { connected: false });
       }
 
-      return sendJson(response, 404, { error: 'Not found' })
+      return sendJson(response, 404, { error: 'Not found' });
     } catch (error) {
-      return sendJson(response, 500, { error: error.message })
+      return sendJson(response, 500, { error: error.message });
     }
   }
 
   return {
     name: 'nightscout-api',
-    configureServer(server) { server.middlewares.use(middleware) },
-    configurePreviewServer(server) { server.middlewares.use(middleware) },
-  }
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
 }

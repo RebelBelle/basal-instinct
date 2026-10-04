@@ -6,10 +6,6 @@
     "source.fixAll.stylelint": "explicit"
   },
   "editor.formatOnSave": true,
-  "stylelint.validate": ["css", "scss"],
-  "[scss]": {
-    "editor.formatOnSave": true,
-    "editor.formatOnSaveMode": "file",
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "stylelint.validate": ["css", "scss"]
 }
