@@ -1,49 +1,51 @@
-const LEGACY_FIRST_NAME_STORAGE_KEY = 'basal-instinct:first-name'
-const FIRST_NAME_STORAGE_KEY = 'basal-instinct:first-name:v1'
+const LEGACY_FIRST_NAME_STORAGE_KEY = 'basal-instinct:first-name';
+const FIRST_NAME_STORAGE_KEY = 'basal-instinct:first-name:v1';
 
 function readStoredFirstName() {
-  if (typeof window === 'undefined') return ''
+  if (typeof window === 'undefined') return '';
 
   try {
-    const storedName = window.localStorage.getItem(FIRST_NAME_STORAGE_KEY)
-    if (storedName !== null) return storedName
+    const storedName = window.localStorage.getItem(FIRST_NAME_STORAGE_KEY);
+    if (storedName !== null) return storedName;
 
-    const legacyName = window.localStorage.getItem(LEGACY_FIRST_NAME_STORAGE_KEY)
+    const legacyName = window.localStorage.getItem(
+      LEGACY_FIRST_NAME_STORAGE_KEY,
+    );
     if (legacyName !== null) {
       try {
-        window.localStorage.setItem(FIRST_NAME_STORAGE_KEY, legacyName)
-        window.localStorage.removeItem(LEGACY_FIRST_NAME_STORAGE_KEY)
+        window.localStorage.setItem(FIRST_NAME_STORAGE_KEY, legacyName);
+        window.localStorage.removeItem(LEGACY_FIRST_NAME_STORAGE_KEY);
       } catch {
         // Keep using the readable legacy value if migration cannot be persisted.
       }
     }
-    return legacyName || ''
+    return legacyName || '';
   } catch {
-    return ''
+    return '';
   }
 }
 
 export function getUserFirstName() {
-  const storedName = readStoredFirstName()
-  const configuredName = import.meta.env.VITE_USER_NAME
-  return (storedName || configuredName || '').trim()
+  const storedName = readStoredFirstName();
+  const configuredName = import.meta.env.VITE_USER_NAME;
+  return (storedName || configuredName || '').trim();
 }
 
 export function setUserFirstName(name) {
-  const firstName = String(name || '').trim()
+  const firstName = String(name || '').trim();
   if (firstName && typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(FIRST_NAME_STORAGE_KEY, firstName)
+      window.localStorage.setItem(FIRST_NAME_STORAGE_KEY, firstName);
     } catch {
       // The in-memory name still works when browser storage is unavailable.
     }
   }
-  return firstName
+  return firstName;
 }
 
 export function getGreeting(date = new Date()) {
-  const hour = date.getHours()
-  if (hour < 12) return 'Good morning'
-  if (hour >= 12 && hour < 17) return 'Good afternoon'
-  return 'Good evening'
+  const hour = date.getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  return 'Good evening';
 }

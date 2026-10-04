@@ -1,31 +1,56 @@
-import { useState } from 'react'
-import Input from '../../components/Input.jsx'
+import { useState } from 'react';
+import Input from '../../components/Input.jsx';
 
-export const name = 'Input'
-export const description = 'Pairs a visible label with a text, password, or select control. Choose a state to preview all three variants.'
+export const name = 'Input';
+export const description =
+  'Pairs a visible label with a text, password, or select control. Choose a state to preview all three variants.';
 
 const STATES = {
   default: 'Default',
   disabled: 'Disabled',
   error: 'Error',
-}
+};
 
 export default function InputDemo() {
-  const [state, setState] = useState('default')
-  const isError = state === 'error'
+  const [state, setState] = useState('default');
+  const isError = state === 'error';
   const stateProps = {
     disabled: state === 'disabled',
-  }
+  };
 
   return (
     <div className="input-demo">
-      <Input label="Input State" variant="select" value={state} onChange={event => setState(event.target.value)}>
-        {Object.entries(STATES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      <Input
+        label="Input State"
+        variant="select"
+        value={state}
+        onChange={(event) => setState(event.target.value)}>
+        {Object.entries(STATES).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
       </Input>
       <div className="demo-grid-3">
-        <Input label="Text Input" placeholder="Enter text" error={isError ? 'Enter a valid value' : undefined} {...stateProps} />
-        <Input label="Password Input" placeholder="Enter password" variant="password" error={isError ? 'Enter a valid password' : undefined} {...stateProps} />
-        <Input defaultValue="" label="Select Input" variant="select" error={isError ? 'Choose an option' : undefined} {...stateProps}>
+        <Input
+          label="Text Input"
+          placeholder="Enter text"
+          error={isError ? 'Enter a valid value' : undefined}
+          {...stateProps}
+        />
+        <Input
+          label="Password Input"
+          placeholder="Enter password"
+          variant="password"
+          error={isError ? 'Enter a valid password' : undefined}
+          {...stateProps}
+        />
+        <Input
+          defaultValue=""
+          label="Select Input"
+          variant="select"
+          error={isError ? 'Choose an option' : undefined}
+          {...stateProps}>
           <option disabled value="">
             Choose an option
           </option>
@@ -34,5 +59,5 @@ export default function InputDemo() {
         </Input>
       </div>
     </div>
-  )
+  );
 }

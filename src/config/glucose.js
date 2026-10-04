@@ -1,36 +1,51 @@
-export const GLUCOSE_NULL_PLACEHOLDER = '\u2013\u2013'
+export const GLUCOSE_NULL_PLACEHOLDER = '\u2013\u2013';
 
 export const GLUCOSE_TARGET = Object.freeze({
   low: 3.9,
   high: 10,
   unit: 'mmol/L',
-})
+});
 
 export const GLUCOSE_STATES = Object.freeze({
   low: Object.freeze({ id: 'low', label: 'Low' }),
   inRange: Object.freeze({ id: 'in-range', label: '' }),
   high: Object.freeze({ id: 'high', label: 'High' }),
-})
+});
 
 export function glucoseStateFor(value) {
-  if (value < GLUCOSE_TARGET.low) return GLUCOSE_STATES.low
-  if (value > GLUCOSE_TARGET.high) return GLUCOSE_STATES.high
-  return GLUCOSE_STATES.inRange
+  if (value < GLUCOSE_TARGET.low) return GLUCOSE_STATES.low;
+  if (value > GLUCOSE_TARGET.high) return GLUCOSE_STATES.high;
+  return GLUCOSE_STATES.inRange;
 }
 
 export const GLUCOSE_CHART = Object.freeze({
   min: 0,
   max: 16.6,
-})
+});
 
 export const GLUCOSE_FRESHNESS = Object.freeze({
   staleAfterMinutes: 12,
   refreshIntervalMs: 60_000,
-})
+});
 
 export const GLUCOSE_DAY_PARTS = Object.freeze([
-  Object.freeze({ id: 'overnight', label: 'Overnight', startHour: 0, endHour: 5 }),
+  Object.freeze({
+    id: 'overnight',
+    label: 'Overnight',
+    startHour: 0,
+    endHour: 5,
+  }),
   Object.freeze({ id: 'morning', label: 'Morning', startHour: 5, endHour: 12 }),
-  Object.freeze({ id: 'afternoon', label: 'Afternoon', startHour: 12, endHour: 17 }),
-  Object.freeze({ id: 'evening', label: 'Evening', startHour: 17, endHour: 24 }),
-])
+  Object.freeze({
+    id: 'afternoon',
+    label: 'Afternoon',
+    startHour: 12,
+    endHour: 17,
+  }),
+  Object.freeze({
+    id: 'evening',
+    label: 'Evening',
+    startHour: 17,
+    endHour: 24,
+  }),
+]);

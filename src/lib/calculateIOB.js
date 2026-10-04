@@ -3,12 +3,12 @@
  * Returns IOB (units) remaining at `atTime`.
  */
 function iobFromBolus(bolusUnits, bolusTime, atTime, diaMinutes) {
-  const minutesElapsed = (atTime - bolusTime) / 60000
-  if (minutesElapsed < 0 || minutesElapsed >= diaMinutes) return 0
+  const minutesElapsed = (atTime - bolusTime) / 60000;
+  if (minutesElapsed < 0 || minutesElapsed >= diaMinutes) return 0;
 
-  const tau = diaMinutes / 2 // decay time constant, standard approximation
-  const decayFraction = Math.exp(-minutesElapsed / tau)
-  return bolusUnits * decayFraction
+  const tau = diaMinutes / 2; // decay time constant, standard approximation
+  const decayFraction = Math.exp(-minutesElapsed / tau);
+  return bolusUnits * decayFraction;
 }
 
 /**
@@ -16,10 +16,14 @@ function iobFromBolus(bolusUnits, bolusTime, atTime, diaMinutes) {
  * boluses: [{ insulin: number, timestamp: number (ms) }]
  */
 export function calculateIOB(atTime, boluses, diaHours) {
-  const diaMinutes = diaHours * 60
-  const cutoff = atTime - diaMinutes * 60000
+  const diaMinutes = diaHours * 60;
+  const cutoff = atTime - diaMinutes * 60000;
 
   return boluses
     .filter((b) => b.timestamp > cutoff && b.timestamp <= atTime)
-    .reduce((sum, b) => sum + iobFromBolus(b.insulin, b.timestamp, atTime, diaMinutes), 0)
+    .reduce(
+      (sum, b) =>
+        sum + iobFromBolus(b.insulin, b.timestamp, atTime, diaMinutes),
+      0,
+    );
 }

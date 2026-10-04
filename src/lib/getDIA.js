@@ -1,4 +1,4 @@
-import { getNightscoutProfile } from './nightscoutApi'
+import { getNightscoutProfile } from './nightscoutApi';
 
 /**
  * Resolves the active DIA (hours) from the most recent Nightscout profile doc.
@@ -7,12 +7,12 @@ import { getNightscoutProfile } from './nightscoutApi'
 
 export async function getDIA(fallbackHours) {
   try {
-    const records = await getNightscoutProfile()
-    const current = records[0]
-    const activeStore = current?.store?.[current?.defaultProfile]
-    const dia = Number(activeStore?.dia)
-    return Number.isFinite(dia) && dia > 0 ? dia : fallbackHours
+    const records = await getNightscoutProfile();
+    const current = records[0];
+    const activeStore = current?.store?.[current?.defaultProfile];
+    const dia = Number(activeStore?.dia);
+    return Number.isFinite(dia) && dia > 0 ? dia : fallbackHours;
   } catch {
-    return fallbackHours
+    return fallbackHours;
   }
 }

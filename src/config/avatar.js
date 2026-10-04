@@ -1,1 +1,1 @@
-export const AVATAR_BACKGROUND = 'var(--coral)'
+export const AVATAR_BACKGROUND = 'var(--coral)';

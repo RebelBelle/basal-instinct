@@ -1,25 +1,36 @@
-import { useState } from 'react'
-import Dropdown from '../../components/Dropdown.jsx'
-import Input from '../../components/Input.jsx'
-import { contracts } from '../contracts/components.js'
+import { useState } from 'react';
+import Dropdown from '../../components/Dropdown.jsx';
+import Input from '../../components/Input.jsx';
+import { contracts } from '../contracts/components.js';
 
-export const name = 'Dropdown'
-export const description = 'Choose a state to preview the menu. The default example includes selected and disabled options.'
+export const name = 'Dropdown';
+export const description =
+  'Choose a state to preview the menu. The default example includes selected and disabled options.';
 
 const OPTION_DEFINITIONS = [
   { id: 'today', label: 'Today' },
   { id: 'week', label: 'This Week' },
   { id: 'month', label: 'This Month', disabled: true },
-]
+];
 
 export default function DropdownDemo() {
-  const [state, setState] = useState(contracts.Dropdown.defaultState)
-  const [selectedOption, setSelectedOption] = useState(OPTION_DEFINITIONS[0].id)
+  const [state, setState] = useState(contracts.Dropdown.defaultState);
+  const [selectedOption, setSelectedOption] = useState(
+    OPTION_DEFINITIONS[0].id,
+  );
 
   return (
     <div className="dropdown-demo">
-      <Input label="Dropdown State" variant="select" value={state} onChange={event => setState(event.target.value)}>
-        {Object.entries(contracts.Dropdown.states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      <Input
+        label="Dropdown State"
+        variant="select"
+        value={state}
+        onChange={(event) => setState(event.target.value)}>
+        {Object.entries(contracts.Dropdown.states).map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
       </Input>
       <Dropdown
         key={state}
@@ -34,5 +45,5 @@ export default function DropdownDemo() {
         }))}
       />
     </div>
-  )
+  );
 }

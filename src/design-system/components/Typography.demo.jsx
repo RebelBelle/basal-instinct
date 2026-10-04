@@ -27,30 +27,47 @@ const TYPE_SPECIMENS = Object.freeze([
     id: 'paragraph',
     label: 'Paragraph',
     tokens: '--font-size-root · --font-weight-base',
-    sample: <p>Patterns become easier to understand when the day is presented with calm, meaningful context.</p>,
+    sample: (
+      <p>
+        Patterns become easier to understand when the day is presented with
+        calm, meaningful context.
+      </p>
+    ),
   },
   {
     id: 'interface-text',
     label: 'Interface Text',
     tokens: '--font-size-base · --font-weight-base',
-    sample: <p className="typography-demo-interface">Current glucose and daily summaries</p>,
+    sample: (
+      <p className="typography-demo-interface">
+        Current glucose and daily summaries
+      </p>
+    ),
   },
   {
     id: 'supporting-text',
     label: 'Supporting Text',
     tokens: '--font-size-sm · --muted',
-    sample: <p className="typography-demo-supporting">Supporting detail, labels, and metadata</p>,
+    sample: (
+      <p className="typography-demo-supporting">
+        Supporting detail, labels, and metadata
+      </p>
+    ),
   },
   {
     id: 'strong',
     label: 'Strong Emphasis',
     tokens: '--font-weight-bold',
-    sample: <strong className="typography-demo-strong">Important measured information</strong>,
+    sample: (
+      <strong className="typography-demo-strong">
+        Important measured information
+      </strong>
+    ),
   },
-])
+]);
 
-export const name = 'Typography'
-export const section = 'foundations'
+export const name = 'Typography';
+export const section = 'foundations';
 
 export default function TypographyDemo() {
   return (
@@ -65,5 +82,5 @@ export default function TypographyDemo() {
         </div>
       ))}
     </div>
-  )
+  );
 }

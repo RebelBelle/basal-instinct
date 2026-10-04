@@ -1,18 +1,20 @@
-const demoModules = import.meta.glob('./components/*.demo.jsx', { eager: true })
+const demoModules = import.meta.glob('./components/*.demo.jsx', {
+  eager: true,
+});
 const demoSources = import.meta.glob('./components/*.demo.jsx', {
   eager: true,
   import: 'default',
   query: '?raw',
-})
+});
 
 function nameFromPath(path) {
-  return path.split('/').at(-1).replace('.demo.jsx', '')
+  return path.split('/').at(-1).replace('.demo.jsx', '');
 }
 
 export const demos = Object.entries(demoModules)
   .map(([path, module]) => {
-    const fallbackName = nameFromPath(path)
-    const name = module.name ?? fallbackName
+    const fallbackName = nameFromPath(path);
+    const name = module.name ?? fallbackName;
 
     return {
       Demo: module.default,
@@ -21,6 +23,6 @@ export const demos = Object.entries(demoModules)
       description: module.description ?? '',
       section: module.section ?? 'components',
       source: demoSources[path],
-    }
+    };
   })
-  .sort((first, second) => first.name.localeCompare(second.name))
+  .sort((first, second) => first.name.localeCompare(second.name));

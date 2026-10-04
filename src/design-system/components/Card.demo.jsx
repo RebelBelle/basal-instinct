@@ -1,26 +1,41 @@
-import { useState } from 'react'
-import Card from '../../components/Card.jsx'
-import Input from '../../components/Input.jsx'
+import { useState } from 'react';
+import Card from '../../components/Card.jsx';
+import Input from '../../components/Input.jsx';
 
-export const name = 'Card'
-export const description = 'Groups related content on a shared surface. Choose a state to preview its content treatment.'
+export const name = 'Card';
+export const description =
+  'Groups related content on a shared surface. Choose a state to preview its content treatment.';
 
 const STATES = {
-  populated: { label: 'Populated', message: 'A flexible surface for grouping related content.' },
+  populated: {
+    label: 'Populated',
+    message: 'A flexible surface for grouping related content.',
+  },
   loading: { label: 'Loading', message: 'Loading card content…' },
   empty: { label: 'Empty', message: 'No content to display yet.' },
-  error: { label: 'Error', message: 'Content could not be loaded. Please try again' },
-}
+  error: {
+    label: 'Error',
+    message: 'Content could not be loaded. Please try again',
+  },
+};
 
 export default function CardDemo() {
-  const [state, setState] = useState('populated')
-  const current = STATES[state]
-  const isLoading = state === 'loading'
+  const [state, setState] = useState('populated');
+  const current = STATES[state];
+  const isLoading = state === 'loading';
 
   return (
     <div className="card-demo">
-      <Input label="Card State" variant="select" value={state} onChange={event => setState(event.target.value)}>
-        {Object.entries(STATES).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}
+      <Input
+        label="Card State"
+        variant="select"
+        value={state}
+        onChange={(event) => setState(event.target.value)}>
+        {Object.entries(STATES).map(([value, item]) => (
+          <option key={value} value={value}>
+            {item.label}
+          </option>
+        ))}
       </Input>
       <Card as="article" aria-labelledby="card-demo-heading" data-state={state}>
         <h4 id="card-demo-heading">Daily Context</h4>
@@ -35,7 +50,9 @@ export default function CardDemo() {
           )}
         </div>
       </Card>
-      <span className="visually-hidden" role="status">{current.message}</span>
+      <span className="visually-hidden" role="status">
+        {current.message}
+      </span>
     </div>
-  )
+  );
 }

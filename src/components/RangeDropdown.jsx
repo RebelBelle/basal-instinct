@@ -11,8 +11,7 @@ export default function Dropdown({ className = '', options }) {
           key={id}
           onClick={onClick}
           role="menuitem"
-          type="button"
-        >
+          type="button">
           <Icon aria-hidden="true" name={icon} />
           {label}
         </button>

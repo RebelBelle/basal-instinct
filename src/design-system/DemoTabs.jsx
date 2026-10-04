@@ -1,39 +1,46 @@
-import { useRef, useState } from 'react'
+import { useRef, useState } from 'react';
 
 const TABS = Object.freeze([
   { id: 'preview', label: 'Preview' },
   { id: 'code', label: 'Code' },
-])
+]);
 
 function exampleSource(source) {
-  return source.replace(/^export const (description|name|section) = .*\n?/gm, '').trim()
+  return source
+    .replace(/^export const (description|name|section) = .*\n?/gm, '')
+    .trim();
 }
 
 export default function DemoTabs({ Demo, id, name, source }) {
-  const [activeTab, setActiveTab] = useState('preview')
-  const tabRefs = useRef({})
+  const [activeTab, setActiveTab] = useState('preview');
+  const tabRefs = useRef({});
 
   function handleKeyDown(event, currentTab) {
-    const currentIndex = TABS.findIndex((tab) => tab.id === currentTab)
-    let nextIndex
+    const currentIndex = TABS.findIndex((tab) => tab.id === currentTab);
+    let nextIndex;
 
-    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % TABS.length
-    if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + TABS.length) % TABS.length
-    if (event.key === 'Home') nextIndex = 0
-    if (event.key === 'End') nextIndex = TABS.length - 1
-    if (nextIndex === undefined) return
+    if (event.key === 'ArrowRight')
+      nextIndex = (currentIndex + 1) % TABS.length;
+    if (event.key === 'ArrowLeft')
+      nextIndex = (currentIndex - 1 + TABS.length) % TABS.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = TABS.length - 1;
+    if (nextIndex === undefined) return;
 
-    event.preventDefault()
-    const nextTab = TABS[nextIndex].id
-    setActiveTab(nextTab)
-    tabRefs.current[nextTab]?.focus()
+    event.preventDefault();
+    const nextTab = TABS[nextIndex].id;
+    setActiveTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
   }
 
   return (
     <div className="design-system-demo-tabs">
-      <div className="design-system-tablist" role="tablist" aria-label={`${name} Demo View`}>
+      <div
+        className="design-system-tablist"
+        role="tablist"
+        aria-label={`${name} Demo View`}>
         {TABS.map((tab) => {
-          const isActive = activeTab === tab.id
+          const isActive = activeTab === tab.id;
 
           return (
             <button
@@ -46,15 +53,14 @@ export default function DemoTabs({ Demo, id, name, source }) {
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(event) => handleKeyDown(event, tab.id)}
               ref={(element) => {
-                tabRefs.current[tab.id] = element
+                tabRefs.current[tab.id] = element;
               }}
               role="tab"
               tabIndex={isActive ? 0 : -1}
-              type="button"
-            >
+              type="button">
               {tab.label}
             </button>
-          )
+          );
         })}
       </div>
 
@@ -63,8 +69,7 @@ export default function DemoTabs({ Demo, id, name, source }) {
         className="design-system-tabpanel"
         hidden={activeTab !== 'preview'}
         id={`${id}-preview-panel`}
-        role="tabpanel"
-      >
+        role="tabpanel">
         <Demo />
       </div>
 
@@ -75,9 +80,11 @@ export default function DemoTabs({ Demo, id, name, source }) {
         id={`${id}-code-panel`}
         role="tabpanel">
         <div className="design-system-code">
-          <pre><code>{exampleSource(source)}</code></pre>
+          <pre>
+            <code>{exampleSource(source)}</code>
+          </pre>
         </div>
       </div>
     </div>
-  )
+  );
 }

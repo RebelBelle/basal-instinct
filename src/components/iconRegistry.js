@@ -14,7 +14,7 @@ import {
   Trash,
   UserRound,
   Zap,
-} from 'lucide-react'
+} from 'lucide-react';
 
 export const ICONS = Object.freeze({
   ArrowDown,
@@ -32,7 +32,7 @@ export const ICONS = Object.freeze({
   Trash,
   UserRound,
   Zap,
-})
+});
 
 export const APP_ICON_NAMES = Object.freeze([
   'ArrowDown',
@@ -46,4 +46,4 @@ export const APP_ICON_NAMES = Object.freeze([
   'Star',
   'UserRound',
   'Zap',
-])
+]);
