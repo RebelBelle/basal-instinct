@@ -3,6 +3,24 @@ import { profileStoreAt, scheduledBasalRate } from './nightscoutProfile.js';
 
 const startOf = (entry) => new Date(entry.created_at).getTime();
 
+const toPercent = (rate, scheduled) => {
+  const step = TEMP_BASAL.percentStep;
+  return Math.round((rate / scheduled) * (100 / step)) * step;
+};
+
+// Exact: the patched tconnectsync uploads the user-set Temp Rate and the
+// Personal Profile rate with each entry (see docs/NIGHTSCOUT.md).
+function exactPercent(entries) {
+  const entry = entries.find(
+    (candidate) =>
+      Number(candidate.tempRate) > 0 && Number(candidate.profileBasalRate) > 0,
+  );
+  return entry
+    ? toPercent(Number(entry.tempRate), Number(entry.profileBasalRate))
+    : null;
+}
+
+// Estimate for entries uploaded without those fields.
 function estimatePercent(entries, profiles) {
   const counts = new Map();
   for (const entry of entries) {
@@ -23,8 +41,7 @@ function estimatePercent(entries, profiles) {
     mostFrequent.time,
   );
   if (!scheduled) return null;
-  const step = TEMP_BASAL.percentStep;
-  return Math.round((mostFrequent.rate / scheduled) * (100 / step)) * step;
+  return toPercent(mostFrequent.rate, scheduled);
 }
 
 /**
@@ -55,11 +72,17 @@ export function tempBasalPeriods(treatments, profiles) {
     }
   }
 
-  return groups.map(({ start, end, entries }) => ({
-    start,
-    end,
-    percent: estimatePercent(entries, profiles),
-  }));
+  return groups.map(({ start, end, entries }) => {
+    const exact = exactPercent(entries);
+    return exact === null
+      ? {
+          start,
+          end,
+          percent: estimatePercent(entries, profiles),
+          estimated: true,
+        }
+      : { start, end, percent: exact, estimated: false };
+  });
 }
 
 export const tempBasalAt = (periods, time) =>

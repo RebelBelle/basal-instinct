@@ -24,7 +24,7 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 - **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
 - **Apple Health (possible future source).** HealthKit is unavailable to a browser app, so support would need a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
 
-Some pump values are estimates rather than measurements. tconnectsync does not upload the Temp Rate percentage, so it is inferred from the delivered rate and the Nightscout basal profile and shown with a `~`. Uploading the exact value is part of the Plan. The estimate uses whichever Nightscout profile was active at the time, since tconnectsync records a new profile doc on every pump profile switch or edit.
+The Temp Rate percentage is exact when the locally patched tconnectsync uploads the pump's `tempRate` and `profileBasalRate` (see [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md)). Entries without those fields, such as data uploaded before the patch, fall back to an estimate from the delivered rate and the Nightscout profile active at the time, shown with a `~`.
 
 ## Plan
 
@@ -45,7 +45,7 @@ Replace separate connect screens with one short, warm "Connect your data" wizard
 
 ### 2. Exact Temp Rate percentage
 
-Patch tconnectsync to upload the pump's `tempRate` and `profileBasalRate` with each basal entry (it already reads them), run that build locally or contribute it upstream, then use the exact value in `src/lib/tempBasal.js` instead of the estimate.
+Done locally: a patched `process_basal.py` is mounted into the tconnectsync container and uploads `tempRate` and `profileBasalRate`; `src/lib/tempBasal.js` prefers them over the estimate. The patch is kept locally; re-check it after tconnectsync image updates.
 
 ### 3. AI insights
 

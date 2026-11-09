@@ -57,7 +57,8 @@ function tickLabel(value) {
 }
 
 function tempBasalPercent(period) {
-  return period.percent === null ? null : `~${period.percent}%`;
+  if (period.percent === null) return null;
+  return `${period.estimated ? '~' : ''}${period.percent}%`;
 }
 
 function tempBasalTimes(period) {

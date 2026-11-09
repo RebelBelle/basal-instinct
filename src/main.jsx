@@ -5,7 +5,13 @@ import DesignSystem from './design-system/DesignSystem.jsx';
 import './styles/styles.scss';
 
 const pathname = window.location.pathname.replace(/\/$/, '');
-const rootPage = pathname === '/design-system' ? <DesignSystem /> : <App />;
+const isDesignSystem = pathname === '/design-system';
+const rootPage = isDesignSystem ? <DesignSystem /> : <App />;
+
+// The dashboard always opens at the top. Restoring the previous scroll
+// position on reload lands mid-page once readings finish loading.
+if (!isDesignSystem && 'scrollRestoration' in window.history)
+  window.history.scrollRestoration = 'manual';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>{rootPage}</StrictMode>,
