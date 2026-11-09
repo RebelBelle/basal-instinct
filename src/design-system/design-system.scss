@@ -1,13 +1,13 @@
 .design-system-layout {
   align-items: start;
   display: grid;
-  gap: var(--padding-2xl);
+  gap: var(--space-2xl);
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
 }
 
 .design-system-sidebar {
   position: sticky;
-  top: calc(var(--padding-2xl) + var(--padding-xl));
+  top: calc(var(--space-2xl) + var(--space-xl));
 
   nav,
   .design-system-nav-group {
@@ -15,20 +15,20 @@
   }
 
   nav {
-    gap: var(--padding-xl);
+    gap: var(--space-xl);
   }
 
   ul {
     display: grid;
-    gap: var(--padding-xs);
+    gap: var(--space-xs);
     list-style: none;
-    margin: var(--padding-base) 0 0;
+    margin: var(--space-base) 0 0;
     padding: 0;
 
     a {
       border-radius: var(--border-radius-sm);
       color: var(--muted);
-      padding: var(--padding-base);
+      padding: var(--space-base);
 
       &:hover {
         background: var(--violet-soft);
@@ -46,23 +46,23 @@
 .design-system-sections,
 .design-system-section {
   display: grid;
-  gap: var(--padding-2xl);
+  gap: var(--space-2xl);
 }
 
 .design-system-section {
-  scroll-margin-top: calc(var(--padding-2xl) + var(--padding-xl));
+  scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
 }
 
 .design-system-list {
   display: grid;
-  gap: var(--padding-2xl);
+  gap: var(--space-2xl);
   margin-top: 0;
 }
 
 .design-system-component {
   display: grid;
-  gap: var(--padding-base);
-  scroll-margin-top: calc(var(--padding-2xl) + var(--padding-xl));
+  gap: var(--space-base);
+  scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
 }
 
 .design-system-demo-tabs {
@@ -80,7 +80,7 @@
     border-top: 2px solid transparent;
     cursor: pointer;
     font-weight: var(--font-weight-bold);
-    padding: var(--padding-base) var(--padding-lg);
+    padding: var(--space-base) var(--space-lg);
 
     &:hover {
       color: var(--ink);
@@ -96,7 +96,7 @@
 
 .design-system-tabpanel {
   background: var(--surface-soft);
-  padding: var(--padding-xl);
+  padding: var(--space-xl);
 }
 
 .design-system-code {
@@ -109,13 +109,13 @@
     font-size: var(--font-size-sm);
     margin: 0;
     overflow: auto;
-    padding: var(--padding-lg);
+    padding: var(--space-lg);
   }
 }
 
 .card-demo {
   display: grid;
-  gap: var(--padding-lg);
+  gap: var(--space-lg);
 
   h4 {
     font-size: var(--font-size-lg);
@@ -129,7 +129,7 @@
 }
 
 .card-demo-body {
-  margin-top: var(--padding-sm);
+  margin-top: var(--space-sm);
   min-height: calc(var(--font-size-root) * 3);
 }
 
@@ -142,8 +142,8 @@
 
 .card-demo-skeleton {
   display: grid;
-  gap: var(--padding-sm);
-  padding-block: var(--padding-xs);
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
 
   .skeleton {
     border-radius: var(--border-radius-sm);
@@ -159,7 +159,7 @@
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--padding-base);
+  gap: var(--space-base);
 }
 
 .design-system-tabpanel:has(.dropdown-container) {
@@ -174,24 +174,24 @@
 
 .input-demo {
   display: grid;
-  gap: var(--padding-lg);
+  gap: var(--space-lg);
 }
 
 .demo-grid-2 {
   display: grid;
-  gap: var(--padding-lg);
+  gap: var(--space-lg);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .demo-grid-3 {
   display: grid;
-  gap: var(--padding-lg);
+  gap: var(--space-lg);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .reference-grid {
   display: grid;
-  gap: var(--padding-base);
+  gap: var(--space-base);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   list-style: none;
   margin: 0;
@@ -209,8 +209,8 @@
 .reference-grid-icons {
   .reference-grid-item {
     color: var(--violet);
-    gap: var(--padding-sm);
-    padding: var(--padding-base);
+    gap: var(--space-sm);
+    padding: var(--space-base);
     place-items: center;
   }
 
@@ -222,12 +222,12 @@
 
 .color-demo-groups {
   display: grid;
-  gap: var(--padding-xl);
+  gap: var(--space-xl);
 }
 
 .color-demo-group {
   display: grid;
-  gap: var(--padding-base);
+  gap: var(--space-base);
 }
 
 .reference-grid-colors .reference-grid-item {
@@ -236,13 +236,13 @@
 
 .color-demo-swatch {
   background: var(--color-demo-swatch);
-  min-height: calc(var(--padding-2xl) * 2);
+  min-height: calc(var(--space-2xl) * 2);
 }
 
 .color-demo-details {
   display: grid;
-  gap: var(--padding-xs);
-  padding: var(--padding-base);
+  gap: var(--space-xs);
+  padding: var(--space-base);
 
   strong {
     font-size: var(--font-size-sm);
@@ -257,14 +257,14 @@
 
 .typography-demo-list {
   display: grid;
-  gap: var(--padding-lg);
+  gap: var(--space-lg);
 }
 
 .typography-demo-row {
   border-bottom: 1px solid var(--line);
   display: grid;
-  gap: var(--padding-base);
-  padding-bottom: var(--padding-lg);
+  gap: var(--space-base);
+  padding-bottom: var(--space-lg);
 
   &:last-child {
     border-bottom: 0;
@@ -276,7 +276,7 @@
   align-items: baseline;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--padding-sm);
+  gap: var(--space-sm);
 
   strong,
   code {
@@ -310,7 +310,7 @@
 
 @media (width <= 760px) {
   .design-system-layout {
-    gap: var(--padding-xl);
+    gap: var(--space-xl);
     grid-template-columns: 1fr;
   }
 
@@ -330,7 +330,7 @@
   }
 
   .design-system-tabpanel {
-    padding: var(--padding-base);
+    padding: var(--space-base);
   }
 
   .demo-grid-2,

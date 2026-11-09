@@ -30,7 +30,7 @@ export default {
         ignoreValues: [0],
         ignoreVariables: true,
         message:
-          'Use a shared font-size or padding token; only zero resets may be literal.',
+          'Use a shared font-size or spacing token; only zero resets may be literal.',
       },
     ],
   },

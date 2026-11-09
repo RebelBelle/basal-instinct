@@ -1,6 +1,7 @@
 // styles.scss
 
 @use 'tokens';
+@use 'mixins' as *;
 
 * {
   box-sizing: border-box;
@@ -57,17 +58,15 @@ a:focus-visible {
 
 // Topbar
 .topbar {
-  align-items: center;
+  @include theme-flex($justify: space-between);
+
   background: var(--white);
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
-  display: flex;
   height: 64px;
-  justify-content: space-between;
   margin: 0;
-  padding: 0
-    max(var(--padding-xl), calc((100vw - 1240px) / 2 + var(--padding-xl)));
+  padding: 0 max(var(--space-xl), calc((100vw - 1240px) / 2 + var(--space-xl)));
   position: sticky;
   top: 0;
   width: 100%;
@@ -75,18 +74,15 @@ a:focus-visible {
 }
 
 .brand {
-  align-items: center;
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
   color: var(--ink);
-  display: flex;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  gap: 9px;
   text-decoration: none;
 
   .name-brand {
-    align-items: center;
-    display: flex;
-    gap: 3px;
+    @include theme-flex($justify: null, $gap: var(--space-xs));
 
     .first-brand {
       color: var(--coral);
@@ -106,9 +102,7 @@ a:focus-visible {
 }
 
 .top-actions {
-  align-items: center;
-  display: flex;
-  gap: var(--padding-base);
+  @include theme-flex($justify: null, $gap: var(--space-base));
 }
 
 .avatar {
@@ -137,29 +131,28 @@ a:focus-visible {
   }
 
   .dropdown-menu {
+    @include theme-flex($direction: column, $justify: null, $align: null);
+
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: var(--border-radius-base);
     box-shadow: 0 10px 20px var(--shadow-color);
-    display: flex;
-    flex-direction: column;
-    padding: var(--padding-base);
+    padding: var(--space-base);
     position: absolute;
     right: 0;
     top: calc(100% + 12px);
     width: min(300px, calc(100vw - 32px));
 
     .dropdown-item {
-      align-items: center;
+      @include theme-flex($justify: null, $gap: var(--space-sm));
+
       background: transparent;
       border: 0;
       border-radius: var(--border-radius-sm);
       color: inherit;
       cursor: pointer;
-      display: flex;
-      gap: var(--padding-sm);
       min-height: 42px;
-      padding: 0 var(--padding-sm);
+      padding: 0 var(--space-sm);
       width: 100%;
 
       &:hover:not(:disabled),
@@ -177,7 +170,7 @@ a:focus-visible {
 
 .dropdown-message {
   color: var(--muted);
-  padding: var(--padding-sm);
+  padding: var(--space-sm);
 
   &[data-state='error'] {
     color: var(--danger);
@@ -186,7 +179,7 @@ a:focus-visible {
 
 .dropdown-skeleton {
   display: grid;
-  gap: var(--padding-base);
+  gap: var(--space-base);
 
   .skeleton {
     height: var(--font-size-base);
@@ -196,7 +189,7 @@ a:focus-visible {
 main {
   margin: auto;
   max-width: 1240px;
-  padding: var(--padding-xl);
+  padding: var(--space-xl);
 }
 
 .main {
@@ -217,7 +210,7 @@ main {
 }
 
 section {
-  margin-top: var(--padding-xl);
+  margin-top: var(--space-xl);
 
   &:first-of-type {
     margin-top: 0;
@@ -239,9 +232,8 @@ section {
 .eyebrow {
   color: var(--violet);
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
   letter-spacing: 0.12em;
-  margin: 0 0 var(--padding-sm);
+  margin: 0 0 var(--space-sm);
   text-transform: uppercase;
 }
 
@@ -278,7 +270,7 @@ h4 {
   border: var(--card-border);
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
-  padding: var(--padding-lg);
+  padding: var(--space-lg);
 
   .card-heading {
     grid-column: 1 / -1;
@@ -291,15 +283,15 @@ h4 {
 }
 
 .card-chart {
-  margin-top: var(--padding-lg);
-  padding: var(--padding-lg);
+  margin-top: var(--space-lg);
+  padding: var(--space-lg);
 }
 
 .card-chart .chart-wrap {
-  display: flex;
-  flex-direction: column;
+  @include theme-flex($direction: column, $justify: null, $align: null);
+
   height: 250px;
-  margin: var(--padding-base) 0;
+  margin: var(--space-base) 0;
 
   > :first-child {
     flex: 0 0 70%;
@@ -314,32 +306,36 @@ h4 {
 .metric-item {
   align-content: space-between;
   display: grid;
-  gap: 8px;
+  gap: var(--space-sm);
   min-width: 0;
+
+  h3 {
+    font-size: var(--font-size-xl);
+    margin: 0;
+  }
+
+  > strong {
+    color: var(--ink);
+    font-size: var(--font-size-lg);
+  }
+
+  > small {
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+    line-height: 1.35;
+  }
 }
 
 .metric-heading {
-  align-items: center;
-  display: flex;
-  gap: var(--padding-base);
-  justify-content: space-between;
-}
+  @include theme-flex($justify: space-between, $gap: var(--space-base));
 
-.metric-heading > span:first-child {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-base);
-}
-
-.metric-item > strong {
-  color: var(--ink);
-  font-size: var(--font-size-lg);
-}
-
-.metric-item > small {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  line-height: 1.35;
+  .metric-label {
+    color: var(--violet);
+    font-size: var(--font-size-sm);
+    letter-spacing: 0.12em;
+    margin: 0 0 var(--space-sm);
+    text-transform: uppercase;
+  }
 }
 
 .metric-unit {
@@ -347,7 +343,7 @@ h4 {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   letter-spacing: 0;
-  margin-left: 2px;
+  margin-left: 5px;
 }
 
 .metric-range {
@@ -384,30 +380,31 @@ h4 {
 
 .metrics-side {
   display: grid;
-  gap: var(--padding-base);
+  gap: var(--space-base);
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .glucose-summary {
   align-items: stretch;
   display: grid;
-  gap: clamp(32px, 5vw, 64px);
+  gap: clamp(var(--space-xl), 5vw, var(--space-3xl));
   grid-template-columns: minmax(260px, 0.72fr) minmax(500px, 1.28fr);
   margin-top: 24px;
 }
 
 .data-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--padding-base);
+  @include theme-flex(
+    $justify: null,
+    $align: null,
+    $wrap: wrap,
+    $gap: var(--space-base)
+  );
 }
 
 .reading-block {
   --reading-color: var(--ink);
 
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  @include theme-flex($direction: column, $align: null);
 }
 
 .reading-block-low {
@@ -419,18 +416,22 @@ h4 {
 }
 
 .reading-value {
-  color: var(--reading-color);
-}
+  @include theme-flex($justify: null, $align: baseline);
 
-.reading-value .arrow-trend {
-  margin-left: var(--padding-xs);
-  vertical-align: middle;
+  color: var(--reading-color);
+
+  .arrow-trend {
+    @include theme-flex($justify: null, $align: null, $inline: true);
+
+    margin-left: var(--space-xs);
+    vertical-align: middle;
+  }
 }
 
 .updated {
   color: var(--muted);
   font-size: var(--font-size-sm);
-  margin: var(--padding-sm) 0 0;
+  margin: var(--space-sm) 0 0;
 }
 
 // Skeletons
@@ -494,18 +495,19 @@ h4 {
 
 // Ranges
 .range-block {
-  padding: var(--padding-lg) 0 var(--padding-sm);
+  padding: var(--space-lg) 0 var(--space-sm);
 }
 
 .range-copy {
-  align-items: center;
-  display: flex;
-  gap: 13px;
+  @include theme-flex($justify: null, $gap: var(--space-base));
 
   div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    @include theme-flex(
+      $direction: column,
+      $justify: null,
+      $align: null,
+      $gap: var(--space-xs)
+    );
   }
 
   strong {
@@ -525,12 +527,10 @@ h4 {
 }
 
 .import-area {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
+
   margin-top: 34px;
-  padding-top: var(--padding-lg);
+  padding-top: var(--space-lg);
 }
 
 // Forms
@@ -539,7 +539,7 @@ h4 {
   border: 0;
   display: grid;
   flex-basis: 100%;
-  gap: 12px;
+  gap: var(--space-base);
   margin-bottom: 40px;
   max-width: 680px;
   width: 100%;
@@ -549,7 +549,7 @@ h4 {
   color: var(--muted);
   display: grid;
   font-size: var(--font-size-base);
-  gap: 7px;
+  gap: var(--space-sm);
 }
 
 .input-supporting {
@@ -564,7 +564,7 @@ h4 {
 
 .input-control {
   background: var(--surface);
-  border: 1px solid var(--muted);
+  border: 1px solid var(--line);
   border-radius: var(--border-radius-sm);
   color: var(--ink);
   font-family: inherit;
@@ -573,7 +573,7 @@ h4 {
   font-weight: inherit;
   line-height: inherit;
   min-height: 42px;
-  padding: 0 var(--padding-base);
+  padding: 0 var(--space-base);
   width: 100%;
 
   &::placeholder {
@@ -594,9 +594,7 @@ h4 {
   }
 
   &:focus-visible {
-    border-color: var(--violet);
-    outline: 3px solid var(--coral);
-    outline-offset: 2px;
+    outline: 1px solid var(--violet);
   }
 
   &:disabled {
@@ -630,7 +628,7 @@ h4 {
 .hero-layout {
   align-items: start;
   display: grid;
-  gap: clamp(48px, 7vw, 92px);
+  gap: clamp(var(--space-2xl), 7vw, var(--space-3xl));
   grid-template-columns: minmax(340px, 0.84fr) minmax(420px, 1.16fr);
   isolation: isolate;
   min-height: 590px;
@@ -751,13 +749,13 @@ h4 {
 }
 
 .hero-reading-badge {
-  background: var(--surface-soft);
+  background: var(--surface);
   border-radius: var(--border-radius-sm);
   box-shadow: 0 10px 28px var(--shadow-color);
   color: var(--ink);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  padding: var(--padding-sm) var(--padding-base);
+  padding: var(--space-sm) var(--space-base);
   position: absolute;
   z-index: 2;
 
@@ -779,13 +777,13 @@ h4 {
 
 .hero-steps {
   display: grid;
-  gap: var(--padding-base);
+  gap: var(--space-base);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   position: relative;
   z-index: 1;
 
   > .card {
-    column-gap: var(--padding-base);
+    column-gap: var(--space-base);
     display: grid;
     grid-template-columns: auto 1fr;
   }
@@ -804,18 +802,16 @@ h4 {
 
 // Buttons
 .button {
-  align-items: center;
+  @include theme-flex($gap: var(--space-sm));
+
   border-radius: var(--border-radius-base);
   box-shadow: 0 10px 20px var(--shadow-color);
   color: var(--ink);
   cursor: pointer;
-  display: flex;
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  gap: var(--padding-sm);
-  justify-content: center;
   min-height: 50px;
-  padding: 0 var(--padding-base);
+  padding: 0 var(--space-base);
 
   &:hover {
     transform: translateY(-1px);
@@ -846,7 +842,7 @@ h4 {
 
 .data-section {
   margin-top: 30px;
-  padding-top: var(--padding-lg);
+  padding-top: var(--space-lg);
 }
 
 .primary-data {
@@ -859,25 +855,24 @@ h4 {
 }
 
 .chart-toolbar {
-  align-items: start;
-  display: flex;
-  gap: 18px;
-  justify-content: space-between;
+  @include theme-flex(
+    $justify: space-between,
+    $align: start,
+    $gap: var(--space-base)
+  );
 }
 
 .chart-controls {
-  align-items: center;
-  display: flex;
-  gap: 18px;
-  justify-content: space-between;
+  @include theme-flex($justify: space-between, $gap: var(--space-base));
 }
 
 .range-switch {
+  @include theme-flex($justify: null, $align: null);
+
   background: var(--surface-soft);
   border: 0;
   border-radius: var(--border-radius-sm);
-  display: flex;
-  padding: var(--padding-xs);
+  padding: var(--space-xs);
 
   button {
     background: transparent;
@@ -889,7 +884,7 @@ h4 {
     font-weight: var(--font-weight-bold);
     min-height: 32px;
     min-width: 38px;
-    padding: 0 var(--padding-sm);
+    padding: 0 var(--space-sm);
 
     &:hover {
       color: var(--ink);
@@ -905,17 +900,14 @@ h4 {
 
 // Legends
 .glucose-legend {
+  @include theme-flex($align: null, $gap: var(--space-base));
+
   color: var(--muted);
-  display: flex;
   font-size: var(--font-size-sm);
-  gap: 16px;
-  justify-content: center;
   margin-top: 16px;
 
   span {
-    align-items: center;
-    display: flex;
-    gap: 6px;
+    @include theme-flex($justify: null, $gap: var(--space-sm));
   }
 }
 
@@ -940,14 +932,14 @@ h4 {
 
 // Tooltips
 .chart-tooltip {
-  background: var(--surface-soft);
+  background: var(--surface);
   border: 0;
   border-radius: var(--border-radius-sm);
   box-shadow: 0 10px 28px var(--shadow-color);
   display: grid;
-  gap: 4px;
+  gap: var(--space-xs);
   min-width: 112px;
-  padding: var(--padding-sm) var(--padding-base);
+  padding: var(--space-sm) var(--space-base);
 
   span {
     color: var(--muted);
@@ -979,10 +971,9 @@ h4 {
   grid-template-columns: repeat(4, 1fr);
 
   .day-part {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    padding: var(--padding-base) 0;
+    @include theme-flex($justify: space-between);
+
+    padding: var(--space-base) 0;
 
     &.upcoming strong {
       color: var(--muted);
@@ -991,8 +982,8 @@ h4 {
 
     + .day-part {
       border-left: 1px solid var(--line);
-      margin-left: var(--padding-base);
-      padding-left: var(--padding-base);
+      margin-left: var(--space-base);
+      padding-left: var(--space-base);
     }
 
     span {
@@ -1020,13 +1011,14 @@ h4 {
 
 // Footer
 footer {
+  @include theme-flex;
+
   color: var(--muted);
-  display: flex;
   font-size: var(--font-size-sm);
-  justify-content: flex-end;
   margin: auto;
   max-width: 1240px;
-  padding: var(--padding-xl);
+  padding: var(--space-xl);
+  text-align: center;
 }
 
 @media (width <= 760px) {
@@ -1040,17 +1032,17 @@ footer {
     border-radius: 0;
     height: 60px;
     margin: 0;
-    padding: 0 var(--padding-base);
+    padding: 0 var(--space-base);
     top: 0;
     width: 100%;
   }
 
   main {
-    padding: var(--padding-lg);
+    padding: var(--space-lg);
   }
 
   .glucose-summary {
-    gap: 28px;
+    gap: var(--space-xl);
     grid-template-columns: 1fr;
     margin-top: 28px;
   }
@@ -1069,7 +1061,7 @@ footer {
   }
 
   .hero-layout {
-    gap: 44px;
+    gap: var(--space-2xl);
     grid-template-columns: 1fr;
     min-height: auto;
   }
@@ -1099,7 +1091,7 @@ footer {
   .chart-toolbar {
     align-items: flex-start;
     flex-direction: column;
-    gap: var(--padding-base);
+    gap: var(--space-base);
   }
 
   .chart-controls {
@@ -1109,7 +1101,7 @@ footer {
 
   .glucose-legend {
     flex-wrap: wrap;
-    gap: 8px 14px;
+    gap: var(--space-sm) var(--space-base);
     justify-content: flex-start;
   }
 
@@ -1136,8 +1128,8 @@ footer {
 
   footer {
     flex-direction: column;
-    gap: 7px;
-    padding: var(--padding-lg) var(--padding-base) var(--padding-xl);
+    gap: var(--space-sm);
+    padding: var(--space-lg) var(--space-base) var(--space-xl);
   }
 }
 

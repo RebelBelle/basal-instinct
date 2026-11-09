@@ -2,3 +2,4 @@ dist
 node_modules
 src/styles/styles.css
 src/styles/styles.css.map
+docs/DESIGN_SYSTEM.generated.md

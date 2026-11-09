@@ -365,7 +365,7 @@ function Metric({ metric }) {
   return (
     <Card className={`metric-item metric-${metric.tone}`}>
       <div className="metric-heading">
-        <span>{metric.label}</span>
+        <span className="metric-label">{metric.label}</span>
         <Icon
           aria-hidden="true"
           className="icon-metric"

@@ -17,7 +17,7 @@
 
   --ink: oklch(50% 0.035 307deg);
   --ink-soft: color-mix(in oklch, var(--ink) 15%, transparent);
-  --muted: oklch(70% 0.035 307deg);
+  --muted: oklch(60% 0.035 307deg);
   --line: oklch(92% 0.035 307deg);
   --surface: oklch(98% 0.035 307deg);
   --surface-soft: color-mix(in oklch, var(--surface) 75%, transparent);
@@ -87,12 +87,13 @@
   --border-radius-base: 1rem;
 
   // Spacing
-  --padding-xs: 0.25rem;
-  --padding-sm: 0.5rem;
-  --padding-base: 1rem;
-  --padding-lg: 1.5rem;
-  --padding-xl: 2rem;
-  --padding-2xl: 3rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-base: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
 
   // Cards
   --card-radius: var(--border-radius-base);

@@ -39,16 +39,17 @@ description: A calm, legible glucose dashboard for understanding the day at a gl
 
 - [Background, surface, text, muted text, and divider roles.]
 
-## Padding
+## Spacing
 
-Use the shared padding scale instead of introducing one-off component values. The `1rem` base token is the default for controls, cards, forms, and compact surfaces; larger tokens establish page and section rhythm.
+Use the shared spacing scale for gap, padding, and margin instead of introducing one-off component values. The `1rem` base token is the default for controls, cards, forms, and compact surfaces; larger tokens establish page and section rhythm.
 
-- **XS:** `--padding-xs` (`0.25rem`) for segmented-control insets.
-- **SM:** `--padding-sm` (`0.5rem`) for compact controls and paired vertical padding.
-- **Base:** `--padding-base` (`1rem`) for most component padding.
-- **L:** `--padding-lg` (`1.5rem`) for roomy components and section padding.
-- **XL:** `--padding-xl` (`2rem`) for page gutters and major surfaces.
-- **2XL:** `--padding-2xl` (`3rem`) for primary page-level separation.
+- **XS:** `--space-xs` (`0.25rem`) for segmented-control insets.
+- **SM:** `--space-sm` (`0.5rem`) for compact controls and paired vertical padding.
+- **Base:** `--space-base` (`1rem`) for most component padding.
+- **L:** `--space-lg` (`1.5rem`) for roomy components and section padding.
+- **XL:** `--space-xl` (`2rem`) for page gutters and major surfaces.
+- **2XL:** `--space-2xl` (`3rem`) for primary page-level separation.
+- **3XL:** `--space-3xl` (`4rem`) for the widest layout gaps, such as two-column hero and summary grids.
 
 ## Token discipline
 
@@ -103,7 +104,7 @@ Use the five-step fixed `rem` scale for all typography. Choose the closest seman
 ### Cards and containers
 
 - Use the shared `Card` component for raised, self-contained surfaces rather than recreating padding, radius, border, background, or shadow in feature styles.
-- The base card uses `--padding-base`, `--card-radius`, `--card-border`, `--surface`, and `--card-shadow`. Variants may adjust layout and padding with the shared padding scale while retaining the base surface vocabulary.
+- The base card uses `--space-base`, `--card-radius`, `--card-border`, `--surface`, and `--card-shadow`. Variants may adjust layout and padding with the shared spacing scale while retaining the base surface vocabulary.
 - Name card variants family-first with `card-*`, such as `card-chart`. Avoid nesting cards unless the inner surface represents a genuinely separate interaction or concept.
 
 ## Do's and Don'ts
