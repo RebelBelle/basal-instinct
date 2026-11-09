@@ -1,12 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { DATA_SOURCE_FEATURES } from './config/dataSources.js';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { isDexcomShareSource } from './config/dataSources.js';
 import {
   glucoseStateFor,
   GLUCOSE_FRESHNESS,
   GLUCOSE_TARGET,
   GLUCOSE_NULL_PLACEHOLDER,
 } from './config/glucose.js';
-//import { PATTERN_RANGE_OPTIONS } from './config/patterns.js'
 import {
   connectDexcomShare,
   disconnectDexcomShare,
@@ -15,18 +14,18 @@ import {
 } from './lib/dexcomShareApi.js';
 import { getNightscoutTreatments } from './lib/nightscoutApi.js';
 import { formatLongDate, formatTime } from './lib/dateFormatters.js';
-import { parseDexcomClarity } from './lib/dexcomClarity.js';
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js';
 import {
   getGreeting,
   getUserFirstName,
   setUserFirstName,
 } from './lib/userContext.js';
-import Button from './components/Button.jsx';
+import AccountMenu from './components/AccountMenu.jsx';
 import Card from './components/Card.jsx';
-import Dropdown from './components/Dropdown.jsx';
+import DataImport from './components/DataImport.jsx';
+import EmptyStateVisual from './components/EmptyStateVisual.jsx';
 import Icon from './components/Icon.jsx';
-import Input from './components/Input.jsx';
+import MetricSummary from './components/MetricSummary.jsx';
 
 const GlucoseChart = lazy(() => import('./components/GlucoseChart.jsx'));
 
@@ -58,7 +57,6 @@ const sampleReadings = Array.from({ length: 289 }, (_, index) => {
 });
 
 const timeRanges = [1, 3, 6, 12, 24];
-const isDexcomShareSource = (source) => source?.startsWith('Dexcom Share');
 
 const TREND_STYLES = Object.freeze({
   UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
@@ -81,123 +79,6 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleDown: TREND_STYLES.DOWN_FAST,
 });
 
-function DataImport({ onImport, share, onShareConnect, empty = false }) {
-  const inputRef = useRef(null);
-  const [dataSourceError, setDataSourceError] = useState('');
-  const [showLoginForm, setShowLoginForm] = useState(false);
-  const [firstName, setFirstName] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-
-  async function handleFile(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setDataSourceError('');
-    try {
-      onImport(parseDexcomClarity(await file.text()), file.name);
-    } catch (importError) {
-      setDataSourceError(
-        importError.message ||
-          'Could not import this CSV. Please try another Dexcom Clarity export.',
-      );
-    } finally {
-      event.target.value = '';
-    }
-  }
-
-  async function handleShare(event) {
-    event.preventDefault();
-    setDataSourceError('');
-    try {
-      await onShareConnect(firstName, username, password);
-      setPassword('');
-      setShowLoginForm(false);
-    } catch (connectError) {
-      setDataSourceError(
-        connectError.message ||
-          'Could not connect to Dexcom. Please try again.',
-      );
-    }
-  }
-
-  const visibleError =
-    dataSourceError ||
-    share.error ||
-    (!share.configured
-      ? 'Dexcom connections are temporarily unavailable. Please try again later.'
-      : '');
-
-  return (
-    <div className={`import-area${empty ? ' hero-import' : ''}`}>
-      <input
-        ref={inputRef}
-        className="visually-hidden"
-        type="file"
-        accept=".csv,text/csv"
-        onChange={handleFile}
-      />
-      <>
-        {(!showLoginForm || DATA_SOURCE_FEATURES.clarityCsvImport) && (
-          <div className="data-actions">
-            {!showLoginForm && (
-              <Button
-                variant="primary"
-                onClick={() => setShowLoginForm(true)}
-                disabled={share.loading || !share.configured}
-                aria-expanded={showLoginForm}>
-                <Icon name="Droplets" size={17} /> Connect Dexcom{' '}
-                <Icon name="ArrowRight" />
-              </Button>
-            )}
-            {DATA_SOURCE_FEATURES.clarityCsvImport && (
-              <Button
-                variant="secondary"
-                onClick={() => inputRef.current?.click()}>
-                Import CSV
-              </Button>
-            )}
-          </div>
-        )}
-        <div className="form-error" role="alert">
-          {visibleError && <p>{visibleError}</p>}
-        </div>
-        {showLoginForm && (
-          <form className="card form-login" onSubmit={handleShare}>
-            <Input
-              autoComplete="given-name"
-              className="form-login-username"
-              label="First Name"
-              maxLength={50}
-              onChange={(event) => setFirstName(event.target.value)}
-              required
-              value={firstName}
-            />
-            <Input
-              autoComplete="username"
-              label="Dexcom Username or Email"
-              onChange={(event) => setUsername(event.target.value)}
-              required
-              value={username}
-            />
-            <Input
-              autoComplete="current-password"
-              label="Dexcom Password"
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              value={password}
-              variant="password"
-            />
-            <Button type="submit" variant="primary" disabled={share.loading}>
-              <Icon name="Droplets" size={17} /> Connect Dexcom{' '}
-              <Icon name="ArrowRight" />
-            </Button>
-          </form>
-        )}
-      </>
-    </div>
-  );
-}
-
 const EMPTY_STATE_COPY = Object.freeze({
   eyebrow: 'A fresh beginning',
   heading: 'Your glucose story starts here.',
@@ -219,88 +100,6 @@ const EMPTY_STATE_COPY = Object.freeze({
     ],
   ],
 });
-
-const HERO_SCENES = Object.freeze([
-  {
-    id: 'out-and-about',
-    src: '/assets/xtina-out-and-about.png',
-    alt: 'Xtina wearing a continuous glucose monitor and carrying a water bottle',
-  },
-  {
-    id: 'slow-morning',
-    src: '/assets/xtina-slow-morning.png',
-    alt: 'Xtina relaxing in a chair with coffee, wearing a continuous glucose monitor and insulin pump',
-  },
-  {
-    id: 'puppy-pause',
-    src: '/assets/xtina-puppy-pause.png',
-    alt: 'Xtina holding a small dog while wearing a continuous glucose monitor and insulin pump',
-  },
-  {
-    id: 'bandana-ready',
-    src: '/assets/xtina-bandana-ready.png',
-    alt: 'Xtina tying a blue bandana around her dog’s neck while wearing a continuous glucose monitor and insulin pump',
-  },
-  {
-    id: 'stretch-buddy',
-    src: '/assets/xtina-stretch-buddy.png',
-    alt: 'Xtina doing a seated side stretch beside her stretching dog, wearing a continuous glucose monitor and insulin pump',
-  },
-]);
-
-const EMPTY_STATE_SCENE_DURATION_MS = 4000;
-
-// New scenes automatically reuse the alternating motion variants.
-function getHeroMotion(index) {
-  return index % 2 === 0 ? 'left' : 'right';
-}
-
-function EmptyStateVisual() {
-  const [activeSceneIndex, setActiveSceneIndex] = useState(0);
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) return undefined;
-
-    const sceneTimer = window.setInterval(() => {
-      setActiveSceneIndex(
-        (currentIndex) => (currentIndex + 1) % HERO_SCENES.length,
-      );
-    }, EMPTY_STATE_SCENE_DURATION_MS);
-
-    return () => window.clearInterval(sceneTimer);
-  }, []);
-
-  return (
-    <div
-      className="hero-visual hero-visual-carousel"
-      aria-label="Inspirational scenes featuring Xtina">
-      <div
-        className="hero-carousel-stage"
-        data-motion={getHeroMotion(activeSceneIndex)}>
-        {HERO_SCENES.map((scene, index) => (
-          <img
-            key={scene.id}
-            data-motion={getHeroMotion(index)}
-            className={`hero-carousel-image${index === activeSceneIndex ? ' active' : ''}`}
-            src={scene.src}
-            alt={scene.alt}
-            aria-hidden={index !== activeSceneIndex}
-          />
-        ))}
-        <span className="hero-reading-badge v1" aria-hidden="true">
-          5.8 <small className="metric-unit">mmol/L</small>
-        </span>
-        <span className="hero-reading-badge v2" aria-hidden="true">
-          7.1 <small className="metric-unit">mmol/L</small>
-        </span>
-        <span className="hero-reading-badge v3" aria-hidden="true">
-          6.3 <small className="metric-unit">mmol/L</small>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function EmptyState({ onImport, share, onShareConnect }) {
   return (
@@ -329,113 +128,6 @@ function EmptyState({ onImport, share, onShareConnect }) {
         ))}
       </section>
     </main>
-  );
-}
-
-function AccountMenu({ firstName, source, onClear }) {
-  const isLive = isDexcomShareSource(source);
-
-  return (
-    <Dropdown
-      trigger={
-        !firstName ? (
-          <Icon name="UserRound" size={17} />
-        ) : (
-          firstName.charAt(0).toUpperCase()
-        )
-      }
-      triggerLabel={
-        firstName ? `Open Profile Menu for ${firstName}` : 'Open Profile Menu'
-      }
-      triggerClassName="avatar"
-      className="account-dropdown"
-      options={[
-        {
-          id: 'clear-data',
-          icon: 'LogOut',
-          label: isLive ? 'Disconnect Dexcom' : 'Remove CSV Data',
-          onClick: onClear,
-        },
-      ]}
-    />
-  );
-}
-
-function Metric({ metric }) {
-  return (
-    <Card className={`metric-item metric-${metric.tone}`}>
-      <div className="metric-heading">
-        <span className="metric-label">{metric.label}</span>
-        <Icon
-          aria-hidden="true"
-          className="icon-metric"
-          name={metric.icon}
-          size={24}
-        />
-      </div>
-      <h3>
-        {metric.value}
-        {metric.unit && <small className="metric-unit">{metric.unit}</small>}
-      </h3>
-      <small>{metric.detail}</small>
-    </Card>
-  );
-}
-
-function MetricSummary({ summary }) {
-  const readingCount = summary?.readings.length;
-  const metrics = [
-    {
-      label: 'Time in Range',
-      value: summary
-        ? `${Math.round(summary.inRange * 100)}%`
-        : GLUCOSE_NULL_PLACEHOLDER,
-      detail: summary
-        ? `Across ${readingCount} readings today`
-        : 'No readings today',
-      icon: 'Star',
-      tone: 'range',
-    },
-    {
-      label: 'Average',
-      value: summary ? summary.average.toFixed(1) : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: 'The day in one number',
-      icon: 'Droplets',
-      tone: 'average',
-    },
-    {
-      label: 'Highest',
-      value: summary
-        ? summary.highest.value.toFixed(1)
-        : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: summary
-        ? `At ${formatTime(summary.highest.timestamp)}`
-        : 'No readings today',
-      icon: 'ArrowUp',
-      tone: 'highest',
-    },
-    {
-      label: 'Lowest',
-      value: summary
-        ? summary.lowest.value.toFixed(1)
-        : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: summary
-        ? `At ${formatTime(summary.lowest.timestamp)}`
-        : 'No readings today',
-      icon: 'ArrowDown',
-      tone: 'lowest',
-    },
-  ];
-
-  return (
-    <div className="metrics-side" aria-label="Glucose Summary Metrics">
-      {metrics.map((metric) => (
-        <Metric key={metric.label} metric={metric} />
-      ))}
-    </div>
   );
 }
 
@@ -494,7 +186,6 @@ function App() {
     error: '',
   });
   const [treatments, setTreatments] = useState([]);
-  const [dayRhythmRangeId, setDayRhythmRangeId] = useState('today');
 
   useEffect(() => {
     const timer = setInterval(
@@ -774,48 +465,10 @@ function App() {
             </Card>
           </section>
 
-          {/* <section className="card day-rhythm" aria-label="Day Rhythm">
-          <div className="card-heading day-rhythm-heading">
-            <Dropdown
-              trigger={PATTERN_RANGE_OPTIONS.find(o => o.id === dayRhythmRangeId)?.label}
-              triggerLabel="Day Rhythm Time Range"
-              triggerClassName="range-switch"
-              className="range-dropdown-menu"
-              options={PATTERN_RANGE_OPTIONS.map((option) => ({
-                id: option.id,
-                label: option.label,
-                active: option.id === dayRhythmRangeId,
-                onClick: () => setDayRhythmRangeId(option.id),
-              }))}
-            />
-          </div>
-          {dayParts.map((period) => (
-              <div
-                className={[
-                  'day-part',
-                  period.label.toLowerCase(),
-                  period.status === 'upcoming' && 'upcoming',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                key={period.id}
-              >
-                <span>{period.label}</span>
-                <strong>
-                  {period.status === 'upcoming'
-                    ? 'n/a'
-                    : period.inRange === null
-                      ? 'No readings'
-                      : `${Math.round(period.inRange * 100)}% in range`}
-                </strong>
-              </div>
-          ))}
-        </section> */}
-
           <section
             className="overview metrics-overview"
             aria-label="Glucose Summary">
-            <MetricSummary summary={summary} />
+            <MetricSummary summary={summary} dayParts={dayParts} />
           </section>
         </main>
       )}

@@ -3,11 +3,17 @@ import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
 import './design-system.scss';
 
+const SECTIONS = Object.freeze([
+  { id: 'foundations', label: 'Foundations', tabs: false },
+  { id: 'components', label: 'Components', tabs: true },
+  { id: 'site', label: 'Site Components', tabs: true },
+]);
+
 export default function DesignSystem() {
-  const foundationDemos = demos.filter(
-    (demo) => demo.section === 'foundations',
-  );
-  const componentDemos = demos.filter((demo) => demo.section === 'components');
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    demos: demos.filter((demo) => demo.section === section.id),
+  })).filter((section) => section.demos.length > 0);
 
   return (
     <div className="app-shell">
@@ -27,77 +33,60 @@ export default function DesignSystem() {
         <div className="design-system-layout">
           <aside className="design-system-sidebar">
             <nav aria-label="Design System Sections">
-              <div className="design-system-nav-group">
-                <h2 class="eyebrow">
-                  <a href="#foundations">Foundations</a>
-                </h2>
-                <ul>
-                  {foundationDemos.map(({ id, name }) => (
-                    <li key={id}>
-                      <a href={`#${id}`}>{name}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="design-system-nav-group">
-                <h2 class="eyebrow">
-                  <a href="#components">Components</a>
-                </h2>
-                <ul>
-                  {componentDemos.map(({ id, name }) => (
-                    <li key={id}>
-                      <a href={`#${id}`}>{name}</a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {sections.map((section) => (
+                <div className="design-system-nav-group" key={section.id}>
+                  <h2 className="eyebrow">
+                    <a href={`#${section.id}`}>{section.label}</a>
+                  </h2>
+                  <ul>
+                    {section.demos.map(({ id, name }) => (
+                      <li key={id}>
+                        <a href={`#${id}`}>{name}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </nav>
           </aside>
 
           <div className="design-system-sections">
-            <section
-              className="card design-system-section"
-              id="foundations"
-              aria-labelledby="foundations-heading">
-              <h2 id="foundations-heading">Foundations</h2>
-              <div className="design-system-list">
-                {foundationDemos.map(({ Demo, id, name }) => (
-                  <article className="design-system-component" id={id} key={id}>
-                    <h3>{name}</h3>
-                    <div className="design-system-tabpanel">
-                      <Demo />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section
-              className="card design-system-section"
-              id="components"
-              aria-labelledby="components-heading">
-              <h2 id="components-heading">Components</h2>
-              <div className="design-system-list">
-                {componentDemos.map(
-                  ({ Demo, id, name, description, source }) => (
-                    <article
-                      className="design-system-component"
-                      id={id}
-                      key={id}>
-                      <h3>{name}</h3>
-                      <h4>{description}</h4>
-                      <DemoTabs
-                        Demo={Demo}
+            {sections.map((section) => (
+              <section
+                className="card design-system-section"
+                id={section.id}
+                key={section.id}
+                aria-labelledby={`${section.id}-heading`}>
+                <h2 id={`${section.id}-heading`}>{section.label}</h2>
+                <div className="design-system-list">
+                  {section.demos.map(
+                    ({ Demo, id, name, description, source }) => (
+                      <article
+                        className="design-system-component"
                         id={id}
-                        name={name}
-                        source={source}
-                      />
-                    </article>
-                  ),
-                )}
-              </div>
-            </section>
+                        key={id}>
+                        <h3>{name}</h3>
+                        {section.tabs ? (
+                          <>
+                            <h4>{description}</h4>
+                            <DemoTabs
+                              Demo={Demo}
+                              id={id}
+                              name={name}
+                              source={source}
+                            />
+                          </>
+                        ) : (
+                          <div className="design-system-tabpanel">
+                            <Demo />
+                          </div>
+                        )}
+                      </article>
+                    ),
+                  )}
+                </div>
+              </section>
+            ))}
           </div>
         </div>
       </main>

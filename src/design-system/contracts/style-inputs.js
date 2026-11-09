@@ -4,4 +4,8 @@ export const styleInputs = [
     name: '--color-demo-swatch',
     source: 'src/design-system/components/Colors.demo.jsx',
   },
+  {
+    name: '--day-strip-fill',
+    source: 'src/components/DayStrip.jsx',
+  },
 ];

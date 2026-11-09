@@ -18,6 +18,9 @@ export function glucoseStateFor(value) {
   return GLUCOSE_STATES.inRange;
 }
 
+// Share of readings in range that counts as a steady stretch of the day.
+export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
+
 export const GLUCOSE_CHART = Object.freeze({
   min: 0,
   max: 16.6,

@@ -94,7 +94,7 @@ a:focus-visible {
   background: var(--gradient-brand);
   border-radius: var(--border-radius-sm);
   box-shadow: 0 6px 16px var(--shadow-color);
-  color: var(--surface);
+  color: var(--white);
   display: grid;
   height: 34px;
   place-items: center;
@@ -109,7 +109,7 @@ a:focus-visible {
   background: var(--coral);
   border: none;
   border-radius: 50%;
-  color: var(--surface);
+  color: var(--white);
   font-weight: var(--font-weight-bold);
   height: 38px;
   width: 38px;
@@ -330,7 +330,7 @@ h4 {
   @include theme-flex($justify: space-between, $gap: var(--space-base));
 
   .metric-label {
-    color: var(--violet);
+    color: var(--ink);
     font-size: var(--font-size-sm);
     letter-spacing: 0.12em;
     margin: 0 0 var(--space-sm);
@@ -347,7 +347,7 @@ h4 {
 }
 
 .metric-range {
-  background: var(--surface);
+  background: var(--white);
 }
 
 .metric-range .icon-metric {
@@ -382,6 +382,124 @@ h4 {
   display: grid;
   gap: var(--space-base);
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.metrics-side-breakdown {
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+}
+
+// Day Strip
+.day-strip {
+  border-top: 1px solid var(--line);
+  container: day-strip / inline-size;
+  display: grid;
+  gap: var(--space-base);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-base);
+}
+
+.day-strip-parts {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day-strip-part {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+
+  &[data-status='upcoming'] .day-strip-track {
+    background: transparent;
+    border: 1px dashed var(--line);
+  }
+
+  &[data-status='upcoming'] .day-strip-value,
+  &[data-status='empty'] .day-strip-value {
+    color: var(--muted);
+    font-weight: var(--font-weight-base);
+  }
+}
+
+.day-strip-track {
+  background: var(--success-soft);
+  border-radius: var(--border-radius-sm);
+  display: block;
+  height: 8px;
+  margin-bottom: var(--space-xs);
+  overflow: hidden;
+}
+
+.day-strip-fill {
+  background: var(--success);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--day-strip-fill));
+  transform-origin: left;
+  transition: transform var(--motion-duration-scene) var(--motion-ease-out);
+}
+
+.day-strip-label {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-strip-value {
+  color: var(--ink);
+  font-size: var(--font-size-base);
+}
+
+.day-strip-insight {
+  @include theme-flex(
+    $justify: null,
+    $align: flex-start,
+    $gap: var(--space-sm)
+  );
+
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  margin: 0;
+
+  .icon-insight {
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+}
+
+@container day-strip (width < 360px) {
+  .day-strip-parts {
+    align-items: center;
+    column-gap: var(--space-base);
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+  }
+
+  .day-strip-part {
+    grid-column: 1 / -1;
+    grid-template-areas: 'label track value';
+    grid-template-columns: subgrid;
+  }
+
+  .day-strip-track {
+    grid-area: track;
+    margin-bottom: 0;
+  }
+
+  .day-strip-label {
+    grid-area: label;
+  }
+
+  .day-strip-value {
+    grid-area: value;
+    text-align: end;
+  }
 }
 
 .glucose-summary {
@@ -749,7 +867,7 @@ h4 {
 }
 
 .hero-reading-badge {
-  background: var(--surface);
+  background: var(--white);
   border-radius: var(--border-radius-sm);
   box-shadow: 0 10px 28px var(--shadow-color);
   color: var(--ink);
@@ -826,7 +944,7 @@ h4 {
   &.button-primary {
     background: var(--gradient-brand);
     border: 0;
-    color: var(--surface);
+    color: var(--white);
   }
 
   &.button-secondary {
@@ -932,7 +1050,7 @@ h4 {
 
 // Tooltips
 .chart-tooltip {
-  background: var(--surface);
+  background: var(--white);
   border: 0;
   border-radius: var(--border-radius-sm);
   box-shadow: 0 10px 28px var(--shadow-color);
@@ -963,49 +1081,6 @@ h4 {
 .recharts-zIndex-layer_100 {
   &:focus {
     outline: none;
-  }
-}
-
-.day-rhythm {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-
-  .day-part {
-    @include theme-flex($justify: space-between);
-
-    padding: var(--space-base) 0;
-
-    &.upcoming strong {
-      color: var(--muted);
-      opacity: 0.62;
-    }
-
-    + .day-part {
-      border-left: 1px solid var(--line);
-      margin-left: var(--space-base);
-      padding-left: var(--space-base);
-    }
-
-    span {
-      color: var(--muted);
-      font-size: var(--font-size-sm);
-    }
-
-    strong {
-      font-size: var(--font-size-base);
-    }
-
-    &.morning {
-      // background-image: url('/assets/morning.png');
-    }
-
-    &.afternoon {
-      // background-image: url('/assets/morning.png');
-    }
-
-    &.evening {
-      // background-image: url('/assets/morning.png');
-    }
   }
 }
 
@@ -1049,6 +1124,11 @@ footer {
 
   .metrics-side {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // Time in Range and Average span the row so Highest and Lowest pair up.
+  .metrics-side-breakdown > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
   }
 
   .range-block > p {
@@ -1116,14 +1196,6 @@ footer {
 
   .chart-axis span:nth-child(even) {
     display: none;
-  }
-
-  .day-rhythm {
-    grid-template-columns: 1fr;
-  }
-
-  .day-rhythm div + div {
-    border: 0;
   }
 
   footer {
