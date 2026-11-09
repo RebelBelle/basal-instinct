@@ -19,7 +19,7 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 ## Data Sources
 
 - **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental.
-- **Nightscout (insulin pump data).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Nightscout is a pipe for pump data, not a second glucose source, and correlation happens in this app (`mergeTreatments`, `tempBasal`). There is no in-app connection UI yet (see Plan); setup details are in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
+- **Nightscout (insulin pump data).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Nightscout is a pipe for pump data, not a second glucose source, and correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu; running Nightscout and tconnectsync locally is covered in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
 - **Sample data.** Realistic readings for demos and the signed-out state.
 - **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
 - **Apple Health (possible future source).** HealthKit is unavailable to a browser app, so support would need a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
@@ -31,6 +31,8 @@ Some pump values are estimates rather than measurements. tconnectsync does not u
 Connections come first: every live source should be easy to set up and reliable before adding imports or insights that depend on them.
 
 ### 1. Connection setup wizard
+
+First version built (`ConnectWizard`): Dexcom, optional pump, and summary steps, with Add Pump and Disconnect Pump in the Account Menu. Still to do: per-connection status (stale, failing) in the Account Menu.
 
 Replace separate connect screens with one short, warm "Connect your data" wizard, so the user never has to find a second or third connect flow on their own.
 

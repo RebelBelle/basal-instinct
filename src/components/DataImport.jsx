@@ -2,21 +2,22 @@ import { useRef, useState } from 'react';
 import { DATA_SOURCE_FEATURES } from '../config/dataSources.js';
 import { parseDexcomClarity } from '../lib/dexcomClarity.js';
 import Button from './Button.jsx';
+import ConnectWizard from './ConnectWizard.jsx';
 import Icon from './Icon.jsx';
-import Input from './Input.jsx';
 
 export default function DataImport({
   onImport,
   share,
   onShareConnect,
+  pump = { available: false, connected: false },
+  onPumpConnect = async () => {},
+  onFinish = () => {},
+  initialStep,
   empty = false,
 }) {
   const inputRef = useRef(null);
   const [dataSourceError, setDataSourceError] = useState('');
-  const [showLoginForm, setShowLoginForm] = useState(false);
-  const [firstName, setFirstName] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [showLoginForm, setShowLoginForm] = useState(Boolean(initialStep));
 
   async function handleFile(event) {
     const file = event.target.files?.[0];
@@ -34,24 +35,9 @@ export default function DataImport({
     }
   }
 
-  async function handleShare(event) {
-    event.preventDefault();
-    setDataSourceError('');
-    try {
-      await onShareConnect(firstName, username, password);
-      setPassword('');
-      setShowLoginForm(false);
-    } catch (connectError) {
-      setDataSourceError(
-        connectError.message ||
-          'Could not connect to Dexcom. Please try again.',
-      );
-    }
-  }
-
   const visibleError =
     dataSourceError ||
-    share.error ||
+    (!showLoginForm && share.error) ||
     (!share.configured
       ? 'Dexcom connections are temporarily unavailable. Please try again later.'
       : '');
@@ -91,36 +77,14 @@ export default function DataImport({
           {visibleError && <p>{visibleError}</p>}
         </div>
         {showLoginForm && (
-          <form className="card form-login" onSubmit={handleShare}>
-            <Input
-              autoComplete="given-name"
-              className="form-login-username"
-              label="First Name"
-              maxLength={50}
-              onChange={(event) => setFirstName(event.target.value)}
-              required
-              value={firstName}
-            />
-            <Input
-              autoComplete="username"
-              label="Dexcom Username or Email"
-              onChange={(event) => setUsername(event.target.value)}
-              required
-              value={username}
-            />
-            <Input
-              autoComplete="current-password"
-              label="Dexcom Password"
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              value={password}
-              variant="password"
-            />
-            <Button type="submit" variant="primary" disabled={share.loading}>
-              <Icon name="Droplets" size={17} /> Connect Dexcom{' '}
-              <Icon name="ArrowRight" />
-            </Button>
-          </form>
+          <ConnectWizard
+            initialStep={initialStep}
+            pumpAvailable={pump.available}
+            pumpConnected={pump.connected}
+            onDexcomConnect={onShareConnect}
+            onPumpConnect={onPumpConnect}
+            onFinish={onFinish}
+          />
         )}
       </>
     </div>

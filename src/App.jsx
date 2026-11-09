@@ -12,7 +12,12 @@ import {
   getDexcomShareReadings,
   getDexcomShareStatus,
 } from './lib/dexcomShareApi.js';
-import { getNightscoutTreatments } from './lib/nightscoutApi.js';
+import {
+  connectNightscout,
+  disconnectNightscout,
+  getNightscoutStatus,
+  getNightscoutTreatments,
+} from './lib/nightscoutApi.js';
 import { formatLongDate, formatTime } from './lib/dateFormatters.js';
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js';
 import {
@@ -79,6 +84,11 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleDown: TREND_STYLES.DOWN_FAST,
 });
 
+const ADD_PUMP_COPY = Object.freeze({
+  eyebrow: 'Connections',
+  heading: 'Bring in your pump.',
+});
+
 const EMPTY_STATE_COPY = Object.freeze({
   eyebrow: 'A fresh beginning',
   heading: 'Your glucose story starts here.',
@@ -101,32 +111,34 @@ const EMPTY_STATE_COPY = Object.freeze({
   ],
 });
 
-function EmptyState({ onImport, share, onShareConnect }) {
+function EmptyState({ addingPump = false, ...dataImportProps }) {
+  const copy = addingPump ? ADD_PUMP_COPY : EMPTY_STATE_COPY;
   return (
     <main className="main hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="hero-heading">
         <div className="hero-copy">
-          <p className="eyebrow">{EMPTY_STATE_COPY.eyebrow}</p>
-          <h1 id="hero-heading">{EMPTY_STATE_COPY.heading}</h1>
+          <p className="eyebrow">{copy.eyebrow}</p>
+          <h1 id="hero-heading">{copy.heading}</h1>
           <DataImport
             empty
-            onImport={onImport}
-            share={share}
-            onShareConnect={onShareConnect}
+            initialStep={addingPump ? 'pump' : undefined}
+            {...dataImportProps}
           />
         </div>
         <EmptyStateVisual />
       </section>
 
-      <section className="hero-steps" aria-label="How Connecting Works">
-        {EMPTY_STATE_COPY.steps.map(([number, title, description]) => (
-          <div className="card" key={number}>
-            <h2>{number}</h2>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </div>
-        ))}
-      </section>
+      {!addingPump && (
+        <section className="hero-steps" aria-label="How Connecting Works">
+          {EMPTY_STATE_COPY.steps.map(([number, title, description]) => (
+            <div className="card" key={number}>
+              <h2>{number}</h2>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </div>
+          ))}
+        </section>
+      )}
     </main>
   );
 }
@@ -186,6 +198,7 @@ function App() {
     error: '',
   });
   const [treatments, setTreatments] = useState([]);
+  const [pump, setPump] = useState({ available: false, connected: false });
 
   useEffect(() => {
     const timer = setInterval(
@@ -195,13 +208,17 @@ function App() {
     return () => clearInterval(timer);
   }, []);
 
-  async function loadDexcomShare({ preserveExisting = false } = {}) {
-    setShare((current) => ({ ...current, loading: true, error: '' }));
+  async function loadDexcomShare({
+    preserveExisting = false,
+    openDashboard = true,
+  } = {}) {
+    if (openDashboard)
+      setShare((current) => ({ ...current, loading: true, error: '' }));
     try {
       const records = await getDexcomShareReadings(24);
       setGlucoseReadings(records);
       setSource('Dexcom Share');
-      setViewMode('dashboard');
+      if (openDashboard) setViewMode('dashboard');
       setShare((current) => ({ ...current, connected: true, loading: false }));
     } catch (error) {
       if (!preserveExisting) {
@@ -235,6 +252,21 @@ function App() {
   }, []);
 
   useEffect(() => {
+    getNightscoutStatus()
+      .then((status) =>
+        setPump({
+          available: Boolean(status.configured),
+          connected: Boolean(status.connected),
+        }),
+      )
+      .catch(() => setPump({ available: false, connected: false }));
+  }, []);
+
+  useEffect(() => {
+    if (!pump.connected) {
+      setTreatments([]);
+      return undefined;
+    }
     let cancelled = false;
     let timer;
     async function refreshTreatments() {
@@ -259,22 +291,24 @@ function App() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [rangeHours]);
+  }, [rangeHours, pump.connected]);
 
+  // The connection wizard stays open after Dexcom connects, so readings load
+  // quietly and the dashboard opens when the user finishes the wizard.
   async function handleShareConnect(name, username, password) {
-    setShare((current) => ({ ...current, loading: true, error: '' }));
-    try {
-      await connectDexcomShare(username, password);
-      await loadDexcomShare();
-      setFirstName(setUserFirstName(name));
-    } catch (error) {
-      setShare((current) => ({
-        ...current,
-        loading: false,
-        error: error.message,
-      }));
-      throw error;
-    }
+    await connectDexcomShare(username, password);
+    await loadDexcomShare({ openDashboard: false });
+    setFirstName(setUserFirstName(name));
+  }
+
+  async function handlePumpConnect(siteUrl, token) {
+    await connectNightscout(siteUrl, token);
+    setPump((current) => ({ ...current, connected: true }));
+  }
+
+  async function disconnectPump() {
+    await disconnectNightscout();
+    setPump((current) => ({ ...current, connected: false }));
   }
 
   async function clearData() {
@@ -361,6 +395,9 @@ function App() {
               firstName={firstName}
               source={source}
               onClear={clearData}
+              pump={isDexcomShareSource(source) ? pump : undefined}
+              onAddPump={() => setViewMode('add-pump')}
+              onDisconnectPump={disconnectPump}
             />
           </div>
         )}
@@ -368,10 +405,15 @@ function App() {
 
       {isLoading ? (
         <LoadingDashboard greeting={greeting} firstName={firstName} />
-      ) : viewMode === 'home' ? (
+      ) : viewMode === 'home' || viewMode === 'add-pump' ? (
         <EmptyState
+          key={viewMode}
+          addingPump={viewMode === 'add-pump'}
           share={share}
           onShareConnect={handleShareConnect}
+          pump={pump}
+          onPumpConnect={handlePumpConnect}
+          onFinish={() => setViewMode('dashboard')}
           onImport={(data, name) => {
             setGlucoseReadings(data);
             setSource(name);

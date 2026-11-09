@@ -213,15 +213,37 @@ export default function nightscoutApiPlugin(env) {
         request.method === 'POST'
       ) {
         const body = await requestBody(request);
+        let siteUrl;
+        try {
+          siteUrl = normalizedSiteUrl(String(body.siteUrl || '').trim());
+        } catch (error) {
+          throw new Error(
+            error.code === 'ERR_INVALID_URL'
+              ? 'Enter the full site URL, starting with https://.'
+              : error.message,
+            { cause: error },
+          );
+        }
         const connection = {
-          siteUrl: normalizedSiteUrl(body.siteUrl),
+          siteUrl,
           token: String(body.token || '').trim(),
           connectedAt: new Date().toISOString(),
         };
-        const entries = await fetchEntries(connection, 1);
-        if (!entries.length)
+        // Nightscout supplies pump data here, so check for treatments rather
+        // than glucose entries.
+        const treatments = await fetchTreatments(connection, 24 * 30).catch(
+          (error) => {
+            throw error instanceof TypeError
+              ? new Error(
+                  'Could not reach that Nightscout site. Check the URL and that the site is online.',
+                  { cause: error },
+                )
+              : error;
+          },
+        );
+        if (!treatments.length)
           throw new Error(
-            'Nightscout connected, but it has no glucose readings yet.',
+            'Nightscout connected, but it has no pump data from the last 30 days. Check that your pump uploader (such as tconnectsync) is running.',
           );
         const sessionId = crypto.randomBytes(24).toString('base64url');
         await writeConnection({ ...connection, sessionId });
