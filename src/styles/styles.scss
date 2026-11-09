@@ -112,7 +112,21 @@ a:focus-visible {
   color: var(--white);
   font-weight: var(--font-weight-bold);
   height: 38px;
+  position: relative;
   width: 38px;
+
+  // A small dot flags a stale or failing connection without opening the menu.
+  &.avatar-attention::after {
+    background: var(--warning);
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    content: '';
+    height: var(--space-sm);
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: var(--space-sm);
+  }
 }
 
 // Dropdown Menus
@@ -143,6 +157,36 @@ a:focus-visible {
     top: calc(100% + 12px);
     width: min(300px, calc(100vw - 32px));
 
+    .dropdown-content {
+      @include theme-flex($justify: space-between, $gap: var(--space-sm));
+
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .dropdown-content-action {
+      @include theme-flex($inline: true);
+
+      background: transparent;
+      border: 0;
+      border-radius: var(--border-radius-sm);
+      color: var(--muted);
+      cursor: pointer;
+      flex: none;
+      height: 42px;
+      width: 42px;
+
+      &:hover,
+      &:focus-visible {
+        background: var(--violet-soft);
+        color: var(--ink);
+      }
+    }
+
+    .dropdown-separator {
+      border-top: 1px solid var(--line);
+      margin: var(--space-sm) 0;
+    }
+
     .dropdown-item {
       @include theme-flex($justify: null, $gap: var(--space-sm));
 
@@ -166,6 +210,95 @@ a:focus-visible {
       }
     }
   }
+}
+
+// Connection status (Account Menu)
+.connection-status {
+  --status-color: var(--success);
+
+  align-items: center;
+  column-gap: var(--space-sm);
+  display: grid;
+  font-size: var(--font-size-base);
+  grid-template-columns: auto 1fr;
+
+  &[data-state='stale'] {
+    --status-color: var(--warning);
+  }
+
+  &[data-state='failing'] {
+    --status-color: var(--danger);
+  }
+
+  &[data-state='off'] {
+    --status-color: var(--line);
+  }
+}
+
+.connection-status-heading {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.12em;
+  margin: var(--space-xs) 0 0;
+  text-transform: uppercase;
+}
+
+.connection-status-dot {
+  background: var(--status-color);
+  border-radius: 50%;
+  height: var(--space-sm);
+  width: var(--space-sm);
+}
+
+.connection-status-name {
+  color: var(--ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.connection-status-label {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  grid-column: 2;
+}
+
+// Dialog
+.dialog {
+  border: 0;
+  color: var(--ink);
+  max-width: min(420px, calc(100vw - var(--space-xl)));
+  padding: var(--space-lg);
+  width: 100%;
+
+  &::backdrop {
+    background: var(--ink-soft);
+  }
+
+  &[open] {
+    animation: view-enter var(--motion-duration-view) var(--motion-ease-out)
+      both;
+  }
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.dialog-body {
+  color: var(--muted);
+  font-size: var(--font-size-base);
+  margin-top: var(--space-sm);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Equal-width answers read as a direct reply to the question in the title.
+.dialog-confirm .dialog-actions {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--space-lg);
 }
 
 .dropdown-message {

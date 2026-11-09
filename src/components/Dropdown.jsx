@@ -5,6 +5,53 @@ import {
   dropdownState,
 } from '../design-system/contracts/components.js';
 
+function OptionButton({ option, onActivate, className, children, ...props }) {
+  const { label, onClick, active, disabled } = option;
+  return (
+    <button
+      className={[className, active && 'active'].filter(Boolean).join(' ')}
+      disabled={disabled}
+      onClick={() => {
+        onActivate();
+        onClick?.();
+      }}
+      role={typeof active === 'boolean' ? 'menuitemradio' : 'menuitem'}
+      aria-checked={typeof active === 'boolean' ? active : undefined}
+      title={props['aria-label'] ? label : undefined}
+      type="button"
+      {...props}>
+      {children}
+    </button>
+  );
+}
+
+// Static content with an optional icon action, grouped so the action is
+// announced with its context.
+function ContentRow({ option, onActivate }) {
+  const contentId = useId();
+  const { action } = option;
+  return (
+    <div
+      className="dropdown-content"
+      role={option.label ? 'group' : 'none'}
+      aria-label={option.label}>
+      <div className="dropdown-content-body" id={contentId}>
+        {option.content}
+      </div>
+      {action && (
+        <OptionButton
+          option={action}
+          onActivate={onActivate}
+          className="dropdown-content-action"
+          aria-label={action.label}
+          aria-describedby={contentId}>
+          <Icon aria-hidden="true" name={action.icon} />
+        </OptionButton>
+      )}
+    </div>
+  );
+}
+
 export default function Dropdown({
   className = '',
   options = [],
@@ -36,6 +83,11 @@ export default function Dropdown({
     return () =>
       document.removeEventListener('pointerdown', closeOnOutsideClick);
   }, [open]);
+
+  function close() {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  }
 
   function handleKeyDown(event) {
     if (event.key === 'Escape' && open) {
@@ -103,38 +155,36 @@ export default function Dropdown({
           role={hasOptions ? 'menu' : undefined}
           aria-label={hasOptions ? triggerLabel : undefined}>
           {hasOptions ? (
-            options.map(
-              ({
-                id,
-                icon,
-                label,
-                onClick,
-                active,
-                disabled: optionDisabled,
-              }) => (
-                <button
-                  className={['dropdown-item', active && 'active']
-                    .filter(Boolean)
-                    .join(' ')}
-                  key={id}
-                  disabled={optionDisabled}
-                  onClick={() => {
-                    onClick?.();
-                    setIsOpen(false);
-                    triggerRef.current?.focus();
-                  }}
-                  role={
-                    typeof active === 'boolean' ? 'menuitemradio' : 'menuitem'
-                  }
-                  aria-checked={
-                    typeof active === 'boolean' ? active : undefined
-                  }
-                  type="button">
-                  {icon && <Icon aria-hidden="true" name={icon} />}
-                  {label}
-                </button>
-              ),
-            )
+            options.map((option) => {
+              if (option.type === 'separator')
+                return (
+                  <div
+                    className="dropdown-separator"
+                    key={option.id}
+                    role="separator"
+                  />
+                );
+              if (option.type === 'content')
+                return (
+                  <ContentRow
+                    key={option.id}
+                    option={option}
+                    onActivate={close}
+                  />
+                );
+              return (
+                <OptionButton
+                  key={option.id}
+                  option={option}
+                  onActivate={close}
+                  className="dropdown-item">
+                  {option.icon && (
+                    <Icon aria-hidden="true" name={option.icon} />
+                  )}
+                  {option.label}
+                </OptionButton>
+              );
+            })
           ) : (
             <div
               className="dropdown-message"

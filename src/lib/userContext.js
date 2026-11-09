@@ -43,6 +43,16 @@ export function setUserFirstName(name) {
   return firstName;
 }
 
+export function clearUserFirstName() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(FIRST_NAME_STORAGE_KEY);
+    window.localStorage.removeItem(LEGACY_FIRST_NAME_STORAGE_KEY);
+  } catch {
+    // Nothing to clear when browser storage is unavailable.
+  }
+}
+
 export function getGreeting(date = new Date()) {
   const hour = date.getHours();
   if (hour < 12) return 'Good morning';

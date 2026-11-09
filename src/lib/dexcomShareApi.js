@@ -1,6 +1,10 @@
 async function responseBody(response, fallback) {
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || fallback);
+  if (!response.ok) {
+    const error = new Error(body.error || fallback);
+    error.status = response.status;
+    throw error;
+  }
   return body;
 }
 

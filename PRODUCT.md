@@ -32,7 +32,7 @@ Connections come first: every live source should be easy to set up and reliable 
 
 ### 1. Connection setup wizard
 
-First version built (`ConnectWizard`): Dexcom, optional pump, and summary steps, with Add Pump and Disconnect Pump in the Account Menu. Still to do: per-connection status (stale, failing) in the Account Menu.
+Built (`ConnectWizard`): Dexcom, optional pump, and summary steps. The Account Menu lists each connection's status (updated, stale, failing, not connected) with its own disconnect or add button, flags problems with a dot on the avatar, and ends with Sign Out, which forgets every connection. Disconnecting and signing out ask for confirmation because reconnecting needs credentials.
 
 Replace separate connect screens with one short, warm "Connect your data" wizard, so the user never has to find a second or third connect flow on their own.
 

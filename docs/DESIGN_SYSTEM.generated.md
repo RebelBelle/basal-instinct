@@ -44,8 +44,22 @@ An action or selection menu with explicit availability and content states.
 - Default variant: not applicable
 - States: default, disabled, loading, empty, error
 - Initial open: false
-- Slots: {"options":{"accepts":"Options with id, label, optional icon, active, disabled, and onClick"}}
+- Slots: {"options":{"accepts":"Actions with id, label, optional icon, active, disabled, and onClick; content rows ({ type: \"content\", id, label, content, optional action }) for static content with an optional icon action; and separators ({ type: \"separator\", id })"}}
 - Accessibility: Provide visible trigger text or triggerLabel. Disabled closes the menu and disables the trigger. Disabled options cannot activate. Active options use radio semantics; actions use menuitem. Arrow keys navigate enabled items; Escape returns focus to the trigger. Loading, empty, and error content is announced.
+
+## Dialog
+
+Import: src/components/Dialog.jsx
+
+A modal dialog on the native dialog element. The confirm variant asks a yes/no question and answers it with equal-width No and Yes buttons.
+
+- Classification: blocks / interactive / overlay
+- Variants: confirm
+- Default variant: confirm
+- States: native or content-driven
+- Initial open: not applicable
+- Slots: {"title":{"accepts":"The question being asked","required":true},"children":{"accepts":"React content explaining the consequences"}}
+- Accessibility: Phrase the title as the question so No and Yes answer it; override cancelLabel or confirmLabel only when a yes/no answer would be unclear. Focus starts on No, Escape cancels, and focus returns to the opener. Confirmation errors are announced.
 
 ## Input
 

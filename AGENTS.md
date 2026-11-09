@@ -56,4 +56,4 @@ Product and design context is documented in [PRODUCT.md](PRODUCT.md).
 
 ## Component contracts proof of concept
 
-Before using Button, Card, Input, or Dropdown, read [the generated component reference](docs/DESIGN_SYSTEM.generated.md). Contract data in `src/design-system/contracts/components.js` drives variants, selected lint checks, and generated documentation. Run `npm run design-system:generate` after changing contracts or tokens. See [scope and limitations](docs/AINDF_POC.md).
+Before using Button, Card, Dialog, Input, or Dropdown, read [the generated component reference](docs/DESIGN_SYSTEM.generated.md). Contract data in `src/design-system/contracts/components.js` drives variants, selected lint checks, and generated documentation. Run `npm run design-system:generate` after changing contracts or tokens. See [scope and limitations](docs/AINDF_POC.md).

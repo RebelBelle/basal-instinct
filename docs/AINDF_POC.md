@@ -1,6 +1,6 @@
 # AINDF proof of concept
 
-This is a local, AINDF-inspired subset for Button, Card, Input, and Dropdown, not an AINDF-conformant implementation. No framework runtime or MCP service is installed.
+This is a local, AINDF-inspired subset for Button, Card, Dialog, Input, and Dropdown, not an AINDF-conformant implementation. No framework runtime or MCP service is installed.
 
 Reference: [AINDF specification at revision 03675a777d839074a07ab48ccb16c432ec7801fe](https://github.com/0design/ai-native-design-framework/blob/03675a777d839074a07ab48ccb16c432ec7801fe/SPEC.md), draft 0.1.0. The local contract format deliberately adapts the ideas to existing React APIs; it does not validate against upstream schemas or impose their full layer hierarchy.
 

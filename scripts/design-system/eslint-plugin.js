@@ -18,7 +18,7 @@ export const contractRule = {
     return {
       ImportDeclaration(node) {
         const match = node.source.value.match(
-          /(?:^|\/)components\/(Button|Card|Input|Dropdown)\.jsx$/,
+          /(?:^|\/)components\/(Button|Card|Dialog|Input|Dropdown)\.jsx$/,
         );
         if (!match) return;
         for (const specifier of node.specifiers) {

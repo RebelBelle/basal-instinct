@@ -1,5 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { isDexcomShareSource } from './config/dataSources.js';
+import {
+  CONNECTION_HEALTH,
+  isDexcomShareSource,
+} from './config/dataSources.js';
 import {
   glucoseStateFor,
   GLUCOSE_FRESHNESS,
@@ -18,9 +21,14 @@ import {
   getNightscoutStatus,
   getNightscoutTreatments,
 } from './lib/nightscoutApi.js';
+import {
+  connectionHealth,
+  latestTreatmentTime,
+} from './lib/connectionHealth.js';
 import { formatLongDate, formatTime } from './lib/dateFormatters.js';
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js';
 import {
+  clearUserFirstName,
   getGreeting,
   getUserFirstName,
   setUserFirstName,
@@ -82,6 +90,12 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   FortyFiveDown: TREND_STYLES.DOWN_GENTLE,
   SingleDown: TREND_STYLES.DOWN,
   DoubleDown: TREND_STYLES.DOWN_FAST,
+});
+
+const CONNECTION_ERRORS = Object.freeze({
+  dexcomSignIn: 'Sign-in failed. Disconnect and reconnect Dexcom.',
+  dexcomUnreachable: 'Can’t reach Dexcom. Retrying every minute.',
+  pumpUnreachable: 'Can’t reach Nightscout. Retrying every minute.',
 });
 
 const ADD_PUMP_COPY = Object.freeze({
@@ -199,6 +213,8 @@ function App() {
   });
   const [treatments, setTreatments] = useState([]);
   const [pump, setPump] = useState({ available: false, connected: false });
+  const [pumpError, setPumpError] = useState('');
+  const [dexcomError, setDexcomError] = useState('');
 
   useEffect(() => {
     const timer = setInterval(
@@ -219,7 +235,13 @@ function App() {
       setGlucoseReadings(records);
       setSource('Dexcom Share');
       if (openDashboard) setViewMode('dashboard');
-      setShare((current) => ({ ...current, connected: true, loading: false }));
+      setDexcomError('');
+      setShare((current) => ({
+        ...current,
+        connected: true,
+        loading: false,
+        error: '',
+      }));
     } catch (error) {
       if (!preserveExisting) {
         setGlucoseReadings(null);
@@ -251,6 +273,26 @@ function App() {
       );
   }, []);
 
+  // Keep live readings current. A rejected sign-in stops polling, because the
+  // server would otherwise retry the Dexcom login every minute.
+  // Other failures keep retrying on the next poll.
+  const sourceIsLive = isDexcomShareSource(source);
+  const signInFailed = dexcomError === CONNECTION_ERRORS.dexcomSignIn;
+  useEffect(() => {
+    if (!sourceIsLive || !share.connected || signInFailed) return undefined;
+    const timer = setInterval(() => {
+      loadDexcomShare({ preserveExisting: true, openDashboard: false }).catch(
+        (error) =>
+          setDexcomError(
+            error.status === 401
+              ? CONNECTION_ERRORS.dexcomSignIn
+              : CONNECTION_ERRORS.dexcomUnreachable,
+          ),
+      );
+    }, GLUCOSE_FRESHNESS.refreshIntervalMs);
+    return () => clearInterval(timer);
+  }, [sourceIsLive, share.connected, signInFailed]);
+
   useEffect(() => {
     getNightscoutStatus()
       .then((status) =>
@@ -271,12 +313,20 @@ function App() {
     let timer;
     async function refreshTreatments() {
       try {
-        const records = await getNightscoutTreatments(rangeHours);
-        if (!cancelled) setTreatments(records);
+        // Fetch at least the stale window so short chart ranges can still
+        // tell whether pump data is merely an hour old or truly stale.
+        const records = await getNightscoutTreatments(
+          Math.max(rangeHours, CONNECTION_HEALTH.pumpStaleAfterMinutes / 60),
+        );
+        if (!cancelled) {
+          setTreatments(records);
+          setPumpError('');
+        }
       } catch (error) {
         if (!cancelled) {
           console.error('Failed to load Nightscout treatments:', error);
           setTreatments([]);
+          setPumpError(CONNECTION_ERRORS.pumpUnreachable);
         }
       } finally {
         if (!cancelled)
@@ -309,14 +359,33 @@ function App() {
   async function disconnectPump() {
     await disconnectNightscout();
     setPump((current) => ({ ...current, connected: false }));
+    setPumpError('');
   }
 
-  async function clearData() {
-    if (isDexcomShareSource(source)) await disconnectDexcomShare();
+  async function disconnectDexcom() {
+    await disconnectDexcomShare();
+    resetGlucoseData();
+  }
+
+  function resetGlucoseData() {
     setGlucoseReadings(null);
     setSource('');
     setViewMode('home');
     setShare((current) => ({ ...current, connected: false, error: '' }));
+    setDexcomError('');
+  }
+
+  // Signing out forgets every connection and the stored first name.
+  async function signOut() {
+    await Promise.all([
+      pump.connected ? disconnectNightscout() : null,
+      isDexcomShareSource(source) ? disconnectDexcomShare() : null,
+    ]);
+    setPump((current) => ({ ...current, connected: false }));
+    setPumpError('');
+    clearUserFirstName();
+    setFirstName(getUserFirstName());
+    resetGlucoseData();
   }
   const greeting = getGreeting();
   const isLive = isDexcomShareSource(source);
@@ -371,6 +440,22 @@ function App() {
     readingAgeMinutes !== null &&
     readingAgeMinutes > GLUCOSE_FRESHNESS.staleAfterMinutes;
   const dateLabel = formatLongDate(chartEnd);
+  const dexcomHealth = isLive
+    ? connectionHealth({
+        connected: share.connected,
+        error: dexcomError,
+        lastDataAt: glucoseReadings?.at(-1)?.timestamp ?? null,
+        now,
+        staleAfterMinutes: GLUCOSE_FRESHNESS.staleAfterMinutes,
+      })
+    : null;
+  const pumpHealth = connectionHealth({
+    connected: pump.connected,
+    error: pumpError,
+    lastDataAt: latestTreatmentTime(treatments, now),
+    now,
+    staleAfterMinutes: CONNECTION_HEALTH.pumpStaleAfterMinutes,
+  });
   const isLoading = share.loading && !glucoseReadings;
 
   return (
@@ -393,11 +478,13 @@ function App() {
           <div className="top-actions">
             <AccountMenu
               firstName={firstName}
-              source={source}
-              onClear={clearData}
-              pump={isDexcomShareSource(source) ? pump : undefined}
+              dexcomHealth={dexcomHealth}
+              pumpHealth={pumpHealth}
+              pump={isLive ? pump : undefined}
               onAddPump={() => setViewMode('add-pump')}
+              onDisconnectDexcom={disconnectDexcom}
               onDisconnectPump={disconnectPump}
+              onSignOut={signOut}
             />
           </div>
         )}

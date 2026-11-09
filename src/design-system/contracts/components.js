@@ -38,11 +38,26 @@ export const contracts = {
     slots: {
       options: {
         accepts:
-          'Options with id, label, optional icon, active, disabled, and onClick',
+          'Actions with id, label, optional icon, active, disabled, and onClick; content rows ({ type: "content", id, label, content, optional action }) for static content with an optional icon action; and separators ({ type: "separator", id })',
       },
     },
     accessibility:
       'Provide visible trigger text or triggerLabel. Disabled closes the menu and disables the trigger. Disabled options cannot activate. Active options use radio semantics; actions use menuitem. Arrow keys navigate enabled items; Escape returns focus to the trigger. Loading, empty, and error content is announced.',
+  },
+  Dialog: {
+    layer: 'blocks',
+    role: 'interactive',
+    renderTarget: 'overlay',
+    description:
+      'A modal dialog on the native dialog element. The confirm variant asks a yes/no question and answers it with equal-width No and Yes buttons.',
+    variants: { confirm: 'dialog-confirm' },
+    defaultVariant: 'confirm',
+    slots: {
+      title: { accepts: 'The question being asked', required: true },
+      children: { accepts: 'React content explaining the consequences' },
+    },
+    accessibility:
+      'Phrase the title as the question so No and Yes answer it; override cancelLabel or confirmLabel only when a yes/no answer would be unclear. Focus starts on No, Escape cancels, and focus returns to the opener. Confirmation errors are announced.',
   },
   Input: {
     layer: 'blocks',
