@@ -15,7 +15,7 @@ const STATES = {
   empty: { label: 'Empty', message: 'No content to display yet.' },
   error: {
     label: 'Error',
-    message: 'Content could not be loaded. Please try again',
+    message: 'Content could not be loaded. Please try again.',
   },
 };
 

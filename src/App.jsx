@@ -447,9 +447,7 @@ function App() {
                   endTime={chartEnd}
                 />
               </Suspense>
-              <div
-                className="glucose-legend"
-                aria-label="Glucose Reading Colors">
+              <div className="glucose-legend" aria-label="Chart Colors">
                 <span>
                   <i className="icon-legend success" /> In Range
                 </span>
@@ -461,6 +459,16 @@ function App() {
                   <i className="icon-legend danger" /> Below{' '}
                   {GLUCOSE_TARGET.low.toFixed(1)}
                 </span>
+                {treatments.length > 0 && (
+                  <>
+                    <span>
+                      <i className="icon-legend basal" /> Basal
+                    </span>
+                    <span>
+                      <i className="icon-legend temp-basal" /> Temp Basal
+                    </span>
+                  </>
+                )}
               </div>
             </Card>
           </section>
