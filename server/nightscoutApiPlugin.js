@@ -168,6 +168,8 @@ export default function nightscoutApiPlugin(env) {
 
   async function fetchProfile(connection) {
     const url = new URL('/api/v1/profile.json', `${connection.siteUrl}/`);
+    // Profile history lets past treatments use the profile active at the time.
+    url.searchParams.set('count', '100');
     if (connection.token) url.searchParams.set('token', connection.token);
     const nightscoutResponse = await fetch(url, {
       headers: { Accept: 'application/json' },

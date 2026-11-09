@@ -17,7 +17,8 @@ import { INSULIN_DIA_HOURS_FALLBACK, TEMP_BASAL } from '../config/insulin';
 import { calculateIOB } from '../lib/calculateIOB.js';
 import {
   diaFromProfileStore,
-  getActiveProfileStore,
+  getProfileHistory,
+  profileStoreAt,
 } from '../lib/nightscoutProfile.js';
 import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
@@ -33,14 +34,26 @@ function glucosePointColor(value) {
   return 'var(--success)';
 }
 
-function axisLabels(latest, rangeHours) {
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(
-      latest.getTime() - rangeHours * 60 * 60 * 1000 * (1 - index / 6),
-    );
-    const showMinutes = rangeHours <= 3 || index === 6;
-    return formatClockTime(date, { showMinutes });
-  });
+// Ticks on round local clock times (e.g. every hour for 6h, every 4 hours
+// for 24h), so each label matches the moment it marks.
+function axisTicks(startTime, endTime, rangeHours) {
+  const stepMinutes = (rangeHours * 60) / GLUCOSE_CHART.axisTickCount;
+  const tick = new Date(startTime);
+  tick.setHours(0, 0, 0, 0);
+  while (tick.getTime() <= startTime)
+    tick.setMinutes(tick.getMinutes() + stepMinutes);
+
+  const ticks = [];
+  while (tick.getTime() <= endTime) {
+    ticks.push(tick.getTime());
+    tick.setMinutes(tick.getMinutes() + stepMinutes);
+  }
+  return ticks;
+}
+
+function tickLabel(value) {
+  const date = new Date(value);
+  return formatClockTime(date, { showMinutes: date.getMinutes() !== 0 });
 }
 
 function tempBasalPercent(period) {
@@ -116,12 +129,12 @@ export default function GlucoseChart({
   rangeHours = 24,
   endTime = data.at(-1)?.timestamp ?? new Date(),
 }) {
-  const [profileStore, setProfileStore] = useState(null);
+  const [profiles, setProfiles] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
-    getActiveProfileStore().then((store) => {
-      if (!cancelled) setProfileStore(store);
+    getProfileHistory().then((records) => {
+      if (!cancelled) setProfiles(records);
     });
     return () => {
       cancelled = true;
@@ -129,11 +142,10 @@ export default function GlucoseChart({
   }, []);
 
   const diaHours = diaFromProfileStore(
-    profileStore,
+    profileStoreAt(profiles, endTime.getTime()),
     INSULIN_DIA_HOURS_FALLBACK,
   );
 
-  const labels = axisLabels(endTime, rangeHours);
   const boluses = treatmentData
     .filter((t) => t.eventType === 'Combo Bolus' && t.insulin)
     .map((t) => ({
@@ -142,7 +154,7 @@ export default function GlucoseChart({
     }));
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
-  const tempBasals = tempBasalPeriods(treatmentData, profileStore)
+  const tempBasals = tempBasalPeriods(treatmentData, profiles)
     .filter((period) => period.end >= startTime && period.start <= endTime)
     .map((period) => ({
       ...period,
@@ -166,10 +178,7 @@ export default function GlucoseChart({
     tempBasal: tempBasalAt(tempBasals, point.chartTime),
   }));
   const lastIndex = Math.max(chartPoints.length - 1, 0);
-  const tickValues = labels.map(
-    (_, index) => startTime + (index / 6) * (endTime.getTime() - startTime),
-  );
-  const tickLabel = (value) => labels[tickValues.indexOf(value)] ?? '';
+  const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
   const maxBasal = Math.max(
     ...treatmentPoints.map((point) => point.basalRate ?? 0),
     0.1,

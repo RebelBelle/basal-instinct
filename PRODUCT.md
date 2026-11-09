@@ -12,17 +12,70 @@ The primary job is to check the current glucose state quickly, understand the re
 
 ## Product Purpose
 
-Basal Instinct turns continuous glucose data into a clear one-page view. The current prototype supports Dexcom Share data, realistic sample data, and local Dexcom Clarity CSV imports. Further work includes validating the experimental live connection, expanding visual analysis, and exploring agents that can support both product development and personal glucose reflection.
+Basal Instinct turns continuous glucose data into a clear one-page view. Success means the user can understand what is happening at a glance, explore patterns without feeling overwhelmed, and distinguish measured facts from generated interpretation.
 
-The initial live-data prototype uses the unofficial Dexcom Share service because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian Dexcom account uses the outside-US Share environment. Nightscout adapter code is retained but remains disabled and absent from the interface until it can be tested against a real site; read [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md) before enabling it. Luka Mini is a reference for a small, glanceable current-glucose experience on macOS. Diabetes Cockpit is a reference for combining retrospective glucose with carbs, insulin, activity, sleep, and other context through Apple Health or Nightscout rather than directly from Dexcom.
+Basal Instinct does not provide medical advice, replace CGM alerts, or serve as an alarm or dosing system. It does not provide meal, insulin, exercise, or general event entry; dedicated diabetes-management tools already serve that workflow, and this product stays focused on viewing glucose state and patterns. Local setup and Dexcom connection instructions live in [AGENTS.md](AGENTS.md#local-development).
 
-Apple Health remains a possible future source. HealthKit is unavailable directly to a browser app, so support would require a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
+## Data Sources
 
-Basal Instinct does not provide medical advice, replace CGM alerts, or serve as an alarm or dosing system. Local setup and Dexcom connection instructions live in [AGENTS.md](AGENTS.md#local-development).
+- **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental.
+- **Nightscout (insulin pump data).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Nightscout is a pipe for pump data, not a second glucose source, and correlation happens in this app (`mergeTreatments`, `tempBasal`). There is no in-app connection UI yet (see Plan); setup details are in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
+- **Sample data.** Realistic readings for demos and the signed-out state.
+- **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
+- **Apple Health (possible future source).** HealthKit is unavailable to a browser app, so support would need a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
 
-Success means the user can understand what is happening at a glance, explore patterns without feeling overwhelmed, and distinguish measured facts from generated interpretation.
+Some pump values are estimates rather than measurements. tconnectsync does not upload the Temp Rate percentage, so it is inferred from the delivered rate and the Nightscout basal profile and shown with a `~`. Uploading the exact value is part of the Plan. The estimate uses whichever Nightscout profile was active at the time, since tconnectsync records a new profile doc on every pump profile switch or edit.
 
-Basal Instinct does not provide meal, insulin, exercise, or general event entry. Dedicated diabetes-management tools already serve that workflow; this product stays focused on viewing glucose state and patterns.
+## Plan
+
+Connections come first: every live source should be easy to set up and reliable before adding imports or insights that depend on them.
+
+### 1. Connection setup wizard
+
+Replace separate connect screens with one short, warm "Connect your data" wizard, so the user never has to find a second or third connect flow on their own.
+
+- **Step 1, glucose (required):** Dexcom Share sign-in, as today.
+- **Step 2, pump (optional, skippable):** "Use an insulin pump?" leads to Nightscout site URL and read-only token, with a plain-language explanation of what Nightscout is, where to find the token, and a live connection check. Skipping leaves a gentle way back in.
+- **Done:** a short confirmation of what is connected and what the chart will show.
+- The same flow reopens from the Account Menu to add, fix, or remove a connection later, and shows each connection's status (connected, stale, failing).
+- Fun comes from illustration, motion, and warm copy within the existing design system, not from extra steps. Keep it to as few screens as possible; every step must be skippable except the glucose source.
+- Future sources (Apple Health, Clarity CSV) slot in as additional optional steps rather than new flows.
+
+### 2. Exact Temp Rate percentage
+
+Patch tconnectsync to upload the pump's `tempRate` and `profileBasalRate` with each basal entry (it already reads them), run that build locally or contribute it upstream, then use the exact value in `src/lib/tempBasal.js` instead of the estimate.
+
+### 3. AI insights
+
+Help the user reflect on their own glucose with carefully framed, plain-language observations. Insights must follow the design principles below, especially honest uncertainty.
+
+Proposed approach:
+
+1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, or glucose during and after a Temp Basal. An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Early building blocks exist: the Day Strip insight (`describeDayParts`) and the currently unused `detectTimeOfDayPatterns`.
+2. **Show the receipts.** Each insight names its time window and the facts behind it, and is visibly labelled as generated.
+3. **Never advise on dosing.** Insights describe what happened. They never recommend insulin, basal, or setting changes, and they suggest discussing recurring patterns with a care team.
+4. **Protect health data.** Sending data to an LLM provider is opt-in. API keys stay server-side, payloads contain aggregated facts instead of raw readings where possible, and nothing is persisted beyond the local session.
+
+A good first slice is a single daily summary card ("Today at a glance") built from facts the app already computes, before adding chat or multi-day analysis.
+
+Open questions:
+
+- Which questions does the user actually want answered day to day?
+- Daily summary, on-demand questions, or both?
+- Which model and provider, and is local inference worth considering for privacy?
+- How should insights handle gaps such as missing CGM readings or a stale pump sync?
+
+### Other ideas
+
+- Validate the live Dexcom Share connection over a longer period.
+- Expand visual analysis: multi-day overlays, typical-day (AGP-style) view, pattern detection in this app since Nightscout has none.
+- Enable Clarity CSV import once live connections are solid.
+- Agents that support product development as well as personal reflection.
+
+### References
+
+- **Luka Mini:** a small, glanceable current-glucose experience on macOS.
+- **Diabetes Cockpit:** retrospective glucose combined with carbs, insulin, activity, sleep, and other context through Apple Health or Nightscout rather than directly from Dexcom.
 
 ## Brand Personality
 

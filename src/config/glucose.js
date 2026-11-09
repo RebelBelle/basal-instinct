@@ -24,6 +24,8 @@ export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 export const GLUCOSE_CHART = Object.freeze({
   min: 0,
   max: 16.6,
+  // Time-axis ticks per range, placed on round clock times.
+  axisTickCount: 6,
 });
 
 export const GLUCOSE_FRESHNESS = Object.freeze({

@@ -4,7 +4,15 @@ All development agents working in this repository must follow [docs/ENGINEERING_
 
 In particular, avoid hard-coding user information, domain thresholds, product policy, repeated labels, visual state colors, environment settings, or other values likely to change. Prefer shared configuration, semantic tokens, application state, and locale-aware formatters.
 
-## Local development
+## Side Quests
+
+- A side quest is an idea, gap, or issue found outside the current task (a bug, a discrepancy, an upstream limitation, a possible improvement). Do not fix it silently and do not bury it in a longer list or document.
+- End each reply that finds one with a `Side quests` list: one line per item, what it is and where.
+- Repeat the list of open side quests at the end of every later reply until each is resolved.
+- "Tackle the side quest" means fix it now, leanly, as its own small change. "Defer the side quest" means add one line to the [PRODUCT.md](PRODUCT.md#other-ideas) Other ideas list and drop it from the list.
+- If a side quest turns out to need more than a small change, stop and say so before going further.
+
+## Local Development
 
 Basal Instinct uses React, Vite, and Lucide icons. From the repository root:
 
@@ -12,6 +20,8 @@ Basal Instinct uses React, Vite, and Lucide icons. From the repository root:
 npm install
 npm run dev
 ```
+
+The dev server runs at http://localhost:5180 (override with `BASAL_INSTINCT_PORT`). It fails instead of switching ports when 5180 is taken.
 
 Run `npm run check` for the configured lint, stylesheet, design-system, and production-build checks. Other commands are defined in `package.json`.
 
@@ -23,11 +33,11 @@ Run `npm run check` for the configured lint, stylesheet, design-system, and prod
 
 The integration is unofficial and unsupported. Credentials are submitted to the server and persisted in an encrypted, git-ignored local session file, not browser storage. Authentication failures are not automatically retried. The dashboard refreshes once per minute and marks old readings stale. See [PRODUCT.md](PRODUCT.md) for supported data sources and product boundaries.
 
-## UI label capitalization
+## UI Label Capitalization
 
 Use title case for short UI labels, such as `Text Input` and `Reload Button`, across the product and design-system examples. Keep descriptive sentences in sentence case and preserve brand names, units, and localized text. Follow the reusable [UI-label capitalization rule](docs/ENGINEERING_RULES.md#use-title-case-for-ui-labels).
 
-## Design system source of truth
+## Design System Source of Truth
 
 [`src/styles/_tokens.scss`](src/styles/_tokens.scss) is the source of truth for the product's visual foundations. Use its existing tokens for color, typography, spacing, radii, shadows, borders, and motion before introducing any new value.
 

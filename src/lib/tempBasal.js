@@ -1,9 +1,9 @@
 import { TEMP_BASAL } from '../config/insulin.js';
-import { scheduledBasalRate } from './nightscoutProfile.js';
+import { profileStoreAt, scheduledBasalRate } from './nightscoutProfile.js';
 
 const startOf = (entry) => new Date(entry.created_at).getTime();
 
-function estimatePercent(entries, profileStore) {
+function estimatePercent(entries, profiles) {
   const counts = new Map();
   for (const entry of entries) {
     const rate = Number(entry.rate);
@@ -18,7 +18,10 @@ function estimatePercent(entries, profileStore) {
   if (!mostFrequent || mostFrequent.count < TEMP_BASAL.minRepeatedRates)
     return null;
 
-  const scheduled = scheduledBasalRate(profileStore, mostFrequent.time);
+  const scheduled = scheduledBasalRate(
+    profileStoreAt(profiles, mostFrequent.time),
+    mostFrequent.time,
+  );
   if (!scheduled) return null;
   const step = TEMP_BASAL.percentStep;
   return Math.round((mostFrequent.rate / scheduled) * (100 / step)) * step;
@@ -28,7 +31,7 @@ function estimatePercent(entries, profileStore) {
  * Groups consecutive tconnectsync "Temp Basal" entries that were delivered
  * under a user-set Temp Rate into periods with a start, end and estimated %.
  */
-export function tempBasalPeriods(treatments, profileStore) {
+export function tempBasalPeriods(treatments, profiles) {
   const basals = treatments
     .filter((t) => t.eventType === 'Temp Basal' && Number.isFinite(startOf(t)))
     .sort((a, b) => startOf(a) - startOf(b));
@@ -55,7 +58,7 @@ export function tempBasalPeriods(treatments, profileStore) {
   return groups.map(({ start, end, entries }) => ({
     start,
     end,
-    percent: estimatePercent(entries, profileStore),
+    percent: estimatePercent(entries, profiles),
   }));
 }
 

@@ -1,17 +1,35 @@
 import { getNightscoutProfile } from './nightscoutApi.js';
 
+const startDateOf = (record) =>
+  new Date(record.startDate ?? record.created_at).getTime();
+
 /**
- * Resolves the active profile store (basal schedule, DIA, timezone) from the
- * most recent Nightscout profile doc, or null when it is unavailable.
+ * Loads Nightscout profile docs, newest first. tconnectsync adds a doc each
+ * time the pump's active profile or its settings change, with the active pump
+ * profile as `defaultProfile`. Returns [] when Nightscout is unavailable.
  */
-export async function getActiveProfileStore() {
+export async function getProfileHistory() {
   try {
     const records = await getNightscoutProfile();
-    const current = records[0];
-    return current?.store?.[current?.defaultProfile] ?? null;
+    return records
+      .filter((record) => Number.isFinite(startDateOf(record)))
+      .sort((a, b) => startDateOf(b) - startDateOf(a));
   } catch {
-    return null;
+    return [];
   }
+}
+
+/**
+ * Profile store (basal schedule, DIA, timezone) in effect at `time`, given
+ * newest-first profile docs. Times before the first doc use the oldest one.
+ * tconnectsync dates a doc when it syncs, so a switch may appear a few
+ * minutes after it happened on the pump.
+ */
+export function profileStoreAt(profiles, time) {
+  const record =
+    profiles.find((candidate) => startDateOf(candidate) <= time) ??
+    profiles.at(-1);
+  return record?.store?.[record?.defaultProfile] ?? null;
 }
 
 export function diaFromProfileStore(profileStore, fallbackHours) {

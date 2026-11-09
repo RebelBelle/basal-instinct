@@ -286,6 +286,8 @@ function dexcomShareApiPlugin(env) {
   };
 }
 
+const DEFAULT_DEV_PORT = 5180;
+
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const plugins = [react(), dexcomShareApiPlugin(env)];
@@ -300,8 +302,12 @@ export default defineConfig(async ({ mode }) => {
       cssMinify: true,
       sourcemap: false,
     },
+    // A dedicated port keeps this app from sharing 5173 with other local
+    // Vite projects; strictPort fails loudly instead of silently moving.
     server: {
       host: true,
+      port: Number(env.BASAL_INSTINCT_PORT) || DEFAULT_DEV_PORT,
+      strictPort: true,
     },
   };
 });
