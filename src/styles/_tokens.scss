@@ -31,6 +31,7 @@
   --green-soft: color-mix(in oklch, var(--green) 10%, transparent);
   --sky: oklch(75% 0.13 200deg);
   --sky-soft: color-mix(in oklch, var(--sky) 10%, transparent);
+  --gold: oklch(84% 0.16 88deg);
   --primary: var(--violet);
   --secondary: var(--coral);
   --success: var(--green);
@@ -63,6 +64,7 @@
   --skeleton-highlight: var(--surface-soft);
   --shadow-color: var(--ink-soft);
   --target-fill: var(--success-soft);
+  --temp-basal: var(--gold);
 
   // Motion
   --motion-duration-view: 220ms;

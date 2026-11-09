@@ -13,9 +13,13 @@ import {
   YAxis,
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
-import { INSULIN_DIA_HOURS_FALLBACK } from '../config/insulin';
+import { INSULIN_DIA_HOURS_FALLBACK, TEMP_BASAL } from '../config/insulin';
 import { calculateIOB } from '../lib/calculateIOB.js';
-import { getDIA } from '../lib/getDIA.js';
+import {
+  diaFromProfileStore,
+  getActiveProfileStore,
+} from '../lib/nightscoutProfile.js';
+import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
   mergeTreatments,
   treatmentChartPoints,
@@ -39,6 +43,21 @@ function axisLabels(latest, rangeHours) {
   });
 }
 
+function tempBasalPercent(period) {
+  return period.percent === null ? null : `~${period.percent}%`;
+}
+
+function tempBasalTimes(period) {
+  const start = formatClockTime(new Date(period.start));
+  const stop = period.ongoing ? 'Now' : formatClockTime(new Date(period.end));
+  return `${start} – ${stop}`;
+}
+
+function tempBasalRate(rate, period) {
+  const percent = tempBasalPercent(period);
+  return `${rate.toFixed(1)} u/hr${percent ? ` (${percent})` : ''}`;
+}
+
 function ChartTooltip({ active, payload }) {
   if (!active || !payload?.length) return null;
   const reading = payload[0].payload;
@@ -55,12 +74,23 @@ function ChartTooltip({ active, payload }) {
         </strong>
       )}
       <div>
-        {reading.basalRate !== null && reading.basalRate !== undefined && (
-          <small>
-            Basal{reading.suspended && ' Suspended'}:{' '}
-            {reading.basalRate.toFixed(1)} u/hr
-          </small>
-        )}
+        {reading.basalRate !== null &&
+          reading.basalRate !== undefined &&
+          (reading.tempBasal && !reading.suspended ? (
+            <>
+              <small>
+                Temp Basal:{' '}
+                {tempBasalRate(reading.basalRate, reading.tempBasal)}
+              </small>
+              <br />
+              <small>Start/Stop: {tempBasalTimes(reading.tempBasal)}</small>
+            </>
+          ) : (
+            <small>
+              Basal{reading.suspended && ' Suspended'}:{' '}
+              {reading.basalRate.toFixed(1)} u/hr
+            </small>
+          ))}
       </div>
       <div>
         {reading.manualBolus !== null && reading.manualBolus !== undefined && (
@@ -86,11 +116,22 @@ export default function GlucoseChart({
   rangeHours = 24,
   endTime = data.at(-1)?.timestamp ?? new Date(),
 }) {
-  const [diaHours, setDiaHours] = useState(INSULIN_DIA_HOURS_FALLBACK);
+  const [profileStore, setProfileStore] = useState(null);
 
   useEffect(() => {
-    getDIA(INSULIN_DIA_HOURS_FALLBACK).then(setDiaHours);
+    let cancelled = false;
+    getActiveProfileStore().then((store) => {
+      if (!cancelled) setProfileStore(store);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const diaHours = diaFromProfileStore(
+    profileStore,
+    INSULIN_DIA_HOURS_FALLBACK,
+  );
 
   const labels = axisLabels(endTime, rangeHours);
   const boluses = treatmentData
@@ -101,9 +142,16 @@ export default function GlucoseChart({
     }));
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
+  const tempBasals = tempBasalPeriods(treatmentData, profileStore)
+    .filter((period) => period.end >= startTime && period.start <= endTime)
+    .map((period) => ({
+      ...period,
+      ongoing: period.end >= endTime.getTime() - TEMP_BASAL.maxGapMs,
+    }));
   const chartPoints = mergeTreatments(data, treatmentData).map((reading) => ({
     ...reading,
     chartTime: reading.timestamp.getTime(),
+    tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
     iob:
       treatmentData.length > 0
         ? calculateIOB(reading.timestamp.getTime(), boluses, diaHours)
@@ -113,7 +161,10 @@ export default function GlucoseChart({
     treatmentData,
     startTime,
     endTime.getTime(),
-  );
+  ).map((point) => ({
+    ...point,
+    tempBasal: tempBasalAt(tempBasals, point.chartTime),
+  }));
   const lastIndex = Math.max(chartPoints.length - 1, 0);
   const tickValues = labels.map(
     (_, index) => startTime + (index / 6) * (endTime.getTime() - startTime),
@@ -228,7 +279,12 @@ export default function GlucoseChart({
       <div
         className="chart-panel-basal"
         role="img"
-        aria-label={`Basal insulin rates for the last ${rangeHours} hours.`}>
+        aria-label={`Basal insulin rates for the last ${rangeHours} hours.${tempBasals
+          .map(
+            (period) =>
+              ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${tempBasalTimes(period)}.`,
+          )
+          .join('')}`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={treatmentPoints}
@@ -276,6 +332,19 @@ export default function GlucoseChart({
               dataKey="basalRate"
               stroke="none"
               fill="var(--sky)"
+              isAnimationActive={true}
+            />
+
+            {/* Temp Basal Overlay */}
+            <Area
+              type="stepAfter"
+              dataKey={(point) =>
+                point.tempBasal && !point.suspended ? point.basalRate : null
+              }
+              stroke="none"
+              fill="var(--temp-basal)"
+              fillOpacity={1}
+              connectNulls={false}
               isAnimationActive={true}
             />
 

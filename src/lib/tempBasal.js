@@ -1,0 +1,63 @@
+import { TEMP_BASAL } from '../config/insulin.js';
+import { scheduledBasalRate } from './nightscoutProfile.js';
+
+const startOf = (entry) => new Date(entry.created_at).getTime();
+
+function estimatePercent(entries, profileStore) {
+  const counts = new Map();
+  for (const entry of entries) {
+    const rate = Number(entry.rate);
+    if (!Number.isFinite(rate)) continue;
+    const key = rate.toFixed(2);
+    const current = counts.get(key) ?? { rate, count: 0, time: startOf(entry) };
+    counts.set(key, { ...current, count: current.count + 1 });
+  }
+  const mostFrequent = [...counts.values()].sort(
+    (a, b) => b.count - a.count || a.rate - b.rate,
+  )[0];
+  if (!mostFrequent || mostFrequent.count < TEMP_BASAL.minRepeatedRates)
+    return null;
+
+  const scheduled = scheduledBasalRate(profileStore, mostFrequent.time);
+  if (!scheduled) return null;
+  const step = TEMP_BASAL.percentStep;
+  return Math.round((mostFrequent.rate / scheduled) * (100 / step)) * step;
+}
+
+/**
+ * Groups consecutive tconnectsync "Temp Basal" entries that were delivered
+ * under a user-set Temp Rate into periods with a start, end and estimated %.
+ */
+export function tempBasalPeriods(treatments, profileStore) {
+  const basals = treatments
+    .filter((t) => t.eventType === 'Temp Basal' && Number.isFinite(startOf(t)))
+    .sort((a, b) => startOf(a) - startOf(b));
+
+  const groups = [];
+  let current = null;
+  for (const entry of basals) {
+    if (!TEMP_BASAL.reasons.includes(entry.reason)) {
+      current = null;
+      continue;
+    }
+    const start = startOf(entry);
+    const duration = Number(entry.duration) * 60000;
+    const end = start + (Number.isFinite(duration) ? duration : 0);
+    if (current && start - current.end <= TEMP_BASAL.maxGapMs) {
+      current.end = Math.max(current.end, end);
+      current.entries.push(entry);
+    } else {
+      current = { start, end, entries: [entry] };
+      groups.push(current);
+    }
+  }
+
+  return groups.map(({ start, end, entries }) => ({
+    start,
+    end,
+    percent: estimatePercent(entries, profileStore),
+  }));
+}
+
+export const tempBasalAt = (periods, time) =>
+  periods.find((period) => time >= period.start && time <= period.end) ?? null;

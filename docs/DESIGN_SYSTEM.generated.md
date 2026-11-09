@@ -84,6 +84,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --font-size-xl
 - --font-weight-base
 - --font-weight-bold
+- --gold
 - --gradient-brand
 - --gradient-surface
 - --green
@@ -115,6 +116,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --surface
 - --surface-soft
 - --target-fill
+- --temp-basal
 - --violet
 - --violet-light
 - --violet-soft
