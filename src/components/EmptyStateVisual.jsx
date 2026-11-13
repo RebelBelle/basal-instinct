@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from './Icon.jsx';
 
 const HERO_SCENES = Object.freeze([
   {
@@ -30,6 +31,16 @@ const HERO_SCENES = Object.freeze([
 
 const EMPTY_STATE_SCENE_DURATION_MS = 4000;
 
+const CAROUSEL_COPY = Object.freeze({
+  label: 'Scenes Featuring Xtina',
+  pause: 'Pause Scenes',
+  play: 'Play Scenes',
+});
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 // New scenes automatically reuse the alternating motion variants.
 function getHeroMotion(index) {
   return index % 2 === 0 ? 'left' : 'right';
@@ -37,10 +48,10 @@ function getHeroMotion(index) {
 
 export default function EmptyStateVisual() {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotion.matches) return undefined;
+    if (!playing) return undefined;
 
     const sceneTimer = window.setInterval(() => {
       setActiveSceneIndex(
@@ -49,12 +60,21 @@ export default function EmptyStateVisual() {
     }, EMPTY_STATE_SCENE_DURATION_MS);
 
     return () => window.clearInterval(sceneTimer);
-  }, []);
+  }, [playing]);
 
   return (
     <div
       className="hero-visual hero-visual-carousel"
-      aria-label="Inspirational scenes featuring Xtina">
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={CAROUSEL_COPY.label}>
+      <button
+        type="button"
+        className="carousel-toggle"
+        aria-label={playing ? CAROUSEL_COPY.pause : CAROUSEL_COPY.play}
+        onClick={() => setPlaying((current) => !current)}>
+        <Icon aria-hidden="true" name={playing ? 'Pause' : 'Play'} size={16} />
+      </button>
       <div
         className="hero-carousel-stage"
         data-motion={getHeroMotion(activeSceneIndex)}>

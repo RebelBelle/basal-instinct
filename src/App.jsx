@@ -25,7 +25,11 @@ import {
   connectionHealth,
   latestTreatmentTime,
 } from './lib/connectionHealth.js';
-import { formatLongDate, formatTime } from './lib/dateFormatters.js';
+import {
+  formatAgeMinutes,
+  formatLongDate,
+  formatTime,
+} from './lib/dateFormatters.js';
 import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js';
 import {
   clearUserFirstName,
@@ -34,6 +38,7 @@ import {
   setUserFirstName,
 } from './lib/userContext.js';
 import AccountMenu from './components/AccountMenu.jsx';
+import Button from './components/Button.jsx';
 import Card from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
 import EmptyStateVisual from './components/EmptyStateVisual.jsx';
@@ -79,7 +84,7 @@ const TREND_STYLES = Object.freeze({
   DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
   DOWN: { label: 'Falling', icon: 'ArrowDown' },
   DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },
-  UNKNOWN: { label: 'n/a', icon: 'ArrowRight' },
+  UNKNOWN: { label: 'Trend Unknown', icon: 'ArrowRight' },
 });
 
 const DEXCOM_SHARE_TRENDS = Object.freeze({
@@ -92,15 +97,42 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleDown: TREND_STYLES.DOWN_FAST,
 });
 
+const READING_COPY = Object.freeze({
+  updated: (time, age) => `Updated ${time} (${age})`,
+  stale: 'No New Readings',
+  none: 'No recent readings',
+});
+
 const CONNECTION_ERRORS = Object.freeze({
-  dexcomSignIn: 'Sign-in failed. Disconnect and reconnect Dexcom.',
-  dexcomUnreachable: 'Can’t reach Dexcom. Retrying every minute.',
-  pumpUnreachable: 'Can’t reach Nightscout. Retrying every minute.',
+  dexcomSignIn: 'Dexcom sign-in stopped working, reconnect to resume',
+  dexcomUnreachable: 'Can’t reach Dexcom, retrying every minute',
+  pumpUnreachable: 'Can’t reach Nightscout, retrying every minute',
+});
+
+function dexcomErrorMessage(error) {
+  return error.status === 401
+    ? CONNECTION_ERRORS.dexcomSignIn
+    : CONNECTION_ERRORS.dexcomUnreachable;
+}
+
+// The inline notice under the reading, one message for every Dexcom failure.
+// The last good reading stays on screen. Reconnect retries the fetch when the
+// server is unreachable and reopens sign-in when the credentials stop working.
+const CONNECTION_NOTICE = Object.freeze({
+  message: 'Lost connection to Dexcom, showing your last reading',
+  action: 'Reconnect',
 });
 
 const ADD_PUMP_COPY = Object.freeze({
   eyebrow: 'Connections',
   heading: 'Bring in your pump.',
+  initialStep: 'pump',
+});
+
+const RECONNECT_COPY = Object.freeze({
+  eyebrow: 'Connections',
+  heading: 'Reconnect your Dexcom.',
+  initialStep: 'glucose',
 });
 
 const EMPTY_STATE_COPY = Object.freeze({
@@ -110,23 +142,29 @@ const EMPTY_STATE_COPY = Object.freeze({
     [
       '01',
       "Know it's safe",
-      'Link your Dexcom in seconds. Your data stays yours, never stored, never at risk.',
+      'Link your Dexcom in a minute. Your sign-in is encrypted and stays on this computer.',
     ],
     [
       '02',
       "Know it's now",
-      'New readings land instantly, so you always know where you stand.',
+      'Readings refresh every minute, and an old one is clearly marked as late.',
     ],
     [
       '03',
-      "Know what's coming",
-      'Smart forecasting flags a high or low before it hits, so you can act early.',
+      'Know your day',
+      'See how each part of the day is going. Your CGM stays in charge of alarms.',
     ],
   ],
 });
 
-function EmptyState({ addingPump = false, ...dataImportProps }) {
-  const copy = addingPump ? ADD_PUMP_COPY : EMPTY_STATE_COPY;
+const EMPTY_STATE_MODES = Object.freeze({
+  home: EMPTY_STATE_COPY,
+  'add-pump': ADD_PUMP_COPY,
+  reconnect: RECONNECT_COPY,
+});
+
+function EmptyState({ mode = 'home', ...dataImportProps }) {
+  const copy = EMPTY_STATE_MODES[mode];
   return (
     <main className="main hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="hero-heading">
@@ -135,18 +173,23 @@ function EmptyState({ addingPump = false, ...dataImportProps }) {
           <h1 id="hero-heading">{copy.heading}</h1>
           <DataImport
             empty
-            initialStep={addingPump ? 'pump' : undefined}
+            initialStep={copy.initialStep}
             {...dataImportProps}
           />
         </div>
         <EmptyStateVisual />
       </section>
 
-      {!addingPump && (
-        <section className="hero-steps" aria-label="How Connecting Works">
-          {EMPTY_STATE_COPY.steps.map(([number, title, description]) => (
+      {copy.steps && (
+        <section className="hero-steps" aria-labelledby="hero-steps-heading">
+          <h2 className="visually-hidden" id="hero-steps-heading">
+            How Connecting Works
+          </h2>
+          {copy.steps.map(([number, title, description]) => (
             <div className="card" key={number}>
-              <h2>{number}</h2>
+              <span className="hero-step-number" aria-hidden="true">
+                {number}
+              </span>
               <h3>{title}</h3>
               <p>{description}</p>
             </div>
@@ -183,15 +226,21 @@ function LoadingDashboard({ greeting, firstName }) {
       <section
         className="overview metrics-overview"
         aria-label="Loading glucose summary">
-        <div className="metrics-side" aria-hidden="true">
-          {Array.from({ length: 4 }, (_, index) => (
-            <Card className="metric-item" key={index}>
-              <span className="skeleton skeleton-label" />
-              <span className="skeleton skeleton-metric" />
-              <span className="skeleton skeleton-detail" />
-            </Card>
-          ))}
-        </div>
+        <Card className="card-today" aria-hidden="true">
+          <div className="today-range">
+            <span className="skeleton skeleton-label" />
+            <span className="skeleton skeleton-metric" />
+            <span className="skeleton skeleton-detail" />
+          </div>
+          <div className="today-stats">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div className="today-stat" key={index}>
+                <span className="skeleton skeleton-label" />
+                <span className="skeleton skeleton-detail" />
+              </div>
+            ))}
+          </div>
+        </Card>
       </section>
     </main>
   );
@@ -273,6 +322,12 @@ function App() {
       );
   }, []);
 
+  function retryDexcom() {
+    loadDexcomShare({ preserveExisting: true, openDashboard: false }).catch(
+      (error) => setDexcomError(dexcomErrorMessage(error)),
+    );
+  }
+
   // Keep live readings current. A rejected sign-in stops polling, because the
   // server would otherwise retry the Dexcom login every minute.
   // Other failures keep retrying on the next poll.
@@ -282,12 +337,7 @@ function App() {
     if (!sourceIsLive || !share.connected || signInFailed) return undefined;
     const timer = setInterval(() => {
       loadDexcomShare({ preserveExisting: true, openDashboard: false }).catch(
-        (error) =>
-          setDexcomError(
-            error.status === 401
-              ? CONNECTION_ERRORS.dexcomSignIn
-              : CONNECTION_ERRORS.dexcomUnreachable,
-          ),
+        (error) => setDexcomError(dexcomErrorMessage(error)),
       );
     }, GLUCOSE_FRESHNESS.refreshIntervalMs);
     return () => clearInterval(timer);
@@ -403,6 +453,14 @@ function App() {
     () => summarizeDay(displayReadings),
     [displayReadings],
   );
+  // The current reading comes from every reading, not just today's, so the
+  // last pre-midnight value still shows (as stale once it ages) after 00:00.
+  const latestReading = useMemo(() => {
+    const readings = glucoseReadings ?? sampleReadings;
+    return isLive
+      ? readings.findLast((reading) => reading.timestamp <= now)
+      : readings.at(-1);
+  }, [glucoseReadings, isLive, now]);
   const dayParts = useMemo(
     () => summarizeDayParts(displayReadings, now),
     [displayReadings, now],
@@ -414,13 +472,13 @@ function App() {
       (reading) => reading.timestamp.getTime() >= cutoff,
     );
   }, [displayReadings, chartEnd, rangeHours]);
-  const currentValue = summary?.latest.value ?? null;
+  const currentValue = latestReading?.value ?? null;
   const currentGlucoseState =
     currentValue === null ? null : glucoseStateFor(currentValue);
 
   const glucoseTrend =
-    isDexcomShareSource(source) && summary?.latest.trend
-      ? DEXCOM_SHARE_TRENDS[summary.latest.trend] || TREND_STYLES.UNKNOWN
+    isDexcomShareSource(source) && latestReading?.trend
+      ? DEXCOM_SHARE_TRENDS[latestReading.trend] || TREND_STYLES.UNKNOWN
       : summary
         ? summary.delta > 1
           ? TREND_STYLES.UP
@@ -432,7 +490,7 @@ function App() {
                 ? TREND_STYLES.DOWN_GENTLE
                 : TREND_STYLES.FLAT
         : TREND_STYLES.UNKNOWN;
-  const latestDate = summary?.latest.timestamp;
+  const latestDate = latestReading?.timestamp;
   const readingAgeMinutes = latestDate
     ? Math.max(0, Math.floor((now.getTime() - latestDate.getTime()) / 60_000))
     : null;
@@ -492,10 +550,10 @@ function App() {
 
       {isLoading ? (
         <LoadingDashboard greeting={greeting} firstName={firstName} />
-      ) : viewMode === 'home' || viewMode === 'add-pump' ? (
+      ) : viewMode in EMPTY_STATE_MODES ? (
         <EmptyState
           key={viewMode}
-          addingPump={viewMode === 'add-pump'}
+          mode={viewMode}
           share={share}
           onShareConnect={handleShareConnect}
           pump={pump}
@@ -522,11 +580,14 @@ function App() {
             <Card className="card-chart">
               <div className="chart-toolbar">
                 <div
-                  className={`reading-block${currentGlucoseState ? ` reading-block-${currentGlucoseState.id}` : ''}`}>
+                  className={`reading-block${currentGlucoseState ? ` reading-block-${currentGlucoseState.id}` : ''}${readingIsStale ? ' reading-block-stale' : ''}`}>
+                  {currentGlucoseState?.label && (
+                    <p className="reading-state">{currentGlucoseState.label}</p>
+                  )}
                   <h1 className="reading-value" id="glucose-heading">
                     {currentValue?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
                     {currentValue !== null && (
-                      <span className="arrow-trend" title={glucoseTrend.label}>
+                      <span className="arrow-trend">
                         <Icon
                           aria-hidden="true"
                           name={glucoseTrend.icon}
@@ -537,11 +598,41 @@ function App() {
                     )}
                     <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
                   </h1>
-                  <p className={`updated${readingIsStale ? ' stale' : ''}`}>
-                    {latestDate
-                      ? `${readingIsStale ? 'Stale reading since' : 'Updated'} ${formatTime(latestDate)}${readingAgeMinutes !== null ? ` (${readingAgeMinutes} min ago)` : ''}`
-                      : 'No glucose readings today'}
-                  </p>
+                  {latestDate ? (
+                    // Fresh and stale share one format; only the lead
+                    // changes, from the trend to a clock and "No New Readings".
+                    <p className="updated">
+                      {readingIsStale && (
+                        <Icon aria-hidden="true" name="Clock" size={14} />
+                      )}
+                      <span className="updated-lead">
+                        {readingIsStale
+                          ? READING_COPY.stale
+                          : glucoseTrend.label}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      {READING_COPY.updated(
+                        formatTime(latestDate),
+                        formatAgeMinutes(readingAgeMinutes),
+                      )}
+                    </p>
+                  ) : (
+                    <p className="updated">{READING_COPY.none}</p>
+                  )}
+                  {isLive && dexcomError && (
+                    <div className="connection-notice" role="status">
+                      <p>{CONNECTION_NOTICE.message}</p>
+                      <Button
+                        variant="secondary"
+                        onClick={
+                          signInFailed
+                            ? () => setViewMode('reconnect')
+                            : retryDexcom
+                        }>
+                        {CONNECTION_NOTICE.action}
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 <div className="chart-controls">
                   <div
@@ -602,11 +693,9 @@ function App() {
             </Card>
           </section>
 
-          <section
-            className="overview metrics-overview"
-            aria-label="Glucose Summary">
+          <div className="overview metrics-overview">
             <MetricSummary summary={summary} dayParts={dayParts} />
-          </section>
+          </div>
         </main>
       )}
 

@@ -5,7 +5,7 @@ import MetricSummary from '../../components/MetricSummary.jsx';
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  "Summarizes the day's glucose readings in four metric cards. Choose a state to preview them with or without readings.";
+  "Summarizes the day's glucose readings in one Today card: Time in Range beside the average, highest and lowest readings. Choose a state to preview it with or without readings.";
 
 const today = new Date();
 const at = (hours, minutes) => new Date(today).setHours(hours, minutes, 0, 0);

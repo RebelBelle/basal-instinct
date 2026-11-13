@@ -4,3 +4,8 @@ dist
 *.local
 src/styles/*.css
 src/styles/*.css.map
+
+# Local design-audit tool output
+.hallmark/
+.impeccable/
+.taste-skill/

@@ -7,9 +7,9 @@ export const GLUCOSE_TARGET = Object.freeze({
 });
 
 export const GLUCOSE_STATES = Object.freeze({
-  low: Object.freeze({ id: 'low', label: 'Low' }),
+  low: Object.freeze({ id: 'low', label: 'Low Glucose' }),
   inRange: Object.freeze({ id: 'in-range', label: '' }),
-  high: Object.freeze({ id: 'high', label: 'High' }),
+  high: Object.freeze({ id: 'high', label: 'High Glucose' }),
 });
 
 export function glucoseStateFor(value) {

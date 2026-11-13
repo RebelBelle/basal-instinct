@@ -5,11 +5,11 @@ const COPY = Object.freeze({
   label: 'Time in Range by Part of Day',
   upcoming: 'Later',
   empty: 'No Readings',
-  steady: 'Steady all day.',
-  steadySoFar: 'Steady all day so far.',
-  toughest: (label) => `${label} was your toughest stretch.`,
-  toughestSoFar: (label) => `${label} has been your toughest stretch so far.`,
-  toughSoFar: (label) => `${label} has been a tough stretch so far.`,
+  steady: 'Steady all day',
+  steadySoFar: 'Steady all day so far',
+  toughest: (label) => `${label} was your toughest stretch`,
+  toughestSoFar: (label) => `${label} has been your toughest stretch so far`,
+  toughSoFar: (label) => `${label} has been a tough stretch so far`,
 });
 
 function percent(value) {

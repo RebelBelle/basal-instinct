@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Button from './Button.jsx';
 import Icon from './Icon.jsx';
 import Input from './Input.jsx';
@@ -76,6 +76,13 @@ export default function ConnectWizard({
     : STEPS.filter((step) => step.id !== 'pump');
   const headingId = useId();
   const [stepId, setStepId] = useState(initialStep);
+  const headingRef = useRef(null);
+
+  // Move focus to each step's heading, so keyboard and screen-reader users
+  // land on the new content instead of the body when the button unmounts.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [stepId]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -112,7 +119,9 @@ export default function ConnectWizard({
       <Stepper steps={steps} currentId={stepId} />
 
       <div className="wizard-panel" key={stepId}>
-        <h2 id={headingId}>{copy.heading}</h2>
+        <h2 id={headingId} ref={headingRef} tabIndex={-1}>
+          {copy.heading}
+        </h2>
         <p className="wizard-body">{copy.body}</p>
 
         {stepId === 'glucose' && (

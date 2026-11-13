@@ -5,7 +5,6 @@ import {
   CartesianGrid,
   Line,
   ReferenceArea,
-  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   Tooltip,
@@ -27,6 +26,22 @@ import {
 } from '../lib/mergeTreatments.js';
 import { formatClockTime } from '../lib/dateFormatters.js';
 import Icon from '../components/Icon.jsx';
+
+// A text summary for screen readers, since the chart itself is an image.
+function describeChart(data, rangeHours) {
+  const range = `Target range ${GLUCOSE_TARGET.low} to ${GLUCOSE_TARGET.high} ${GLUCOSE_TARGET.unit}`;
+  if (!data.length)
+    return `No glucose readings in the last ${rangeHours} hours. ${range}.`;
+  const values = data.map((reading) => reading.value);
+  const latest = data.at(-1);
+  return [
+    `Glucose over the last ${rangeHours} hours`,
+    `latest ${latest.value} at ${formatClockTime(latest.timestamp)}`,
+    `highest ${Math.max(...values)}`,
+    `lowest ${Math.min(...values)}`,
+    range,
+  ].join(', ');
+}
 
 function glucosePointColor(value) {
   if (value < GLUCOSE_TARGET.low) return 'var(--danger)';
@@ -191,7 +206,7 @@ export default function GlucoseChart({
       <div
         className="chart-panel-glucose"
         role="img"
-        aria-label={`Glucose readings for the last ${rangeHours} hours. Target range is ${GLUCOSE_TARGET.low} to ${GLUCOSE_TARGET.high} millimoles per litre.`}>
+        aria-label={describeChart(data, rangeHours)}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartPoints}
@@ -200,14 +215,19 @@ export default function GlucoseChart({
             <CartesianGrid stroke="var(--line)" strokeDasharray="2 8" />
             <ReferenceArea
               yAxisId="glucose"
+              y1={GLUCOSE_CHART.min}
+              y2={GLUCOSE_TARGET.low}
+              fill="var(--below-target-fill)"
+              stroke="none"
+            />
+            <ReferenceArea
+              yAxisId="glucose"
               y1={GLUCOSE_TARGET.low}
               y2={GLUCOSE_TARGET.high}
               fill="var(--target-fill)"
               fillOpacity={0.8}
               stroke="none"
             />
-            <ReferenceLine yAxisId="glucose" y={GLUCOSE_TARGET.low} />
-            <ReferenceLine yAxisId="glucose" y={GLUCOSE_TARGET.high} />
             <XAxis
               type="number"
               dataKey="chartTime"
@@ -311,10 +331,10 @@ export default function GlucoseChart({
                 if (!manualBolus && !autoCorrectionBolus) return null;
 
                 const rows = [
-                  manualBolus > 0 && { name: 'Droplet', color: 'var(--sky)' },
+                  manualBolus > 0 && { name: 'Droplet', color: 'var(--basal)' },
                   autoCorrectionBolus > 0 && {
                     name: 'Zap',
-                    color: 'var(--warning)',
+                    color: 'var(--violet)',
                   },
                 ].filter(Boolean);
 
@@ -341,7 +361,7 @@ export default function GlucoseChart({
               type="stepAfter"
               dataKey="basalRate"
               stroke="none"
-              fill="var(--sky)"
+              fill="var(--basal)"
               isAnimationActive={true}
             />
 

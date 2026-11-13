@@ -17,17 +17,24 @@
 
   --ink: oklch(50% 0.035 307deg);
   --ink-soft: color-mix(in oklch, var(--ink) 15%, transparent);
-  --muted: oklch(60% 0.035 307deg);
+
+  // Muted is a calculated step from ink toward the surface, for secondary
+  // details such as times, units and labels. Text that must be read uses ink.
+  --muted: color-mix(in oklch, var(--ink) 60%, var(--surface));
   --line: oklch(92% 0.035 307deg);
   --surface: oklch(98% 0.035 307deg);
   --surface-soft: color-mix(in oklch, var(--surface) 75%, transparent);
+  --true-white: oklch(100% 0 0deg);
   --white: oklch(100% 0.035 307deg);
   --violet: oklch(55% 0.22 307deg);
   --violet-soft: color-mix(in oklch, var(--violet) 10%, transparent);
   --violet-light: oklch(80% 0.15 307deg);
   --coral: oklch(65% 0.2 13deg);
   --coral-soft: color-mix(in oklch, var(--coral) 10%, transparent);
-  --green: oklch(65% 0.18 150deg);
+
+  // One green for every in-range mark and reading, dark enough for 3:1
+  // against the surface as large text.
+  --green: oklch(60% 0.16 152deg);
   --green-soft: color-mix(in oklch, var(--green) 10%, transparent);
   --sky: oklch(75% 0.13 200deg);
   --sky-soft: color-mix(in oklch, var(--sky) 10%, transparent);
@@ -64,7 +71,13 @@
   --skeleton-highlight: var(--surface-soft);
   --shadow-color: var(--ink-soft);
   --target-fill: var(--success-soft);
-  --temp-basal: var(--gold);
+  --below-target-fill: var(--danger-soft);
+  --focus-ring: var(--violet);
+
+  // Pump marks need 3:1 against the chart card, so they sit darker than
+  // the sky and gold used for decorative tints.
+  --basal: oklch(62% 0.12 230deg);
+  --temp-basal: oklch(66% 0.14 80deg);
 
   // Motion
   --motion-duration-view: 220ms;

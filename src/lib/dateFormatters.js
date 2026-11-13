@@ -20,3 +20,16 @@ export function formatTime(date) {
 export function formatLongDate(date) {
   return LONG_DATE_FORMATTER.format(date);
 }
+
+const RELATIVE_TIME_FORMATTER = new Intl.RelativeTimeFormat(undefined, {
+  numeric: 'auto',
+  style: 'short',
+});
+
+// Minutes under an hour, then whole hours, so a reading from last night
+// reads "7 hr. ago" instead of "420 min. ago".
+export function formatAgeMinutes(minutes) {
+  return minutes < 60
+    ? RELATIVE_TIME_FORMATTER.format(-minutes, 'minute')
+    : RELATIVE_TIME_FORMATTER.format(-Math.floor(minutes / 60), 'hour');
+}

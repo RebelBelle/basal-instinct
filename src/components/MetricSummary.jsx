@@ -4,88 +4,94 @@ import Card from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import Icon from './Icon.jsx';
 
-export function Metric({ metric, children }) {
-  return (
-    <Card className={`metric-item metric-${metric.tone}`}>
-      <div className="metric-heading">
-        <span className="metric-label">{metric.label}</span>
-        <Icon
-          aria-hidden="true"
-          className="icon-metric"
-          name={metric.icon}
-          size={24}
-        />
-      </div>
-      <h3>
-        {metric.value}
-        {metric.unit && <small className="metric-unit">{metric.unit}</small>}
-      </h3>
-      <small>{metric.detail}</small>
-      {children}
-    </Card>
-  );
+const COPY = Object.freeze({
+  heading: 'Today',
+  timeInRange: 'Time in Range',
+  readings: (count) => `Across ${count} readings`,
+  noReadings: 'No readings yet',
+  average: 'Average',
+  highest: 'Highest',
+  lowest: 'Lowest',
+  at: (time) => `At ${time}`,
+});
+
+function value(number) {
+  return number?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER;
 }
 
+// One card for the whole day, so every number in it shares the same window:
+// Time in Range leads, and the day's average and extremes sit beside it.
 export default function MetricSummary({ summary, dayParts }) {
   const showBreakdown = Boolean(summary && dayParts?.length);
-  const readingCount = summary?.readings.length;
-  const metrics = [
+  const stats = [
     {
-      label: 'Time in Range',
-      value: summary
-        ? `${Math.round(summary.inRange * 100)}%`
-        : GLUCOSE_NULL_PLACEHOLDER,
-      detail: summary
-        ? `Across ${readingCount} readings today`
-        : 'No readings today',
-      icon: 'Star',
-      tone: 'range',
-    },
-    {
-      label: 'Average',
-      value: summary ? summary.average.toFixed(1) : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: 'The day in one number',
+      label: COPY.average,
       icon: 'Droplets',
-      tone: 'average',
+      value: value(summary?.average),
     },
     {
-      label: 'Highest',
-      value: summary
-        ? summary.highest.value.toFixed(1)
-        : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: summary
-        ? `At ${formatTime(summary.highest.timestamp)}`
-        : 'No readings today',
-      icon: 'ArrowUp',
-      tone: 'highest',
+      label: COPY.highest,
+      icon: 'ArrowUpToLine',
+      value: value(summary?.highest.value),
+      detail: summary && COPY.at(formatTime(summary.highest.timestamp)),
     },
     {
-      label: 'Lowest',
-      value: summary
-        ? summary.lowest.value.toFixed(1)
-        : GLUCOSE_NULL_PLACEHOLDER,
-      unit: GLUCOSE_TARGET.unit,
-      detail: summary
-        ? `At ${formatTime(summary.lowest.timestamp)}`
-        : 'No readings today',
-      icon: 'ArrowDown',
-      tone: 'lowest',
+      label: COPY.lowest,
+      icon: 'ArrowDownToLine',
+      value: value(summary?.lowest.value),
+      detail: summary && COPY.at(formatTime(summary.lowest.timestamp)),
     },
   ];
 
   return (
-    <div
-      className={`metrics-side${showBreakdown ? ' metrics-side-breakdown' : ''}`}
-      aria-label="Glucose Summary Metrics">
-      {metrics.map((metric) => (
-        <Metric key={metric.label} metric={metric}>
-          {showBreakdown && metric.tone === 'range' && (
-            <DayStrip dayParts={dayParts} />
-          )}
-        </Metric>
-      ))}
-    </div>
+    <Card as="section" className="card-today" aria-labelledby="today-heading">
+      <h2 className="card-today-heading" id="today-heading">
+        {COPY.heading}
+      </h2>
+      <div className="today-range">
+        <h3 className="today-label">
+          <Icon
+            aria-hidden="true"
+            className="icon-metric"
+            name="Target"
+            size={18}
+          />
+          {COPY.timeInRange}
+        </h3>
+        <p className="today-range-value">
+          {summary
+            ? `${Math.round(summary.inRange * 100)}%`
+            : GLUCOSE_NULL_PLACEHOLDER}
+        </p>
+        <small className="today-detail">
+          {summary ? COPY.readings(summary.readings.length) : COPY.noReadings}
+        </small>
+        {showBreakdown && <DayStrip dayParts={dayParts} />}
+      </div>
+      <dl className="today-stats">
+        {stats.map((stat) => (
+          <div className="today-stat" key={stat.label}>
+            <dt className="today-label">
+              <Icon
+                aria-hidden="true"
+                className="icon-metric"
+                name={stat.icon}
+                size={18}
+              />
+              {stat.label}
+            </dt>
+            <dd>
+              <span className="today-stat-value">
+                {stat.value}
+                <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
+              </span>
+              {stat.detail && (
+                <small className="today-detail">{stat.detail}</small>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
   );
 }

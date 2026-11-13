@@ -80,6 +80,8 @@ A visible label paired with a text, password, or select control.
 Extracted from the compiled token source; no values are duplicated here.
 Use semantic role tokens where available. Spacing tokens may serve both margin and padding.
 
+- --basal
+- --below-target-fill
 - --border-radius-base
 - --border-radius-sm
 - --card-border
@@ -90,6 +92,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --coral-soft
 - --danger
 - --danger-soft
+- --focus-ring
 - --font-size-2xl
 - --font-size-base
 - --font-size-lg
@@ -131,6 +134,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --surface-soft
 - --target-fill
 - --temp-basal
+- --true-white
 - --violet
 - --violet-light
 - --violet-soft
