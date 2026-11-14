@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DATA_SOURCE_FEATURES } from '../config/dataSources.js';
 import { parseDexcomClarity } from '../lib/dexcomClarity.js';
 import Button from './Button.jsx';
@@ -14,10 +14,28 @@ export default function DataImport({
   onFinish = () => {},
   initialStep,
   empty = false,
+  // Optional control from a parent that animates the swap; without it the
+  // wizard opens and closes on its own.
+  wizardOpen,
+  onWizardOpen,
+  onWizardCancel,
 }) {
   const inputRef = useRef(null);
+  const connectRef = useRef(null);
   const [dataSourceError, setDataSourceError] = useState('');
-  const [showLoginForm, setShowLoginForm] = useState(Boolean(initialStep));
+  const [ownWizardOpen, setOwnWizardOpen] = useState(Boolean(initialStep));
+  const controlled = wizardOpen !== undefined;
+  const showLoginForm = controlled ? wizardOpen : ownWizardOpen;
+  const openWizard = controlled ? onWizardOpen : () => setOwnWizardOpen(true);
+  const cancelWizard =
+    onWizardCancel ?? (initialStep ? undefined : () => setOwnWizardOpen(false));
+
+  // When the wizard closes, return focus to the button that opened it.
+  const wasOpen = useRef(showLoginForm);
+  useEffect(() => {
+    if (wasOpen.current && !showLoginForm) connectRef.current?.focus();
+    wasOpen.current = showLoginForm;
+  }, [showLoginForm]);
 
   async function handleFile(event) {
     const file = event.target.files?.[0];
@@ -56,8 +74,9 @@ export default function DataImport({
           <div className="data-actions">
             {!showLoginForm && (
               <Button
+                ref={connectRef}
                 variant="primary"
-                onClick={() => setShowLoginForm(true)}
+                onClick={openWizard}
                 disabled={share.loading || !share.configured}
                 aria-expanded={showLoginForm}>
                 <Icon name="Droplets" size={17} /> Connect Dexcom{' '}
@@ -84,6 +103,7 @@ export default function DataImport({
             onDexcomConnect={onShareConnect}
             onPumpConnect={onPumpConnect}
             onFinish={onFinish}
+            onCancel={cancelWizard}
           />
         )}
       </>

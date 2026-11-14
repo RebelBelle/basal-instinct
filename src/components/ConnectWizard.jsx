@@ -10,13 +10,13 @@ const STEPS = Object.freeze([
 ]);
 
 const COPY = Object.freeze({
+  cancel: 'Cancel',
   glucose: {
     heading: 'Connect your Dexcom',
-    body: 'Sign in with the Dexcom account that shares your readings. Your password is encrypted on this computer and never stored in the browser.',
   },
   pump: {
     heading: 'Add your insulin pump',
-    body: 'If your pump syncs to Nightscout, connect it to see basal, boluses, and temp rates under your glucose. You can skip this and add it anytime from your profile menu.',
+    body: 'If your pump syncs to Nightscout, connect it to see pump data. You can skip and add it later.',
     tokenHint:
       'In Nightscout, open Admin Tools and copy a token with the readable role.',
   },
@@ -70,6 +70,7 @@ export default function ConnectWizard({
   onDexcomConnect,
   onPumpConnect,
   onFinish,
+  onCancel,
 }) {
   const steps = pumpAvailable
     ? STEPS
@@ -113,6 +114,11 @@ export default function ConnectWizard({
   }
 
   const copy = COPY[stepId];
+  const cancelButton = onCancel && (
+    <Button variant="text" disabled={busy} onClick={onCancel}>
+      {COPY.cancel}
+    </Button>
+  );
 
   return (
     <section className="card connect-wizard" aria-labelledby={headingId}>
@@ -122,7 +128,7 @@ export default function ConnectWizard({
         <h2 id={headingId} ref={headingRef} tabIndex={-1}>
           {copy.heading}
         </h2>
-        <p className="wizard-body">{copy.body}</p>
+        {copy.body && <p className="wizard-body">{copy.body}</p>}
 
         {stepId === 'glucose' && (
           <form
@@ -161,6 +167,7 @@ export default function ConnectWizard({
               variant="password"
             />
             <div className="wizard-actions">
+              {cancelButton}
               <Button type="submit" variant="primary" disabled={busy}>
                 <Icon name="Droplets" size={17} />
                 {busy ? 'Connecting…' : 'Connect Dexcom'}
@@ -203,6 +210,7 @@ export default function ConnectWizard({
               variant="password"
             />
             <div className="wizard-actions">
+              {cancelButton}
               <Button type="submit" variant="primary" disabled={busy}>
                 {busy ? 'Connecting…' : 'Connect Pump'}
                 <Icon name="ArrowRight" />

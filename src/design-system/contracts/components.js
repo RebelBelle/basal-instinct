@@ -6,7 +6,11 @@ export const contracts = {
     renderTarget: 'inline',
     description:
       'Triggers an action. Supply visible text or an accessible name.',
-    variants: { primary: 'button-primary', secondary: 'button-secondary' },
+    variants: {
+      primary: 'button-primary',
+      secondary: 'button-secondary',
+      text: 'button-text',
+    },
     optionalVariant: true,
     accessibility:
       'Use an explicit button type; icon-only actions require an accessible name.',

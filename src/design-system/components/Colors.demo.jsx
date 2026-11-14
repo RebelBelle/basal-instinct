@@ -27,6 +27,8 @@ const COLOR_GROUPS = Object.freeze([
       ['--violet-light', 'Light Violet'],
       ['--coral', 'Coral'],
       ['--coral-soft', 'Soft Coral'],
+      ['--red', 'Red'],
+      ['--red-soft', 'Soft Red'],
       ['--green', 'Green'],
       ['--green-soft', 'Soft Green'],
       ['--sky', 'Sky'],

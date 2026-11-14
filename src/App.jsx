@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   CONNECTION_HEALTH,
   isDexcomShareSource,
@@ -124,20 +124,18 @@ const CONNECTION_NOTICE = Object.freeze({
 });
 
 const ADD_PUMP_COPY = Object.freeze({
-  eyebrow: 'Connections',
   heading: 'Bring in your pump.',
   initialStep: 'pump',
 });
 
 const RECONNECT_COPY = Object.freeze({
-  eyebrow: 'Connections',
   heading: 'Reconnect your Dexcom.',
   initialStep: 'glucose',
 });
 
 const EMPTY_STATE_COPY = Object.freeze({
-  eyebrow: 'A fresh beginning',
-  heading: 'Your glucose story starts here.',
+  // Phrases never split, so the heading breaks only between them.
+  heading: ['Your glucose', 'story starts here.'],
   steps: [
     [
       '01',
@@ -163,17 +161,78 @@ const EMPTY_STATE_MODES = Object.freeze({
   reconnect: RECONNECT_COPY,
 });
 
-function EmptyState({ mode = 'home', ...dataImportProps }) {
+function HeadingText({ heading }) {
+  if (!Array.isArray(heading)) return heading;
+  return heading.map((phrase, index) => (
+    <Fragment key={phrase}>
+      {index > 0 && ' '}
+      <span className="heading-phrase">{phrase}</span>
+    </Fragment>
+  ));
+}
+
+// The hero swaps between its intro (heading and Connect Dexcom) and the
+// wizard. Each side slides out before the other slides in, so the layout
+// never jumps; the heading stays in the page outline while hidden.
+const HERO_ANIMATIONS = Object.freeze({
+  introLeave: 'hero-intro-leave',
+  wizardLeave: 'hero-wizard-leave',
+  // Finishes the swap if an animation never ends, such as in a background tab.
+  fallbackMs: 600,
+});
+
+function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
   const copy = EMPTY_STATE_MODES[mode];
+  const [phase, setPhase] = useState(copy.initialStep ? 'wizard' : 'intro');
+  const [introReturned, setIntroReturned] = useState(false);
+  const wizardOpen = phase === 'wizard' || phase === 'wizard-out';
+
+  function finishSwap(fromPhase) {
+    setPhase((current) => {
+      if (current !== fromPhase) return current;
+      if (fromPhase === 'wizard-out') setIntroReturned(true);
+      return fromPhase === 'intro-out' ? 'wizard' : 'intro';
+    });
+  }
+
+  useEffect(() => {
+    if (phase !== 'intro-out' && phase !== 'wizard-out') return undefined;
+    const timer = setTimeout(
+      () => finishSwap(phase),
+      HERO_ANIMATIONS.fallbackMs,
+    );
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  function handleAnimationEnd(event) {
+    if (event.animationName === HERO_ANIMATIONS.introLeave)
+      finishSwap('intro-out');
+    if (event.animationName === HERO_ANIMATIONS.wizardLeave)
+      finishSwap('wizard-out');
+  }
+
   return (
     <main className="main hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="hero-heading">
-        <div className="hero-copy">
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h1 id="hero-heading">{copy.heading}</h1>
+        <div
+          className="hero-copy"
+          data-phase={phase}
+          data-returned={introReturned || undefined}
+          onAnimationEnd={handleAnimationEnd}>
+          <h1
+            id="hero-heading"
+            className={wizardOpen ? 'visually-hidden' : undefined}>
+            <HeadingText heading={copy.heading} />
+          </h1>
           <DataImport
             empty
             initialStep={copy.initialStep}
+            wizardOpen={wizardOpen}
+            onWizardOpen={() => setPhase('intro-out')}
+            onWizardCancel={
+              copy.initialStep ? onFinish : () => setPhase('wizard-out')
+            }
+            onFinish={onFinish}
             {...dataImportProps}
           />
         </div>

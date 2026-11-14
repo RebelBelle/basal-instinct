@@ -12,7 +12,7 @@ Import: src/components/Button.jsx
 Triggers an action. Supply visible text or an accessible name.
 
 - Classification: elements / interactive / inline
-- Variants: primary, secondary
+- Variants: primary, secondary, text
 - Default variant: omitted (base style)
 - States: native or content-driven
 - Initial open: not applicable
@@ -115,6 +115,8 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --motion-ease-out
 - --muted
 - --primary
+- --red
+- --red-soft
 - --secondary
 - --shadow-color
 - --skeleton-base
@@ -134,7 +136,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --surface-soft
 - --target-fill
 - --temp-basal
-- --true-white
+- --type-ratio
 - --violet
 - --violet-light
 - --violet-soft

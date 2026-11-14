@@ -26,6 +26,8 @@ export const GLUCOSE_CHART = Object.freeze({
   max: 16.6,
   // Time-axis ticks per range, placed on round clock times.
   axisTickCount: 6,
+  // One hover dot for every series on both charts.
+  hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
 });
 
 export const GLUCOSE_FRESHNESS = Object.freeze({

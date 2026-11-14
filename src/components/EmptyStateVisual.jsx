@@ -73,7 +73,12 @@ export default function EmptyStateVisual() {
         className="carousel-toggle"
         aria-label={playing ? CAROUSEL_COPY.pause : CAROUSEL_COPY.play}
         onClick={() => setPlaying((current) => !current)}>
-        <Icon aria-hidden="true" name={playing ? 'Pause' : 'Play'} size={16} />
+        <Icon
+          aria-hidden="true"
+          fill="currentColor"
+          name={playing ? 'Pause' : 'Play'}
+          size={14}
+        />
       </button>
       <div
         className="hero-carousel-stage"

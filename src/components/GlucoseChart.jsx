@@ -49,6 +49,21 @@ function glucosePointColor(value) {
   return 'var(--success)';
 }
 
+// The hover dot every series shares, filled with that series' color.
+function hoverDot(fill) {
+  const HoverDot = (props) => (
+    <circle
+      cx={props.cx}
+      cy={props.cy}
+      r={GLUCOSE_CHART.hoverDot.radius}
+      fill={typeof fill === 'function' ? fill(props) : fill}
+      stroke="var(--surface-soft)"
+      strokeWidth={GLUCOSE_CHART.hoverDot.strokeWidth}
+    />
+  );
+  return HoverDot;
+}
+
 // Ticks on round local clock times (e.g. every hour for 6h, every 4 hours
 // for 24h), so each label matches the moment it marks.
 function axisTicks(startTime, endTime, rangeHours) {
@@ -280,26 +295,27 @@ export default function GlucoseChart({
               stroke="none"
               fill="none"
               isAnimationActive={true}
-              activeDot={(props) => (
-                <circle
-                  cx={props.cx}
-                  cy={props.cy}
-                  r={6}
-                  fill={glucosePointColor(props.payload.value)}
-                  stroke="var(--surface-soft)"
-                  strokeWidth={3}
-                />
+              activeDot={hoverDot((props) =>
+                glucosePointColor(props.payload.value),
               )}
               dot={(props) => (
                 <circle
                   cx={props.cx}
                   cy={props.cy}
-                  r={props.index === lastIndex ? 6 : 2.6}
+                  r={
+                    props.index === lastIndex
+                      ? GLUCOSE_CHART.hoverDot.radius
+                      : 2.6
+                  }
                   fill={glucosePointColor(props.payload.value)}
                   stroke={
                     props.index === lastIndex ? 'var(--surface-soft)' : 'none'
                   }
-                  strokeWidth={props.index === lastIndex ? 3 : 0}
+                  strokeWidth={
+                    props.index === lastIndex
+                      ? GLUCOSE_CHART.hoverDot.strokeWidth
+                      : 0
+                  }
                 />
               )}
             />
@@ -362,6 +378,7 @@ export default function GlucoseChart({
               dataKey="basalRate"
               stroke="none"
               fill="var(--basal)"
+              activeDot={hoverDot('var(--basal)')}
               isAnimationActive={true}
             />
 
@@ -374,6 +391,7 @@ export default function GlucoseChart({
               stroke="none"
               fill="var(--temp-basal)"
               fillOpacity={1}
+              activeDot={hoverDot('var(--temp-basal)')}
               connectNulls={false}
               isAnimationActive={true}
             />
@@ -387,6 +405,7 @@ export default function GlucoseChart({
               stroke="var(--danger)"
               strokeWidth={2}
               dot={false}
+              activeDot={hoverDot('var(--danger)')}
               connectNulls={false}
               isAnimationActive={true}
             />

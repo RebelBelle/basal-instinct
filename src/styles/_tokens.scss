@@ -24,13 +24,17 @@
   --line: oklch(92% 0.035 307deg);
   --surface: oklch(98% 0.035 307deg);
   --surface-soft: color-mix(in oklch, var(--surface) 75%, transparent);
-  --true-white: oklch(100% 0 0deg);
   --white: oklch(100% 0.035 307deg);
   --violet: oklch(55% 0.22 307deg);
   --violet-soft: color-mix(in oklch, var(--violet) 10%, transparent);
   --violet-light: oklch(80% 0.15 307deg);
   --coral: oklch(65% 0.2 13deg);
   --coral-soft: color-mix(in oklch, var(--coral) 10%, transparent);
+
+  // Red for low glucose and errors. It sits darker than coral and on a truer
+  // red hue so the two never read as one, and clears 4.5:1 on the surface.
+  --red: oklch(56% 0.2 25deg);
+  --red-soft: color-mix(in oklch, var(--red) 10%, transparent);
 
   // One green for every in-range mark and reading, dark enough for 3:1
   // against the surface as large text.
@@ -45,7 +49,7 @@
   --success-soft: color-mix(in oklch, var(--success) 10%, transparent);
   --warning: oklch(65% 0.2 48deg);
   --warning-soft: color-mix(in oklch, var(--warning) 10%, transparent);
-  --danger: var(--coral);
+  --danger: var(--red);
   --danger-soft: color-mix(in oklch, var(--danger) 10%, transparent);
 
   // Gradients
@@ -85,12 +89,16 @@
   --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   // Typography
+  // One ratio drives every size: each step is the cube root of 2, so three
+  // steps double the size. The scale jumps from lg (step 1) to xl (step 4) on
+  // purpose, so headings stay dramatically larger than interface text.
   --font-size-root: 1rem;
-  --font-size-sm: 0.75rem;
-  --font-size-base: 0.875rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 2.5rem;
-  --font-size-2xl: 4rem;
+  --type-ratio: 1.26;
+  --font-size-sm: calc(var(--font-size-root) / var(--type-ratio));
+  --font-size-base: var(--font-size-root);
+  --font-size-lg: calc(var(--font-size-root) * var(--type-ratio));
+  --font-size-xl: calc(var(--font-size-root) * pow(var(--type-ratio), 4));
+  --font-size-2xl: calc(var(--font-size-root) * pow(var(--type-ratio), 6));
   --font-weight-base: 500;
   --font-weight-bold: 700;
 
