@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import InfoTip from './InfoTip.jsx';
 import { variantValue } from '../design-system/contracts/components.js';
 
 export default function Input({
@@ -8,6 +9,7 @@ export default function Input({
   hint,
   id,
   label,
+  tip,
   variant,
   'aria-describedby': describedBy,
   'aria-invalid': invalid,
@@ -16,6 +18,7 @@ export default function Input({
   const generatedId = useId();
   const controlId = id ?? generatedId;
   const supportingId = `${controlId}-supporting`;
+  const tipId = `${controlId}-tip`;
   const supportingText = error || hint;
   const inputType = variantValue('Input', variant);
   const controlClassName = `input-control input-${inputType}`;
@@ -24,7 +27,11 @@ export default function Input({
     ...props,
     id: controlId,
     'aria-describedby':
-      [describedBy, supportingText ? supportingId : undefined]
+      [
+        describedBy,
+        tip ? tipId : undefined,
+        supportingText ? supportingId : undefined,
+      ]
         .filter(Boolean)
         .join(' ') || undefined,
     'aria-invalid': error ? true : invalid,
@@ -32,7 +39,14 @@ export default function Input({
 
   return (
     <div className={fieldClassName}>
-      <label htmlFor={controlId}>{label}</label>
+      <div className="input-label-row">
+        <label htmlFor={controlId}>{label}</label>
+        {tip && (
+          <InfoTip id={tipId} label={`${label} Help`}>
+            {tip}
+          </InfoTip>
+        )}
+      </div>
       {inputType === 'select' ? (
         <select className={controlClassName} {...controlProps}>
           {children}

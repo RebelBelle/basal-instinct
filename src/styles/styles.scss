@@ -965,6 +965,62 @@ input:autofill {
   }
 }
 
+.input-label-row {
+  @include theme-flex($justify: null, $gap: var(--space-xs));
+}
+
+// Short help beside a label: an inverted bubble opens above the icon on hover,
+// focus, or tap, and stays in the DOM so screen readers can still read it.
+.info-tip {
+  display: inline-flex;
+  position: relative;
+
+  &[data-open] .info-tip-bubble {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    visibility: visible;
+  }
+}
+
+.info-tip-trigger {
+  @include theme-flex($inline: true);
+
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
+  cursor: help;
+  padding: 0;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--primary);
+  }
+}
+
+.info-tip-bubble {
+  background: var(--ink);
+  border-radius: var(--border-radius-sm);
+  bottom: calc(100% + var(--space-sm));
+  box-shadow: var(--card-shadow);
+  color: var(--surface);
+  font-size: var(--font-size-sm);
+  left: 50%;
+  max-width: min(32ch, 70vw);
+  opacity: 0;
+  padding: var(--space-sm) var(--space-base);
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, var(--space-xs));
+  transition:
+    opacity var(--motion-duration-view) var(--motion-ease-out),
+    transform var(--motion-duration-view) var(--motion-ease-out),
+    visibility var(--motion-duration-view);
+  visibility: hidden;
+  width: max-content;
+  z-index: 3;
+}
+
 .input-supporting {
   color: var(--muted);
   font-size: var(--font-size-sm);

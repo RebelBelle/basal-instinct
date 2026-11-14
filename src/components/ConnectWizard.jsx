@@ -15,8 +15,8 @@ const COPY = Object.freeze({
   },
   pump: {
     heading: 'Add your insulin pump',
-    body: 'If your pump syncs to Nightscout, connect it to see pump data. You can skip and add it later.',
-    tokenHint:
+    skip: 'Skip for Now',
+    tokenTip:
       'In Nightscout, open Admin Tools and copy a token with the readable role.',
   },
 });
@@ -203,27 +203,33 @@ export default function ConnectWizard({
             />
             <Input
               autoComplete="off"
-              hint={COPY.pump.tokenHint}
               label="Read Token"
+              tip={COPY.pump.tokenTip}
               onChange={(event) => setToken(event.target.value)}
               required
               value={token}
               variant="password"
             />
+            {/* Two actions only. Started on this step (Add Pump), leaving is
+                Cancel; mid-setup, Dexcom is already connected, so the quiet
+                way out is Skip, which opens the dashboard. */}
             <div className="wizard-actions">
-              {cancelButton}
+              {initialStep === 'pump' ? (
+                cancelButton
+              ) : (
+                <Button
+                  variant="text"
+                  disabled={busy}
+                  onClick={() => {
+                    setError('');
+                    advanceFrom('pump');
+                  }}>
+                  {COPY.pump.skip}
+                </Button>
+              )}
               <Button type="submit" variant="primary" disabled={busy}>
                 {busy ? 'Connecting…' : 'Connect Pump'}
                 <Icon name="ArrowRight" />
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => {
-                  setError('');
-                  advanceFrom('pump');
-                }}>
-                Skip for Now
               </Button>
             </div>
           </form>

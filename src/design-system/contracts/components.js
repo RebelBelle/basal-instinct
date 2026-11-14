@@ -81,9 +81,12 @@ export const contracts = {
         alwaysRendered: true,
         priority: ['error', 'hint'],
       },
+      tip: {
+        accepts: 'short help text shown in an info tooltip beside the label',
+      },
     },
     accessibility:
-      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions.',
+      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby.',
   },
 };
 

@@ -72,8 +72,8 @@ A visible label paired with a text, password, or select control.
 - Default variant: text
 - States: native or content-driven
 - Initial open: not applicable
-- Slots: {"children":{"when":{"variant":"select"},"accepts":["option","optgroup"]},"supportingText":{"accepts":"error or hint text","alwaysRendered":true,"priority":["error","hint"]}}
-- Accessibility: Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions.
+- Slots: {"children":{"when":{"variant":"select"},"accepts":["option","optgroup"]},"supportingText":{"accepts":"error or hint text","alwaysRendered":true,"priority":["error","hint"]},"tip":{"accepts":"short help text shown in an info tooltip beside the label"}}
+- Accessibility: Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby.
 
 ## Available tokens
 
