@@ -38,6 +38,7 @@ import {
   setUserFirstName,
 } from './lib/userContext.js';
 import AccountMenu from './components/AccountMenu.jsx';
+import { ROUTES, showPath } from './lib/routes.js';
 import ThemeToggle from './components/ThemeToggle.jsx';
 import Button from './components/Button.jsx';
 import Card from './components/Card.jsx';
@@ -324,6 +325,14 @@ function App() {
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
   const [dexcomError, setDexcomError] = useState('');
+
+  // Signed-in views (the dashboard, Add Pump, Reconnect) show /dashboard; the
+  // home view shows /. Wait for the first connection check, so a reload on
+  // /dashboard doesn't flip to / first.
+  useEffect(() => {
+    if (share.loading && !glucoseReadings) return;
+    showPath(viewMode === 'home' ? ROUTES.home : ROUTES.dashboard);
+  }, [viewMode, share.loading, glucoseReadings]);
 
   useEffect(() => {
     const timer = setInterval(

@@ -6,7 +6,6 @@ import Input from './Input.jsx';
 const STEPS = Object.freeze([
   Object.freeze({ id: 'glucose', label: 'Glucose' }),
   Object.freeze({ id: 'pump', label: 'Pump' }),
-  Object.freeze({ id: 'done', label: 'Done' }),
 ]);
 
 const COPY = Object.freeze({
@@ -19,13 +18,6 @@ const COPY = Object.freeze({
     body: 'If your pump syncs to Nightscout, connect it to see pump data. You can skip and add it later.',
     tokenHint:
       'In Nightscout, open Admin Tools and copy a token with the readable role.',
-  },
-  done: {
-    heading: 'You’re all set',
-    body: 'Here’s what Basal Instinct will show you.',
-    glucose: 'Dexcom glucose readings',
-    pump: 'Pump basal, boluses, and temp rates',
-    pumpSkipped: 'No pump yet. Add one anytime from your profile menu.',
   },
 });
 
@@ -72,9 +64,17 @@ export default function ConnectWizard({
   onFinish,
   onCancel,
 }) {
-  const steps = pumpAvailable
-    ? STEPS
-    : STEPS.filter((step) => step.id !== 'pump');
+  // Fixed when the wizard opens: connecting the pump mid-flow must not remove
+  // the step the user is on. The pump step is left out when there's no pump
+  // option or a pump is already connected, unless the wizard starts on it.
+  const [steps] = useState(() =>
+    STEPS.filter(
+      (step) =>
+        step.id !== 'pump' ||
+        initialStep === 'pump' ||
+        (pumpAvailable && !pumpConnected),
+    ),
+  );
   const headingId = useId();
   const [stepId, setStepId] = useState(initialStep);
   const headingRef = useRef(null);
@@ -91,11 +91,13 @@ export default function ConnectWizard({
   const [password, setPassword] = useState('');
   const [siteUrl, setSiteUrl] = useState('');
   const [token, setToken] = useState('');
-  const [pumpJustConnected, setPumpJustConnected] = useState(false);
-  const showPumpConnected = pumpConnected || pumpJustConnected;
 
-  const nextStepAfter = (id) =>
-    steps[steps.findIndex((step) => step.id === id) + 1]?.id ?? 'done';
+  // The last step opens the dashboard as soon as it's done or skipped.
+  function advanceFrom(id) {
+    const nextId = steps[steps.findIndex((step) => step.id === id) + 1]?.id;
+    if (nextId) setStepId(nextId);
+    else onFinish();
+  }
 
   async function submit(event, action, fromStep) {
     event.preventDefault();
@@ -103,7 +105,7 @@ export default function ConnectWizard({
     setError('');
     try {
       await action();
-      setStepId(nextStepAfter(fromStep));
+      advanceFrom(fromStep);
     } catch (submitError) {
       setError(
         submitError.message || 'Something went wrong. Please try again.',
@@ -122,7 +124,7 @@ export default function ConnectWizard({
 
   return (
     <section className="card connect-wizard" aria-labelledby={headingId}>
-      <Stepper steps={steps} currentId={stepId} />
+      {steps.length > 1 && <Stepper steps={steps} currentId={stepId} />}
 
       <div className="wizard-panel" key={stepId}>
         <h2 id={headingId} ref={headingRef} tabIndex={-1}>
@@ -186,7 +188,6 @@ export default function ConnectWizard({
                 async () => {
                   await onPumpConnect(siteUrl, token);
                   setToken('');
-                  setPumpJustConnected(true);
                 },
                 'pump',
               )
@@ -220,43 +221,12 @@ export default function ConnectWizard({
                 disabled={busy}
                 onClick={() => {
                   setError('');
-                  setStepId('done');
+                  advanceFrom('pump');
                 }}>
                 Skip for Now
               </Button>
             </div>
           </form>
-        )}
-
-        {stepId === 'done' && (
-          <>
-            <ul className="wizard-summary">
-              <li className="wizard-summary-connected">
-                <Icon name="Check" size={16} strokeWidth={3} />
-                {COPY.done.glucose}
-              </li>
-              {pumpAvailable && (
-                <li
-                  className={
-                    showPumpConnected
-                      ? 'wizard-summary-connected'
-                      : 'wizard-summary-skipped'
-                  }>
-                  <Icon
-                    name={showPumpConnected ? 'Check' : 'Plus'}
-                    size={16}
-                    strokeWidth={3}
-                  />
-                  {showPumpConnected ? COPY.done.pump : COPY.done.pumpSkipped}
-                </li>
-              )}
-            </ul>
-            <div className="wizard-actions">
-              <Button variant="primary" onClick={onFinish}>
-                Open My Dashboard <Icon name="ArrowRight" />
-              </Button>
-            </div>
-          </>
         )}
 
         <div className="form-error" role="alert">
