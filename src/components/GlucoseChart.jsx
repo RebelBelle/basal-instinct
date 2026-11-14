@@ -350,7 +350,7 @@ export default function GlucoseChart({
                   manualBolus > 0 && { name: 'Droplet', color: 'var(--basal)' },
                   autoCorrectionBolus > 0 && {
                     name: 'Zap',
-                    color: 'var(--violet)',
+                    color: 'var(--primary)',
                   },
                 ].filter(Boolean);
 
@@ -389,9 +389,9 @@ export default function GlucoseChart({
                 point.tempBasal && !point.suspended ? point.basalRate : null
               }
               stroke="none"
-              fill="var(--temp-basal)"
+              fill="var(--basal-temp)"
               fillOpacity={1}
-              activeDot={hoverDot('var(--temp-basal)')}
+              activeDot={hoverDot('var(--basal-temp)')}
               connectNulls={false}
               isAnimationActive={true}
             />

@@ -7,12 +7,11 @@ const COLOR_GROUPS = Object.freeze([
     name: 'Neutral Palette',
     colors: [
       ['--ink', 'Ink'],
-      ['--ink-soft', 'Soft Ink'],
       ['--muted', 'Muted'],
       ['--line', 'Divider'],
       ['--surface', 'Surface'],
       ['--surface-soft', 'Soft Surface'],
-      ['--white', 'Raised Surface'],
+      ['--surface-raised', 'Raised Surface'],
       ['--shadow-color', 'Shadow'],
       ['--skeleton-base', 'Skeleton Base'],
       ['--skeleton-highlight', 'Skeleton Highlight'],

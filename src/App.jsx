@@ -38,6 +38,7 @@ import {
   setUserFirstName,
 } from './lib/userContext.js';
 import AccountMenu from './components/AccountMenu.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import Button from './components/Button.jsx';
 import Card from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
@@ -591,8 +592,9 @@ function App() {
             <span className="last-brand">instinct</span>
           </span>
         </a>
-        {source && (
-          <div className="top-actions">
+        <div className="top-actions">
+          <ThemeToggle />
+          {source && (
             <AccountMenu
               firstName={firstName}
               dexcomHealth={dexcomHealth}
@@ -603,8 +605,8 @@ function App() {
               onDisconnectPump={disconnectPump}
               onSignOut={signOut}
             />
-          </div>
-        )}
+          )}
+        </div>
       </header>
 
       {isLoading ? (
@@ -744,7 +746,7 @@ function App() {
                       <i className="icon-legend basal" /> Basal
                     </span>
                     <span>
-                      <i className="icon-legend temp-basal" /> Temp Basal
+                      <i className="icon-legend basal-temp" /> Temp Basal
                     </span>
                   </>
                 )}

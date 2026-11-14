@@ -1,5 +1,13 @@
 // _mixins.scss
 
+@function flip($color) {
+  @return light-dark(#{$color}, oklch(from #{$color} calc(1.25 - l) c h));
+}
+
+@function lift($color) {
+  @return light-dark(#{$color}, oklch(from #{$color} calc(l + 0.2) c h));
+}
+
 @mixin theme-flex(
   $direction: row,
   $justify: center,

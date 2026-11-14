@@ -1,5 +1,7 @@
 // _tokens.scss
 
+@use 'mixins' as *;
+
 :root {
   font-family:
     Inter,
@@ -11,77 +13,75 @@
   font-size: var(--font-size-root);
   font-weight: var(--font-weight-base);
   color: var(--ink);
+  color-scheme: light dark; // Both modes supported; the theme toggle picks one
   background: var(--surface);
   font-synthesis: none;
   text-rendering: optimizelegibility;
 
-  --ink: oklch(50% 0.035 307deg);
-  --ink-soft: color-mix(in oklch, var(--ink) 15%, transparent);
+  // Base Colors
+  --ink: #{flip(oklch(42% 0.035 307))};
+  --muted: color-mix(
+    in oklch,
+    var(--ink) 75%,
+    var(--surface)
+  ); // Muted is a calculated step from ink toward the surface; text that must be read uses ink
 
-  // Muted is a calculated step from ink toward the surface, for secondary
-  // details such as times, units and labels. Text that must be read uses ink.
-  --muted: color-mix(in oklch, var(--ink) 60%, var(--surface));
-  --line: oklch(92% 0.035 307deg);
-  --surface: oklch(98% 0.035 307deg);
+  --highlight: color-mix(in oklch, var(--on-brand) 55%, transparent);
+  --line: #{flip(oklch(92% 0.035 307))};
+  --surface: #{flip(oklch(98% 0.035 307))};
   --surface-soft: color-mix(in oklch, var(--surface) 75%, transparent);
-  --white: oklch(100% 0.035 307deg);
-  --violet: oklch(55% 0.22 307deg);
+
+  // Dark cards get a touch more violet so they don't read as grey
+  --surface-raised: light-dark(
+    oklch(from var(--surface) calc(l + 0.04) c h),
+    oklch(from var(--surface) calc(l + 0.04) calc(c + 0.02) h)
+  );
+  --on-brand: oklch(100% 0.035 307);
+  --violet: oklch(55% 0.22 307);
   --violet-soft: color-mix(in oklch, var(--violet) 10%, transparent);
-  --violet-light: oklch(80% 0.15 307deg);
-  --coral: oklch(65% 0.2 13deg);
+  --violet-light: oklch(80% 0.15 307);
+  --coral: oklch(65% 0.2 13);
   --coral-soft: color-mix(in oklch, var(--coral) 10%, transparent);
-
-  // Red for low glucose and errors. It sits darker than coral and on a truer
-  // red hue so the two never read as one, and clears 4.5:1 on the surface.
-  --red: oklch(56% 0.2 25deg);
+  --red: #{lift(oklch(56% 0.2 25))};
   --red-soft: color-mix(in oklch, var(--red) 10%, transparent);
-
-  // One green for every in-range mark and reading, dark enough for 3:1
-  // against the surface as large text.
-  --green: oklch(60% 0.16 152deg);
+  --green: #{lift(oklch(60% 0.16 152))};
   --green-soft: color-mix(in oklch, var(--green) 10%, transparent);
-  --sky: oklch(75% 0.13 200deg);
+  --sky: oklch(75% 0.13 200);
   --sky-soft: color-mix(in oklch, var(--sky) 10%, transparent);
-  --gold: oklch(84% 0.16 88deg);
-  --primary: var(--violet);
+  --gold: oklch(84% 0.16 88);
+  --primary: #{lift(var(--violet))};
   --secondary: var(--coral);
   --success: var(--green);
   --success-soft: color-mix(in oklch, var(--success) 10%, transparent);
-  --warning: oklch(65% 0.2 48deg);
+  --warning: #{lift(oklch(65% 0.2 48))};
   --warning-soft: color-mix(in oklch, var(--warning) 10%, transparent);
   --danger: var(--red);
   --danger-soft: color-mix(in oklch, var(--danger) 10%, transparent);
 
+  // Custom Colors
+  --basal: #{lift(oklch(62% 0.12 230))};
+  --basal-temp: #{lift(oklch(66% 0.14 80))};
+
   // Gradients
   --gradient-brand: linear-gradient(145deg, var(--coral), var(--violet));
   --gradient-surface:
-    linear-gradient(
-      to bottom,
-      var(--surface-soft) 48%,
-      var(--surface-soft) 100%
-    ),
+    linear-gradient(var(--surface-soft) 0 100%),
     linear-gradient(
       140deg,
       var(--coral-soft),
-      var(--violet-light) 48%,
-      var(--sky)
+      #{flip(var(--violet-light))} 48%,
+      #{flip(var(--sky))}
     );
-  --carousel-glow: radial-gradient(
-    circle at 50% 40%,
-    var(--green-soft),
-    transparent 72%
-  );
+
+  // Skeletons
   --skeleton-base: var(--line);
   --skeleton-highlight: var(--surface-soft);
-  --shadow-color: var(--ink-soft);
-  --target-fill: var(--success-soft);
-  --below-target-fill: var(--danger-soft);
-  --focus-ring: var(--violet);
 
-  // Pump marks need 3:1 against the chart card, so they sit darker than
-  // the sky and gold used for decorative tints.
-  --basal: oklch(62% 0.12 230deg);
-  --temp-basal: oklch(66% 0.14 80deg);
+  // Shadows
+  --shadow-color: light-dark(
+    color-mix(in oklch, var(--ink) 15%, transparent),
+    color-mix(in oklch, black 15%, transparent)
+  );
 
   // Motion
   --motion-duration-view: 220ms;
@@ -89,9 +89,8 @@
   --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   // Typography
-  // One ratio drives every size: each step is the cube root of 2, so three
-  // steps double the size. The scale jumps from lg (step 1) to xl (step 4) on
-  // purpose, so headings stay dramatically larger than interface text.
+  // One ratio drives every size: each step is the cube root of 2; scale jumps from lg to xl on
+  // purpose, so headings stay dramatically larger than interface text
   --font-size-root: 1rem;
   --type-ratio: 1.26;
   --font-size-sm: calc(var(--font-size-root) / var(--type-ratio));
@@ -118,11 +117,26 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
-  // Smallest height for a link or control outside running text (WCAG 2.5.5).
-  --tap-target: 2.75rem;
-
   // Cards
   --card-radius: var(--border-radius-base);
   --card-border: 0;
   --card-shadow: 0 10px 30px var(--shadow-color);
+
+  // Forms & Interactions
+  --focus-ring: var(--primary);
+  --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
+
+  // Custom
+  --target-fill: var(--success-soft);
+  --below-target-fill: var(--danger-soft);
+}
+
+// Header's theme toggle sets data-theme on <html>. color-scheme then
+// picks the matching side of every light-dark() color above
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

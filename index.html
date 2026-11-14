@@ -3,12 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Tints the phone browser's address bar to match the header (--white in _tokens.scss). -->
     <meta name="theme-color" content="#fff9ff" />
     <meta
       name="description"
       content="A calm, clear view of your glucose day." />
     <title>Basal Instinct</title>
+    <script>
+      // Apply the saved theme before the first paint so a dark page never
+      // flashes light. Key matches THEME_STORAGE_KEY in src/lib/theme.js.
+      try {
+        const saved = localStorage.getItem('basal-instinct:theme:v1');
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          saved === 'light' || saved === 'dark'
+            ? saved
+            : dark
+              ? 'dark'
+              : 'light';
+      } catch {
+        // Without storage, src/lib/theme.js sets it once the app starts.
+      }
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

@@ -32,7 +32,7 @@
 
       &:hover {
         background: var(--violet-soft);
-        color: var(--violet);
+        color: var(--primary);
       }
     }
   }
@@ -92,8 +92,8 @@
 
     &.active {
       background: var(--surface-soft);
-      border-top-color: var(--violet);
-      color: var(--violet);
+      border-top-color: var(--primary);
+      color: var(--primary);
     }
   }
 }
@@ -203,7 +203,7 @@
 }
 
 .reference-grid-item {
-  background: var(--white);
+  background: var(--surface-raised);
   border: 1px solid var(--line);
   border-radius: var(--border-radius-sm);
   display: grid;
@@ -212,7 +212,7 @@
 
 .reference-grid-icons {
   .reference-grid-item {
-    color: var(--violet);
+    color: var(--primary);
     gap: var(--space-sm);
     padding: var(--space-base);
     place-items: center;
@@ -329,7 +329,7 @@
 
     a {
       background: var(--violet-soft);
-      color: var(--violet);
+      color: var(--primary);
     }
   }
 

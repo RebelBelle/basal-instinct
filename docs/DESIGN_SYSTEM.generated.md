@@ -81,13 +81,13 @@ Extracted from the compiled token source; no values are duplicated here.
 Use semantic role tokens where available. Spacing tokens may serve both margin and padding.
 
 - --basal
+- --basal-temp
 - --below-target-fill
 - --border-radius-base
 - --border-radius-sm
 - --card-border
 - --card-radius
 - --card-shadow
-- --carousel-glow
 - --coral
 - --coral-soft
 - --danger
@@ -107,13 +107,14 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --green
 - --green-soft
 - --heading-letter-spacing
+- --highlight
 - --ink
-- --ink-soft
 - --line
 - --motion-duration-scene
 - --motion-duration-view
 - --motion-ease-out
 - --muted
+- --on-brand
 - --primary
 - --red
 - --red-soft
@@ -133,14 +134,13 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --success
 - --success-soft
 - --surface
+- --surface-raised
 - --surface-soft
 - --tap-target
 - --target-fill
-- --temp-basal
 - --type-ratio
 - --violet
 - --violet-light
 - --violet-soft
 - --warning
 - --warning-soft
-- --white
