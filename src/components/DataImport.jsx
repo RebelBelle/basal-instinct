@@ -62,13 +62,18 @@ export default function DataImport({
 
   return (
     <div className={`import-area${empty ? ' hero-import' : ''}`}>
-      <input
-        ref={inputRef}
-        className="visually-hidden"
-        type="file"
-        accept=".csv,text/csv"
-        onChange={handleFile}
-      />
+      {/* Opened only by the Import CSV button, so it stays out of the tab order. */}
+      {DATA_SOURCE_FEATURES.clarityCsvImport && (
+        <input
+          ref={inputRef}
+          className="visually-hidden"
+          type="file"
+          accept=".csv,text/csv"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={handleFile}
+        />
+      )}
       <>
         {(!showLoginForm || DATA_SOURCE_FEATURES.clarityCsvImport) && (
           <div className="data-actions">

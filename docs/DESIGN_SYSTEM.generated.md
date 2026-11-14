@@ -134,6 +134,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --success-soft
 - --surface
 - --surface-soft
+- --tap-target
 - --target-fill
 - --temp-basal
 - --type-ratio

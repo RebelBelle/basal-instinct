@@ -118,6 +118,9 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
+  // Smallest height for a link or control outside running text (WCAG 2.5.5).
+  --tap-target: 2.75rem;
+
   // Cards
   --card-radius: var(--border-radius-base);
   --card-border: 0;

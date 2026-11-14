@@ -67,12 +67,12 @@ a:active {
 
   // The page wash lives on the shell, not on <main>: main's entrance
   // animation leaves a transform behind, which would trap this fixed layer
-  // inside main's 1240px column instead of the browser window.
+  // inside main's 1240px column instead of the browser window. It fills the
+  // window and stays put, so the sky corner shows however tall the page is.
   &::before {
     background: var(--gradient-surface);
     content: '';
-    height: 550px;
-    inset: 0 0 auto;
+    inset: 0;
     position: fixed;
     z-index: -1;
   }
@@ -102,6 +102,7 @@ a:active {
   color: var(--ink);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+  min-height: var(--tap-target);
   text-decoration: none;
 
   .name-brand {
@@ -1022,7 +1023,10 @@ input:autofill {
   align-items: center;
   display: grid;
   gap: clamp(var(--space-2xl), 7vw, var(--space-3xl));
-  grid-template-columns: minmax(340px, 0.9fr) minmax(420px, 1.1fr);
+
+  // Zero minimums let both columns share narrow tablet widths instead of
+  // pushing the carousel past the screen edge.
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   isolation: isolate;
   min-height: 590px;
   position: relative;
@@ -1152,10 +1156,10 @@ input:autofill {
   box-shadow: var(--card-shadow);
   color: var(--primary);
   cursor: pointer;
-  height: var(--space-xl);
+  height: var(--tap-target);
   position: absolute;
   right: var(--space-base);
-  width: var(--space-xl);
+  width: var(--tap-target);
   z-index: 2;
 
   // Filled glyphs in the brand violet; the matching stroke only rounds their
