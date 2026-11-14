@@ -4,27 +4,27 @@ import Icon from './Icon.jsx';
 const HERO_SCENES = Object.freeze([
   {
     id: 'out-and-about',
-    src: '/assets/xtina-out-and-about.png',
+    src: '/assets/xtina-out-and-about.webp',
     alt: 'Xtina wearing a continuous glucose monitor and carrying a water bottle',
   },
   {
     id: 'slow-morning',
-    src: '/assets/xtina-slow-morning.png',
+    src: '/assets/xtina-slow-morning.webp',
     alt: 'Xtina relaxing in a chair with coffee, wearing a continuous glucose monitor and insulin pump',
   },
   {
     id: 'puppy-pause',
-    src: '/assets/xtina-puppy-pause.png',
+    src: '/assets/xtina-puppy-pause.webp',
     alt: 'Xtina holding a small dog while wearing a continuous glucose monitor and insulin pump',
   },
   {
     id: 'bandana-ready',
-    src: '/assets/xtina-bandana-ready.png',
+    src: '/assets/xtina-bandana-ready.webp',
     alt: 'Xtina tying a blue bandana around her dog’s neck while wearing a continuous glucose monitor and insulin pump',
   },
   {
     id: 'stretch-buddy',
-    src: '/assets/xtina-stretch-buddy.png',
+    src: '/assets/xtina-stretch-buddy.webp',
     alt: 'Xtina doing a seated side stretch beside her stretching dog, wearing a continuous glucose monitor and insulin pump',
   },
 ]);
