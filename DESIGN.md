@@ -10,6 +10,7 @@ description: A calm, legible glucose dashboard for understanding the day at a gl
 This file records intent: the principles and rules behind the design. It never copies values, so it doesn't need regenerating.
 
 - **Values** live in [`src/styles/_tokens.scss`](src/styles/_tokens.scss).
+- **The Colors page** on the design-system page is generated from the color maps in `_tokens.scss`, before every `npm run dev` and `npm run build`.
 - **Component contracts and the token list** are generated into [`docs/DESIGN_SYSTEM.generated.md`](docs/DESIGN_SYSTEM.generated.md).
 - **`npm run check`** fails if the generated reference is stale, or if this file names a token that no longer exists.
 
@@ -30,9 +31,11 @@ The dashboard shows a lot of data but should feel light. Lead with the current r
 
 ## Colors
 
-Tokens are layered: a raw palette (`--violet`, `--coral`, `--red`, `--green`), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`, in Bootstrap's order), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
+Tokens are layered: a raw palette (`--coral`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
 
-- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral stays the brand color (logo, step numbers). Violet is the fill for brand surfaces such as the avatar.
+Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (Bootstrap-style roles, in display order), `$palette`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
+
+- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral stays the brand color (logo, step numbers). `--brand-fill`, the unlifted primary, is the fill for brand surfaces such as the avatar.
 - **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
 - **Text.** Two grays only. `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer. Don't add a third gray.
 - **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
@@ -51,7 +54,7 @@ Dark values come from formulas in [`src/styles/_mixins.scss`](src/styles/_mixins
 | A fill with text on top: buttons, avatar                    | nothing  | White text on it must keep passing contrast |
 | Built from another token with `var()` or `color-mix()`      | nothing  | It follows its source automatically         |
 
-So `--primary` lifts `--violet` for text and icons, while `--violet` itself stays the fill. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
+Theme colors are marks, so the `$theme-colors` loop lifts them; never wrap a map value in `lift()` yourself. The one fill, `--brand-fill`, reads the unlifted primary straight from the map. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
 
 ## Elevation
 

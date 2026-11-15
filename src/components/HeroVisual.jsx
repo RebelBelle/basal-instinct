@@ -46,7 +46,7 @@ function getHeroMotion(index) {
   return index % 2 === 0 ? 'left' : 'right';
 }
 
-export default function EmptyStateVisual() {
+export default function HeroVisual() {
   const [activeSceneIndex, setActiveSceneIndex] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 

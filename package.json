@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "npm run design-system:generate",
     "dev": "vite",
+    "prebuild": "npm run design-system:generate",
     "build": "vite build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

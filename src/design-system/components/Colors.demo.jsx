@@ -1,54 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import colorGroups from '../colorGroups.generated.json';
 import { describeColor, sortSwatches } from '../colorUtils.js';
 
-const COLOR_GROUPS = Object.freeze([
-  {
-    id: 'neutral-palette',
-    name: 'Neutral Palette',
-    colors: [
-      ['--ink', 'Ink'],
-      ['--muted', 'Muted'],
-      ['--line', 'Divider'],
-      ['--surface', 'Surface'],
-      ['--surface-soft', 'Soft Surface'],
-      ['--surface-raised', 'Raised Surface'],
-      ['--shadow-color', 'Shadow'],
-      ['--skeleton-base', 'Skeleton Base'],
-      ['--skeleton-highlight', 'Skeleton Highlight'],
-    ],
-  },
-  {
-    id: 'brand-palette',
-    name: 'Brand Palette',
-    colors: [
-      ['--violet', 'Violet'],
-      ['--violet-light', 'Light Violet'],
-      ['--gold', 'Gold'],
-      ['--coral', 'Coral'],
-      ['--red', 'Red'],
-      ['--green', 'Green'],
-      ['--sky', 'Sky'],
-    ],
-  },
-  {
-    id: 'theme-colors',
-    name: 'Theme Colors',
-    // Roles keep Bootstrap's familiar order instead of sorting by lightness
-    ordered: true,
-    colors: [
-      ['--primary', 'Primary'],
-      ['--primary-soft', 'Soft Primary'],
-      ['--success', 'Success'],
-      ['--success-soft', 'Soft Success'],
-      ['--danger', 'Danger'],
-      ['--danger-soft', 'Soft Danger'],
-      ['--warning', 'Warning'],
-      ['--warning-soft', 'Soft Warning'],
-      ['--info', 'Info'],
-      ['--info-soft', 'Soft Info'],
-    ],
-  },
-]);
+// Swatches come from the color maps in _tokens.scss, via the generator
+const GROUP_DETAILS = Object.freeze({
+  // Roles keep Bootstrap's familiar map order instead of sorting by lightness
+  'theme-colors': { name: 'Theme Colors', ordered: true },
+  palette: { name: 'Raw Colors' },
+  neutrals: { name: 'Neutrals' },
+});
+
+const COLOR_GROUPS = colorGroups.map((group) => ({
+  ...group,
+  ...(GROUP_DETAILS[group.id] ?? { name: group.id }),
+}));
 
 const SOFT_SUFFIX = '-soft';
 
@@ -130,7 +95,7 @@ export default function ColorsDemo() {
   const backgroundLightness = resolvedColors['--surface']?.lightness ?? 100;
   const groups = COLOR_GROUPS.map((group) => {
     const colors = pairSoftVariants(
-      group.colors.map(([token, label]) => ({
+      group.colors.map(({ token, label }) => ({
         token,
         label,
         lightness: 0,

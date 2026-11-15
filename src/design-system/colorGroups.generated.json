@@ -1,0 +1,41 @@
+[
+  {
+    "id": "theme-colors",
+    "colors": [
+      { "token": "--primary", "label": "Primary" },
+      { "token": "--primary-soft", "label": "Primary Soft" },
+      { "token": "--success", "label": "Success" },
+      { "token": "--success-soft", "label": "Success Soft" },
+      { "token": "--danger", "label": "Danger" },
+      { "token": "--danger-soft", "label": "Danger Soft" },
+      { "token": "--warning", "label": "Warning" },
+      { "token": "--warning-soft", "label": "Warning Soft" },
+      { "token": "--info", "label": "Info" },
+      { "token": "--info-soft", "label": "Info Soft" }
+    ]
+  },
+  {
+    "id": "palette",
+    "colors": [
+      { "token": "--violet-light", "label": "Violet Light" },
+      { "token": "--coral", "label": "Coral" },
+      { "token": "--gold", "label": "Gold" },
+      { "token": "--basal", "label": "Basal" },
+      { "token": "--basal-temp", "label": "Basal Temp" }
+    ]
+  },
+  {
+    "id": "neutrals",
+    "colors": [
+      { "token": "--ink", "label": "Ink" },
+      { "token": "--muted", "label": "Muted" },
+      { "token": "--line", "label": "Line" },
+      { "token": "--surface", "label": "Surface" },
+      { "token": "--surface-soft", "label": "Surface Soft" },
+      { "token": "--surface-raised", "label": "Surface Raised" },
+      { "token": "--on-brand", "label": "On Brand" },
+      { "token": "--highlight", "label": "Highlight" },
+      { "token": "--shadow-color", "label": "Shadow Color" }
+    ]
+  }
+]

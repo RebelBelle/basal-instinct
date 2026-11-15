@@ -43,7 +43,7 @@ import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
 import Card from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
-import EmptyStateVisual from './components/EmptyStateVisual.jsx';
+import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 
@@ -238,7 +238,7 @@ function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
             {...dataImportProps}
           />
         </div>
-        <EmptyStateVisual />
+        <HeroVisual />
       </section>
 
       {copy.steps && (
