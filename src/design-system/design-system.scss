@@ -30,7 +30,8 @@
       color: var(--muted);
       padding: var(--space-base);
 
-      &:hover {
+      &:hover,
+      &[aria-current='page'] {
         background: var(--primary-soft);
         color: var(--primary);
       }
@@ -44,6 +45,11 @@
 
   h2 a {
     color: inherit;
+
+    &:hover,
+    &[aria-current='page'] {
+      color: var(--primary);
+    }
   }
 }
 
@@ -339,18 +345,35 @@
     grid-template-columns: 1fr;
   }
 
+  // Each group is a label over one row of chips
   .design-system-sidebar {
-    background: var(--surface);
     position: static;
 
-    ul {
-      display: flex;
-      flex-wrap: wrap;
+    nav {
+      gap: var(--space-base);
     }
 
-    a {
-      background: var(--primary-soft);
-      color: var(--primary);
+    .eyebrow {
+      margin: 0;
+    }
+
+    // Bleeds to the screen edges so the row scrolls past the page gutter
+    ul {
+      display: flex;
+      margin-inline: calc(50% - 50vw);
+      margin-top: var(--space-xs);
+      overflow-x: auto;
+      padding-inline: calc(50vw - 50%);
+      scrollbar-width: none;
+
+      a {
+        align-items: center;
+        background: var(--surface-raised);
+        display: flex;
+        min-height: var(--tap-target);
+        padding: 0 var(--space-base);
+        white-space: nowrap;
+      }
     }
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -82,6 +82,17 @@ function axisTicks(startTime, endTime, rangeHours) {
   return ticks;
 }
 
+// Keep every nth label, counting back from the newest, so narrow charts
+// show fewer times instead of crowding them.
+function labelTicks(ticks, plotWidth) {
+  const fits = Math.max(
+    1,
+    Math.floor(plotWidth / GLUCOSE_CHART.axisLabelMinSpacing),
+  );
+  const step = Math.ceil(ticks.length / fits);
+  return ticks.filter((_, index) => (ticks.length - 1 - index) % step === 0);
+}
+
 function tickLabel(value) {
   const date = new Date(value);
   return formatClockTime(date, { showMinutes: date.getMinutes() !== 0 });
@@ -159,9 +170,22 @@ export default function GlucoseChart({
   data,
   treatmentData = [],
   rangeHours = 24,
+  // The basal panel needs a pump connection; without one it isn't drawn.
+  showInsulin = false,
   endTime = data.at(-1)?.timestamp ?? new Date(),
 }) {
   const [profiles, setProfiles] = useState([]);
+  const chartRef = useRef(null);
+  const [chartWidth, setChartWidth] = useState(0);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      setChartWidth(entry.contentRect.width),
+    );
+    setChartWidth(chartRef.current.clientWidth);
+    observer.observe(chartRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -211,14 +235,46 @@ export default function GlucoseChart({
   }));
   const lastIndex = Math.max(chartPoints.length - 1, 0);
   const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
+  const compact = chartWidth > 0 && chartWidth < GLUCOSE_CHART.compactBelow;
+  const axisWidth = GLUCOSE_CHART.axisWidth[compact ? 'compact' : 'full'];
+  // Both panels share one plot area, so readings and basal line up in time.
+  const glucoseMargin = { top: 10, right: 34, bottom: 0, left: 8 };
+  const basalMargin = {
+    ...glucoseMargin,
+    top: 0,
+    left: glucoseMargin.left + axisWidth,
+  };
+  const labelValues = chartWidth
+    ? labelTicks(tickValues, chartWidth - basalMargin.left - basalMargin.right)
+    : tickValues;
   const maxBasal = Math.max(
     ...treatmentPoints.map((point) => point.basalRate ?? 0),
     0.1,
   );
   const zeroBasalMarkerHeight = maxBasal * 0.04;
+  // The labelled time axis sits under whichever panel is at the bottom.
+  const timeAxis = (
+    <XAxis
+      xAxisId="time"
+      type="number"
+      dataKey="chartTime"
+      domain={[startTime, endTime.getTime()]}
+      allowDataOverflow
+      ticks={labelValues}
+      tickFormatter={tickLabel}
+      tickLine={{ stroke: 'var(--line)' }}
+      tickSize={4}
+      axisLine={{ stroke: 'var(--line)' }}
+      tick={{ fill: 'var(--muted)', fontSize: 11 }}
+      interval={0}
+      height={28}
+    />
+  );
 
   return (
-    <div className="chart-wrap">
+    <div
+      className={`chart-wrap${showInsulin ? '' : ' chart-wrap-glucose-only'}`}
+      ref={chartRef}>
       <div
         className="chart-panel-glucose"
         role="img"
@@ -226,9 +282,13 @@ export default function GlucoseChart({
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartPoints}
-            margin={{ top: 10, right: 34, bottom: 0, left: 8 }}
+            margin={glucoseMargin}
             accessibilityLayer>
-            <CartesianGrid stroke="var(--line)" strokeDasharray="2 8" />
+            <CartesianGrid
+              yAxisId="glucose"
+              stroke="var(--line)"
+              strokeDasharray="2 8"
+            />
             <ReferenceArea
               yAxisId="glucose"
               y1={GLUCOSE_TARGET.low}
@@ -252,12 +312,14 @@ export default function GlucoseChart({
               domain={[startTime, endTime.getTime()]}
               allowDataOverflow
               ticks={tickValues}
-              tick={false}
+              // Draws nothing but keeps the hourly grid; tick={false} drops it
+              tick={() => null}
               tickLine={false}
               axisLine={false}
               interval={0}
-              height={4}
+              height={showInsulin ? 4 : 0}
             />
+            {!showInsulin && timeAxis}
 
             {/* Glucose Axis */}
             <YAxis
@@ -265,12 +327,12 @@ export default function GlucoseChart({
               domain={[GLUCOSE_CHART.min, GLUCOSE_CHART.max]}
               allowDataOverflow={data.length === 0}
               ticks={[
-                GLUCOSE_CHART.min,
                 GLUCOSE_TARGET.low,
                 GLUCOSE_TARGET.high,
                 GLUCOSE_CHART.max,
               ]}
               tickFormatter={(value) => {
+                if (compact) return value;
                 if (value === GLUCOSE_TARGET.low) return `Low ${value}`;
                 if (value === GLUCOSE_TARGET.high) return `High ${value}`;
                 return value;
@@ -278,7 +340,7 @@ export default function GlucoseChart({
               tickLine={false}
               axisLine={false}
               tick={{ fill: 'var(--muted)', fontSize: 11 }}
-              width={68}
+              width={axisWidth}
               label={{
                 value: GLUCOSE_TARGET.unit,
                 angle: -90,
@@ -325,111 +387,122 @@ export default function GlucoseChart({
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <div
-        className="chart-panel-basal"
-        role="img"
-        aria-label={`Basal insulin rates for the last ${rangeHours} hours.${tempBasals
-          .map(
-            (period) =>
-              ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${tempBasalTimes(period)}.`,
-          )
-          .join('')}`}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={treatmentPoints}
-            margin={{ top: 0, right: 32, bottom: 0, left: 68 }}
-            accessibilityLayer>
-            <YAxis domain={[0, maxBasal]} allowDataOverflow width={68} hide />
-            <Tooltip content={<ChartTooltip />} />
+      {showInsulin && (
+        <div
+          className="chart-panel-basal"
+          role="img"
+          aria-label={`Basal insulin rates for the last ${rangeHours} hours.${tempBasals
+            .map(
+              (period) =>
+                ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${tempBasalTimes(period)}.`,
+            )
+            .join('')}`}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={treatmentPoints}
+              margin={basalMargin}
+              accessibilityLayer>
+              <YAxis
+                domain={[0, maxBasal]}
+                allowDataOverflow
+                width={axisWidth}
+                hide
+              />
+              <Tooltip content={<ChartTooltip />} />
 
-            {/* Bolus Markers */}
-            <Scatter
-              dataKey={() => 0}
-              shape={(props) => {
-                const { manualBolus, autoCorrectionBolus } = props.payload;
-                if (!manualBolus && !autoCorrectionBolus) return null;
+              {/* Bolus Markers */}
+              <Scatter
+                dataKey={() => 0}
+                shape={(props) => {
+                  const { manualBolus, autoCorrectionBolus } = props.payload;
+                  if (!manualBolus && !autoCorrectionBolus) return null;
 
-                const rows = [
-                  manualBolus > 0 && { name: 'Droplet', color: 'var(--basal)' },
-                  autoCorrectionBolus > 0 && {
-                    name: 'Zap',
-                    color: 'var(--primary)',
-                  },
-                ].filter(Boolean);
+                  const rows = [
+                    manualBolus > 0 && {
+                      name: 'Droplet',
+                      color: 'var(--basal)',
+                    },
+                    autoCorrectionBolus > 0 && {
+                      name: 'Zap',
+                      color: 'var(--primary)',
+                    },
+                  ].filter(Boolean);
 
-                return (
-                  <g>
-                    {rows.map(({ name, color }) => (
-                      <Icon
-                        key={name}
-                        aria-hidden="true"
-                        name={name}
-                        size={16}
-                        color={color}
-                        x={props.cx - 8}
-                        y={0}
-                      />
-                    ))}
-                  </g>
-                );
-              }}
-            />
+                  return (
+                    <g>
+                      {rows.map(({ name, color }) => (
+                        <Icon
+                          key={name}
+                          aria-hidden="true"
+                          name={name}
+                          size={16}
+                          color={color}
+                          x={props.cx - 8}
+                          y={0}
+                        />
+                      ))}
+                    </g>
+                  );
+                }}
+              />
 
-            {/* Basal Background Layer */}
-            <Area
-              type="stepAfter"
-              dataKey="basalRate"
-              stroke="none"
-              fill="var(--basal)"
-              activeDot={hoverDot('var(--basal)')}
-              isAnimationActive={true}
-            />
+              {/* Basal Background Layer */}
+              <Area
+                type="stepAfter"
+                dataKey="basalRate"
+                stroke="none"
+                fill="var(--basal)"
+                activeDot={hoverDot('var(--basal)')}
+                isAnimationActive={true}
+              />
 
-            {/* Temp Basal Overlay */}
-            <Area
-              type="stepAfter"
-              dataKey={(point) =>
-                point.tempBasal && !point.suspended ? point.basalRate : null
-              }
-              stroke="none"
-              fill="var(--basal-temp)"
-              fillOpacity={1}
-              activeDot={hoverDot('var(--basal-temp)')}
-              connectNulls={false}
-              isAnimationActive={true}
-            />
+              {/* Temp Basal Overlay */}
+              <Area
+                type="stepAfter"
+                dataKey={(point) =>
+                  point.tempBasal && !point.suspended ? point.basalRate : null
+                }
+                stroke="none"
+                fill="var(--basal-temp)"
+                fillOpacity={1}
+                activeDot={hoverDot('var(--basal-temp)')}
+                connectNulls={false}
+                isAnimationActive={true}
+              />
 
-            {/* Zero Basal */}
-            <Line
-              type="stepAfter"
-              dataKey={(point) =>
-                point.basalRate === 0 ? zeroBasalMarkerHeight : null
-              }
-              stroke="var(--danger)"
-              strokeWidth={2}
-              dot={false}
-              activeDot={hoverDot('var(--danger)')}
-              connectNulls={false}
-              isAnimationActive={true}
-            />
+              {/* Zero Basal */}
+              <Line
+                type="stepAfter"
+                dataKey={(point) =>
+                  point.basalRate === 0 ? zeroBasalMarkerHeight : null
+                }
+                stroke="var(--danger)"
+                strokeWidth={2}
+                dot={false}
+                activeDot={hoverDot('var(--danger)')}
+                connectNulls={false}
+                isAnimationActive={true}
+              />
 
-            {/* Time Markers */}
-            <XAxis
-              type="number"
-              dataKey="chartTime"
-              domain={[startTime, endTime.getTime()]}
-              allowDataOverflow
-              ticks={tickValues}
-              tickFormatter={tickLabel}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--muted)', fontSize: 11 }}
-              interval={0}
-              height={28}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
+              {/* Time Markers */}
+              <XAxis
+                type="number"
+                dataKey="chartTime"
+                domain={[startTime, endTime.getTime()]}
+                allowDataOverflow
+                ticks={labelValues}
+                tickFormatter={tickLabel}
+                tickLine={{ stroke: 'var(--line)' }}
+                tickSize={4}
+                axisLine={{ stroke: 'var(--line)' }}
+                tick={{ fill: 'var(--muted)', fontSize: 11 }}
+                interval={0}
+                height={28}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
     </div>
   );
 }

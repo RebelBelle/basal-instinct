@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -9,11 +10,37 @@ const SECTIONS = Object.freeze([
   { id: 'site', label: 'Site Components', tabs: true },
 ]);
 
+// The URL hash picks what's shown, so links, reloads and Back all work.
+function subscribeToHash(onChange) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+const readHash = () => decodeURIComponent(window.location.hash.slice(1));
+
 export default function DesignSystem() {
   const sections = SECTIONS.map((section) => ({
     ...section,
     demos: demos.filter((demo) => demo.section === section.id),
   })).filter((section) => section.demos.length > 0);
+  const hash = useSyncExternalStore(subscribeToHash, readHash);
+
+  // A component link shows that one demo; a group link shows the whole group.
+  // Anything else falls back to the first demo.
+  const selectedSection = sections.find((section) => section.id === hash);
+  const selectedDemoId =
+    selectedSection || demos.some((demo) => demo.id === hash)
+      ? hash
+      : sections[0].demos[0].id;
+  const visibleSections = selectedSection
+    ? [selectedSection]
+    : sections
+        .map((section) => ({
+          ...section,
+          demos: section.demos.filter((demo) => demo.id === selectedDemoId),
+        }))
+        .filter((section) => section.demos.length > 0);
+  const current = (id) => (id === selectedDemoId ? 'page' : undefined);
 
   return (
     <div className="app-shell">
@@ -26,12 +53,18 @@ export default function DesignSystem() {
               {sections.map((section) => (
                 <div className="design-system-nav-group" key={section.id}>
                   <h2 className="eyebrow">
-                    <a href={`#${section.id}`}>{section.label}</a>
+                    <a
+                      href={`#${section.id}`}
+                      aria-current={current(section.id)}>
+                      {section.label}
+                    </a>
                   </h2>
                   <ul>
                     {section.demos.map(({ id, name }) => (
                       <li key={id}>
-                        <a href={`#${id}`}>{name}</a>
+                        <a href={`#${id}`} aria-current={current(id)}>
+                          {name}
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -41,7 +74,7 @@ export default function DesignSystem() {
           </aside>
 
           <div className="design-system-sections">
-            {sections.map((section) => (
+            {visibleSections.map((section) => (
               <section
                 className="card design-system-section"
                 id={section.id}

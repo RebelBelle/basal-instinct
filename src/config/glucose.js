@@ -26,6 +26,11 @@ export const GLUCOSE_CHART = Object.freeze({
   max: 16.6,
   // Time-axis ticks per range, placed on round clock times.
   axisTickCount: 6,
+  // Narrow charts drop every other label until each has this many pixels.
+  axisLabelMinSpacing: 56,
+  // Below this chart width the glucose axis drops "High"/"Low" and narrows.
+  compactBelow: 480,
+  axisWidth: Object.freeze({ full: 68, compact: 40 }),
   // One hover dot for every series on both charts.
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
 });

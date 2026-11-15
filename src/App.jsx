@@ -288,18 +288,20 @@ function LoadingDashboard({ greeting, firstName }) {
         className="overview metrics-overview"
         aria-label="Loading glucose summary">
         <Card className="card-today" aria-hidden="true">
-          <div className="today-range">
-            <span className="skeleton skeleton-label" />
-            <span className="skeleton skeleton-metric" />
-            <span className="skeleton skeleton-detail" />
-          </div>
-          <div className="today-stats">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div className="today-stat" key={index}>
-                <span className="skeleton skeleton-label" />
-                <span className="skeleton skeleton-detail" />
-              </div>
-            ))}
+          <div className="card-today-body">
+            <div className="today-range">
+              <span className="skeleton skeleton-label" />
+              <span className="skeleton skeleton-metric" />
+              <span className="skeleton skeleton-detail" />
+            </div>
+            <div className="today-stats">
+              {Array.from({ length: 3 }, (_, index) => (
+                <div className="today-stat" key={index}>
+                  <span className="skeleton skeleton-label" />
+                  <span className="skeleton skeleton-detail" />
+                </div>
+              ))}
+            </div>
           </div>
         </Card>
       </section>
@@ -708,7 +710,9 @@ function App() {
               </div>
               <Suspense
                 fallback={
-                  <div className="chart-wrap skeleton" aria-busy="true">
+                  <div
+                    className={`chart-wrap skeleton${pump.connected ? '' : ' chart-wrap-glucose-only'}`}
+                    aria-busy="true">
                     <span className="visually-hidden">
                       Loading glucose chart…
                     </span>
@@ -717,6 +721,7 @@ function App() {
                 <GlucoseChart
                   data={chartData}
                   treatmentData={treatments}
+                  showInsulin={pump.connected}
                   rangeHours={rangeHours}
                   endTime={chartEnd}
                 />

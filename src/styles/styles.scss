@@ -499,10 +499,24 @@ h4 {
   > :not(:first-child) {
     flex: 1;
   }
+
+  // No basal panel: the glucose panel plus its time axis fill the height
+  &.chart-wrap-glucose-only {
+    height: 200px;
+
+    > :first-child {
+      flex: 1;
+    }
+  }
 }
 
 // Today
+// Sized by the card, not the screen, so it also fits narrow columns
 .card-today {
+  container: today / inline-size;
+}
+
+.card-today-body {
   display: grid;
   gap: var(--space-base) var(--space-2xl);
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -543,7 +557,11 @@ h4 {
 }
 
 .today-stat {
-  @include theme-flex($justify: space-between, $gap: var(--space-base));
+  @include theme-flex(
+    $justify: space-between,
+    $wrap: wrap,
+    $gap: var(--space-xs) var(--space-base)
+  );
 
   border-bottom: 1px solid var(--line);
   padding: var(--space-base) 0;
@@ -560,7 +578,7 @@ h4 {
   dd {
     display: grid;
     justify-items: end;
-    margin: 0;
+    margin: 0 0 0 auto;
   }
 }
 
@@ -674,6 +692,19 @@ h4 {
   .icon-insight {
     color: var(--gold);
     flex-shrink: 0;
+  }
+}
+
+@container today (width < 36rem) {
+  .card-today-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .today-stats {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: var(--space-base);
   }
 }
 
@@ -1575,17 +1606,6 @@ footer {
     padding: var(--space-lg);
   }
 
-  .card-today {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .today-stats {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding-left: 0;
-    padding-top: var(--space-base);
-  }
-
   .import-area {
     align-items: flex-start;
     flex-direction: column;
@@ -1617,6 +1637,10 @@ footer {
 
   .card-chart .chart-wrap {
     height: 230px;
+
+    &.chart-wrap-glucose-only {
+      height: 185px;
+    }
   }
 
   .chart-toolbar {

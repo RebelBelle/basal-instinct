@@ -45,53 +45,55 @@ export default function MetricSummary({ summary, dayParts }) {
 
   return (
     <Card as="section" className="card-today" aria-labelledby="today-heading">
-      <h2 className="card-today-heading" id="today-heading">
-        {COPY.heading}
-      </h2>
-      <div className="today-range">
-        <h3 className="today-label">
-          <Icon
-            aria-hidden="true"
-            className="icon-metric"
-            name="Target"
-            size={18}
-          />
-          {COPY.timeInRange}
-        </h3>
-        <p className="today-range-value">
-          {summary
-            ? `${Math.round(summary.inRange * 100)}%`
-            : GLUCOSE_NULL_PLACEHOLDER}
-        </p>
-        <small className="today-detail">
-          {summary ? COPY.readings(summary.readings.length) : COPY.noReadings}
-        </small>
-        {showBreakdown && <DayStrip dayParts={dayParts} />}
+      <div className="card-today-body">
+        <h2 className="card-today-heading" id="today-heading">
+          {COPY.heading}
+        </h2>
+        <div className="today-range">
+          <h3 className="today-label">
+            <Icon
+              aria-hidden="true"
+              className="icon-metric"
+              name="Target"
+              size={18}
+            />
+            {COPY.timeInRange}
+          </h3>
+          <p className="today-range-value">
+            {summary
+              ? `${Math.round(summary.inRange * 100)}%`
+              : GLUCOSE_NULL_PLACEHOLDER}
+          </p>
+          <small className="today-detail">
+            {summary ? COPY.readings(summary.readings.length) : COPY.noReadings}
+          </small>
+          {showBreakdown && <DayStrip dayParts={dayParts} />}
+        </div>
+        <dl className="today-stats">
+          {stats.map((stat) => (
+            <div className="today-stat" key={stat.label}>
+              <dt className="today-label">
+                <Icon
+                  aria-hidden="true"
+                  className="icon-metric"
+                  name={stat.icon}
+                  size={18}
+                />
+                {stat.label}
+              </dt>
+              <dd>
+                <span className="today-stat-value">
+                  {stat.value}
+                  <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
+                </span>
+                {stat.detail && (
+                  <small className="today-detail">{stat.detail}</small>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
-      <dl className="today-stats">
-        {stats.map((stat) => (
-          <div className="today-stat" key={stat.label}>
-            <dt className="today-label">
-              <Icon
-                aria-hidden="true"
-                className="icon-metric"
-                name={stat.icon}
-                size={18}
-              />
-              {stat.label}
-            </dt>
-            <dd>
-              <span className="today-stat-value">
-                {stat.value}
-                <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
-              </span>
-              {stat.detail && (
-                <small className="today-detail">{stat.detail}</small>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
     </Card>
   );
 }
