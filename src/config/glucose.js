@@ -1,5 +1,11 @@
 export const GLUCOSE_NULL_PLACEHOLDER = '\u2013\u2013';
 
+// One conversion for every source, so the same mg/dL reading always shows the
+// same mmol/L value. The factor matches the Dexcom Share client's.
+const MMOL_L_PER_MG_DL = 0.0555;
+export const mgDlToMmolL = (mgDl) =>
+  Math.round(mgDl * MMOL_L_PER_MG_DL * 10) / 10;
+
 export const GLUCOSE_TARGET = Object.freeze({
   low: 3.9,
   high: 10,
@@ -20,6 +26,19 @@ export function glucoseStateFor(value) {
 
 // Share of readings in range that counts as a steady stretch of the day.
 export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
+
+// Rolling multi-day summaries, shortest first. Clinical consensus treats 14
+// days with at least 70% sensor wear as enough to judge glucose patterns.
+export const GLUCOSE_HISTORY = Object.freeze({
+  periods: Object.freeze([14, 30]),
+  minSensorWear: 0.7,
+  readingIntervalMinutes: 5,
+});
+
+// Glucose Management Indicator as an A1C-style percentage (Bergenstal et al.,
+// 2018): GMI (%) = 3.31 + 0.02392 × mean glucose in mg/dL.
+export const glucoseManagementIndicator = (averageMmolL) =>
+  3.31 + 0.02392 * (averageMmolL / MMOL_L_PER_MG_DL);
 
 export const GLUCOSE_CHART = Object.freeze({
   min: 0,

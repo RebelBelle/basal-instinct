@@ -1,4 +1,4 @@
-const MG_DL_PER_MMOL_L = 18;
+import { mgDlToMmolL } from '../config/glucose.js';
 
 async function responseBody(response, fallback) {
   const body = await response.json().catch(() => ({}));
@@ -40,9 +40,8 @@ export async function getNightscoutReadings(hours = 24) {
 
   const records = (body.records || [])
     .map((record) => ({
-      id: record._id,
       timestamp: new Date(Number(record.date) || record.dateString),
-      value: Number((Number(record.sgv) / MG_DL_PER_MMOL_L).toFixed(1)),
+      value: mgDlToMmolL(Number(record.sgv)),
       trend: record.direction,
       status: record.noise ? `noise-${record.noise}` : 'ok',
     }))
@@ -53,7 +52,11 @@ export async function getNightscoutReadings(hours = 24) {
     )
     .sort((a, b) => a.timestamp - b.timestamp);
 
-  return { records, siteUrl: body.siteUrl };
+  return {
+    records,
+    siteUrl: body.siteUrl,
+    hasEarlierReadings: Boolean(body.hasEarlierReadings),
+  };
 }
 
 export async function disconnectNightscout() {

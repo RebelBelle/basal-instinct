@@ -2,10 +2,12 @@ import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   CONNECTION_HEALTH,
   isDexcomShareSource,
+  NIGHTSCOUT_HISTORY,
 } from './config/dataSources.js';
 import {
   glucoseStateFor,
   GLUCOSE_FRESHNESS,
+  GLUCOSE_HISTORY,
   GLUCOSE_TARGET,
   GLUCOSE_NULL_PLACEHOLDER,
 } from './config/glucose.js';
@@ -18,9 +20,11 @@ import {
 import {
   connectNightscout,
   disconnectNightscout,
+  getNightscoutReadings,
   getNightscoutStatus,
   getNightscoutTreatments,
 } from './lib/nightscoutApi.js';
+import { mergeGlucoseHistory } from './lib/glucoseHistory.js';
 import {
   connectionHealth,
   latestTreatmentTime,
@@ -30,7 +34,11 @@ import {
   formatLongDate,
   formatTime,
 } from './lib/dateFormatters.js';
-import { summarizeDay, summarizeDayParts } from './lib/glucoseAnalytics.js';
+import {
+  summarizeDay,
+  summarizeDayParts,
+  summarizeHistoryPeriods,
+} from './lib/glucoseAnalytics.js';
 import {
   clearUserFirstName,
   getGreeting,
@@ -327,6 +335,10 @@ function App() {
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
   const [dexcomError, setDexcomError] = useState('');
+  // Nightscout glucose history, held in memory only (never persisted).
+  const [historyReadings, setHistoryReadings] = useState(null);
+  const [historyStart, setHistoryStart] = useState(null);
+  const [historyError, setHistoryError] = useState(false);
 
   // Signed-in views (the dashboard, Add Pump, Reconnect) show /dashboard; the
   // home view shows /. Wait for the first connection check, so a reload on
@@ -464,6 +476,48 @@ function App() {
     };
   }, [rangeHours, pump.connected]);
 
+  useEffect(() => {
+    if (!pump.connected) {
+      setHistoryReadings(null);
+      setHistoryStart(null);
+      setHistoryError(false);
+      return undefined;
+    }
+    let cancelled = false;
+    let timer;
+    async function refreshHistory() {
+      try {
+        const { records, hasEarlierReadings } = await getNightscoutReadings(
+          Math.max(...GLUCOSE_HISTORY.periods) * 24,
+        );
+        if (!cancelled) {
+          setHistoryReadings(records);
+          // Earlier readings mean history reaches past every period.
+          setHistoryStart(
+            hasEarlierReadings ? new Date(0) : (records[0]?.timestamp ?? null),
+          );
+          setHistoryError(false);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Failed to load Nightscout glucose history:', error);
+          setHistoryError(true);
+        }
+      } finally {
+        if (!cancelled)
+          timer = setTimeout(
+            refreshHistory,
+            NIGHTSCOUT_HISTORY.refreshIntervalMs,
+          );
+      }
+    }
+    refreshHistory();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [pump.connected]);
+
   // The connection wizard stays open after Dexcom connects, so readings load
   // quietly and the dashboard opens when the user finishes the wizard.
   async function handleShareConnect(name, username, password) {
@@ -586,6 +640,20 @@ function App() {
     staleAfterMinutes: CONNECTION_HEALTH.pumpStaleAfterMinutes,
   });
   const isLoading = share.loading && !glucoseReadings;
+  // Dexcom Share covers the last 24 hours; Nightscout fills in the rest.
+  const showHistory =
+    isLive && pump.connected && (historyReadings !== null || historyError);
+  const historyPeriods = useMemo(
+    () =>
+      showHistory
+        ? summarizeHistoryPeriods(
+            mergeGlucoseHistory(historyReadings ?? [], glucoseReadings ?? []),
+            now,
+            historyStart,
+          )
+        : [],
+    [showHistory, historyReadings, historyStart, glucoseReadings, now],
+  );
 
   return (
     <div className="app-shell">
@@ -753,7 +821,13 @@ function App() {
           </section>
 
           <div className="overview metrics-overview">
-            <MetricSummary summary={summary} dayParts={dayParts} />
+            <MetricSummary
+              summary={summary}
+              dayParts={dayParts}
+              showHistory={showHistory}
+              historyPeriods={historyPeriods}
+              historyError={historyError && !historyReadings}
+            />
           </div>
         </main>
       )}

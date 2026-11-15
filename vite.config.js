@@ -5,6 +5,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import DexcomShare, { AccountError, Region } from 'dexcom-share-client';
 import { dexcomShareTimestamp } from './server/dexcomShareTimestamp.js';
+import { mgDlToMmolL } from './src/config/glucose.js';
 
 class CompatibleDexcomShare extends DexcomShare {
   async _getAccountId() {
@@ -151,7 +152,7 @@ function dexcomShareApiPlugin(env) {
   function publicReadings(readings) {
     return readings.map((reading) => ({
       timestamp: dexcomShareTimestamp(reading).toISOString(),
-      value: reading.mmolL,
+      value: mgDlToMmolL(reading.mgDl),
       trend: reading.trendDirection,
       status:
         reading.trendDirection === 'NotComputable' ||

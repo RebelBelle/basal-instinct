@@ -19,7 +19,9 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 ## Data Sources
 
 - **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental.
-- **Nightscout (insulin pump data).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Nightscout is a pipe for pump data, not a second glucose source, and correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu; running Nightscout and tconnectsync locally is covered in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
+- **Nightscout (insulin pump data and glucose history).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu; running Nightscout and tconnectsync locally is covered in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
+  - **History, not now.** When the CGM sensor is paired with the pump, tconnectsync also uploads its glucose readings, so Nightscout is the source for glucose older than 24 hours. Dexcom Share stays the source for the current reading and the last 24 hours. Share cannot look further back, and Nightscout readings arrive in pump batches that are usually about an hour old and can lag by several hours, so neither can do the other's job.
+  - **Nightscout is the store.** Basal Instinct keeps no copy of health data. It reads history from Nightscout on demand and holds it in memory only. How long history lasts is up to the user's Nightscout site.
 - **Sample data.** Realistic readings for demos and the signed-out state.
 - **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
 - **Apple Health (possible future source).** HealthKit is unavailable to a browser app, so support would need a native Apple-platform companion or an explicit export/import workflow. Dexcom also sends glucose to Apple Health with a delay.
@@ -47,13 +49,19 @@ Replace separate connect screens with one short, warm "Connect your data" wizard
 
 Done locally: a patched `process_basal.py` is mounted into the tconnectsync container and uploads `tempRate` and `profileBasalRate`; `src/lib/tempBasal.js` prefers them over the estimate. The patch is kept locally; re-check it after tconnectsync image updates.
 
-### 3. AI insights
+### 3. Last 14 and 30 Days
+
+Built: the summary card switches between Today, Last 14 Days, and Last 30 Days (`MetricSummary`, `HistorySummary`), using Nightscout glucose history when Nightscout is connected. Each period shows time in range with the below/above split, average, GMI, and sensor wear, and says plainly when there is too little data to judge, following the common guideline of 14 days with at least 70% sensor wear. Days of history and sensor wear double as the honest data-volume measure.
+
+Last 30 Days stays hidden until history reaches past 14 days, since until then it would only repeat the 14-day numbers. It is hidden rather than greyed out: a disabled option cannot be focused or explain itself, and the card should stay calm.
+
+### 4. AI insights
 
 Help the user reflect on their own glucose with carefully framed, plain-language observations. Insights must follow the design principles below, especially honest uncertainty.
 
 Proposed approach:
 
-1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, or glucose during and after a Temp Basal. An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Early building blocks exist: the Day Strip insight (`describeDayParts`) and the currently unused `detectTimeOfDayPatterns`.
+1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, glucose during and after a Temp Basal, or time in range by infusion site day (from Nightscout Site Change events, perhaps as a Site Day strip in the 14 Days period). An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Early building blocks exist: the Day Strip insight (`describeDayParts`), the 14 Days summary (`summarizeHistory`), and the currently unused `detectTimeOfDayPatterns`.
 2. **Show the receipts.** Each insight names its time window and the facts behind it, and is visibly labelled as generated.
 3. **Never advise on dosing.** Insights describe what happened. They never recommend insulin, basal, or setting changes, and they suggest discussing recurring patterns with a care team.
 4. **Protect health data.** Sending data to an LLM provider is opt-in. API keys stay server-side, payloads contain aggregated facts instead of raw readings where possible, and nothing is persisted beyond the local session.

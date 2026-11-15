@@ -522,9 +522,18 @@ h4 {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
+.card-today-header {
+  @include theme-flex(
+    $justify: space-between,
+    $wrap: wrap,
+    $gap: var(--space-sm) var(--space-base)
+  );
+
+  grid-column: 1 / -1;
+}
+
 .card-today-heading {
   font-size: var(--font-size-lg);
-  grid-column: 1 / -1;
   margin: 0;
 }
 
@@ -609,14 +618,61 @@ h4 {
   color: var(--primary);
 }
 
-// Day Strip
-.day-strip {
+// Day Strip and the Last 14 Days range split share one divided block
+.day-strip,
+.range-split {
   border-top: 1px solid var(--line);
   container: day-strip / inline-size;
   display: grid;
   gap: var(--space-base);
   margin-top: var(--space-sm);
   padding-top: var(--space-base);
+}
+
+// Range split: one bar in three state segments, labelled below
+.range-split-bar {
+  border-radius: var(--border-radius-sm);
+  display: flex;
+  gap: var(--space-xs);
+  height: 8px;
+  overflow: hidden;
+}
+
+.range-split-segment {
+  flex: var(--range-share) 0 0;
+
+  &[data-range='below'] {
+    background: var(--danger);
+  }
+
+  &[data-range='in-range'] {
+    background: var(--success);
+  }
+
+  &[data-range='above'] {
+    background: var(--warning);
+  }
+}
+
+.range-split-parts {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.range-split-part {
+  align-items: center;
+  column-gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+
+  .day-strip-value {
+    grid-column: 2;
+  }
 }
 
 .day-strip-parts {

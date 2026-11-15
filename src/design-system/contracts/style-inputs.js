@@ -8,4 +8,8 @@ export const styleInputs = [
     name: '--day-strip-fill',
     source: 'src/components/DayStrip.jsx',
   },
+  {
+    name: '--range-share',
+    source: 'src/components/HistorySummary.jsx',
+  },
 ];

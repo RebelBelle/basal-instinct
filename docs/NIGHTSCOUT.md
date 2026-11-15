@@ -23,6 +23,28 @@ patch only affects new uploads. After `docker compose pull` updates the image,
 check the patch still matches upstream before restarting; see
 `tconnectsync-patches/README.md` in that folder.
 
+## Glucose history (tconnectsync CGM feature)
+
+When the CGM sensor is paired with the pump, tconnectsync can upload its
+readings as Nightscout `sgv` entries. This is off by default. Basal Instinct
+uses these for history older than 24 hours.
+
+1. Preview a backfill without uploading anything. Use the date of your first
+   pump upload (the oldest entry under Nightscout's treatments) as the start:
+
+   ```bash
+   docker compose exec tconnectsync python3 -u main.py --pretend --features CGM --start-date YYYY-MM-DD --end-date YYYY-MM-DD
+   ```
+
+2. Run the same command without `--pretend` once. Keep `--features CGM` only,
+   so pump events already in Nightscout are not uploaded twice. Readings are
+   safe to re-run: tconnectsync skips any at or before the newest reading
+   already in Nightscout, which also means a backfill cannot fill gaps older
+   than that.
+3. Add `CGM` to the tconnectsync `--features` in `docker-compose.yml` (for
+   example `--auto-update --features BASAL BOLUS PUMP_EVENTS PROFILES CGM`)
+   and restart with `docker compose up -d`, so new readings keep arriving.
+
 ## Connect it to Basal Instinct
 
 1. Open `http://localhost:1337`, then the hamburger menu → **Authentication**,
@@ -66,9 +88,10 @@ Users must bring an existing Nightscout site and a read-only token.
 
 ## Product direction
 
-Nightscout is not a second CGM data source — Dexcom Share remains the primary
-glucose feed. Nightscout's role is a pipe for insulin pump data (basal/bolus) via
-tconnectsync, layered onto the Dexcom-powered chart. Glucose and pump/bolus data
+Dexcom Share remains the live glucose feed. Nightscout carries insulin pump
+data (basal/bolus) via tconnectsync, layered onto the Dexcom-powered chart, and
+is the source for glucose history older than 24 hours (see
+[PRODUCT.md](../PRODUCT.md#data-sources) for why). Glucose and pump/bolus data
 are correlated in BasalInstinct's own code (`mergeTreatments`), not inside
 Nightscout itself — Nightscout has no built-in AGP-style pattern detection, so
 that work will happen in this app directly when it's picked up.

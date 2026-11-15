@@ -1,4 +1,11 @@
-import { GLUCOSE_DAY_PARTS, GLUCOSE_TARGET } from '../config/glucose.js';
+import {
+  GLUCOSE_DAY_PARTS,
+  GLUCOSE_HISTORY,
+  GLUCOSE_TARGET,
+  glucoseManagementIndicator,
+} from '../config/glucose.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function summarizeDay(allReadings) {
   if (!allReadings.length) return null;
@@ -65,4 +72,65 @@ export function summarizeDayParts(allReadings, now = new Date()) {
       status: isUpcoming ? 'upcoming' : readings.length ? 'available' : 'empty',
     };
   });
+}
+
+// Rolling summary of the last `days`, ending at `end`. Sensor wear compares
+// readings received with readings a sensor would send. `historyStart` is when
+// the user's history begins, if known; days covered count from it, so a
+// sensor gap at the start of the window lowers sensor wear rather than
+// looking like history that only just began.
+export function summarizeHistory(allReadings, end, days, historyStart = null) {
+  const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
+  const start = end.getTime() - days * DAY_MS;
+  const readings = allReadings.filter((reading) => {
+    const time = reading.timestamp.getTime();
+    return time > start && time <= end.getTime();
+  });
+  if (!readings.length) return null;
+
+  const values = readings.map((reading) => reading.value);
+  const share = (test) => values.filter(test).length / values.length;
+  const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const expectedReadings = (days * DAY_MS) / (readingIntervalMinutes * 60_000);
+  const sensorWear = Math.min(readings.length / expectedReadings, 1);
+  const firstTime = Math.min(
+    historyStart?.getTime() ?? Infinity,
+    readings[0].timestamp.getTime(),
+  );
+  const daysCovered = Math.min(
+    Math.ceil((end.getTime() - firstTime) / DAY_MS),
+    days,
+  );
+
+  return {
+    days,
+    daysCovered,
+    readingCount: readings.length,
+    below: share((value) => value < GLUCOSE_TARGET.low),
+    inRange: share(
+      (value) => value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
+    ),
+    above: share((value) => value > GLUCOSE_TARGET.high),
+    average,
+    gmi: glucoseManagementIndicator(average),
+    sensorWear,
+    enoughData: daysCovered >= days && sensorWear >= minSensorWear,
+  };
+}
+
+// One summary per GLUCOSE_HISTORY period. A longer period is left out until
+// history reaches past the shorter one, since until then its numbers would
+// only repeat the shorter period's.
+export function summarizeHistoryPeriods(
+  allReadings,
+  end = new Date(),
+  historyStart = null,
+) {
+  const { periods } = GLUCOSE_HISTORY;
+  return periods
+    .map((days) => summarizeHistory(allReadings, end, days, historyStart))
+    .filter(
+      (summary, index) =>
+        summary && (index === 0 || summary.daysCovered > periods[index - 1]),
+    );
 }

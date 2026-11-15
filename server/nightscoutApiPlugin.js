@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { NIGHTSCOUT_HISTORY } from '../src/config/dataSources.js';
 
 export default function nightscoutApiPlugin(env) {
   const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET;
@@ -128,9 +129,10 @@ export default function nightscoutApiPlugin(env) {
     return url.toString().replace(/\/$/, '');
   }
 
-  async function fetchEntries(connection, count = 289) {
-    const url = new URL('/api/v1/entries/sgv.json', `${connection.siteUrl}/`);
-    url.searchParams.set('count', String(Math.min(Math.max(count, 1), 8640)));
+  async function nightscoutGet(connection, pathname, params) {
+    const url = new URL(pathname, `${connection.siteUrl}/`);
+    for (const [key, value] of Object.entries(params))
+      url.searchParams.set(key, String(value));
     if (connection.token) url.searchParams.set('token', connection.token);
     const nightscoutResponse = await fetch(url, {
       headers: { Accept: 'application/json' },
@@ -146,43 +148,67 @@ export default function nightscoutApiPlugin(env) {
     return body;
   }
 
-  async function fetchTreatments(connection, hours = 24) {
-    const url = new URL('/api/v1/treatments.json', `${connection.siteUrl}/`);
-    const from = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
-    url.searchParams.set('find[created_at][$gte]', from);
-    url.searchParams.set('count', '500');
-    if (connection.token) url.searchParams.set('token', connection.token);
-    const nightscoutResponse = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    });
-    const body = await nightscoutResponse.json().catch(() => null);
-    if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(
-        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-          ? 'Nightscout did not accept this read token.'
-          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
-      );
+  // Nightscout returns records newest first and caps each response at
+  // `count`, so page backwards until a short page. Each page repeats the
+  // boundary timestamp ($lte) so records sharing it are never skipped;
+  // duplicates are dropped by id.
+  async function fetchSince(connection, pathname, field, from) {
+    const { pageSize, maxPages } = NIGHTSCOUT_HISTORY;
+    const records = new Map();
+    let until;
+    for (let page = 0; page < maxPages; page += 1) {
+      const body = await nightscoutGet(connection, pathname, {
+        [`find[${field}][$gte]`]: from,
+        ...(until === undefined ? {} : { [`find[${field}][$lte]`]: until }),
+        count: pageSize,
+      });
+      const before = records.size;
+      for (const record of body) records.set(record._id, record);
+      if (body.length < pageSize) return [...records.values()];
+      if (records.size === before) break;
+      until = body.at(-1)[field];
     }
-    return body;
+    throw new Error(
+      'Nightscout returned more records than Basal Instinct can load for this range.',
+    );
   }
 
-  async function fetchProfile(connection) {
-    const url = new URL('/api/v1/profile.json', `${connection.siteUrl}/`);
+  const hoursAgo = (hours) => Date.now() - hours * 60 * 60 * 1000;
+
+  const requestedHours = (url) =>
+    Math.min(
+      Math.max(Number(url.searchParams.get('hours')) || 24, 1),
+      NIGHTSCOUT_HISTORY.maxDays * 24,
+    );
+
+  async function fetchEntries(connection, from) {
+    const entries = await fetchSince(
+      connection,
+      '/api/v1/entries/sgv.json',
+      'date',
+      from,
+    );
+    // Only the fields the app reads, to keep long ranges small.
+    return entries.map(({ date, sgv, direction, noise }) => ({
+      date,
+      sgv,
+      direction,
+      noise,
+    }));
+  }
+
+  function fetchTreatments(connection, hours = 24) {
+    return fetchSince(
+      connection,
+      '/api/v1/treatments.json',
+      'created_at',
+      new Date(hoursAgo(hours)).toISOString(),
+    );
+  }
+
+  function fetchProfile(connection) {
     // Profile history lets past treatments use the profile active at the time.
-    url.searchParams.set('count', '100');
-    if (connection.token) url.searchParams.set('token', connection.token);
-    const nightscoutResponse = await fetch(url, {
-      headers: { Accept: 'application/json' },
-    });
-    const body = await nightscoutResponse.json().catch(() => null);
-    if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(
-        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-          ? 'Nightscout did not accept this read token.'
-          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
-      );
-    }
-    return body;
+    return nightscoutGet(connection, '/api/v1/profile.json', { count: 100 });
   }
 
   async function middleware(request, response, next) {
@@ -231,19 +257,27 @@ export default function nightscoutApiPlugin(env) {
         };
         // Nightscout supplies pump data here, so check for treatments rather
         // than glucose entries.
-        const treatments = await fetchTreatments(connection, 24 * 30).catch(
-          (error) => {
-            throw error instanceof TypeError
-              ? new Error(
-                  'Could not reach that Nightscout site. Check the URL and that the site is online.',
-                  { cause: error },
-                )
-              : error;
+        const { connectCheckDays } = NIGHTSCOUT_HISTORY;
+        const treatments = await nightscoutGet(
+          connection,
+          '/api/v1/treatments.json',
+          {
+            'find[created_at][$gte]': new Date(
+              hoursAgo(connectCheckDays * 24),
+            ).toISOString(),
+            count: 1,
           },
-        );
+        ).catch((error) => {
+          throw error instanceof TypeError
+            ? new Error(
+                'Could not reach that Nightscout site. Check the URL and that the site is online.',
+                { cause: error },
+              )
+            : error;
+        });
         if (!treatments.length)
           throw new Error(
-            'Nightscout connected, but it has no pump data from the last 30 days. Check that your pump uploader (such as tconnectsync) is running.',
+            `Nightscout connected, but it has no pump data from the last ${connectCheckDays} days. Check that your pump uploader (such as tconnectsync) is running.`,
           );
         const sessionId = crypto.randomBytes(24).toString('base64url');
         await writeConnection({ ...connection, sessionId });
@@ -270,26 +304,26 @@ export default function nightscoutApiPlugin(env) {
       }
 
       if (url.pathname === '/api/nightscout/readings') {
-        const hours = Math.min(
-          Math.max(Number(url.searchParams.get('hours')) || 24, 1),
-          24 * 30,
-        );
-        const entries = await fetchEntries(
-          connection,
-          Math.ceil(hours * 12) + 12,
-        );
-        const cutoff = Date.now() - hours * 60 * 60 * 1000;
+        const from = hoursAgo(requestedHours(url));
+        // One reading from before the window tells the app whether history
+        // goes back further, so a sensor gap at the start of the window is
+        // not mistaken for history that only just began.
+        const [records, earlier] = await Promise.all([
+          fetchEntries(connection, from),
+          nightscoutGet(connection, '/api/v1/entries/sgv.json', {
+            'find[date][$lt]': from,
+            count: 1,
+          }),
+        ]);
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
-          records: entries.filter((entry) => Number(entry.date) >= cutoff),
+          records,
+          hasEarlierReadings: earlier.length > 0,
         });
       }
 
       if (url.pathname === '/api/nightscout/treatments') {
-        const hours = Math.min(
-          Math.max(Number(url.searchParams.get('hours')) || 24, 1),
-          24 * 30,
-        );
+        const hours = requestedHours(url);
         const records = await fetchTreatments(connection, hours);
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
