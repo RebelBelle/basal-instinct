@@ -16,7 +16,8 @@
     "lint:css:fix": "stylelint \"src/styles/**/*.scss\" --fix",
     "design-system:generate": "node scripts/design-system/generate.js",
     "design-system:check": "node scripts/design-system/generate.js --check && node --test scripts/design-system/contracts.test.js",
-    "check": "npm run format:check && npm run lint && npm run lint:css && npm run design-system:check && npm run build"
+    "check": "npm run format:check && npm run lint && npm run lint:css && npm run design-system:check && npm run build && npm run test:ui",
+    "test:ui": "playwright test"
   },
   "dependencies": {
     "dexcom-share-client": "^1.0.2",
@@ -27,7 +28,9 @@
     "vite": "latest"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.1.1",
     "eslint": "^10.8.1",
     "eslint-plugin-react-hooks": "^7.1.1",

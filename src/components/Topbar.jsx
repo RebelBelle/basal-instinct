@@ -7,16 +7,14 @@ import ThemeToggle from './ThemeToggle.jsx';
 export default function Topbar({ homeHref = ROUTES.home, onHome, children }) {
   return (
     <header className="topbar">
-      <a
-        className="brand"
-        href={homeHref}
-        aria-label="Go Home"
-        onClick={onHome}>
-        <span className="icon-brand">
+      <a className="brand" href={homeHref} onClick={onHome}>
+        <span className="icon-brand" aria-hidden="true">
           <Icon name="Droplets" size={19} strokeWidth={2.2} />
         </span>
+        {/* The visible name is the link's name; the space reads it as two
+            words and has no width inside the flex row. */}
         <span className="name-brand">
-          <span className="first-brand">basal</span>
+          <span className="first-brand">basal</span>{' '}
           <span className="last-brand">instinct</span>
         </span>
       </a>

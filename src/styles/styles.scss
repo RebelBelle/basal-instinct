@@ -1569,8 +1569,14 @@ input:autofill {
 // Recharts Overrides
 .recharts-surface,
 .recharts-zIndex-layer_100 {
-  &:focus {
+  // Recharts takes focus on click too, so the ring is keyboard-only
+  &:focus:not(:focus-visible) {
     outline: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 3px;
   }
 }
 

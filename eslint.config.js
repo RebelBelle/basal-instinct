@@ -30,4 +30,9 @@ export default defineConfig([
     files: ['vite.config.js', 'server/**/*.js', 'scripts/**/*.js'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // UI checks run in Node but pass some functions into the browser page.
+    files: ['playwright.config.js', 'tests/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 ]);

@@ -5,3 +5,5 @@ src/styles/styles.css.map
 docs/DESIGN_SYSTEM.generated.md
 .impeccable
 .taste-skill
+test-results
+playwright-report

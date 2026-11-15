@@ -23,7 +23,9 @@ npm run dev
 
 The dev server runs at http://localhost:5180 (override with `BASAL_INSTINCT_PORT`). It fails instead of switching ports when 5180 is taken.
 
-Run `npm run check` for the configured lint, stylesheet, design-system, and production-build checks. Other commands are defined in `package.json`.
+Run `npm run check` for the configured lint, stylesheet, design-system, production-build, and UI checks. The UI checks (`npm run test:ui`, limits in `tests/ui/budgets.js`) load the home page and a mocked dashboard at four widths in both themes and fail on sideways overflow, WCAG 2.2 AA axe violations, tab stops without a visible focus style, and oversized images. Other commands are defined in `package.json`.
+
+For a design review, use the project `ui-audit` skill. It runs one capped Impeccable critique on changed screens, not several audit skills side by side.
 
 ### Connect live Dexcom Share data
 

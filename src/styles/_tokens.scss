@@ -27,7 +27,8 @@ $palette: (
 $neutrals: (
   'ink': flip(oklch(42% 0.035 307)),
   // A step from ink toward the surface, for secondary text
-  'muted': color-mix(in oklch, var(--ink) 75%, var(--surface)),
+  // 80% keeps 4.5:1 on the page wash, not just on cards
+  'muted': color-mix(in oklch, var(--ink) 80%, var(--surface)),
   'line': flip(oklch(92% 0.035 307)),
   'surface': flip(oklch(98% 0.035 307)),
   'surface-soft': color-mix(in oklch, var(--surface) 75%, transparent),

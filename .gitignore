@@ -8,3 +8,7 @@ src/styles/*.css.map
 # Local design-audit tool output
 .impeccable/
 .taste-skill/
+
+# Playwright UI check output
+test-results/
+playwright-report/
