@@ -38,25 +38,22 @@
   );
   --on-brand: oklch(100% 0.035 307);
   --violet: oklch(55% 0.22 307);
-  --violet-soft: color-mix(in oklch, var(--violet) 10%, transparent);
   --violet-light: oklch(80% 0.15 307);
   --coral: oklch(65% 0.2 13);
-  --coral-soft: color-mix(in oklch, var(--coral) 10%, transparent);
   --red: #{lift(oklch(56% 0.2 25))};
-  --red-soft: color-mix(in oklch, var(--red) 10%, transparent);
   --green: #{lift(oklch(60% 0.16 152))};
-  --green-soft: color-mix(in oklch, var(--green) 10%, transparent);
   --sky: oklch(75% 0.13 200);
-  --sky-soft: color-mix(in oklch, var(--sky) 10%, transparent);
   --gold: oklch(84% 0.16 88);
   --primary: #{lift(var(--violet))};
-  --secondary: var(--coral);
+  --primary-soft: color-mix(in oklch, var(--primary) 10%, transparent);
   --success: var(--green);
   --success-soft: color-mix(in oklch, var(--success) 10%, transparent);
   --warning: #{lift(oklch(65% 0.2 48))};
   --warning-soft: color-mix(in oklch, var(--warning) 10%, transparent);
   --danger: var(--red);
   --danger-soft: color-mix(in oklch, var(--danger) 10%, transparent);
+  --info: var(--sky);
+  --info-soft: color-mix(in oklch, var(--info) 10%, transparent);
 
   // Custom Colors
   --basal: #{lift(oklch(62% 0.12 230))};
@@ -68,9 +65,9 @@
     linear-gradient(var(--surface-soft) 0 100%),
     linear-gradient(
       140deg,
-      var(--coral-soft),
+      color-mix(in oklch, var(--coral) 10%, transparent),
       #{flip(var(--violet-light))} 48%,
-      #{flip(var(--sky))}
+      #{flip(var(--info))}
     );
 
   // Skeletons
@@ -125,10 +122,6 @@
   // Forms & Interactions
   --focus-ring: var(--primary);
   --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
-
-  // Custom
-  --target-fill: var(--success-soft);
-  --below-target-fill: var(--danger-soft);
 }
 
 // Header's theme toggle sets data-theme on <html>. color-scheme then

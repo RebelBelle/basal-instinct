@@ -5,6 +5,7 @@ import {
   CartesianGrid,
   Line,
   ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   Tooltip,
@@ -230,18 +231,20 @@ export default function GlucoseChart({
             <CartesianGrid stroke="var(--line)" strokeDasharray="2 8" />
             <ReferenceArea
               yAxisId="glucose"
-              y1={GLUCOSE_CHART.min}
-              y2={GLUCOSE_TARGET.low}
-              fill="var(--below-target-fill)"
-              stroke="none"
-            />
-            <ReferenceArea
-              yAxisId="glucose"
               y1={GLUCOSE_TARGET.low}
               y2={GLUCOSE_TARGET.high}
-              fill="var(--target-fill)"
+              fill="var(--success-soft)"
               fillOpacity={0.8}
               stroke="none"
+            />
+            {/* A quiet dotted line marks the low limit instead of a red band */}
+            <ReferenceLine
+              yAxisId="glucose"
+              y={GLUCOSE_TARGET.low}
+              stroke="var(--danger)"
+              strokeDasharray="1 4"
+              strokeLinecap="round"
+              strokeWidth={1.5}
             />
             <XAxis
               type="number"

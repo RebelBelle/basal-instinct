@@ -1,4 +1,4 @@
-import { Droplets } from 'lucide-react';
+import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
 import './design-system.scss';
@@ -17,17 +17,7 @@ export default function DesignSystem() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="Go Home">
-          <span className="icon-brand">
-            <Droplets size={19} strokeWidth={2.2} />
-          </span>
-          <span className="name-brand">
-            <span className="first-brand">basal</span>
-            <span className="last-brand">instinct</span>
-          </span>
-        </a>
-      </header>
+      <Topbar />
 
       <main className="main">
         <div className="design-system-layout">

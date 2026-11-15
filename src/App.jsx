@@ -39,7 +39,7 @@ import {
 } from './lib/userContext.js';
 import AccountMenu from './components/AccountMenu.jsx';
 import { ROUTES, showPath } from './lib/routes.js';
-import ThemeToggle from './components/ThemeToggle.jsx';
+import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
 import Card from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
@@ -587,36 +587,20 @@ function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <a
-          className="brand"
-          href="#top"
-          aria-label="Go Home"
-          onClick={() => setViewMode('home')}>
-          <span className="icon-brand">
-            <Icon name="Droplets" size={19} strokeWidth={2.2} />
-          </span>
-          <span className="name-brand">
-            <span className="first-brand">basal</span>
-            <span className="last-brand">instinct</span>
-          </span>
-        </a>
-        <div className="top-actions">
-          <ThemeToggle />
-          {source && (
-            <AccountMenu
-              firstName={firstName}
-              dexcomHealth={dexcomHealth}
-              pumpHealth={pumpHealth}
-              pump={isLive ? pump : undefined}
-              onAddPump={() => setViewMode('add-pump')}
-              onDisconnectDexcom={disconnectDexcom}
-              onDisconnectPump={disconnectPump}
-              onSignOut={signOut}
-            />
-          )}
-        </div>
-      </header>
+      <Topbar homeHref="#top" onHome={() => setViewMode('home')}>
+        {source && (
+          <AccountMenu
+            firstName={firstName}
+            dexcomHealth={dexcomHealth}
+            pumpHealth={pumpHealth}
+            pump={isLive ? pump : undefined}
+            onAddPump={() => setViewMode('add-pump')}
+            onDisconnectDexcom={disconnectDexcom}
+            onDisconnectPump={disconnectPump}
+            onSignOut={signOut}
+          />
+        )}
+      </Topbar>
 
       {isLoading ? (
         <LoadingDashboard greeting={greeting} firstName={firstName} />

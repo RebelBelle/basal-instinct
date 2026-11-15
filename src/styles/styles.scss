@@ -256,7 +256,7 @@ a:active {
 
       &:hover,
       &:focus-visible {
-        background: var(--violet-soft);
+        background: var(--primary-soft);
         color: var(--ink);
       }
     }
@@ -280,7 +280,7 @@ a:active {
 
       &:hover:not(:disabled),
       &.active {
-        background: var(--violet-soft);
+        background: var(--primary-soft);
       }
 
       &:disabled {
@@ -771,7 +771,7 @@ h4 {
     $gap: var(--space-sm) var(--space-base)
   );
 
-  background: var(--violet-soft);
+  background: var(--warning-soft);
   border-radius: var(--border-radius-sm);
   color: var(--ink);
   font-size: var(--font-size-sm);
@@ -994,6 +994,9 @@ input:autofill {
 
   &:hover,
   &:focus-visible {
+    // The ring grows the halo past the 16px icon without shifting the label
+    background: var(--info-soft);
+    box-shadow: 0 0 0 var(--space-xs) var(--info-soft);
     color: var(--primary);
   }
 }
@@ -1074,6 +1077,7 @@ input:autofill {
   }
 
   &[aria-invalid='true'] {
+    background: var(--danger-soft);
     border-color: var(--danger);
   }
 }

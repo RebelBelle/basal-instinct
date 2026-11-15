@@ -82,14 +82,12 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 
 - --basal
 - --basal-temp
-- --below-target-fill
 - --border-radius-base
 - --border-radius-sm
 - --card-border
 - --card-radius
 - --card-shadow
 - --coral
-- --coral-soft
 - --danger
 - --danger-soft
 - --focus-ring
@@ -105,9 +103,10 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --gradient-brand
 - --gradient-surface
 - --green
-- --green-soft
 - --heading-letter-spacing
 - --highlight
+- --info
+- --info-soft
 - --ink
 - --line
 - --motion-duration-scene
@@ -116,14 +115,12 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --muted
 - --on-brand
 - --primary
+- --primary-soft
 - --red
-- --red-soft
-- --secondary
 - --shadow-color
 - --skeleton-base
 - --skeleton-highlight
 - --sky
-- --sky-soft
 - --space-2xl
 - --space-3xl
 - --space-base
@@ -137,10 +134,8 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --surface-raised
 - --surface-soft
 - --tap-target
-- --target-fill
 - --type-ratio
 - --violet
 - --violet-light
-- --violet-soft
 - --warning
 - --warning-soft

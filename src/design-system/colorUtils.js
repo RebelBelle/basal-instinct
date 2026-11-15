@@ -59,8 +59,10 @@ function oklchToHex(color) {
 }
 
 // Computed swatch backgrounds resolve token aliases and color-mix() in the browser.
+// A grey mixed in OKLCH (like black in the dark shadow) has no hue, which the
+// browser writes as `none`; read it as 0.
 export function describeColor(value) {
-  const color = normalizeOklchColor(value.trim());
+  const color = normalizeOklchColor(value.trim().replace(/\bnone\b/g, '0'));
   const details = oklchDetails(color);
   if (!details) return null;
   return { ...details, hex: oklchToHex(color) };

@@ -22,34 +22,72 @@ const COLOR_GROUPS = Object.freeze([
     name: 'Brand Palette',
     colors: [
       ['--violet', 'Violet'],
-      ['--violet-soft', 'Soft Violet'],
       ['--violet-light', 'Light Violet'],
+      ['--gold', 'Gold'],
       ['--coral', 'Coral'],
-      ['--coral-soft', 'Soft Coral'],
       ['--red', 'Red'],
-      ['--red-soft', 'Soft Red'],
       ['--green', 'Green'],
-      ['--green-soft', 'Soft Green'],
       ['--sky', 'Sky'],
-      ['--sky-soft', 'Soft Sky'],
     ],
   },
   {
     id: 'theme-colors',
     name: 'Theme Colors',
+    // Roles keep Bootstrap's familiar order instead of sorting by lightness
+    ordered: true,
     colors: [
       ['--primary', 'Primary'],
-      ['--secondary', 'Secondary'],
+      ['--primary-soft', 'Soft Primary'],
       ['--success', 'Success'],
       ['--success-soft', 'Soft Success'],
-      ['--warning', 'Warning'],
-      ['--warning-soft', 'Soft Warning'],
       ['--danger', 'Danger'],
       ['--danger-soft', 'Soft Danger'],
-      ['--target-fill', 'Target Fill'],
+      ['--warning', 'Warning'],
+      ['--warning-soft', 'Soft Warning'],
+      ['--info', 'Info'],
+      ['--info-soft', 'Soft Info'],
     ],
   },
 ]);
+
+const SOFT_SUFFIX = '-soft';
+
+// A `*-soft` token shares a tile with its main color instead of sorting
+// on its own, so each pair reads together.
+function pairSoftVariants(colors) {
+  const byToken = new Map(colors.map((color) => [color.token, color]));
+  const baseOf = (token) => token.slice(0, -SOFT_SUFFIX.length);
+  const isPairedSoft = (token) =>
+    token.endsWith(SOFT_SUFFIX) && byToken.has(baseOf(token));
+  return colors
+    .filter((color) => !isPairedSoft(color.token))
+    .map((color) => ({
+      ...color,
+      soft: byToken.get(`${color.token}${SOFT_SUFFIX}`),
+    }));
+}
+
+function Swatch({ token, label }) {
+  return (
+    <span
+      aria-label={`${label} Color`}
+      className="color-demo-swatch"
+      data-color-token={token}
+      role="img"
+      style={{ '--color-demo-swatch': `var(${token})` }}
+    />
+  );
+}
+
+function ColorCode({ hex }) {
+  return (
+    hex && (
+      <code title="sRGB approximation; eight-digit hex includes alpha">
+        {hex}
+      </code>
+    )
+  );
+}
 
 export const name = 'Colors';
 export const section = 'foundations';
@@ -58,25 +96,40 @@ export default function ColorsDemo() {
   const containerRef = useRef(null);
   const [resolvedColors, setResolvedColors] = useState({});
 
+  // Resolve again whenever the theme changes, so hexes match what's shown
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      const swatches =
-        containerRef.current.querySelectorAll('[data-color-token]');
-      const colors = Object.fromEntries(
-        [...swatches].map((swatch) => [
-          swatch.dataset.colorToken,
-          describeColor(getComputedStyle(swatch).backgroundColor),
-        ]),
-      );
-      setResolvedColors(colors);
+    let frame;
+    const resolve = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const swatches =
+          containerRef.current.querySelectorAll('[data-color-token]');
+        const colors = Object.fromEntries(
+          [...swatches].map((swatch) => [
+            swatch.dataset.colorToken,
+            describeColor(getComputedStyle(swatch).backgroundColor),
+          ]),
+        );
+        setResolvedColors(colors);
+      });
+    };
+    resolve();
+    const themeObserver = new MutationObserver(resolve);
+    themeObserver.observe(document.documentElement, {
+      attributeFilter: ['data-theme'],
     });
-    return () => cancelAnimationFrame(frame);
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    systemTheme.addEventListener('change', resolve);
+    return () => {
+      cancelAnimationFrame(frame);
+      themeObserver.disconnect();
+      systemTheme.removeEventListener('change', resolve);
+    };
   }, []);
 
   const backgroundLightness = resolvedColors['--surface']?.lightness ?? 100;
-  const groups = COLOR_GROUPS.map((group) => ({
-    ...group,
-    colors: sortSwatches(
+  const groups = COLOR_GROUPS.map((group) => {
+    const colors = pairSoftVariants(
       group.colors.map(([token, label]) => ({
         token,
         label,
@@ -84,9 +137,14 @@ export default function ColorsDemo() {
         alpha: 1,
         ...resolvedColors[token],
       })),
-      backgroundLightness,
-    ),
-  }));
+    );
+    return {
+      ...group,
+      colors: group.ordered
+        ? colors
+        : sortSwatches(colors, backgroundLightness),
+    };
+  });
 
   return (
     <div className="color-demo-groups" ref={containerRef}>
@@ -97,22 +155,22 @@ export default function ColorsDemo() {
           key={group.id}>
           <h4 id={group.id}>{group.name}</h4>
           <ul className="reference-grid reference-grid-colors">
-            {group.colors.map(({ token, label, hex }) => (
+            {group.colors.map(({ token, label, hex, soft }) => (
               <li className="reference-grid-item" key={token}>
-                <span
-                  aria-label={`${label} Color`}
-                  className="color-demo-swatch"
-                  data-color-token={token}
-                  role="img"
-                  style={{ '--color-demo-swatch': `var(${token})` }}
-                />
+                <span className="color-demo-swatches">
+                  <Swatch token={token} label={label} />
+                  {soft && <Swatch token={soft.token} label={soft.label} />}
+                </span>
                 <span className="color-demo-details">
                   <strong>{label}</strong>
                   <code>{token}</code>
-                  {hex && (
-                    <code title="sRGB approximation; eight-digit hex includes alpha">
-                      {hex}
-                    </code>
+                  <ColorCode hex={hex} />
+                  {soft && (
+                    <span className="color-demo-soft">
+                      <strong>{soft.label}</strong>
+                      <code>{soft.token}</code>
+                      <ColorCode hex={soft.hex} />
+                    </span>
                   )}
                 </span>
               </li>

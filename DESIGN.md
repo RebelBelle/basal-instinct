@@ -3,109 +3,135 @@ name: Basal Instinct
 description: A calm, legible glucose dashboard for understanding the day at a glance.
 ---
 
-<!-- TEMPORARY SCAFFOLD: Replace prompts and placeholders with confirmed design decisions. -->
-
 # Design System: Basal Instinct
+
+## How This Document Works
+
+This file records intent: the principles and rules behind the design. It never copies values, so it doesn't need regenerating.
+
+- **Values** live in [`src/styles/_tokens.scss`](src/styles/_tokens.scss).
+- **Component contracts and the token list** are generated into [`docs/DESIGN_SYSTEM.generated.md`](docs/DESIGN_SYSTEM.generated.md).
+- **`npm run check`** fails if the generated reference is stale, or if this file names a token that no longer exists.
+
+Name tokens here in backticks, such as `--primary`, so the check can find them.
 
 ## Overview
 
-**Creative North Star:** [Add a short metaphor or phrase that captures the visual direction.]
+**Creative North Star:** a calm friend who reads the numbers with you. Warm, clear, never alarming.
 
-[Describe the intended mood, level of visual density, and overall design philosophy.]
+The dashboard shows a lot of data but should feel light. Lead with the current reading, its direction, and its freshness. Everything else is context you can explore. Less is more: cut a line, a step, or a control before adding a new one.
 
 **Key characteristics:**
 
 - Calm, reassuring, and human.
 - Clear enough to understand at a glance.
 - Progressive rather than clinically dense.
-- [Add or revise characteristics.]
+- Honest about uncertainty: measured facts look different from estimates and generated interpretation.
 
 ## Colors
 
-[Document the palette, semantic color roles, and rules for glucose states. Add confirmed color tokens to the YAML frontmatter when ready.]
+Tokens are layered: a raw palette (`--violet`, `--coral`, `--red`, `--green`), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`, in Bootstrap's order), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
 
-### Primary
+- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral stays the brand color (logo, step numbers). Violet is the fill for brand surfaces such as the avatar.
+- **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
+- **Text.** Two grays only. `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer. Don't add a third gray.
+- **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
+- **Text on fills.** `--on-brand` is the text color on brand fills such as primary buttons and the avatar.
 
-- [Primary accent and its intended uses.]
+## Dark Mode
 
-### Semantic states
+Every color token is one `light-dark()` pair, so components never need a dark-mode override. The header toggle sets `data-theme`; until it's used, the page follows the system setting.
 
-- **In range:** [Color and non-color treatment.]
-- **Above range:** [Color and non-color treatment.]
-- **Below range:** [Color and non-color treatment.]
-- **Information, warning, and error:** [Roles and distinctions.]
+Dark values come from formulas in [`src/styles/_mixins.scss`](src/styles/_mixins.scss), not a second palette. Choose the function by what the color does:
 
-### Neutrals
+| If the color is…                                            | Use      | Why                                         |
+| ----------------------------------------------------------- | -------- | ------------------------------------------- |
+| A neutral or background: page, text, borders, the page wash | `flip()` | Light becomes dark and dark becomes light   |
+| A mark drawn on the page: text, icons, chart lines, status  | `lift()` | It must stand out from a dark page          |
+| A fill with text on top: buttons, avatar                    | nothing  | White text on it must keep passing contrast |
+| Built from another token with `var()` or `color-mix()`      | nothing  | It follows its source automatically         |
 
-- [Background, surface, text, muted text, and divider roles.]
-
-## Spacing
-
-Use the shared spacing scale for gap, padding, and margin instead of introducing one-off component values. The `1rem` base token is the default for controls, cards, forms, and compact surfaces; larger tokens establish page and section rhythm.
-
-- **XS:** `--space-xs` (`0.25rem`) for segmented-control insets.
-- **SM:** `--space-sm` (`0.5rem`) for compact controls and paired vertical padding.
-- **Base:** `--space-base` (`1rem`) for most component padding.
-- **L:** `--space-lg` (`1.5rem`) for roomy components and section padding.
-- **XL:** `--space-xl` (`2rem`) for page gutters and major surfaces.
-- **2XL:** `--space-2xl` (`3rem`) for primary page-level separation.
-- **3XL:** `--space-3xl` (`4rem`) for the widest layout gaps, such as two-column hero and summary grids.
-
-## Token discipline
-
-Use the smallest coherent set of foundational values. Components that express the same semantic role must reuse the same token, even when their local geometry or composition differs. Do not introduce near-duplicate values for component-by-component tuning. A new token requires a distinct reusable role that can be explained and documented.
-
-## UI Copy
-
-Use title case for short labels and sentence case for descriptive copy, following [the reusable UI-label rule](docs/ENGINEERING_RULES.md#use-title-case-for-ui-labels). Apply it to design-system examples as well as product screens.
-
-## Typography
-
-Use the five-step fixed `rem` scale for all typography. Choose the closest semantic role instead of introducing one-off sizes; Stylelint rejects raw `font-size` values. `--font-size-sm` is the minimum supported size for interface text.
-
-- **SM:** `--font-size-sm` (`0.75rem`) for metadata, units, legends, captions, labels, buttons, controls, and supporting text.
-- **Base:** `--font-size-base` (`1rem`) for body copy and standard numeric text.
-- **L:** `--font-size-lg` (`1.25rem`) for prominent supporting text and metric values.
-- **XL:** `--font-size-xl` (`2.5rem`) for page headings and responsive display headings.
-- **2XL:** `--font-size-2xl` (`4rem`) for hero headings and primary glucose readings.
+So `--primary` lifts `--violet` for text and icons, while `--violet` itself stays the fill. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
 
 ## Elevation
 
-[Describe whether depth comes from tonal layering, borders, shadows, or a combination.]
+Depth comes from tonal layering plus a soft shadow, never borders.
 
-- **Base surfaces:** [Default treatment.]
-- **Raised controls:** [Buttons, menus, and interactive states.]
-- **Floating surfaces:** [Tooltips or overlays, if used.]
+- **Page.** `--surface` under the `--gradient-surface` wash.
+- **Raised.** Cards, the header, and controls use `--surface-raised`, which is always lighter than the page. In dark mode it carries a little more violet so it doesn't read as grey.
+- **Shadows.** `--shadow-color` stays dark in both modes. A light shadow reads as a glow.
+- **Highlights.** Decorative light edges, such as the hero bubbles, use `--highlight`, which stays light in both modes.
+- **Floating.** Tooltips invert: an `--ink` bubble with `--surface` text, so they separate from any surface.
+
+## Typography
+
+One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
+
+- `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
+- `--font-size-base`: body copy, labels, controls, and standard numbers.
+- `--font-size-lg`: prominent supporting text and metric values.
+- `--font-size-xl`: page headings.
+- `--font-size-2xl`: hero headings and the primary glucose reading.
+
+## Spacing
+
+Use the shared scale for gap, padding, and margin. `--space-base` is the default for controls, cards, and forms; larger steps set page and section rhythm.
+
+- `--space-xs`: segmented-control insets and tight icon gaps.
+- `--space-sm`: compact controls and paired vertical padding.
+- `--space-base`: most component padding.
+- `--space-lg`: roomy components and card padding.
+- `--space-xl`: page gutters and major surfaces.
+- `--space-2xl`: primary page-level separation.
+- `--space-3xl`: the widest layout gaps, such as two-column hero grids.
+
+Interactive controls are at least `--tap-target` tall.
 
 ## Components
 
-[Document the shared shape, spacing, color, and interaction rules for recurring components.]
-
 ### Buttons
 
-- **Primary:** [Usage, shape, padding, and states.]
-- **Secondary:** [Usage, shape, padding, and states.]
-- **Icon button:** [Sizing, hit area, and states.]
+- **Primary:** one per view, for the main action. Gradient fill with `--on-brand` text.
+- **Secondary:** a raised surface for real alternatives.
+- **Text:** quiet exits such as Cancel or Skip for Now, placed before the primary button. A form has at most two actions.
 
-### Navigation
+### Forms
 
-- [Top bar, active states, sticky behavior, and responsive treatment.]
+- Every field has a visible label.
+- How-to help that most people won't need goes in an info tooltip beside the label (the Input `tip`), not in the form.
+- Error text replaces hint text in the same slot.
 
-### Data visualization
+### Connection Wizard
 
-- Derive the current reading state from the shared glucose target configuration. Pair low and high colors with visible “Low Glucose” or “High Glucose” text so exception states never rely on color alone. Do not show a redundant status label for an in-range reading.
-- Use the same semantic state token for current-reading text, chart marks, and legend markers. Low uses `--danger`; high uses `--warning`; in-range uses `--success`.
-- Dexcom Share supplies glucose values and trend direction, not the user's app alert configuration or a presentation-ready glucose-state label. Do not represent derived state labels as source-provided facts.
+- As few steps as possible. Only the glucose source is required.
+- The last step finishes straight into the dashboard; no summary screen.
 
-### Empty and loading states
+### Cards and Containers
 
-- Keep stable navigation and locally known content visible. Use restrained, brand-tinted skeletons only over data-dependent regions, reserve the final layout dimensions, respect reduced motion, and never show sample or empty content while a request is pending.
+- Use the shared `Card` component for raised, self-contained surfaces rather than recreating padding, radius, background, or shadow.
+- Name card variants family-first with `card-*`, such as `card-chart`. Avoid nesting cards unless the inner surface is a genuinely separate concept.
 
-### Cards and containers
+### Data Visualization
 
-- Use the shared `Card` component for raised, self-contained surfaces rather than recreating padding, radius, border, background, or shadow in feature styles.
-- The base card uses `--space-base`, `--card-radius`, `--card-border`, `--surface`, and `--card-shadow`. Variants may adjust layout and padding with the shared spacing scale while retaining the base surface vocabulary.
-- Name card variants family-first with `card-*`, such as `card-chart`. Avoid nesting cards unless the inner surface represents a genuinely separate interaction or concept.
+- Derive the current reading's state from the shared glucose target configuration.
+- Don't show a status label for an in-range reading.
+- Dexcom Share supplies values and trend direction, not alert settings or state labels. Don't present derived labels as source-provided facts.
+
+### Empty and Loading States
+
+Keep navigation and locally known content visible. Use restrained, brand-tinted skeletons only over data-dependent regions, reserve the final layout, respect reduced motion, and never show sample or empty content while a request is pending.
+
+## UI Copy
+
+- Title case for short labels, sentence case for descriptive copy, following [the UI-label rule](docs/ENGINEERING_RULES.md#use-title-case-for-ui-labels). This applies to design-system examples too.
+- No trailing period on short sentences.
+- Related status lines share one format; only the lead changes.
+- Similar labels share one pattern: an icon followed by sentence-style text.
+- Prefer one message for related failures over different wording per cause.
+
+## Token Discipline
+
+Use the smallest coherent set of foundational values. Components that express the same role reuse the same token, even when their geometry differs. A new token needs a distinct, reusable role that can be explained in one line, and it is added centrally in `_tokens.scss`.
 
 ## Do's and Don'ts
 
