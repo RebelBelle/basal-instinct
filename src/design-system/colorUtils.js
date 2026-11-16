@@ -65,7 +65,7 @@ export function describeColor(value) {
   const color = normalizeOklchColor(value.trim().replace(/\bnone\b/g, '0'));
   const details = oklchDetails(color);
   if (!details) return null;
-  return { ...details, hex: oklchToHex(color) };
+  return { ...details, oklch: color, hex: oklchToHex(color) };
 }
 
 export function sortSwatches(colors, backgroundLightness) {

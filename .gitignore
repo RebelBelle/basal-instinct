@@ -12,3 +12,6 @@ src/styles/*.css.map
 # Playwright UI check output
 test-results/
 playwright-report/
+
+# Design inspiration screenshots (never commit)
+docs/design-inspo/

@@ -44,13 +44,17 @@ function Swatch({ token, label }) {
   );
 }
 
-function ColorCode({ hex }) {
+// OKLCH as the browser resolves it, to compare with _tokens.scss, then hex
+function ColorCodes({ oklch, hex }) {
   return (
-    hex && (
-      <code title="sRGB approximation; eight-digit hex includes alpha">
-        {hex}
-      </code>
-    )
+    <>
+      {oklch && <code title="Resolved OKLCH value">{oklch}</code>}
+      {hex && (
+        <code title="sRGB approximation; eight-digit hex includes alpha">
+          {hex}
+        </code>
+      )}
+    </>
   );
 }
 
@@ -120,7 +124,7 @@ export default function ColorsDemo() {
           key={group.id}>
           <h4 id={group.id}>{group.name}</h4>
           <ul className="reference-grid reference-grid-colors">
-            {group.colors.map(({ token, label, hex, soft }) => (
+            {group.colors.map(({ token, label, oklch, hex, soft }) => (
               <li className="reference-grid-item" key={token}>
                 <span className="color-demo-swatches">
                   <Swatch token={token} label={label} />
@@ -129,12 +133,12 @@ export default function ColorsDemo() {
                 <span className="color-demo-details">
                   <strong>{label}</strong>
                   <code>{token}</code>
-                  <ColorCode hex={hex} />
+                  <ColorCodes oklch={oklch} hex={hex} />
                   {soft && (
                     <span className="color-demo-soft">
                       <strong>{soft.label}</strong>
                       <code>{soft.token}</code>
-                      <ColorCode hex={soft.hex} />
+                      <ColorCodes oklch={soft.oklch} hex={soft.hex} />
                     </span>
                   )}
                 </span>

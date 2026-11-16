@@ -618,12 +618,14 @@ function App() {
     [displayReadings, now],
   );
   const chartEnd = isLive ? now : (displayReadings.at(-1)?.timestamp ?? now);
+  // The chart spans its full range, across midnight, unlike today's summary.
   const chartData = useMemo(() => {
     const cutoff = chartEnd.getTime() - rangeHours * 60 * 60 * 1000;
-    return displayReadings.filter(
-      (reading) => reading.timestamp.getTime() >= cutoff,
-    );
-  }, [displayReadings, chartEnd, rangeHours]);
+    const readings = isLive
+      ? (glucoseReadings ?? []).filter((reading) => reading.timestamp <= now)
+      : displayReadings;
+    return readings.filter((reading) => reading.timestamp.getTime() >= cutoff);
+  }, [isLive, glucoseReadings, now, displayReadings, chartEnd, rangeHours]);
   const currentValue = latestReading?.value ?? null;
   const currentGlucoseState =
     currentValue === null ? null : glucoseStateFor(currentValue, { urgentLow });

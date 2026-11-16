@@ -561,11 +561,11 @@ export default function GlucoseChart({
                 isAnimationActive={true}
               />
 
-              {/* Zero Basal */}
+              {/* Suspended Basal */}
               <Line
                 type="stepAfter"
                 dataKey={(point) =>
-                  point.basalRate === 0 ? zeroBasalMarkerHeight : null
+                  point.suspended ? zeroBasalMarkerHeight : null
                 }
                 stroke="var(--danger)"
                 strokeWidth={2}

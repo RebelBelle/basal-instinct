@@ -68,7 +68,7 @@ export function mergeTreatments(chartPoints, treatments) {
 
     return {
       ...point,
-      basalRate: activeBasal?.rate ?? null,
+      basalRate: isSuspended ? 0 : (activeBasal?.rate ?? null),
       manualBolus: nearest(manualBolus, pointTime)?.insulin ?? null,
       extendedNowBolus: nearest(extendedNowBolus, pointTime)?.insulin ?? null,
       autoCorrectionBolus:
@@ -109,7 +109,6 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
       manualBolus: totalInsulin(events.filter(isManualBolus)),
       extendedNowBolus: totalInsulin(events.filter(isExtendedNowBolus)),
       autoCorrectionBolus: totalInsulin(events.filter(isAutomaticBolus)),
-      basalRate: point.suspended ? 0 : point.basalRate,
     };
   });
 }
