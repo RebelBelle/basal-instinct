@@ -83,7 +83,6 @@ Open questions:
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
-- Re-check the open Taste audit layout items with the next `/ui-audit`: the hero and 01/02/03 step-card composition (cards peek below the fold, the page ends with no action), and an h1 that states a concrete fact.
 - Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 
 ### References

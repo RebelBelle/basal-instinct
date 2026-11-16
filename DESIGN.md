@@ -90,6 +90,8 @@ Use the shared scale for gap, padding, and margin. `--space-base` is the default
 
 Interactive controls are at least `--tap-target` tall.
 
+Spacing tokens are for gaps, padding, and margins only. Fixed dimensions of small round elements use the size tokens: `--size-dot` for status dots, `--size-marker` for step markers and the theme toggle thumb, and `--size-chip` for the avatar, icon chips, the carousel button, and the toggle track. A control can look chip-sized inside a larger invisible hit area. Circles and pills use `--border-radius-full`.
+
 ## Components
 
 ### Buttons

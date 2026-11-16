@@ -164,7 +164,7 @@ function dexcomShareApiPlugin(env) {
 
   function safeError(error) {
     if (error instanceof AccountError) {
-      return 'Your Dexcom username or password are incorrect. Please try again.';
+      return 'Your Dexcom username or password is incorrect. Please try again.';
     }
     return 'Dexcom Share is temporarily unavailable. Try again later.';
   }
@@ -216,6 +216,8 @@ function dexcomShareApiPlugin(env) {
           clients.delete(sessionId);
           return sendJson(response, error instanceof AccountError ? 401 : 502, {
             error: safeError(error),
+            // Wrong sign-in shows under the password field.
+            field: error instanceof AccountError ? 'password' : undefined,
           });
         }
 

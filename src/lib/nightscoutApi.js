@@ -2,7 +2,11 @@ import { mgDlToMmolL } from '../config/glucose.js';
 
 async function responseBody(response, fallback) {
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || fallback);
+  if (!response.ok)
+    // `field` names the form field the error belongs to, if any.
+    throw Object.assign(new Error(body.error || fallback), {
+      field: body.field,
+    });
   return body;
 }
 

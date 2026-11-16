@@ -147,25 +147,25 @@ a:active {
 
   .theme-toggle-track {
     background: var(--line);
-    border-radius: var(--space-xl);
+    border-radius: var(--border-radius-full);
     box-shadow: inset 0 1px 3px var(--shadow-color);
     display: block;
-    height: var(--space-xl);
+    height: var(--size-chip);
     padding: var(--space-xs);
     transition: background var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--space-3xl);
+    width: calc(var(--size-chip) * 2);
   }
 
   .theme-toggle-thumb {
     @include theme-flex;
 
     background: var(--surface-raised);
-    border-radius: 50%;
+    border-radius: var(--border-radius-full);
     box-shadow: 0 2px 6px var(--shadow-color);
     color: var(--gold);
-    height: var(--space-lg);
+    height: var(--size-marker);
     transition: transform var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--space-lg);
+    width: var(--size-marker);
   }
 
   &:hover .theme-toggle-thumb {
@@ -179,7 +179,10 @@ a:active {
 
     .theme-toggle-thumb {
       color: var(--primary);
-      transform: translateX(var(--space-xl));
+
+      // The track is twice as wide as it is tall, so the thumb travels
+      // one track height.
+      transform: translateX(var(--size-chip));
     }
   }
 }
@@ -187,24 +190,24 @@ a:active {
 .avatar {
   background: var(--brand-fill);
   border: none;
-  border-radius: 50%;
+  border-radius: var(--border-radius-full);
   color: var(--on-brand);
   font-weight: var(--font-weight-bold);
-  height: 38px;
+  height: var(--size-chip);
   position: relative;
-  width: 38px;
+  width: var(--size-chip);
 
   // A small dot flags a stale or failing connection without opening the menu.
   &.avatar-attention::after {
     background: var(--ink);
     border: 2px solid var(--surface-raised);
-    border-radius: 50%;
+    border-radius: var(--border-radius-full);
     content: '';
-    height: var(--space-sm);
+    height: var(--size-dot);
     position: absolute;
     right: 0;
     top: 0;
-    width: var(--space-sm);
+    width: var(--size-dot);
   }
 }
 
@@ -322,9 +325,9 @@ a:active {
 
 .connection-status-dot {
   background: var(--status-color);
-  border-radius: 50%;
-  height: var(--space-sm);
-  width: var(--space-sm);
+  border-radius: var(--border-radius-full);
+  height: var(--size-dot);
+  width: var(--size-dot);
 }
 
 .connection-status-name {
@@ -1048,12 +1051,12 @@ input:autofill {
     @include theme-flex($inline: true);
 
     border: 1px solid var(--line);
-    border-radius: 50%;
-    height: var(--space-lg);
+    border-radius: var(--border-radius-full);
+    height: var(--size-marker);
     transition:
       background var(--motion-duration-view) var(--motion-ease-out),
       color var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--space-lg);
+    width: var(--size-marker);
   }
 
   &.wizard-step-current {
@@ -1116,6 +1119,11 @@ input:autofill {
   @include theme-flex($justify: null, $gap: var(--space-xs));
 }
 
+.input-required {
+  color: var(--danger);
+  margin-left: var(--space-xs);
+}
+
 // Short help beside a label: an inverted bubble opens above the icon on hover,
 // focus, or tap, and stays in the DOM so screen readers can still read it.
 .info-tip {
@@ -1134,7 +1142,7 @@ input:autofill {
 
   background: transparent;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--border-radius-full);
   color: var(--muted);
   cursor: help;
   padding: 0;
@@ -1268,18 +1276,19 @@ input:autofill {
 
   h1 {
     // The heading holds two unbreakable phrases on two lines. It stays at the
-    // display size wherever "story starts here." fits, and scales down with
-    // the column only where it doesn't (13cqi is that phrase's fit).
-    font-size: min(var(--font-size-2xl), 13cqi);
+    // display size wherever "your glucose together." fits, and scales down
+    // with the column only where it doesn't. That phrase is 9.8em wide, so
+    // 10cqi is its fit.
+    font-size: min(var(--font-size-2xl), 10cqi);
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out'] :is(h1, .data-actions) {
+  &[data-phase='intro-out'] :is(h1, .hero-points, .data-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
 
-  &[data-returned] :is(h1, .data-actions) {
+  &[data-returned] :is(h1, .hero-points, .data-actions) {
     animation: hero-intro-enter var(--motion-duration-scene)
       var(--motion-ease-out) both;
   }
@@ -1297,6 +1306,35 @@ input:autofill {
 
 .heading-phrase {
   white-space: nowrap;
+}
+
+// What connecting gets you: icon lines between the heading and the action
+.hero-points {
+  display: grid;
+  gap: var(--space-base);
+  list-style: none;
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+
+  li {
+    @include theme-flex($justify: null, $gap: var(--space-base));
+
+    color: var(--ink);
+    line-height: 1.4;
+  }
+}
+
+// A raised round chip, like the reading badges floating over the hero image
+.icon-hero-point {
+  @include theme-flex;
+
+  background: var(--surface-raised);
+  border-radius: var(--border-radius-full);
+  box-shadow: 0 2px 6px var(--shadow-color);
+  color: var(--primary);
+  flex-shrink: 0;
+  height: var(--size-chip);
+  width: var(--size-chip);
 }
 
 @keyframes hero-intro-leave {
@@ -1348,7 +1386,7 @@ input:autofill {
 
   &::before,
   &::after {
-    border-radius: 50%;
+    border-radius: var(--border-radius-full);
     box-shadow: inset 0 0 25px var(--highlight);
     content: '';
     position: absolute;
@@ -1379,11 +1417,12 @@ input:autofill {
 .carousel-toggle {
   @include theme-flex($inline: true);
 
-  background: var(--surface-raised);
+  // The button is a tap-target-sized hit area; the visible chip inside it
+  // is chip-sized, like the avatar and theme toggle.
+  background: transparent;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--border-radius-full);
   bottom: var(--space-base);
-  box-shadow: var(--card-shadow);
   color: var(--primary);
   cursor: pointer;
   height: var(--tap-target);
@@ -1392,13 +1431,24 @@ input:autofill {
   width: var(--tap-target);
   z-index: 2;
 
+  &::before {
+    background: var(--surface-raised);
+    border-radius: var(--border-radius-full);
+    box-shadow: var(--card-shadow);
+    content: '';
+    height: var(--size-chip);
+    position: absolute;
+    width: var(--size-chip);
+  }
+
   // Filled glyphs in the brand violet; the matching stroke only rounds their
   // corners, so no outline shows against the white button.
   svg {
+    position: relative;
     stroke-linejoin: round;
   }
 
-  &:hover {
+  &:hover::before {
     background: var(--surface);
   }
 }
@@ -1474,40 +1524,11 @@ input:autofill {
   }
 }
 
-.hero-steps {
-  display: grid;
-  gap: var(--space-base);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  position: relative;
-  z-index: 1;
-
-  > .card {
-    column-gap: var(--space-base);
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-
-  .hero-step-number {
-    color: var(--coral);
-    font-size: var(--font-size-xl);
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--font-weight-bold);
-    grid-row: 1 / 3;
-    letter-spacing: var(--heading-letter-spacing);
-  }
-
-  p {
-    color: var(--ink);
-    line-height: 1.5;
-    margin: var(--space-xs) 0 0;
-  }
-}
-
 // Buttons
 .button {
   @include theme-flex($gap: var(--space-sm));
 
-  border-radius: var(--border-radius-base);
+  border-radius: var(--border-radius-sm);
   box-shadow: 0 10px 20px var(--shadow-color);
   color: var(--ink);
   cursor: pointer;
@@ -1622,7 +1643,7 @@ input:autofill {
 }
 
 .icon-legend {
-  border-radius: 50%;
+  border-radius: var(--border-radius-full);
   display: inline-block;
   height: 8px;
   width: 8px;
@@ -1751,10 +1772,6 @@ footer {
   .hero-carousel-stage {
     height: 520px;
     width: min(108%, 440px);
-  }
-
-  .hero-steps {
-    grid-template-columns: 1fr;
   }
 
   .card-chart .chart-wrap {

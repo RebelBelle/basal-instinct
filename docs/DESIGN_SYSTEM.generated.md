@@ -65,10 +65,10 @@ A modal dialog on the native dialog element. The confirm variant asks a yes/no q
 
 Import: src/components/Input.jsx
 
-A visible label paired with a text, password, or select control.
+A visible label paired with a text, password, URL, or select control.
 
 - Classification: blocks / form / inline
-- Variants: text, password, select
+- Variants: text, password, url, select
 - Default variant: text
 - States: native or content-driven
 - Initial open: not applicable
@@ -83,6 +83,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --basal
 - --basal-temp
 - --border-radius-base
+- --border-radius-full
 - --border-radius-sm
 - --brand-fill
 - --card-border
@@ -118,6 +119,9 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --primary
 - --primary-soft
 - --shadow-color
+- --size-chip
+- --size-dot
+- --size-marker
 - --skeleton-base
 - --skeleton-highlight
 - --space-2xl

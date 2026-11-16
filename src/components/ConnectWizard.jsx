@@ -10,6 +10,13 @@ const STEPS = Object.freeze([
 
 const COPY = Object.freeze({
   cancel: 'Cancel',
+  // Shown under an empty required field when the form is submitted.
+  missing: {
+    username: 'Enter your Dexcom username or email',
+    password: 'Enter your Dexcom password',
+    siteUrl: 'Enter your Nightscout site URL',
+    token: 'Enter your read token',
+  },
   glucose: {
     heading: 'Connect your Dexcom',
   },
@@ -85,7 +92,8 @@ export default function ConnectWizard({
     headingRef.current?.focus();
   }, [stepId]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  // Field name to message, each shown under its field where a hint would go.
+  const [errors, setErrors] = useState({});
   const [firstName, setFirstName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -99,23 +107,53 @@ export default function ConnectWizard({
     else onFinish();
   }
 
-  async function submit(event, action, fromStep) {
+  // The app checks required fields itself (the forms use noValidate), so
+  // every error looks the same and sits under its field. Errors the server
+  // doesn't tie to a field go under the step's last one.
+  async function submit(event, { action, fromStep, required, lastField }) {
     event.preventDefault();
+    const missing = Object.fromEntries(
+      Object.entries(required)
+        .filter(([, value]) => !value.trim())
+        .map(([field]) => [field, COPY.missing[field]]),
+    );
+    const firstMissing = Object.keys(missing)[0];
+    if (firstMissing) {
+      setErrors(missing);
+      event.currentTarget.elements[firstMissing]?.focus();
+      return;
+    }
     setBusy(true);
-    setError('');
+    setErrors({});
     try {
       await action();
       advanceFrom(fromStep);
     } catch (submitError) {
-      setError(
-        submitError.message || 'Something went wrong. Please try again.',
-      );
+      setErrors({
+        [submitError.field || lastField]:
+          submitError.message || 'Something went wrong. Please try again',
+      });
     } finally {
       setBusy(false);
     }
   }
 
   const copy = COPY[stepId];
+  // Editing a field clears its error. `name` lets submit focus the field.
+  const fieldProps = (field, value, setValue) => ({
+    error: errors[field],
+    name: field,
+    onChange: (event) => {
+      setValue(event.target.value);
+      if (errors[field])
+        setErrors((current) =>
+          Object.fromEntries(
+            Object.entries(current).filter(([name]) => name !== field),
+          ),
+        );
+    },
+    value,
+  });
   const cancelButton = onCancel && (
     <Button variant="text" disabled={busy} onClick={onCancel}>
       {COPY.cancel}
@@ -135,37 +173,35 @@ export default function ConnectWizard({
         {stepId === 'glucose' && (
           <form
             className="wizard-form"
+            noValidate
             onSubmit={(event) =>
-              submit(
-                event,
-                async () => {
+              submit(event, {
+                action: async () => {
                   await onDexcomConnect(firstName, username, password);
                   setPassword('');
                 },
-                'glucose',
-              )
+                fromStep: 'glucose',
+                required: { username, password },
+                lastField: 'password',
+              })
             }>
             <Input
               autoComplete="given-name"
               label="First Name"
               maxLength={50}
-              onChange={(event) => setFirstName(event.target.value)}
-              required
-              value={firstName}
+              {...fieldProps('firstName', firstName, setFirstName)}
             />
             <Input
               autoComplete="username"
               label="Dexcom Username or Email"
-              onChange={(event) => setUsername(event.target.value)}
               required
-              value={username}
+              {...fieldProps('username', username, setUsername)}
             />
             <Input
               autoComplete="current-password"
               label="Dexcom Password"
-              onChange={(event) => setPassword(event.target.value)}
               required
-              value={password}
+              {...fieldProps('password', password, setPassword)}
               variant="password"
             />
             <div className="wizard-actions">
@@ -182,32 +218,37 @@ export default function ConnectWizard({
         {stepId === 'pump' && (
           <form
             className="wizard-form"
+            noValidate
             onSubmit={(event) =>
-              submit(
-                event,
-                async () => {
+              submit(event, {
+                action: async () => {
                   await onPumpConnect(siteUrl, token);
                   setToken('');
                 },
-                'pump',
-              )
+                fromStep: 'pump',
+                required: { siteUrl, token },
+                lastField: 'token',
+              })
             }>
+            {/* A url field, so browsers and password managers don't take it for
+                the username that goes with the token's password field. */}
             <Input
               autoComplete="url"
-              inputMode="url"
               label="Nightscout Site URL"
-              onChange={(event) => setSiteUrl(event.target.value)}
               placeholder="https://your-site.example.com"
               required
-              value={siteUrl}
+              {...fieldProps('siteUrl', siteUrl, setSiteUrl)}
+              variant="url"
             />
             <Input
               autoComplete="off"
+              data-1p-ignore
+              data-bwignore
+              data-lpignore="true"
               label="Read Token"
               tip={COPY.pump.tokenTip}
-              onChange={(event) => setToken(event.target.value)}
               required
-              value={token}
+              {...fieldProps('token', token, setToken)}
               variant="password"
             />
             {/* Two actions only. Started on this step (Add Pump), leaving is
@@ -221,7 +262,7 @@ export default function ConnectWizard({
                   variant="text"
                   disabled={busy}
                   onClick={() => {
-                    setError('');
+                    setErrors({});
                     advanceFrom('pump');
                   }}>
                   {COPY.pump.skip}
@@ -234,10 +275,6 @@ export default function ConnectWizard({
             </div>
           </form>
         )}
-
-        <div className="form-error" role="alert">
-          {error && <p>{error}</p>}
-        </div>
       </div>
     </section>
   );

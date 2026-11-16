@@ -10,6 +10,12 @@ export default function nightscoutApiPlugin(env) {
     path.resolve(process.cwd(), '.nightscout-session.local');
   const sessionCookie = 'basal_instinct_nightscout_session';
 
+  // An error that belongs to one connection field (`siteUrl` or `token`), so
+  // the wizard can show it under that field.
+  function fieldError(message, field, options) {
+    return Object.assign(new Error(message, options), { field });
+  }
+
   function sendJson(response, status, body) {
     response.statusCode = status;
     response.setHeader('Content-Type', 'application/json');
@@ -119,10 +125,13 @@ export default function nightscoutApiPlugin(env) {
     const url = new URL(value);
     const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
     if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
-      throw new Error('Nightscout must use HTTPS.');
+      throw fieldError('Nightscout must use HTTPS.', 'siteUrl');
     }
     if (url.username || url.password)
-      throw new Error('Enter the access token separately from the site URL.');
+      throw fieldError(
+        'Enter the access token separately from the site URL.',
+        'siteUrl',
+      );
     url.pathname = url.pathname.replace(/\/$/, '');
     url.search = '';
     url.hash = '';
@@ -139,11 +148,13 @@ export default function nightscoutApiPlugin(env) {
     });
     const body = await nightscoutResponse.json().catch(() => null);
     if (!nightscoutResponse.ok || !Array.isArray(body)) {
-      throw new Error(
-        nightscoutResponse.status === 401 || nightscoutResponse.status === 403
-          ? 'Nightscout did not accept this read token.'
-          : `Nightscout could not be reached (${nightscoutResponse.status}).`,
-      );
+      throw nightscoutResponse.status === 401 ||
+        nightscoutResponse.status === 403
+        ? fieldError('Nightscout did not accept this read token.', 'token')
+        : fieldError(
+            `Nightscout could not be reached (${nightscoutResponse.status}).`,
+            'siteUrl',
+          );
     }
     return body;
   }
@@ -245,10 +256,11 @@ export default function nightscoutApiPlugin(env) {
         try {
           siteUrl = normalizedSiteUrl(String(body.siteUrl || '').trim());
         } catch (error) {
-          throw new Error(
+          throw fieldError(
             error.code === 'ERR_INVALID_URL'
-              ? 'Enter the full site URL, starting with https://.'
+              ? 'Enter the full site URL, starting with https://'
               : error.message,
+            'siteUrl',
             { cause: error },
           );
         }
@@ -271,15 +283,17 @@ export default function nightscoutApiPlugin(env) {
           },
         ).catch((error) => {
           throw error instanceof TypeError
-            ? new Error(
+            ? fieldError(
                 'Could not reach that Nightscout site. Check the URL and that the site is online.',
+                'siteUrl',
                 { cause: error },
               )
             : error;
         });
         if (!treatments.length)
-          throw new Error(
+          throw fieldError(
             `Nightscout connected, but it has no pump data from the last ${connectCheckDays} days. Check that your pump uploader (such as tconnectsync) is running.`,
+            'siteUrl',
           );
         const sessionId = crypto.randomBytes(24).toString('base64url');
         await writeConnection({ ...connection, sessionId });
@@ -372,7 +386,10 @@ export default function nightscoutApiPlugin(env) {
 
       return sendJson(response, 404, { error: 'Not found' });
     } catch (error) {
-      return sendJson(response, 500, { error: error.message });
+      return sendJson(response, 500, {
+        error: error.message,
+        field: error.field,
+      });
     }
   }
 

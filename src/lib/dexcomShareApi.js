@@ -3,6 +3,8 @@ async function responseBody(response, fallback) {
   if (!response.ok) {
     const error = new Error(body.error || fallback);
     error.status = response.status;
+    // The form field the error belongs to, when the server names one.
+    error.field = body.field;
     throw error;
   }
   return body;

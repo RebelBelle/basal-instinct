@@ -40,7 +40,15 @@ export default function Input({
   return (
     <div className={fieldClassName}>
       <div className="input-label-row">
-        <label htmlFor={controlId}>{label}</label>
+        <label htmlFor={controlId}>
+          {label}
+          {/* Screen readers get "required" from the control itself. */}
+          {props.required && (
+            <span className="input-required" aria-hidden="true">
+              *
+            </span>
+          )}
+        </label>
         {tip && (
           <InfoTip id={tipId} label={`${label} Help`}>
             {tip}

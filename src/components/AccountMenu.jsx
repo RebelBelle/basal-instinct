@@ -86,7 +86,7 @@ export default function AccountMenu({
       <Dropdown
         trigger={
           !firstName ? (
-            <Icon name="UserRound" size={17} />
+            <Icon name="UserRound" size={16} />
           ) : (
             firstName.charAt(0).toUpperCase()
           )

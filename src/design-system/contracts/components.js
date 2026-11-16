@@ -68,8 +68,13 @@ export const contracts = {
     role: 'form',
     renderTarget: 'inline',
     description:
-      'A visible label paired with a text, password, or select control.',
-    variants: { text: 'text', password: 'password', select: 'select' },
+      'A visible label paired with a text, password, URL, or select control.',
+    variants: {
+      text: 'text',
+      password: 'password',
+      url: 'url',
+      select: 'select',
+    },
     defaultVariant: 'text',
     slots: {
       children: {

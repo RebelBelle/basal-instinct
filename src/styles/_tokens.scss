@@ -121,6 +121,7 @@ $color-groups: (
   // Border Radius
   --border-radius-sm: 0.5rem;
   --border-radius-base: 1rem;
+  --border-radius-full: 9999px; // circles and pills
 
   // Spacing
   --space-xs: 0.25rem;
@@ -130,6 +131,11 @@ $color-groups: (
   --space-xl: 2rem;
   --space-2xl: 3rem;
   --space-3xl: 4rem;
+
+  // Sizes: fixed dimensions of small round elements, not spacing
+  --size-dot: 0.5rem; // status and attention dots
+  --size-marker: 1.5rem; // step markers and the theme toggle thumb
+  --size-chip: 2rem; // avatar, icon chips, carousel button, theme toggle track
 
   // Cards
   --card-radius: var(--border-radius-base);

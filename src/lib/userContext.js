@@ -31,9 +31,16 @@ export function getUserFirstName() {
   return (storedName || configuredName || '').trim();
 }
 
+// Saves the name from the connect form. The name is optional: a blank one
+// clears any saved name, so the greeting and avatar fall back to the
+// configured name or none.
 export function setUserFirstName(name) {
   const firstName = String(name || '').trim();
-  if (firstName && typeof window !== 'undefined') {
+  if (!firstName) {
+    clearUserFirstName();
+    return getUserFirstName();
+  }
+  if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(FIRST_NAME_STORAGE_KEY, firstName);
     } catch {

@@ -141,13 +141,16 @@
 }
 
 .card-demo-body {
+  line-height: 1.5;
   margin-top: var(--space-sm);
-  min-height: calc(var(--font-size-root) * 3);
+
+  // Room for two lines of copy, so switching between the loading, error,
+  // and loaded states doesn't resize the card.
+  min-height: 2lh;
 }
 
 .card-demo-copy {
   color: var(--muted);
-  line-height: 1.5;
   margin: 0;
   max-width: 65ch;
 }
@@ -252,7 +255,9 @@
   display: grid;
   grid-auto-columns: 1fr;
   grid-auto-flow: column;
-  min-height: calc(var(--space-2xl) * 2);
+
+  // Sized by the card's width, so no fixed height is needed
+  aspect-ratio: 16 / 9;
 
   &:has(> :nth-child(2)) {
     grid-template-columns: 2fr 1fr;
@@ -345,6 +350,10 @@
   .design-system-layout {
     gap: var(--space-xl);
     grid-template-columns: 1fr;
+  }
+
+  .color-demo-swatches {
+    aspect-ratio: 1;
   }
 
   // Each group is a label over one row of chips

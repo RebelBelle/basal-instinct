@@ -148,23 +148,21 @@ const RECONNECT_COPY = Object.freeze({
 
 const EMPTY_STATE_COPY = Object.freeze({
   // Phrases never split, so the heading breaks only between them.
-  heading: ['Your glucose', 'story starts here.'],
-  steps: [
-    [
-      '01',
-      "Know it's safe",
-      'Link your Dexcom in a minute. Your sign-in is encrypted and stays on this computer.',
-    ],
-    [
-      '02',
-      "Know it's now",
-      'Readings refresh every minute, and an old one is clearly marked as late.',
-    ],
-    [
-      '03',
-      'Know your day',
-      'See how each part of the day is going. Your CGM stays in charge of alarms.',
-    ],
+  heading: ['Let’s make sense of', 'your glucose together.'],
+  // What connecting gets you, shown between the heading and Connect Dexcom.
+  points: [
+    {
+      icon: 'Lock',
+      text: 'Your sign-in is encrypted and stays on this computer',
+    },
+    {
+      icon: 'Clock',
+      text: 'Readings refresh every minute, and late ones are marked',
+    },
+    {
+      icon: 'Target',
+      text: 'See how each part of your day is going',
+    },
   ],
 });
 
@@ -237,6 +235,18 @@ function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
             className={wizardOpen ? 'visually-hidden' : undefined}>
             <HeadingText heading={copy.heading} />
           </h1>
+          {copy.points && !wizardOpen && (
+            <ul className="hero-points">
+              {copy.points.map(({ icon, text }) => (
+                <li key={icon}>
+                  <span className="icon-hero-point" aria-hidden="true">
+                    <Icon name={icon} size={16} />
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          )}
           <DataImport
             empty
             initialStep={copy.initialStep}
@@ -251,23 +261,6 @@ function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
         </div>
         <HeroVisual />
       </section>
-
-      {copy.steps && (
-        <section className="hero-steps" aria-labelledby="hero-steps-heading">
-          <h2 className="visually-hidden" id="hero-steps-heading">
-            How Connecting Works
-          </h2>
-          {copy.steps.map(([number, title, description]) => (
-            <div className="card" key={number}>
-              <span className="hero-step-number" aria-hidden="true">
-                {number}
-              </span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </div>
-          ))}
-        </section>
-      )}
     </main>
   );
 }
