@@ -8,6 +8,7 @@ import {
   IMAGES,
   MAX_TAB_STOPS,
   OVERFLOW_TOLERANCE_PX,
+  TEXT_TOLERANCE_PX,
   THEMES,
   VIEWPORT_HEIGHT,
   VIEWPORT_WIDTHS,
@@ -16,11 +17,22 @@ import { mockSignedIn, mockSignedOut } from './fixtures.js';
 import { THEME_STORAGE_KEY } from '../../src/lib/theme.js';
 
 const PAGES = [
-  { name: 'Home', mock: mockSignedOut, ready: '.hero-layout' },
-  { name: 'Dashboard', mock: mockSignedIn, ready: '.recharts-surface' },
+  { name: 'Home', mock: mockSignedOut, path: '/', ready: '.hero-layout' },
+  {
+    name: 'Dashboard',
+    mock: mockSignedIn,
+    path: '/',
+    ready: '.recharts-surface',
+  },
+  {
+    name: 'Design System',
+    mock: mockSignedOut,
+    path: '/design-system',
+    ready: '.design-system-layout',
+  },
 ];
 
-async function openPage(page, { mock, ready }, width, theme) {
+async function openPage(page, { mock, path, ready }, width, theme) {
   await page.addInitScript(
     ([key, value]) => {
       try {
@@ -34,7 +46,7 @@ async function openPage(page, { mock, ready }, width, theme) {
   await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
   await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
   await mock(page);
-  await page.goto('/');
+  await page.goto(path);
   await page.locator(ready).first().waitFor();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -76,6 +88,59 @@ function findOverflow(tolerance) {
     const name = element.className?.baseVal ?? element.className;
     return `${element.tagName.toLowerCase()}.${String(name).trim().replace(/\s+/g, '.')} (${Math.round(rect.left)}..${Math.round(rect.right)} of ${viewport}px)`;
   });
+}
+
+// Text that is cut off with an ellipsis or drawn over other text. Each text
+// run is measured as laid out, so wrapped lines are checked line by line.
+function findTextCollisions(tolerance) {
+  const shown = (element) => {
+    for (let node = element; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.visibility === 'hidden' || parseFloat(style.opacity) === 0)
+        return false;
+      if (style.clip !== 'auto' || style.clipPath.startsWith('inset(50%'))
+        return false;
+    }
+    return true;
+  };
+  const describe = (element) => `"${element.textContent.trim().slice(0, 30)}"`;
+  const problems = [];
+  const runs = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    const element = text.parentElement;
+    if (!text.textContent.trim() || element.closest('svg, script, style'))
+      continue;
+    if (!shown(element)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    for (const rect of range.getClientRects())
+      if (rect.width > 1 && rect.height > 1) runs.push({ element, rect });
+    const style = getComputedStyle(element);
+    if (
+      style.textOverflow === 'ellipsis' &&
+      element.scrollWidth > element.clientWidth + tolerance
+    )
+      problems.push(`${describe(element)} is cut off`);
+  }
+  for (let a = 0; a < runs.length; a += 1)
+    for (let b = a + 1; b < runs.length; b += 1) {
+      const first = runs[a].rect;
+      const second = runs[b].rect;
+      const width =
+        Math.min(first.right, second.right) - Math.max(first.left, second.left);
+      const height =
+        Math.min(first.bottom, second.bottom) - Math.max(first.top, second.top);
+      if (
+        runs[a].element !== runs[b].element &&
+        width > tolerance &&
+        height > tolerance
+      )
+        problems.push(
+          `${describe(runs[a].element)} overlaps ${describe(runs[b].element)}`,
+        );
+    }
+  return [...new Set(problems)];
 }
 
 function describeFocus() {
@@ -151,6 +216,12 @@ for (const target of PAGES) {
           await test.step('No sideways overflow', async () => {
             expect
               .soft(await page.evaluate(findOverflow, OVERFLOW_TOLERANCE_PX))
+              .toEqual([]);
+          });
+
+          await test.step('No cut-off or overlapping text', async () => {
+            expect
+              .soft(await page.evaluate(findTextCollisions, TEXT_TOLERANCE_PX))
               .toEqual([]);
           });
 

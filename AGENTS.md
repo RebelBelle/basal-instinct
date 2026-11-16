@@ -25,7 +25,7 @@ The dev server runs at http://localhost:5180 (override with `BASAL_INSTINCT_PORT
 
 Run `npm run check` for the configured lint, stylesheet, design-system, production-build, and UI checks. The UI checks (`npm run test:ui`, limits in `tests/ui/budgets.js`) load the home page and a mocked dashboard at four widths in both themes and fail on sideways overflow, WCAG 2.2 AA axe violations, tab stops without a visible focus style, and oversized images. Other commands are defined in `package.json`.
 
-For a design review, use the project `ui-audit` skill. It runs one capped Impeccable critique on changed screens, not several audit skills side by side.
+For a design review, run `/ui-audit` (the project skill in `.claude/skills/ui-audit`) after finishing a new screen or before a release, not after every change. It runs one capped Impeccable critique on changed screens and reports at most five P0/P1 findings. Don't run Impeccable, Hallmark, and Tasteskill audits side by side. A mechanical issue (overflow, contrast, focus, image weight) belongs in `tests/ui/ui.spec.js`, not on an audit list.
 
 ### Connect live Dexcom Share data
 

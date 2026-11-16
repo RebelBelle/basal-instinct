@@ -24,6 +24,7 @@ import {
   getNightscoutReadings,
   getNightscoutStatus,
   getNightscoutTreatments,
+  getNightscoutUrgentLow,
 } from './lib/nightscoutApi.js';
 import { mergeGlucoseHistory } from './lib/glucoseHistory.js';
 import {
@@ -330,6 +331,7 @@ function App() {
   const [historyBoluses, setHistoryBoluses] = useState([]);
   const [historyStart, setHistoryStart] = useState(null);
   const [historyError, setHistoryError] = useState(false);
+  const [urgentLow, setUrgentLow] = useState(null);
 
   // Signed-in views (the dashboard, Add Pump, Reconnect) show /dashboard; the
   // home view shows /. Wait for the first connection check, so a reload on
@@ -427,6 +429,22 @@ function App() {
       )
       .catch(() => setPump({ available: false, connected: false }));
   }, []);
+
+  useEffect(() => {
+    if (!pump.connected) {
+      setUrgentLow(null);
+      return undefined;
+    }
+    let cancelled = false;
+    getNightscoutUrgentLow()
+      .then((value) => !cancelled && setUrgentLow(value))
+      .catch((error) => {
+        console.error('Failed to load Nightscout thresholds:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pump.connected]);
 
   useEffect(() => {
     if (!pump.connected) {
@@ -594,7 +612,7 @@ function App() {
   }, [displayReadings, chartEnd, rangeHours]);
   const currentValue = latestReading?.value ?? null;
   const currentGlucoseState =
-    currentValue === null ? null : glucoseStateFor(currentValue);
+    currentValue === null ? null : glucoseStateFor(currentValue, { urgentLow });
 
   const glucoseTrend =
     isDexcomShareSource(source) && latestReading?.trend

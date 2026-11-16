@@ -12,13 +12,18 @@ export const GLUCOSE_TARGET = Object.freeze({
   unit: 'mmol/L',
 });
 
+// Urgent low shares the low color. Its threshold comes only from the user's
+// Nightscout settings: Dexcom Share sends no thresholds, so without
+// Nightscout every reading below range is Low.
 export const GLUCOSE_STATES = Object.freeze({
+  urgentLow: Object.freeze({ id: 'low', label: 'Urgent Low Glucose' }),
   low: Object.freeze({ id: 'low', label: 'Low Glucose' }),
   inRange: Object.freeze({ id: 'in-range', label: '' }),
   high: Object.freeze({ id: 'high', label: 'High Glucose' }),
 });
 
-export function glucoseStateFor(value) {
+export function glucoseStateFor(value, { urgentLow = null } = {}) {
+  if (urgentLow !== null && value < urgentLow) return GLUCOSE_STATES.urgentLow;
   if (value < GLUCOSE_TARGET.low) return GLUCOSE_STATES.low;
   if (value > GLUCOSE_TARGET.high) return GLUCOSE_STATES.high;
   return GLUCOSE_STATES.inRange;

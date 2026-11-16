@@ -14,6 +14,19 @@ export async function getNightscoutProfile() {
   return body.records || [];
 }
 
+// Urgent low from the user's Nightscout settings (BG_LOW), in mmol/L, or
+// null when Nightscout doesn't report one.
+export async function getNightscoutUrgentLow() {
+  const { thresholds } = await responseBody(
+    await fetch('/api/nightscout/thresholds'),
+    'Could not load Nightscout thresholds.',
+  );
+  const urgentLow = Number(thresholds?.bgLow);
+  return Number.isFinite(urgentLow) && urgentLow > 0
+    ? mgDlToMmolL(urgentLow)
+    : null;
+}
+
 export async function getNightscoutStatus() {
   return responseBody(
     await fetch('/api/nightscout/status'),

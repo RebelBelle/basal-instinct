@@ -21,6 +21,7 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 - **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental.
 - **Nightscout (insulin pump data and glucose history).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, and IOB. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu; running Nightscout and tconnectsync locally is covered in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
   - **History, not now.** When the CGM sensor is paired with the pump, tconnectsync also uploads its glucose readings, so Nightscout is the source for glucose older than 24 hours. Dexcom Share stays the source for the current reading and the last 24 hours. Share cannot look further back, and Nightscout readings arrive in pump batches that are usually about an hour old and can lag by several hours, so neither can do the other's job.
+  - **Urgent low comes from Nightscout.** The current reading shows Urgent Low Glucose below the user's Nightscout urgent-low threshold (`BG_LOW`). Dexcom Share sends no thresholds, so without Nightscout every reading below range is Low Glucose; the app never picks its own urgent-low number.
   - **Nightscout is the store.** Basal Instinct keeps no copy of health data. It reads history from Nightscout on demand and holds it in memory only. How long history lasts is up to the user's Nightscout site.
 - **Sample data.** Realistic readings for demos and the signed-out state.
 - **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
@@ -82,6 +83,7 @@ Open questions:
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
+- Re-check the open Taste audit layout items with the next `/ui-audit`: the hero and 01/02/03 step-card composition (cards peek below the fold, the page ends with no action), and an h1 that states a concrete fact.
 - Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 
 ### References

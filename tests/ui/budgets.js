@@ -33,3 +33,7 @@ export const OVERFLOW_TOLERANCE_PX = 1;
 
 // Stops a runaway focus loop when walking the tab order.
 export const MAX_TAB_STOPS = 80;
+
+// Pixels two text runs may share, or a clipped label may hide, before they
+// count as colliding or cut off (absorbs line-height and subpixel rounding).
+export const TEXT_TOLERANCE_PX = 2;

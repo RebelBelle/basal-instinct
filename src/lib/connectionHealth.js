@@ -1,3 +1,5 @@
+import { formatAgeMinutes } from './dateFormatters.js';
+
 const MINUTE_MS = 60_000;
 
 function formatDuration(minutes) {
@@ -31,7 +33,8 @@ export function connectionHealth({
     };
   return {
     state: 'ok',
-    label: minutes < 1 ? 'Updated just now' : `Updated ${minutes} min ago`,
+    label:
+      minutes < 1 ? 'Updated just now' : `Updated ${formatAgeMinutes(minutes)}`,
   };
 }
 

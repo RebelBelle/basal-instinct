@@ -26,12 +26,19 @@ const RELATIVE_TIME_FORMATTER = new Intl.RelativeTimeFormat(undefined, {
   style: 'short',
 });
 
+// The short style abbreviates units with a period ("3 min. ago" in
+// English); the app writes them without one.
+const dropAbbreviationPeriods = (text) =>
+  text.replace(/(\p{L})\.(?=\s|$)/gu, '$1');
+
 // Minutes under an hour, then whole hours, so a reading from last night
-// reads "7 hr. ago" instead of "420 min. ago".
+// reads "7 hr ago" instead of "420 min ago".
 export function formatAgeMinutes(minutes) {
-  return minutes < 60
-    ? RELATIVE_TIME_FORMATTER.format(-minutes, 'minute')
-    : RELATIVE_TIME_FORMATTER.format(-Math.floor(minutes / 60), 'hour');
+  return dropAbbreviationPeriods(
+    minutes < 60
+      ? RELATIVE_TIME_FORMATTER.format(-minutes, 'minute')
+      : RELATIVE_TIME_FORMATTER.format(-Math.floor(minutes / 60), 'hour'),
+  );
 }
 
 const DURATION_FORMATTER = new Intl.DurationFormat(undefined, {

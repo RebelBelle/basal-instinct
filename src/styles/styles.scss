@@ -723,6 +723,11 @@ h4 {
   grid-template-columns: auto minmax(0, 1fr);
   min-width: 0;
 
+  // A third of a phone-width card is too narrow for "Above 10.0" on one line
+  .day-strip-label {
+    white-space: normal;
+  }
+
   .day-strip-value {
     grid-column: 2;
   }
@@ -824,24 +829,26 @@ h4 {
     grid-template-columns: max-content minmax(0, 1fr) max-content;
   }
 
+  // Scoped to day parts: the range split reuses the label and value classes
+  // in its own two-column grid.
   .day-strip-part {
     grid-column: 1 / -1;
     grid-template-areas: 'label track value';
     grid-template-columns: subgrid;
-  }
 
-  .day-strip-track {
-    grid-area: track;
-    margin-bottom: 0;
-  }
+    .day-strip-track {
+      grid-area: track;
+      margin-bottom: 0;
+    }
 
-  .day-strip-label {
-    grid-area: label;
-  }
+    .day-strip-label {
+      grid-area: label;
+    }
 
-  .day-strip-value {
-    grid-area: value;
-    text-align: end;
+    .day-strip-value {
+      grid-area: value;
+      text-align: end;
+    }
   }
 }
 

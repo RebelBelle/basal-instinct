@@ -337,6 +337,19 @@ export default function nightscoutApiPlugin(env) {
         });
       }
 
+      // The user's own alarm thresholds (mg/dL) from their Nightscout
+      // settings, such as BG_LOW for urgent low.
+      if (url.pathname === '/api/nightscout/thresholds') {
+        const status = await nightscoutGet(
+          connection,
+          '/api/v1/status.json',
+          {},
+        );
+        return sendJson(response, 200, {
+          thresholds: status?.settings?.thresholds ?? {},
+        });
+      }
+
       if (url.pathname === '/api/nightscout/profile') {
         const records = await fetchProfile(connection);
         return sendJson(response, 200, {
