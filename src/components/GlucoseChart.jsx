@@ -16,9 +16,10 @@ import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
 import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_DIA_HOURS_FALLBACK,
+  INSULIN_EXTENDED_DOSE_STEP_MINUTES,
   TEMP_BASAL,
 } from '../config/insulin';
-import { calculateIOB } from '../lib/calculateIOB.js';
+import { calculateIOB, spreadDose } from '../lib/calculateIOB.js';
 import {
   diaFromProfileStore,
   getProfileHistory,
@@ -26,6 +27,8 @@ import {
 } from '../lib/nightscoutProfile.js';
 import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
+  extendedBoluses,
+  isExtendedBolusPart,
   mergeTreatments,
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
@@ -107,10 +110,17 @@ function tempBasalPercent(period) {
   return `${period.estimated ? '~' : ''}${period.percent}%`;
 }
 
-function tempBasalTimes(period) {
+function periodTimes(period) {
   const start = formatClockTime(new Date(period.start));
   const stop = period.ongoing ? 'Now' : formatClockTime(new Date(period.end));
   return `${start} – ${stop}`;
+}
+
+// Delivered units, and the requested units when it was stopped early
+function extendedAmount({ insulin, requested }) {
+  return requested === null
+    ? `${insulin.toFixed(2)} u`
+    : `${insulin.toFixed(2)} of ${requested.toFixed(2)} u (Cancelled)`;
 }
 
 function tempBasalRate(rate, period) {
@@ -143,7 +153,7 @@ function ChartTooltip({ active, payload }) {
                 {tempBasalRate(reading.basalRate, reading.tempBasal)}
               </small>
               <br />
-              <small>Start/Stop: {tempBasalTimes(reading.tempBasal)}</small>
+              <small>Start/Stop: {periodTimes(reading.tempBasal)}</small>
             </>
           ) : (
             <small>
@@ -157,6 +167,13 @@ function ChartTooltip({ active, payload }) {
           <small>Manual Bolus: {reading.manualBolus.toFixed(2)} u</small>
         )}
       </div>
+      {reading.extendedNowBolus != null && (
+        <div>
+          <small>
+            Extended Bolus (Now): {reading.extendedNowBolus.toFixed(2)} u
+          </small>
+        </div>
+      )}
       <div>
         {reading.autoCorrectionBolus !== null &&
           reading.autoCorrectionBolus !== undefined && (
@@ -165,6 +182,19 @@ function ChartTooltip({ active, payload }) {
             </small>
           )}
       </div>
+      {reading.extendedBolus && (
+        <div>
+          <small>
+            Extended Bolus (Later): {extendedAmount(reading.extendedBolus)}
+          </small>
+          {reading.extendedBolus.start !== null && (
+            <>
+              <br />
+              <small>Start/Stop: {periodTimes(reading.extendedBolus)}</small>
+            </>
+          )}
+        </div>
+      )}
       {reading.iob != null && <small>IOB: {reading.iob.toFixed(2)} u</small>}
     </div>
   );
@@ -206,12 +236,26 @@ export default function GlucoseChart({
     INSULIN_DIA_HOURS_FALLBACK,
   );
 
+  // Extended parts with a known start count as they're delivered.
+  const extendedPeriods = extendedBoluses(treatmentData).filter(
+    (b) => b.start !== null,
+  );
   const boluses = treatmentData
-    .filter((t) => t.eventType === INSULIN_BOLUS_EVENT_TYPE && t.insulin)
+    .filter(
+      (t) =>
+        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
+        t.insulin &&
+        !(isExtendedBolusPart(t) && t.extendedStart),
+    )
     .map((t) => ({
       insulin: Number(t.insulin),
       timestamp: new Date(t.created_at).getTime(),
-    }));
+    }))
+    .concat(
+      extendedPeriods.flatMap((b) =>
+        spreadDose(b, INSULIN_EXTENDED_DOSE_STEP_MINUTES),
+      ),
+    );
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
@@ -256,6 +300,10 @@ export default function GlucoseChart({
     0.1,
   );
   const zeroBasalMarkerHeight = maxBasal * 0.04;
+  const { bolusMarker } = GLUCOSE_CHART;
+  const visibleExtendedPeriods = extendedPeriods.filter(
+    (period) => period.end > startTime && period.start < endTime.getTime(),
+  );
   // The labelled time axis sits under whichever panel is at the bottom.
   const timeAxis = (
     <XAxis
@@ -398,7 +446,12 @@ export default function GlucoseChart({
           aria-label={`Basal insulin rates for the last ${rangeHours} hours.${tempBasals
             .map(
               (period) =>
-                ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${tempBasalTimes(period)}.`,
+                ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${periodTimes(period)}.`,
+            )
+            .join('')}${visibleExtendedPeriods
+            .map(
+              (period) =>
+                ` Extended Bolus (Later) ${extendedAmount(period)}: ${periodTimes(period)}.`,
             )
             .join('')}`}>
           <ResponsiveContainer width="100%" height="100%">
@@ -414,21 +467,55 @@ export default function GlucoseChart({
               />
               <Tooltip content={<ChartTooltip />} />
 
+              {/* Extended Bolus Delivery, in the bolus icon row */}
+              {visibleExtendedPeriods.map((period) => (
+                <ReferenceArea
+                  key={period.end}
+                  x1={Math.max(period.start, startTime)}
+                  x2={Math.min(period.end, endTime.getTime())}
+                  shape={({ x, y, width }) => (
+                    <rect
+                      x={x}
+                      y={y + (bolusMarker.iconSize - bolusMarker.barHeight) / 2}
+                      width={Math.max(width, bolusMarker.barHeight)}
+                      height={bolusMarker.barHeight}
+                      rx={bolusMarker.barHeight / 2}
+                      fill="var(--basal)"
+                    />
+                  )}
+                />
+              ))}
+
               {/* Bolus Markers */}
               <Scatter
                 dataKey={() => 0}
                 shape={(props) => {
-                  const { manualBolus, autoCorrectionBolus } = props.payload;
-                  if (!manualBolus && !autoCorrectionBolus) return null;
+                  const {
+                    manualBolus,
+                    extendedNowBolus,
+                    autoCorrectionBolus,
+                    extendedBolus,
+                  } = props.payload;
+                  // Without a start, an extended part shows where it finished.
+                  const extendedEnd =
+                    extendedBolus?.start === null &&
+                    extendedBolus.end === props.payload.chartTime;
+                  const userBolus = manualBolus > 0 || extendedNowBolus > 0;
+                  if (!userBolus && !autoCorrectionBolus && !extendedEnd)
+                    return null;
 
                   const rows = [
-                    manualBolus > 0 && {
+                    userBolus && {
                       name: 'Droplet',
                       color: 'var(--basal)',
                     },
                     autoCorrectionBolus > 0 && {
                       name: 'Zap',
                       color: 'var(--primary)',
+                    },
+                    extendedEnd && {
+                      name: 'Hourglass',
+                      color: 'var(--basal)',
                     },
                   ].filter(Boolean);
 
@@ -439,9 +526,9 @@ export default function GlucoseChart({
                           key={name}
                           aria-hidden="true"
                           name={name}
-                          size={16}
+                          size={bolusMarker.iconSize}
                           color={color}
-                          x={props.cx - 8}
+                          x={props.cx - bolusMarker.iconSize / 2}
                           y={0}
                         />
                       ))}

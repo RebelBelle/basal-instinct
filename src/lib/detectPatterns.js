@@ -10,7 +10,10 @@ import {
   GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
   glucoseStateFor,
 } from '../config/glucose.js';
-import { INSULIN_AUTOMATIC_BOLUS_NOTE } from '../config/insulin.js';
+import {
+  INSULIN_AUTOMATIC_BOLUS_NOTE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
+} from '../config/insulin.js';
 
 // Both detectors take readings already limited to the period being summarized;
 // `days` names that window in the result.
@@ -66,7 +69,11 @@ export function detectBolusPatterns(readings, treatments, days) {
 
   const ends = treatments
     .filter(
-      (t) => Number(t.insulin) > 0 && t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
+      // Extended boluses act over hours, so a 3-hour check says little.
+      (t) =>
+        Number(t.insulin) > 0 &&
+        t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE &&
+        t.notes !== INSULIN_EXTENDED_BOLUS_NOTE,
     )
     .map((bolus) => {
       const start = new Date(bolus.created_at).getTime();

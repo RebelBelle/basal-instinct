@@ -4,6 +4,14 @@ export const INSULIN_DIA_HOURS_FALLBACK = 5;
 export const INSULIN_BOLUS_EVENT_TYPE = 'Combo Bolus';
 // Nightscout `notes` that mark a bolus the pump gave on its own.
 export const INSULIN_AUTOMATIC_BOLUS_NOTE = 'Automatic Bolus';
+// Nightscout `notes` on both parts of an extended bolus: the upfront part and
+// the extended part. Only the extended part carries `extendedStart`, added by
+// the locally patched tconnectsync (null when the pump's start event wasn't
+// in the same sync), and `extendedRequested` when it was stopped early; its
+// `created_at` is when delivery finished.
+export const INSULIN_EXTENDED_BOLUS_NOTE = 'Extended Bolus';
+// IOB treats an extended part as small doses this many minutes apart.
+export const INSULIN_EXTENDED_DOSE_STEP_MINUTES = 5;
 
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the
 // Nightscout `reason` field of "Temp Basal" treatments.

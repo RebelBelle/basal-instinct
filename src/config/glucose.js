@@ -65,6 +65,9 @@ export const GLUCOSE_CHART = Object.freeze({
   axisWidth: Object.freeze({ full: 68, compact: 40 }),
   // One hover dot for every series on both charts.
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
+  // Bolus icons, and extended-bolus delivery bars, share the insulin panel's
+  // top row.
+  bolusMarker: Object.freeze({ iconSize: 16, barHeight: 4 }),
 });
 
 export const GLUCOSE_FRESHNESS = Object.freeze({

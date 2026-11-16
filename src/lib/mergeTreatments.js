@@ -1,7 +1,34 @@
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
+
+const isAutomaticBolus = (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE;
+// The extended part of an extended bolus; see INSULIN_EXTENDED_BOLUS_NOTE.
+export const isExtendedBolusPart = (t) =>
+  t.notes === INSULIN_EXTENDED_BOLUS_NOTE && t.extendedStart !== undefined;
+// The upfront part of an extended bolus.
+const isExtendedNowBolus = (t) =>
+  t.notes === INSULIN_EXTENDED_BOLUS_NOTE && !isExtendedBolusPart(t);
+const isManualBolus = (t) =>
+  t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
+  !isAutomaticBolus(t) &&
+  t.notes !== INSULIN_EXTENDED_BOLUS_NOTE;
+
+// Extended parts as { insulin, requested, start, end }, times in ms. start is
+// null when unknown; requested is set only when it was stopped early.
+export function extendedBoluses(treatments) {
+  return treatments.filter(isExtendedBolusPart).map((t) => ({
+    insulin: Number(t.insulin),
+    requested: t.extendedRequested ? Number(t.extendedRequested) : null,
+    start: t.extendedStart ? new Date(t.extendedStart).getTime() : null,
+    end: new Date(t.created_at).getTime(),
+  }));
+}
+
+const totalInsulin = (list) =>
+  list.length ? list.reduce((sum, t) => sum + Number(t.insulin), 0) : null;
 
 export function mergeTreatments(chartPoints, treatments) {
   const basals = treatments.filter((t) => t.eventType === 'Temp Basal');
@@ -10,19 +37,14 @@ export function mergeTreatments(chartPoints, treatments) {
   );
   const resumes = treatments.filter((t) => t.eventType === 'Basal Resume');
 
-  const autoCorrectionBolus = treatments.filter(
-    (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE,
-  );
-  const manualBolus = treatments.filter(
-    (t) =>
-      t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
-      t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
-  );
+  const autoCorrectionBolus = treatments.filter(isAutomaticBolus);
+  const manualBolus = treatments.filter(isManualBolus);
+  const extendedNowBolus = treatments.filter(isExtendedNowBolus);
+  const extended = extendedBoluses(treatments);
 
+  const isNear = (time, pointTime) => Math.abs(time - pointTime) < 3 * 60000;
   const nearest = (list, pointTime) =>
-    list.find(
-      (t) => Math.abs(new Date(t.created_at).getTime() - pointTime) < 3 * 60000,
-    );
+    list.find((t) => isNear(new Date(t.created_at).getTime(), pointTime));
 
   return chartPoints.map((point) => {
     const pointTime = point.timestamp.getTime();
@@ -48,8 +70,16 @@ export function mergeTreatments(chartPoints, treatments) {
       ...point,
       basalRate: activeBasal?.rate ?? null,
       manualBolus: nearest(manualBolus, pointTime)?.insulin ?? null,
+      extendedNowBolus: nearest(extendedNowBolus, pointTime)?.insulin ?? null,
       autoCorrectionBolus:
         nearest(autoCorrectionBolus, pointTime)?.insulin ?? null,
+      // Delivering at this time, or, without a known start, finishing near it
+      extendedBolus:
+        extended.find((b) =>
+          b.start === null
+            ? isNear(b.end, pointTime)
+            : pointTime >= b.start && pointTime <= b.end,
+        ) ?? null,
       suspended: isSuspended,
     };
   });
@@ -61,7 +91,8 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
   for (const treatment of treatments) {
     const start = new Date(treatment.created_at).getTime();
     const end = start + Number(treatment.duration) * 60000;
-    for (const time of [start, end, end + 1]) {
+    const extendedStart = Date.parse(treatment.extendedStart);
+    for (const time of [start, end, end + 1, extendedStart]) {
       if (Number.isFinite(time) && time >= startTime && time <= endTime)
         times.add(time);
     }
@@ -73,22 +104,11 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
     const events = treatments.filter(
       (t) => new Date(t.created_at).getTime() === point.chartTime,
     );
-    const manual = events.filter(
-      (t) =>
-        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
-        t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
-    );
-    const automatic = events.filter(
-      (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE,
-    );
     return {
       ...point,
-      manualBolus: manual.length
-        ? manual.reduce((sum, t) => sum + Number(t.insulin), 0)
-        : null,
-      autoCorrectionBolus: automatic.length
-        ? automatic.reduce((sum, t) => sum + Number(t.insulin), 0)
-        : null,
+      manualBolus: totalInsulin(events.filter(isManualBolus)),
+      extendedNowBolus: totalInsulin(events.filter(isExtendedNowBolus)),
+      autoCorrectionBolus: totalInsulin(events.filter(isAutomaticBolus)),
       basalRate: point.suspended ? 0 : point.basalRate,
     };
   });

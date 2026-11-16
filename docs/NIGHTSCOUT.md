@@ -23,6 +23,17 @@ patch only affects new uploads. After `docker compose pull` updates the image,
 check the patch still matches upstream before restarting; see
 `tconnectsync-patches/README.md` in that folder.
 
+## Extended bolus delivery (tconnectsync patch)
+
+Stock tconnectsync uploads an extended bolus as two "Combo Bolus" entries, both
+with the note "Extended Bolus": the upfront part, and the extended part at the
+time it finished delivering, with no start. A second patched file,
+`process_bolus.py`, adds `extendedStart` to the extended part, so Basal Instinct
+draws its delivery from start to finish and spreads it across IOB, and
+`extendedRequested` when it was stopped early, so the tooltip shows it as
+cancelled. `backfill_extended_start.py` in the same folder adds both fields to
+entries uploaded before the patch.
+
 ## Glucose history (tconnectsync CGM feature)
 
 When the CGM sensor is paired with the pump, tconnectsync can upload its

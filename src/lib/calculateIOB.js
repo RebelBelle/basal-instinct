@@ -12,6 +12,18 @@ function iobFromBolus(bolusUnits, bolusTime, atTime, diaMinutes) {
 }
 
 /**
+ * Splits a dose delivered from `start` to `end` (ms) into equal doses about
+ * `stepMinutes` apart, each counted when its slice finishes.
+ */
+export function spreadDose({ insulin, start, end }, stepMinutes) {
+  const count = Math.max(1, Math.round((end - start) / (stepMinutes * 60000)));
+  return Array.from({ length: count }, (_, i) => ({
+    insulin: insulin / count,
+    timestamp: start + ((i + 1) * (end - start)) / count,
+  }));
+}
+
+/**
  * Computes total IOB at a single point in time from an array of boluses.
  * boluses: [{ insulin: number, timestamp: number (ms) }]
  */
