@@ -32,3 +32,9 @@
 
   justify-content: $justify;
 }
+
+// The keyboard focus outline, shared by every focusable control
+@mixin focus-ring {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

@@ -215,7 +215,7 @@
 
 .reference-grid-item {
   background: var(--surface-raised);
-  border: 1px solid var(--line);
+  border: var(--border-hairline);
   border-radius: var(--border-radius-sm);
   display: grid;
   overflow: hidden;
@@ -286,7 +286,7 @@
 }
 
 .color-demo-soft {
-  border-top: 1px solid var(--line);
+  border-top: var(--border-hairline);
   display: grid;
   gap: var(--space-xs);
   margin-top: var(--space-xs);
@@ -299,7 +299,7 @@
 }
 
 .typography-demo-row {
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-hairline);
   display: grid;
   gap: var(--space-base);
   padding-bottom: var(--space-lg);

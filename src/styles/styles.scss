@@ -35,8 +35,7 @@ button {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 3px;
+  @include focus-ring;
 }
 
 // Pressed feedback for every clickable control. The focus ring stays
@@ -67,7 +66,7 @@ a:active {
 
   // The page wash lives on the shell, not on <main>: main's entrance
   // animation leaves a transform behind, which would trap this fixed layer
-  // inside main's 1240px column instead of the browser window. It fills the
+  // inside main's container-width column instead of the browser window. It fills the
   // window and stays put, so the sky corner shows however tall the page is.
   &::before {
     background: var(--gradient-surface);
@@ -84,12 +83,16 @@ a:active {
 
   background: var(--surface-raised);
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-hairline);
   border-radius: 0;
   container-type: inline-size;
-  height: 64px;
+  height: var(--page-bar-height);
   margin: 0;
-  padding: 0 max(var(--space-xl), calc((100% - 1240px) / 2 + var(--space-xl)));
+  padding: 0
+    max(
+      var(--space-xl),
+      calc((100% - var(--container-max-width)) / 2 + var(--space-xl))
+    );
   position: sticky;
   top: 0;
   width: 100%;
@@ -121,7 +124,7 @@ a:active {
 .icon-brand {
   background: var(--gradient-brand);
   border-radius: var(--border-radius-sm);
-  box-shadow: 0 6px 16px var(--shadow-color);
+  box-shadow: var(--shadow-md);
   color: var(--on-brand);
   display: grid;
   height: 34px;
@@ -161,7 +164,7 @@ a:active {
 
     background: var(--surface-raised);
     border-radius: var(--border-radius-full);
-    box-shadow: 0 2px 6px var(--shadow-color);
+    box-shadow: var(--shadow-sm);
     color: var(--gold);
     height: var(--size-marker);
     transition: transform var(--motion-duration-view) var(--motion-ease-out);
@@ -169,7 +172,7 @@ a:active {
   }
 
   &:hover .theme-toggle-thumb {
-    box-shadow: 0 3px 10px var(--shadow-color);
+    box-shadow: var(--shadow-md);
   }
 
   &[aria-checked='true'] {
@@ -222,17 +225,16 @@ a:active {
   }
 
   .dropdown-trigger[aria-expanded='true'] {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 3px;
+    @include focus-ring;
   }
 
   .dropdown-menu {
     @include theme-flex($direction: column, $justify: null, $align: null);
 
     background: var(--surface-raised);
-    border: 1px solid var(--line);
+    border: var(--border-hairline);
     border-radius: var(--border-radius-base);
-    box-shadow: 0 10px 20px var(--shadow-color);
+    box-shadow: var(--shadow-md);
     padding: var(--space-base);
     position: absolute;
     right: 0;
@@ -254,8 +256,8 @@ a:active {
       color: var(--ink);
       cursor: pointer;
       flex: none;
-      height: 42px;
-      width: 42px;
+      height: var(--tap-target);
+      width: var(--tap-target);
 
       &:hover,
       &:focus-visible {
@@ -265,7 +267,7 @@ a:active {
     }
 
     .dropdown-separator {
-      border-top: 1px solid var(--line);
+      border-top: var(--border-hairline);
       margin: var(--space-sm) 0;
     }
 
@@ -277,7 +279,7 @@ a:active {
       border-radius: var(--border-radius-sm);
       color: inherit;
       cursor: pointer;
-      min-height: 42px;
+      min-height: var(--tap-target);
       padding: 0 var(--space-sm);
       width: 100%;
 
@@ -401,13 +403,37 @@ a:active {
 
 main {
   margin: auto;
-  max-width: 1240px;
+  max-width: var(--container-max-width);
   padding: var(--space-xl);
 }
 
 .main {
   isolation: isolate;
   position: relative;
+}
+
+// A short page that fits the window on wide screens: the footer sits at the
+// bottom with no scrolling, and the content is centred between it and the
+// header. Content sizes itself from --page-fit-height. Narrow screens stack
+// and scroll as usual, and content too tall to fit still scrolls.
+@media (width > 760px) {
+  .app-shell:has(> .page-fit) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .page-fit {
+    --page-fit-height: calc(
+      100dvh - 2 * var(--page-bar-height) - 2 * var(--space-xl)
+    );
+
+    align-content: center;
+    display: grid;
+    flex: 1;
+    margin-block: 0;
+    width: 100%;
+  }
 }
 
 section {
@@ -572,7 +598,7 @@ h4 {
 
 .today-stats {
   align-content: start;
-  border-left: 1px solid var(--line);
+  border-left: var(--border-hairline);
   display: grid;
   margin: 0;
   padding-left: var(--space-2xl);
@@ -585,7 +611,7 @@ h4 {
     $gap: var(--space-xs) var(--space-base)
   );
 
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-hairline);
   padding: var(--space-base) 0;
 
   &:first-child {
@@ -634,7 +660,7 @@ h4 {
 // Day Strip and the Last 14 Days range split share one divided block
 .day-strip,
 .range-split {
-  border-top: 1px solid var(--line);
+  border-top: var(--border-hairline);
   container: day-strip / inline-size;
   display: grid;
   gap: var(--space-base);
@@ -690,7 +716,7 @@ h4 {
   border-radius: var(--border-radius-sm);
   display: flex;
   gap: var(--space-xs);
-  height: 8px;
+  height: var(--size-bar);
   overflow: hidden;
 }
 
@@ -752,7 +778,7 @@ h4 {
 
   &[data-status='upcoming'] .day-strip-track {
     background: transparent;
-    border: 1px dashed var(--line);
+    border: var(--border-width) dashed var(--line);
   }
 
   &[data-status='upcoming'] .day-strip-value,
@@ -766,7 +792,7 @@ h4 {
   background: var(--success-soft);
   border-radius: var(--border-radius-sm);
   display: block;
-  height: 8px;
+  height: var(--size-bar);
   margin-bottom: var(--space-xs);
   overflow: hidden;
 }
@@ -819,7 +845,7 @@ h4 {
 
   .today-stats {
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: var(--border-hairline);
     padding-left: 0;
     padding-top: var(--space-base);
   }
@@ -962,7 +988,7 @@ h4 {
 }
 
 .skeleton-label {
-  height: 8px;
+  height: var(--size-bar);
   width: 78px;
 }
 
@@ -1050,7 +1076,7 @@ input:autofill {
   .wizard-step-marker {
     @include theme-flex($inline: true);
 
-    border: 1px solid var(--line);
+    border: var(--border-hairline);
     border-radius: var(--border-radius-full);
     height: var(--size-marker);
     transition:
@@ -1191,7 +1217,7 @@ input:autofill {
 
 .input-control {
   background: var(--surface-raised);
-  border: 1px solid var(--line);
+  border: var(--border-hairline);
   border-radius: var(--border-radius-sm);
   color: var(--ink);
   font-family: inherit;
@@ -1199,7 +1225,7 @@ input:autofill {
   font-style: inherit;
   font-weight: inherit;
   line-height: inherit;
-  min-height: 42px;
+  min-height: var(--size-control);
   padding: 0 var(--space-base);
   width: 100%;
 
@@ -1221,7 +1247,7 @@ input:autofill {
   }
 
   &:focus-visible {
-    outline: 1px solid var(--primary);
+    @include focus-ring;
   }
 
   &:disabled {
@@ -1330,7 +1356,7 @@ input:autofill {
 
   background: var(--surface-raised);
   border-radius: var(--border-radius-full);
-  box-shadow: 0 2px 6px var(--shadow-color);
+  box-shadow: var(--shadow-sm);
   color: var(--primary);
   flex-shrink: 0;
   height: var(--size-chip);
@@ -1461,6 +1487,21 @@ input:autofill {
   width: min(112%, 560px);
 }
 
+// On a fit-to-window page the carousel shrinks with the window's height, so
+// the hero and footer fit without scrolling. It stops shrinking at 420px;
+// shorter windows scroll instead.
+@media (width > 760px) {
+  .page-fit {
+    .hero-layout {
+      min-height: 0;
+    }
+
+    .hero-carousel-stage {
+      height: clamp(420px, var(--page-fit-height), 610px);
+    }
+  }
+}
+
 .hero-carousel-image {
   // visible at rest; only scenes that aren't active are hidden
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
@@ -1500,7 +1541,7 @@ input:autofill {
 .hero-reading-badge {
   background: var(--surface-raised);
   border-radius: var(--border-radius-sm);
-  box-shadow: 0 10px 28px var(--shadow-color);
+  box-shadow: var(--shadow-lg);
   color: var(--ink);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
@@ -1529,12 +1570,12 @@ input:autofill {
   @include theme-flex($gap: var(--space-sm));
 
   border-radius: var(--border-radius-sm);
-  box-shadow: 0 10px 20px var(--shadow-color);
+  box-shadow: var(--shadow-md);
   color: var(--ink);
   cursor: pointer;
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  min-height: 50px;
+  min-height: var(--size-control);
   padding: 0 var(--space-base);
 
   &:hover {
@@ -1562,7 +1603,7 @@ input:autofill {
 
   &.button-secondary {
     background: var(--surface-raised);
-    border: 1px solid var(--line);
+    border: var(--border-hairline);
   }
 
   &:disabled {
@@ -1623,7 +1664,7 @@ input:autofill {
 
     &.active {
       background: var(--surface-raised);
-      box-shadow: 0 1px 4px var(--shadow-color);
+      box-shadow: var(--shadow-sm);
       color: var(--primary);
     }
   }
@@ -1645,8 +1686,8 @@ input:autofill {
 .icon-legend {
   border-radius: var(--border-radius-full);
   display: inline-block;
-  height: 8px;
-  width: 8px;
+  height: var(--size-dot);
+  width: var(--size-dot);
 
   &.success {
     background: var(--success);
@@ -1680,7 +1721,7 @@ input:autofill {
   background: var(--surface-raised);
   border: 0;
   border-radius: var(--border-radius-sm);
-  box-shadow: 0 10px 28px var(--shadow-color);
+  box-shadow: var(--shadow-lg);
   display: grid;
   gap: var(--space-xs);
   min-width: 112px;
@@ -1712,8 +1753,7 @@ input:autofill {
   }
 
   &:focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 3px;
+    @include focus-ring;
   }
 }
 
@@ -1724,8 +1764,9 @@ footer {
   color: var(--muted);
   font-size: var(--font-size-sm);
   margin: auto;
-  max-width: 1240px;
-  padding: var(--space-xl);
+  max-width: var(--container-max-width);
+  min-height: var(--page-bar-height);
+  padding: 0 var(--space-xl);
   text-align: center;
 }
 

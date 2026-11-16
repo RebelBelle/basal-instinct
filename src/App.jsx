@@ -223,7 +223,7 @@ function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
   }
 
   return (
-    <main className="main hero-main view-enter" id="top">
+    <main className="main page-fit hero-main view-enter" id="top">
       <section className="hero-layout" aria-labelledby="hero-heading">
         <div
           className="hero-copy"

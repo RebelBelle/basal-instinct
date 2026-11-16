@@ -123,6 +123,14 @@ $color-groups: (
   --border-radius-base: 1rem;
   --border-radius-full: 9999px; // circles and pills
 
+  // Borders
+  --border-width: 1px;
+  --border-hairline: var(--border-width) solid var(--line); // dividers and control edges
+
+  // Focus ring (color is --focus-ring above)
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+
   // Spacing
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -135,12 +143,23 @@ $color-groups: (
   // Sizes: fixed dimensions of small round elements, not spacing
   --size-dot: 0.5rem; // status and attention dots
   --size-marker: 1.5rem; // step markers and the theme toggle thumb
+  --size-bar: 0.5rem; // thin progress and range bars
   --size-chip: 2rem; // avatar, icon chips, carousel button, theme toggle track
+  --size-control: 3rem; // inputs, selects and buttons share one height, like Bootstrap's $input-btn-*
+
+  // Shadows: one elevation scale
+  --shadow-sm: 0 2px 6px var(--shadow-color); // chips, thumbs, selected segments
+  --shadow-md: 0 10px 20px var(--shadow-color); // buttons, menus, brand icon
+  --shadow-lg: 0 10px 30px var(--shadow-color); // cards, tooltips, floating badges
+
+  // Layout
+  --container-max-width: 1240px; // page content and footer, like Bootstrap's container
+  --page-bar-height: 4rem; // header and footer
 
   // Cards
   --card-radius: var(--border-radius-base);
   --card-border: 0;
-  --card-shadow: 0 10px 30px var(--shadow-color);
+  --card-shadow: var(--shadow-lg);
 
   // Illustrations
   --illustration-width: 10rem; // empty-state illustrations inside cards

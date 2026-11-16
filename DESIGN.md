@@ -62,7 +62,7 @@ Depth comes from tonal layering plus a soft shadow, never borders.
 
 - **Page.** `--surface` under the `--gradient-surface` wash.
 - **Raised.** Cards, the header, and controls use `--surface-raised`, which is always lighter than the page. In dark mode it carries a little more violet so it doesn't read as grey.
-- **Shadows.** `--shadow-color` stays dark in both modes. A light shadow reads as a glow.
+- **Shadows.** One three-step scale: `--shadow-sm` for chips and thumbs, `--shadow-md` for buttons and menus, `--shadow-lg` for cards, tooltips, and floating badges. `--shadow-color` stays dark in both modes. A light shadow reads as a glow.
 - **Highlights.** Decorative light edges, such as the hero bubbles, use `--highlight`, which stays light in both modes.
 - **Floating.** Tooltips invert: an `--ink` bubble with `--surface` text, so they separate from any surface.
 
@@ -91,6 +91,8 @@ Use the shared scale for gap, padding, and margin. `--space-base` is the default
 Interactive controls are at least `--tap-target` tall.
 
 Spacing tokens are for gaps, padding, and margins only. Fixed dimensions of small round elements use the size tokens: `--size-dot` for status dots, `--size-marker` for step markers and the theme toggle thumb, and `--size-chip` for the avatar, icon chips, the carousel button, and the toggle track. A control can look chip-sized inside a larger invisible hit area. Circles and pills use `--border-radius-full`.
+
+Dividers and control edges use `--border-hairline`. Keyboard focus uses the `focus-ring` mixin (`--focus-ring`, `--focus-ring-width`, `--focus-ring-offset`). Thin bars use `--size-bar`, and inputs, selects, and buttons share one height, `--size-control`, so they line up when placed side by side. Page content and the footer stop at `--container-max-width`. A short page, such as the signed-out home or a 404, adds `page-fit` to its `<main>`: on wide screens it fills the window between the header and footer, which share `--page-bar-height`, without scrolling. Content that should shrink with the window reads the space left over, which the class provides as a custom property. Narrow screens stack and scroll as usual.
 
 ## Components
 
