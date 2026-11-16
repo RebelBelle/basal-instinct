@@ -10,6 +10,6 @@ export const styleInputs = [
   },
   {
     name: '--range-share',
-    source: 'src/components/HistorySummary.jsx',
+    source: 'src/components/RangeSplit.jsx',
   },
 ];

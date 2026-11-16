@@ -11,6 +11,18 @@ import {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Share of values below, inside and above the target range.
+function rangeShares(values) {
+  const share = (test) => values.filter(test).length / values.length;
+  return {
+    below: share((value) => value < GLUCOSE_TARGET.low),
+    inRange: share(
+      (value) => value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
+    ),
+    above: share((value) => value > GLUCOSE_TARGET.high),
+  };
+}
+
 export function summarizeDay(allReadings) {
   if (!allReadings.length) return null;
   const latest = allReadings.at(-1);
@@ -20,10 +32,6 @@ export function summarizeDay(allReadings) {
   );
   const values = readings.map((reading) => reading.value);
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const inRange =
-    values.filter(
-      (value) => value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
-    ).length / values.length;
   const highest = readings.reduce((best, reading) =>
     reading.value > best.value ? reading : best,
   );
@@ -36,7 +44,7 @@ export function summarizeDay(allReadings) {
     readings,
     latest,
     average,
-    inRange,
+    ...rangeShares(values),
     highest,
     lowest,
     delta: previous ? latest.value - previous.value : 0,
@@ -104,7 +112,6 @@ export function summarizeHistory(
   });
 
   const values = readings.map((reading) => reading.value);
-  const share = (test) => values.filter(test).length / values.length;
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
   const firstTime = Math.max(
     Math.min(
@@ -124,11 +131,7 @@ export function summarizeHistory(
     days,
     daysCovered,
     readingCount: readings.length,
-    below: share((value) => value < GLUCOSE_TARGET.low),
-    inRange: share(
-      (value) => value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
-    ),
-    above: share((value) => value > GLUCOSE_TARGET.high),
+    ...rangeShares(values),
     average,
     gmi: glucoseManagementIndicator(average),
     sensorWear,

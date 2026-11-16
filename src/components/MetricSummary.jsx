@@ -4,13 +4,14 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { formatTime } from '../lib/dateFormatters.js';
+import { formatDurationMinutes, formatTime } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import EmptyStateIllustration from './EmptyStateIllustration.jsx';
 import HistorySummary from './HistorySummary.jsx';
 import Icon from './Icon.jsx';
+import RangeSplit from './RangeSplit.jsx';
 import SummarySkeleton from './SummarySkeleton.jsx';
 
 const COPY = Object.freeze({
@@ -45,6 +46,12 @@ function value(number) {
 }
 
 function TodaySummary({ summary, dayParts }) {
+  // Today reads better as time spent than as a share, e.g. "1h 50m above".
+  const timeFor = (share) =>
+    formatDurationMinutes(
+      Math.round(share * (summary?.readings.length ?? 0)) *
+        GLUCOSE_HISTORY.readingIntervalMinutes,
+    );
   const showBreakdown = Boolean(summary && dayParts?.length);
   const stats = [
     {
@@ -86,6 +93,11 @@ function TodaySummary({ summary, dayParts }) {
         <small className="today-detail">
           {summary ? COPY.readings(summary.readings.length) : COPY.noReadings}
         </small>
+        {summary && (
+          <div className="range-split">
+            <RangeSplit shares={summary} formatShare={timeFor} />
+          </div>
+        )}
         {showBreakdown && <DayStrip dayParts={dayParts} />}
       </div>
       <dl className="today-stats">

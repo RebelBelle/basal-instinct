@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time. Today shows Time in Range with its part-of-day breakdown beside the average, highest and lowest readings. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
+  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -27,9 +27,14 @@ function dayParts(values) {
   });
 }
 
+// Today's demo days share one low share; the rest of the day runs high.
+const TODAY_BELOW = 0.04;
+
 const summary = (inRange, readingCount) => ({
   readings: Array.from({ length: readingCount }),
+  below: TODAY_BELOW,
   inRange,
+  above: 1 - inRange - TODAY_BELOW,
   average: 7.4,
   highest: { value: 11.6, timestamp: at(8, 35) },
   lowest: { value: 4.1, timestamp: at(3, 50) },
@@ -54,6 +59,9 @@ const periodSummary = ({
   sensorWear,
   enoughData:
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
+  // No flagged patterns, so each period shows its steady line.
+  timeOfDayPatterns: [],
+  bolusPattern: null,
 });
 
 const { periods: PERIODS } = GLUCOSE_HISTORY;

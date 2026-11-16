@@ -5,6 +5,7 @@ import {
 } from '../config/glucose.js';
 import { PATTERN_BOLUS_WINDOW_MINUTES } from '../config/patterns.js';
 import Icon from './Icon.jsx';
+import RangeSplit from './RangeSplit.jsx';
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
 
@@ -13,10 +14,6 @@ const COPY = Object.freeze({
   readings: (count, days) =>
     `Across ${COUNT_FORMATTER.format(count)} readings over ${days} ${days === 1 ? 'day' : 'days'}`,
   noReadings: 'No readings yet',
-  rangeSplit: 'Share of Readings by Range',
-  below: (low) => `Below ${low}`,
-  inRange: 'In Range',
-  above: (high) => `Above ${high}`,
   average: 'Average',
   gmi: 'GMI',
   gmiDetail: 'Estimated A1C',
@@ -81,21 +78,6 @@ function insights(history) {
 export default function HistorySummary({ history }) {
   const note = history ? caveat(history) : '';
   const patternLines = history ? insights(history) : [];
-  const split = history
-    ? [
-        {
-          id: 'below',
-          label: COPY.below(GLUCOSE_TARGET.low.toFixed(1)),
-          share: history.below,
-        },
-        { id: 'in-range', label: COPY.inRange, share: history.inRange },
-        {
-          id: 'above',
-          label: COPY.above(GLUCOSE_TARGET.high.toFixed(1)),
-          share: history.above,
-        },
-      ]
-    : [];
   const stats = [
     {
       label: COPY.average,
@@ -137,38 +119,9 @@ export default function HistorySummary({ history }) {
             ? COPY.readings(history.readingCount, history.daysCovered)
             : COPY.noReadings}
         </small>
-        {(split.length > 0 || note) && (
+        {(history || note) && (
           <div className="range-split">
-            {split.length > 0 && (
-              <>
-                <span className="range-split-bar" aria-hidden="true">
-                  {split
-                    .filter((part) => part.share > 0)
-                    .map((part) => (
-                      <span
-                        className="range-split-segment"
-                        data-range={part.id}
-                        key={part.id}
-                        style={{ '--range-share': part.share }}
-                      />
-                    ))}
-                </span>
-                <ul className="range-split-parts" aria-label={COPY.rangeSplit}>
-                  {split.map((part) => (
-                    <li className="range-split-part" key={part.id}>
-                      <i
-                        className={`icon-legend ${part.id === 'below' ? 'danger' : part.id === 'above' ? 'warning' : 'success'}`}
-                        aria-hidden="true"
-                      />
-                      <span className="day-strip-label">{part.label}</span>
-                      <strong className="day-strip-value">
-                        {percent(part.share)}
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            {history && <RangeSplit shares={history} formatShare={percent} />}
             {patternLines.map((line) => (
               <p className="day-strip-insight" key={line}>
                 <Icon
