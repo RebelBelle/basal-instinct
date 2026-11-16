@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import HeroSampleCard from './HeroSampleCard.jsx';
 import Icon from './Icon.jsx';
 
 const HERO_SCENES = Object.freeze([
@@ -99,9 +100,7 @@ export default function HeroVisual() {
         <span className="hero-reading-badge v2" aria-hidden="true">
           7.1 <small className="metric-unit">mmol/L</small>
         </span>
-        <span className="hero-reading-badge v3" aria-hidden="true">
-          6.3 <small className="metric-unit">mmol/L</small>
-        </span>
+        <HeroSampleCard />
       </div>
     </div>
   );

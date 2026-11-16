@@ -10,6 +10,7 @@ import {
   GLUCOSE_HISTORY,
   GLUCOSE_TARGET,
   GLUCOSE_NULL_PLACEHOLDER,
+  TREND_STYLES,
 } from './config/glucose.js';
 import { INSULIN_BOLUS_EVENT_TYPE } from './config/insulin.js';
 import {
@@ -89,17 +90,6 @@ const sampleReadings = Array.from({ length: 289 }, (_, index) => {
 
 const timeRanges = [1, 3, 6, 12, 24];
 
-const TREND_STYLES = Object.freeze({
-  UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
-  UP: { label: 'Rising', icon: 'ArrowUp' },
-  UP_GENTLE: { label: 'Rising Gently', icon: 'ArrowUpRight' },
-  FLAT: { label: 'Steady', icon: 'ArrowRight' },
-  DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
-  DOWN: { label: 'Falling', icon: 'ArrowDown' },
-  DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },
-  UNKNOWN: { label: 'Trend Unknown', icon: 'ArrowRight' },
-});
-
 const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleUp: TREND_STYLES.UP_FAST,
   SingleUp: TREND_STYLES.UP,
@@ -146,9 +136,21 @@ const RECONNECT_COPY = Object.freeze({
   initialStep: 'glucose',
 });
 
+const FOOTER_COPY = Object.freeze({
+  disclaimer:
+    'Basal Instinct is not a medical device. Don’t use it to make treatment decisions. Dexcom is a trademark of its owner.',
+  tagline: 'Built with care, one glucose reading at a time',
+});
+
+const HEADER_COPY = Object.freeze({
+  connect: 'Connect Dexcom',
+});
+
 const EMPTY_STATE_COPY = Object.freeze({
   // Phrases never split, so the heading breaks only between them.
   heading: ['Let’s make sense of', 'your glucose together.'],
+  subhead:
+    'A calm daily view of your readings: the trend right now, your time in range, and how each part of your day is going.',
   // What connecting gets you, shown between the heading and Connect Dexcom.
   points: [
     {
@@ -158,10 +160,6 @@ const EMPTY_STATE_COPY = Object.freeze({
     {
       icon: 'Clock',
       text: 'Readings refresh every minute, and late ones are marked',
-    },
-    {
-      icon: 'Target',
-      text: 'See how each part of your day is going',
     },
   ],
 });
@@ -192,11 +190,29 @@ const HERO_ANIMATIONS = Object.freeze({
   fallbackMs: 600,
 });
 
-function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
+function EmptyState({
+  mode = 'home',
+  onFinish,
+  connectRequest = 0,
+  onWizardOpenChange,
+  ...dataImportProps
+}) {
   const copy = EMPTY_STATE_MODES[mode];
   const [phase, setPhase] = useState(copy.initialStep ? 'wizard' : 'intro');
   const [introReturned, setIntroReturned] = useState(false);
   const wizardOpen = phase === 'wizard' || phase === 'wizard-out';
+
+  // The header's Connect Dexcom opens the same wizard as the hero button.
+  // Adjusted during render, React's pattern for responding to a prop change.
+  const [seenConnectRequest, setSeenConnectRequest] = useState(connectRequest);
+  if (connectRequest !== seenConnectRequest) {
+    setSeenConnectRequest(connectRequest);
+    if (phase === 'intro') setPhase('intro-out');
+  }
+
+  useEffect(() => {
+    onWizardOpenChange?.(phase !== 'intro');
+  }, [phase, onWizardOpenChange]);
 
   function finishSwap(fromPhase) {
     setPhase((current) => {
@@ -235,6 +251,9 @@ function EmptyState({ mode = 'home', onFinish, ...dataImportProps }) {
             className={wizardOpen ? 'visually-hidden' : undefined}>
             <HeadingText heading={copy.heading} />
           </h1>
+          {copy.subhead && !wizardOpen && (
+            <p className="hero-subhead">{copy.subhead}</p>
+          )}
           {copy.points && !wizardOpen && (
             <ul className="hero-points">
               {copy.points.map(({ icon, text }) => (
@@ -305,6 +324,8 @@ function App() {
   const [glucoseReadings, setGlucoseReadings] = useState(null);
   const [source, setSource] = useState('');
   const [viewMode, setViewMode] = useState('home');
+  const [connectRequest, setConnectRequest] = useState(0);
+  const [heroWizardOpen, setHeroWizardOpen] = useState(false);
   const [rangeHours, setRangeHours] = useState(6);
   const [now, setNow] = useState(() => new Date());
 
@@ -685,6 +706,14 @@ function App() {
   return (
     <div className="app-shell">
       <Topbar homeHref="#top" onHome={() => setViewMode('home')}>
+        {!isLoading && !source && viewMode === 'home' && !heroWizardOpen && (
+          <Button
+            variant="secondary"
+            className="topbar-connect"
+            onClick={() => setConnectRequest((count) => count + 1)}>
+            {HEADER_COPY.connect}
+          </Button>
+        )}
         {source && (
           <AccountMenu
             firstName={firstName}
@@ -705,6 +734,8 @@ function App() {
         <EmptyState
           key={viewMode}
           mode={viewMode}
+          connectRequest={connectRequest}
+          onWizardOpenChange={setHeroWizardOpen}
           share={share}
           onShareConnect={handleShareConnect}
           pump={pump}
@@ -732,23 +763,31 @@ function App() {
               <div className="chart-toolbar">
                 <div
                   className={`reading-block${currentGlucoseState ? ` reading-block-${currentGlucoseState.id}` : ''}${readingIsStale ? ' reading-block-stale' : ''}`}>
-                  {currentGlucoseState?.label && (
-                    <p className="reading-state">{currentGlucoseState.label}</p>
-                  )}
-                  <h1 className="reading-value" id="glucose-heading">
-                    {currentValue?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
-                    {currentValue !== null && (
-                      <span className="arrow-trend">
-                        <Icon
-                          aria-hidden="true"
-                          name={glucoseTrend.icon}
-                          size={32}
-                          strokeWidth={3}
-                        />
-                      </span>
+                  {/* The state label sits beside the number, so the reading
+                      starts higher; in range there's no label. */}
+                  <div className="reading-line">
+                    <h1 className="reading-value" id="glucose-heading">
+                      {currentValue?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
+                      {currentValue !== null && (
+                        <span className="arrow-trend">
+                          <Icon
+                            aria-hidden="true"
+                            name={glucoseTrend.icon}
+                            size={32}
+                            strokeWidth={3}
+                          />
+                        </span>
+                      )}
+                      <small className="metric-unit">
+                        {GLUCOSE_TARGET.unit}
+                      </small>
+                    </h1>
+                    {currentGlucoseState?.label && (
+                      <p className="reading-state">
+                        {currentGlucoseState.label}
+                      </p>
                     )}
-                    <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
-                  </h1>
+                  </div>
                   {latestDate ? (
                     // Fresh and stale share one format; only the lead
                     // changes, from the trend to a clock and "No New Readings".
@@ -859,7 +898,8 @@ function App() {
       )}
 
       <footer>
-        <span>Built with care, one glucose reading at a time</span>
+        <p className="footer-disclaimer">{FOOTER_COPY.disclaimer}</p>
+        <p className="footer-tagline">{FOOTER_COPY.tagline}</p>
       </footer>
     </div>
   );

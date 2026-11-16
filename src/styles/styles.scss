@@ -463,8 +463,9 @@ section {
 }
 
 h1 {
+  color: var(--ink-strong);
   font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-display);
   letter-spacing: var(--heading-letter-spacing);
   margin: 0;
   text-wrap: balance;
@@ -597,7 +598,7 @@ h4 {
 }
 
 .today-stats {
-  align-content: start;
+  align-content: center;
   border-left: var(--border-hairline);
   display: grid;
   margin: 0;
@@ -654,7 +655,7 @@ h4 {
 }
 
 .icon-metric {
-  color: var(--primary);
+  color: var(--teal);
 }
 
 // Day Strip and the Last 14 Days range split share one divided block
@@ -927,17 +928,34 @@ h4 {
   padding: var(--space-xs) var(--space-sm);
 }
 
+// The reading, then its state label (low or high only) on the same line
+.reading-line {
+  @include theme-flex(
+    $justify: null,
+    $align: baseline,
+    $wrap: wrap,
+    $gap: var(--space-xs) var(--space-base)
+  );
+
+  .reading-state {
+    align-self: baseline;
+    margin: 0;
+  }
+}
+
 .reading-value {
   @include theme-flex($justify: null, $align: baseline);
 
   color: var(--reading-color);
+}
 
-  .arrow-trend {
-    @include theme-flex($justify: null, $align: null, $inline: true);
+// The trend arrow takes the reading's state color
+.arrow-trend {
+  @include theme-flex($justify: null, $align: null, $inline: true);
 
-    margin-left: var(--space-xs);
-    vertical-align: middle;
-  }
+  color: var(--reading-color);
+  margin-left: var(--space-xs);
+  vertical-align: middle;
 }
 
 .connection-notice {
@@ -1309,12 +1327,13 @@ input:autofill {
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out'] :is(h1, .hero-points, .data-actions) {
+  &[data-phase='intro-out']
+    :is(h1, .hero-subhead, .hero-points, .data-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
 
-  &[data-returned] :is(h1, .hero-points, .data-actions) {
+  &[data-returned] :is(h1, .hero-subhead, .hero-points, .data-actions) {
     animation: hero-intro-enter var(--motion-duration-scene)
       var(--motion-ease-out) both;
   }
@@ -1334,7 +1353,17 @@ input:autofill {
   white-space: nowrap;
 }
 
-// What connecting gets you: icon lines between the heading and the action
+// One sentence on what the app shows, under the heading
+.hero-subhead {
+  color: var(--ink);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.5;
+  margin: var(--space-lg) 0 0;
+  max-width: 34em;
+}
+
+// What connecting gets you: icon lines between the subhead and the action
 .hero-points {
   display: grid;
   gap: var(--space-base);
@@ -1345,7 +1374,7 @@ input:autofill {
   li {
     @include theme-flex($justify: null, $gap: var(--space-base));
 
-    color: var(--ink);
+    color: var(--primary);
     line-height: 1.4;
   }
 }
@@ -1357,7 +1386,7 @@ input:autofill {
   background: var(--surface-raised);
   border-radius: var(--border-radius-full);
   box-shadow: var(--shadow-sm);
-  color: var(--primary);
+  color: var(--teal);
   flex-shrink: 0;
   height: var(--size-chip);
   width: var(--size-chip);
@@ -1558,11 +1587,77 @@ input:autofill {
     right: 0;
     top: 25%;
   }
+}
 
-  &.v3 {
-    left: 0;
-    top: 55%;
-  }
+// A small, honest preview of the dashboard over the hero image: the reading,
+// its trend and a glowing line, marked as sample data.
+.hero-sample-card {
+  background: var(--surface-raised);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--shadow-lg);
+  left: 0;
+  margin: 0;
+  padding: var(--space-base);
+  position: absolute;
+  top: 52%;
+  width: 16rem;
+  z-index: 2;
+}
+
+.hero-sample-header {
+  @include theme-flex($justify: space-between);
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.sample-badge {
+  background: var(--primary-soft);
+  border-radius: var(--border-radius-sm);
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  padding: 0 var(--space-sm);
+}
+
+.hero-sample-value {
+  @include theme-flex($justify: null, $align: baseline);
+
+  color: var(--ink-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: 1.1;
+  margin: var(--space-xs) 0 0;
+}
+
+.hero-sample-chart {
+  display: block;
+  margin-top: var(--space-sm);
+  overflow: visible;
+  width: 100%;
+}
+
+.hero-sample-band {
+  fill: var(--primary-soft);
+}
+
+// The glow is the line's own color, blurred behind it
+.hero-sample-line {
+  fill: none;
+  filter: drop-shadow(
+    0 0 var(--space-sm) color-mix(in oklch, var(--glow) 80%, transparent)
+  );
+  stroke: var(--glow);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.hero-sample-dot {
+  fill: var(--glow);
+  stroke: var(--surface-raised);
+  stroke-width: 2;
 }
 
 // Buttons
@@ -1653,7 +1748,6 @@ input:autofill {
     color: var(--ink);
     cursor: pointer;
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
     min-height: 32px;
     min-width: 38px;
     padding: 0 var(--space-sm);
@@ -1666,6 +1760,7 @@ input:autofill {
       background: var(--surface-raised);
       box-shadow: var(--shadow-sm);
       color: var(--primary);
+      font-weight: var(--font-weight-bold);
     }
   }
 }
@@ -1758,16 +1853,29 @@ input:autofill {
 }
 
 // Footer
+// Disclaimer on the left, tagline on the right; stacked on phones.
 footer {
-  @include theme-flex;
+  @include theme-flex($justify: space-between, $gap: var(--space-xl));
 
   color: var(--muted);
   font-size: var(--font-size-sm);
   margin: auto;
   max-width: var(--container-max-width);
   min-height: var(--page-bar-height);
-  padding: 0 var(--space-xl);
-  text-align: center;
+  padding: var(--space-base) var(--space-xl);
+  width: 100%;
+
+  p {
+    margin: 0;
+  }
+
+  .footer-disclaimer {
+    max-width: 60ch;
+  }
+
+  .footer-tagline {
+    flex-shrink: 0;
+  }
 }
 
 @media (width <= 760px) {
@@ -1775,6 +1883,12 @@ footer {
   body {
     background: var(--surface);
     width: 100%;
+  }
+
+  // The hero button sits right under the header on phones, and the header
+  // has no room for both the brand and a second Connect Dexcom.
+  .topbar-connect {
+    display: none;
   }
 
   .topbar {
@@ -1850,9 +1964,14 @@ footer {
   }
 
   footer {
+    align-items: flex-start;
     flex-direction: column;
     gap: var(--space-sm);
     padding: var(--space-lg) var(--space-base) var(--space-xl);
+
+    .footer-tagline {
+      flex-shrink: 1;
+    }
   }
 }
 

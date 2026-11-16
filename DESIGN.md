@@ -16,18 +16,39 @@ This file records intent: the principles and rules behind the design. It never c
 
 Name tokens here in backticks, such as `--primary`, so the check can find them.
 
-## Overview
+## Brand
 
-**Creative North Star:** a calm friend who reads the numbers with you. Warm, clear, never alarming.
+**Basal Instinct is a calm companion for living with type 1 diabetes.** It talks like a friend who's good with numbers: warm, plain-spoken, never alarmed, and never certain where it can't be.
 
-The dashboard shows a lot of data but should feel light. Lead with the current reading, its direction, and its freshness. Everything else is context you can explore. Less is more: cut a line, a step, or a control before adding a new one.
+### Visual Signature: Soft Life, Sharp Data
 
-**Key characteristics:**
+Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays crisp and exact.
 
-- Calm, reassuring, and human.
-- Clear enough to understand at a glance.
-- Progressive rather than clinically dense.
-- Honest about uncertainty: measured facts look different from estimates and generated interpretation.
+- **Dusk palette.** A lilac wash, deep plum ink (`--ink-strong`), and the coral-to-violet `--gradient-brand` saved for brand moments. A mint `--teal`, a split complement of violet (gold is the other), is the one cool accent; it's used for small marks such as icons, not for text. The palette is still being finalized.
+- **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
+- **Clear hierarchy.** Heavy headings, lighter lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing, not boxes and borders.
+- **Honest labels.** Sample data is marked, late readings are flagged, and gaps in the data stay gaps.
+
+### Voice
+
+- "Let's," not "you must." Short sentences and concrete facts.
+- Plain words over clinical ones. No medical promises, no alarm for normal days.
+
+### Anti-references
+
+- Cold clinical dashboards and cluttered analytics suites.
+- Alarm-heavy visuals that make normal monitoring feel urgent.
+- Childish wellness styling.
+- Old-fashioned healthcare teal: flat, greyed, and institutional. Our teal is fresh and always paired with violet.
+
+## Design Principles
+
+1. **Reduce anxiety.** Present urgent information clearly without making normal monitoring feel alarming.
+2. **Make now unmistakable.** Current glucose, trend, freshness, and target relationship should be immediately understandable.
+3. **Reveal complexity progressively.** Keep the default view quiet, with deeper context available when the user seeks it.
+4. **Communicate uncertainty honestly.** Separate measurements, estimates, and agent-generated interpretations.
+5. **Keep health data human.** Use warm, direct language and meaningful context instead of clinical density.
+6. **Build with one visual language.** Compose screens from the shared color, type, spacing, shape, elevation, and motion system. Prefer consistency and recognizable patterns over one-off styling or unnecessary visual variety.
 
 ## Colors
 
@@ -37,7 +58,7 @@ Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (B
 
 - **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral stays the brand color (logo, step numbers). `--brand-fill`, the unlifted primary, is the fill for brand surfaces such as the avatar.
 - **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
-- **Text.** Two grays only. `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer. Don't add a third gray.
+- **Text.** `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer; it is lighter than 4.5:1 on purpose, so it steps back. `--ink-strong` is for the page h1 only. Don't add another gray.
 - **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
 - **Text on fills.** `--on-brand` is the text color on brand fills such as primary buttons and the avatar.
 
@@ -69,6 +90,8 @@ Depth comes from tonal layering plus a soft shadow, never borders.
 ## Typography
 
 One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
+
+Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-regular` for lead paragraphs under a heavy heading.
 
 - `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.
@@ -147,12 +170,12 @@ Use the smallest coherent set of foundational values. Components that express th
 - **Do** make current glucose, trend, freshness, and target relationship unmistakable.
 - **Do** pair glucose-state colors with text, icons, patterns, or labels.
 - **Do** distinguish measured facts from estimates and generated interpretation.
-- **Do** maintain WCAG 2.2 AA contrast, keyboard access, visible focus, and comfortable touch targets.
+- **Do** maintain WCAG 2.2 AA contrast for readable text, keyboard access, visible focus, and comfortable touch targets. `--muted` secondary text is the deliberate exception.
 
 ### Don't
 
 - **Don't** create a cold clinical dashboard or a cluttered analytics suite.
 - **Don't** use alarm-heavy visuals that create unnecessary anxiety.
 - **Don't** rely on color alone to communicate glucose state.
-- **Don't** use childish wellness styling or generic health-tech teal.
+- **Don't** use childish wellness styling or old-fashioned healthcare teal.
 - **Don't** imply medical certainty or present generated interpretation as measured fact.

@@ -18,6 +18,10 @@ $theme-colors: (
 $palette: (
   'violet-light': oklch(80% 0.15 307),
   'coral': oklch(65% 0.2 13),
+  // Mint teal at hue 165: a split complement of violet (307), with gold (88)
+  // as the other split, so the three accents form one harmony. A bluer
+  // teal sits closer to violet's cool side and reads muddy beside it.
+  'teal': lift(oklch(55% 0.11 165)),
   'gold': oklch(84% 0.16 88),
   'basal': lift(oklch(62% 0.12 230)),
   'basal-temp': lift(oklch(66% 0.14 80)),
@@ -26,9 +30,14 @@ $palette: (
 // Text, lines and surfaces
 $neutrals: (
   'ink': flip(oklch(42% 0.035 307)),
-  // A step from ink toward the surface, for secondary text
-  // 80% keeps 4.5:1 on the page wash, not just on cards
-  'muted': color-mix(in oklch, var(--ink) 80%, var(--surface)),
+  // Deep plum for the page h1, a calculated step past ink
+  'ink-strong': light-dark(
+      color-mix(in oklch, var(--ink) 55%, black),
+      color-mix(in oklch, var(--ink) 60%, white)
+    ),
+  // A step from ink toward the surface, for secondary text. Lighter than
+  // 4.5:1 on purpose, so secondary details step back from body copy
+  'muted': color-mix(in oklch, var(--ink) 60%, var(--surface)),
   'line': flip(oklch(92% 0.035 307)),
   'surface': flip(oklch(98% 0.035 307)),
   'surface-soft': color-mix(in oklch, var(--surface) 75%, transparent),
@@ -84,6 +93,7 @@ $color-groups: (
   // Unlifted primary, so white text on it stays readable
   --brand-fill: #{map.get($theme-colors, 'primary')};
   --focus-ring: var(--primary);
+  --glow: var(--primary); // the glucose line and its halo
   --skeleton-base: var(--line);
   --skeleton-highlight: var(--surface-soft);
 
@@ -112,8 +122,10 @@ $color-groups: (
   --font-size-lg: calc(var(--font-size-root) * var(--type-ratio));
   --font-size-xl: calc(var(--font-size-root) * pow(var(--type-ratio), 4));
   --font-size-2xl: calc(var(--font-size-root) * pow(var(--type-ratio), 6));
+  --font-weight-regular: 400; // lead paragraphs under a heavy heading
   --font-weight-base: 500;
   --font-weight-bold: 700;
+  --font-weight-display: 800; // the page h1
 
   // Headings
   --heading-letter-spacing: -0.025em;

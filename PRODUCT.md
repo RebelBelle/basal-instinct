@@ -21,7 +21,7 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 - **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental.
 - **Nightscout (insulin pump data and glucose history).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, extended-bolus delivery bars, and IOB. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu; running Nightscout and tconnectsync locally is covered in [docs/NIGHTSCOUT.md](docs/NIGHTSCOUT.md).
   - **History, not now.** When the CGM sensor is paired with the pump, tconnectsync also uploads its glucose readings, so Nightscout is the source for glucose older than 24 hours. Dexcom Share stays the source for the current reading and the last 24 hours. Share cannot look further back, and Nightscout readings arrive in pump batches that are usually about an hour old and can lag by several hours, so neither can do the other's job.
-  - **Urgent low comes from Nightscout.** The current reading shows Urgent Low Glucose below the user's Nightscout urgent-low threshold (`BG_LOW`). Dexcom Share sends no thresholds, so without Nightscout every reading below range is Low Glucose; the app never picks its own urgent-low number.
+  - **Urgent low comes from Nightscout.** The current reading shows Urgent Low below the user's Nightscout urgent-low threshold (`BG_LOW`). Dexcom Share sends no thresholds, so without Nightscout every reading below range is Low; the app never picks its own urgent-low number.
   - **Nightscout is the store.** Basal Instinct keeps no copy of health data. It reads history from Nightscout on demand and holds it in memory only. How long history lasts is up to the user's Nightscout site.
 - **Sample data.** Realistic readings for demos and the signed-out state.
 - **Dexcom Clarity CSV import.** Implemented but hidden behind `DATA_SOURCE_FEATURES.clarityCsvImport`.
@@ -82,6 +82,7 @@ Open questions:
 - Expand visual analysis: multi-day overlays, typical-day (AGP-style) view, pattern detection in this app since Nightscout has none.
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
+- A See How It Works text link next to the homepage's Connect Dexcom button, for visitors not ready to connect; it needs a How It Works section or page to point to.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
 - Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 - Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
@@ -91,22 +92,9 @@ Open questions:
 - **Luka Mini:** a small, glanceable current-glucose experience on macOS.
 - **Diabetes Cockpit:** retrospective glucose combined with carbs, insulin, activity, sleep, and other context through Apple Health or Nightscout rather than directly from Dexcom.
 
-## Brand Personality
+## Look, Feel and Voice
 
-Calm, reassuring, and feminine. The product should feel polished and confident, combining Airbnb's clarity, Lev's warmth, Lovable's contemporary craft, Monarch's approachable data presentation, and Wealthsimple's restraint.
-
-## Anti-references
-
-Avoid cold clinical dashboards, alarm-heavy visuals, childish wellness styling, cluttered analytics suites, and generic health-tech teal. Do not rely on color alone to communicate glucose state. Avoid language or visual treatments that create unnecessary anxiety or imply medical certainty.
-
-## Design Principles
-
-1. **Reduce anxiety.** Present urgent information clearly without making normal monitoring feel alarming.
-2. **Make now unmistakable.** Current glucose, trend, freshness, and target relationship should be immediately understandable.
-3. **Reveal complexity progressively.** Keep the default view quiet, with deeper context available when the user seeks it.
-4. **Communicate uncertainty honestly.** Separate measurements, estimates, and agent-generated interpretations.
-5. **Keep health data human.** Use warm, direct language and meaningful context instead of clinical density.
-6. **Build with one visual language.** Compose screens from the shared color, type, spacing, shape, elevation, and motion system. Prefer consistency and recognizable patterns over one-off styling or unnecessary visual variety.
+Brand, visual language, and voice are defined in [DESIGN.md](DESIGN.md). This file covers what the product does and for whom.
 
 ## Accessibility & Inclusion
 

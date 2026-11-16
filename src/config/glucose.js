@@ -16,10 +16,10 @@ export const GLUCOSE_TARGET = Object.freeze({
 // Nightscout settings: Dexcom Share sends no thresholds, so without
 // Nightscout every reading below range is Low.
 export const GLUCOSE_STATES = Object.freeze({
-  urgentLow: Object.freeze({ id: 'low', label: 'Urgent Low Glucose' }),
-  low: Object.freeze({ id: 'low', label: 'Low Glucose' }),
+  urgentLow: Object.freeze({ id: 'low', label: 'Urgent Low' }),
+  low: Object.freeze({ id: 'low', label: 'Low' }),
   inRange: Object.freeze({ id: 'in-range', label: '' }),
-  high: Object.freeze({ id: 'high', label: 'High Glucose' }),
+  high: Object.freeze({ id: 'high', label: 'High' }),
 });
 
 export function glucoseStateFor(value, { urgentLow = null } = {}) {
@@ -96,3 +96,15 @@ export const GLUCOSE_DAY_PARTS = Object.freeze([
     endHour: 24,
   }),
 ]);
+
+// Trend arrows and labels, shared by the dashboard reading and the hero preview.
+export const TREND_STYLES = Object.freeze({
+  UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
+  UP: { label: 'Rising', icon: 'ArrowUp' },
+  UP_GENTLE: { label: 'Rising Gently', icon: 'ArrowUpRight' },
+  FLAT: { label: 'Steady', icon: 'ArrowRight' },
+  DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
+  DOWN: { label: 'Falling', icon: 'ArrowDown' },
+  DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },
+  UNKNOWN: { label: 'Trend Unknown', icon: 'ArrowRight' },
+});

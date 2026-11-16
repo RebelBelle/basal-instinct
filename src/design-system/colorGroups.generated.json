@@ -19,6 +19,7 @@
     "colors": [
       { "token": "--violet-light", "label": "Violet Light" },
       { "token": "--coral", "label": "Coral" },
+      { "token": "--teal", "label": "Teal" },
       { "token": "--gold", "label": "Gold" },
       { "token": "--basal", "label": "Basal" },
       { "token": "--basal-temp", "label": "Basal Temp" }
@@ -28,6 +29,7 @@
     "id": "neutrals",
     "colors": [
       { "token": "--ink", "label": "Ink" },
+      { "token": "--ink-strong", "label": "Ink Strong" },
       { "token": "--muted", "label": "Muted" },
       { "token": "--line", "label": "Line" },
       { "token": "--surface", "label": "Surface" },
