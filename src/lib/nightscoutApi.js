@@ -65,9 +65,12 @@ export async function disconnectNightscout() {
     'Could not disconnect Nightscout.',
   );
 }
-export async function getNightscoutTreatments(hours = 24) {
+// `eventType` narrows long ranges to one kind of treatment, such as boluses.
+export async function getNightscoutTreatments(hours = 24, eventType = '') {
+  const query = new URLSearchParams({ hours });
+  if (eventType) query.set('eventType', eventType);
   const body = await responseBody(
-    await fetch(`/api/nightscout/treatments?hours=${hours}`),
+    await fetch(`/api/nightscout/treatments?${query}`),
     'Could not load Nightscout treatments.',
   );
   return body.records || [];

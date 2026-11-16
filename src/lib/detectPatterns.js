@@ -1,40 +1,102 @@
 import {
-  PATTERN_LOOKBACK_DAYS,
-  PATTERN_OUT_OF_RANGE_THRESHOLD,
-} from '../config/patterns';
-import { GLUCOSE_DAY_PARTS, glucoseStateFor } from '../config/glucose';
+  PATTERN_BOLUS_MIN_SAMPLE,
+  PATTERN_BOLUS_STILL_HIGH_THRESHOLD,
+  PATTERN_BOLUS_WINDOW_MINUTES,
+} from '../config/patterns.js';
+import {
+  GLUCOSE_DAY_PARTS,
+  GLUCOSE_FRESHNESS,
+  GLUCOSE_STATES,
+  GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
+  glucoseStateFor,
+} from '../config/glucose.js';
+import { INSULIN_AUTOMATIC_BOLUS_NOTE } from '../config/insulin.js';
 
-export function detectTimeOfDayPatterns(glucoseData) {
-  const cutoff = Date.now() - PATTERN_LOOKBACK_DAYS * 24 * 60 * 60 * 1000;
-  const recent = glucoseData.filter((r) => r.date >= cutoff);
+// Both detectors take readings already limited to the period being summarized;
+// `days` names that window in the result.
 
-  return GLUCOSE_DAY_PARTS.map((part) => {
-    const inWindow = recent.filter((r) => {
-      const hour = new Date(r.date).getHours();
-      return hour >= part.startHour && hour < part.endHour;
+// Day parts that miss a consensus goal for time below or above range. Lows
+// come first since they matter most, then the furthest over goal.
+export function detectTimeOfDayPatterns(readings, days) {
+  return GLUCOSE_DAY_PARTS.flatMap((part) => {
+    const states = readings
+      .filter(({ timestamp }) => {
+        const hour = timestamp.getHours();
+        return hour >= part.startHour && hour < part.endHour;
+      })
+      .map(({ value }) => glucoseStateFor(value));
+    if (!states.length) return [];
+
+    return ['low', 'high'].flatMap((direction) => {
+      const share =
+        states.filter((state) => state === GLUCOSE_STATES[direction]).length /
+        states.length;
+      const goal = GLUCOSE_TIME_OUT_OF_RANGE_GOALS[direction];
+      if (share <= goal) return [];
+      return {
+        type: 'time-of-day',
+        partId: part.id,
+        window: days,
+        direction,
+        percent: Math.round(share * 100),
+        goalPercent: Math.round(goal * 100),
+        sampleSize: states.length,
+      };
+    });
+  }).sort(
+    (a, b) =>
+      (a.direction === 'low' ? 0 : 1) - (b.direction === 'low' ? 0 : 1) ||
+      b.percent / b.goalPercent - a.percent / a.goalPercent,
+  );
+}
+
+// Manual boluses that started in range and were still above target when the
+// window ended. Boluses given while already high (corrections), too recent for
+// a full window, or without a reading near either end are left out. Returns
+// null unless enough boluses stayed high to call it a pattern.
+export function detectBolusPatterns(readings, treatments, days) {
+  const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * 60_000;
+  const toleranceMs = GLUCOSE_FRESHNESS.staleAfterMinutes * 60_000;
+  // The latest reading at or shortly before `time`.
+  const readingAt = (time) =>
+    readings.findLast(({ timestamp }) => {
+      const t = timestamp.getTime();
+      return t <= time && t > time - toleranceMs;
     });
 
-    if (inWindow.length === 0) return null;
+  const ends = treatments
+    .filter(
+      (t) => Number(t.insulin) > 0 && t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
+    )
+    .map((bolus) => {
+      const start = new Date(bolus.created_at).getTime();
+      return {
+        bolus,
+        before: readingAt(start),
+        after: readingAt(start + windowMs),
+      };
+    })
+    .filter(
+      ({ before, after }) =>
+        before &&
+        after &&
+        glucoseStateFor(before.value) === GLUCOSE_STATES.inRange,
+    );
+  if (ends.length < PATTERN_BOLUS_MIN_SAMPLE) return null;
 
-    const outOfRange = inWindow
-      .map((r) => ({ reading: r, state: glucoseStateFor(r.sgv) }))
-      .filter(({ state }) => state.id !== 'in-range');
+  const stillHigh = ends.filter(
+    ({ after }) => glucoseStateFor(after.value) === GLUCOSE_STATES.high,
+  ).length;
+  const share = stillHigh / ends.length;
+  if (share < PATTERN_BOLUS_STILL_HIGH_THRESHOLD) return null;
 
-    const ratio = outOfRange.length / inWindow.length;
-    if (ratio < PATTERN_OUT_OF_RANGE_THRESHOLD) return null;
-
-    const direction =
-      outOfRange.filter(({ state }) => state.id === 'high').length >=
-      outOfRange.length / 2
-        ? 'high'
-        : 'low';
-
-    return {
-      type: 'time_of_day_out_of_range',
-      window: part.label,
-      direction,
-      ratio: Math.round(ratio * 100),
-      sampleSize: inWindow.length,
-    };
-  }).filter(Boolean);
+  return {
+    type: 'bolus-response',
+    window: days,
+    stillHigh,
+    percent: Math.round(share * 100),
+    sampleSize: ends.length,
+    // Without logged carbs these can't be called meals.
+    withCarbs: ends.every(({ bolus }) => Number(bolus.carbs) > 0),
+  };
 }

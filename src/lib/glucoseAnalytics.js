@@ -4,6 +4,10 @@ import {
   GLUCOSE_TARGET,
   glucoseManagementIndicator,
 } from '../config/glucose.js';
+import {
+  detectBolusPatterns,
+  detectTimeOfDayPatterns,
+} from './detectPatterns.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -78,8 +82,15 @@ export function summarizeDayParts(allReadings, now = new Date()) {
 // readings received with readings a sensor would send. `historyStart` is when
 // the user's history begins, if known; days covered count from it, so a
 // sensor gap at the start of the window lowers sensor wear rather than
-// looking like history that only just began.
-export function summarizeHistory(allReadings, end, days, historyStart = null) {
+// looking like history that only just began. `treatments` are Nightscout
+// boluses, used only for pattern detection.
+export function summarizeHistory(
+  allReadings,
+  end,
+  days,
+  historyStart = null,
+  treatments = [],
+) {
   const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
   const start = end.getTime() - days * DAY_MS;
   const readings = allReadings.filter((reading) => {
@@ -87,6 +98,10 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
     return time > start && time <= end.getTime();
   });
   if (!readings.length) return null;
+  const boluses = treatments.filter((treatment) => {
+    const time = new Date(treatment.created_at).getTime();
+    return time > start && time <= end.getTime();
+  });
 
   const values = readings.map((reading) => reading.value);
   const share = (test) => values.filter(test).length / values.length;
@@ -118,6 +133,8 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
     gmi: glucoseManagementIndicator(average),
     sensorWear,
     enoughData: daysCovered >= days && sensorWear >= minSensorWear,
+    timeOfDayPatterns: detectTimeOfDayPatterns(readings, days),
+    bolusPattern: detectBolusPatterns(readings, boluses, days),
   };
 }
 
@@ -131,6 +148,7 @@ export function summarizeHistoryPeriods(
   allReadings,
   end = new Date(),
   historyStart = null,
+  treatments = [],
 ) {
   const firstTime = Math.min(
     historyStart?.getTime() ?? Infinity,
@@ -141,7 +159,13 @@ export function summarizeHistoryPeriods(
     : 0;
 
   return GLUCOSE_HISTORY.periods.map((days) => {
-    const summary = summarizeHistory(allReadings, end, days, historyStart);
+    const summary = summarizeHistory(
+      allReadings,
+      end,
+      days,
+      historyStart,
+      treatments,
+    );
     const status = !summary
       ? 'empty'
       : summary.daysCovered < days

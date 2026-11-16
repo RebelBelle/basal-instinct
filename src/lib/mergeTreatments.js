@@ -1,3 +1,8 @@
+import {
+  INSULIN_AUTOMATIC_BOLUS_NOTE,
+  INSULIN_BOLUS_EVENT_TYPE,
+} from '../config/insulin.js';
+
 export function mergeTreatments(chartPoints, treatments) {
   const basals = treatments.filter((t) => t.eventType === 'Temp Basal');
   const suspensions = treatments.filter(
@@ -6,10 +11,12 @@ export function mergeTreatments(chartPoints, treatments) {
   const resumes = treatments.filter((t) => t.eventType === 'Basal Resume');
 
   const autoCorrectionBolus = treatments.filter(
-    (t) => t.notes === 'Automatic Bolus',
+    (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE,
   );
   const manualBolus = treatments.filter(
-    (t) => t.eventType === 'Combo Bolus' && t.notes !== 'Automatic Bolus',
+    (t) =>
+      t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
+      t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
   );
 
   const nearest = (list, pointTime) =>
@@ -67,9 +74,13 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
       (t) => new Date(t.created_at).getTime() === point.chartTime,
     );
     const manual = events.filter(
-      (t) => t.eventType === 'Combo Bolus' && t.notes !== 'Automatic Bolus',
+      (t) =>
+        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
+        t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE,
     );
-    const automatic = events.filter((t) => t.notes === 'Automatic Bolus');
+    const automatic = events.filter(
+      (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE,
+    );
     return {
       ...point,
       manualBolus: manual.length

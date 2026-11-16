@@ -3,6 +3,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
+import { PATTERN_BOLUS_WINDOW_MINUTES } from '../config/patterns.js';
 import Icon from './Icon.jsx';
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -23,6 +24,17 @@ const COPY = Object.freeze({
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `Sensor wear is under ${minimum}, so treat these as rough numbers`,
+  steady: 'Steady all day',
+  dayPartPlural: Object.freeze({
+    overnight: 'Nights',
+    morning: 'Mornings',
+    afternoon: 'Afternoons',
+    evening: 'Evenings',
+  }),
+  timeOfDay: (part, direction, share, limit, goal) =>
+    `${part} spend ${share} ${direction === 'low' ? 'below' : 'above'} ${limit} (goal: under ${goal})`,
+  bolusResponse: (stillHigh, total, withCarbs, high) =>
+    `${stillHigh} of ${total} ${withCarbs ? 'meals' : 'boluses'} were still above ${high} ${PATTERN_BOLUS_WINDOW_MINUTES / 60} hours later`,
 });
 
 function percent(share) {
@@ -38,11 +50,37 @@ function caveat(history) {
     : COPY.lowWear(percent(GLUCOSE_HISTORY.minSensorWear));
 }
 
+// The top time-of-day flag and the bolus flag, or a steady line when neither
+// flags.
+function insights(history) {
+  const [timeOfDay] = history.timeOfDayPatterns;
+  const bolus = history.bolusPattern;
+  const lines = [
+    timeOfDay &&
+      COPY.timeOfDay(
+        COPY.dayPartPlural[timeOfDay.partId],
+        timeOfDay.direction,
+        `${timeOfDay.percent}%`,
+        GLUCOSE_TARGET[timeOfDay.direction].toFixed(1),
+        `${timeOfDay.goalPercent}%`,
+      ),
+    bolus &&
+      COPY.bolusResponse(
+        bolus.stillHigh,
+        bolus.sampleSize,
+        bolus.withCarbs,
+        GLUCOSE_TARGET.high.toFixed(1),
+      ),
+  ].filter(Boolean);
+  return lines.length ? lines : [COPY.steady];
+}
+
 // The Last 14 Days period of the summary card, from Nightscout history. It
 // fills the same two columns as Today and says plainly when there is too
 // little data to lean on.
 export default function HistorySummary({ history }) {
   const note = history ? caveat(history) : '';
+  const patternLines = history ? insights(history) : [];
   const split = history
     ? [
         {
@@ -131,6 +169,17 @@ export default function HistorySummary({ history }) {
                 </ul>
               </>
             )}
+            {patternLines.map((line) => (
+              <p className="day-strip-insight" key={line}>
+                <Icon
+                  aria-hidden="true"
+                  className="icon-insight"
+                  name="Lightbulb"
+                  size={14}
+                />
+                {line}
+              </p>
+            ))}
             {note && (
               <p className="day-strip-insight" role="status">
                 <Icon

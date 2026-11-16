@@ -27,6 +27,14 @@ export function glucoseStateFor(value) {
 // Share of readings in range that counts as a steady stretch of the day.
 export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 
+// Most time a stretch should spend below and above range, from the
+// International Consensus on Time in Range (Battelino et al., Diabetes Care
+// 2019): under 4% below 3.9 and under 25% above 10.0 mmol/L.
+export const GLUCOSE_TIME_OUT_OF_RANGE_GOALS = Object.freeze({
+  low: 0.04,
+  high: 0.25,
+});
+
 // Rolling multi-day summaries, shortest first. Clinical consensus treats 14
 // days with at least 70% sensor wear as enough to judge glucose patterns.
 export const GLUCOSE_HISTORY = Object.freeze({

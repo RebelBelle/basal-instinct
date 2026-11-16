@@ -152,12 +152,13 @@ export default function nightscoutApiPlugin(env) {
   // `count`, so page backwards until a short page. Each page repeats the
   // boundary timestamp ($lte) so records sharing it are never skipped;
   // duplicates are dropped by id.
-  async function fetchSince(connection, pathname, field, from) {
+  async function fetchSince(connection, pathname, field, from, filters = {}) {
     const { pageSize, maxPages } = NIGHTSCOUT_HISTORY;
     const records = new Map();
     let until;
     for (let page = 0; page < maxPages; page += 1) {
       const body = await nightscoutGet(connection, pathname, {
+        ...filters,
         [`find[${field}][$gte]`]: from,
         ...(until === undefined ? {} : { [`find[${field}][$lte]`]: until }),
         count: pageSize,
@@ -197,12 +198,13 @@ export default function nightscoutApiPlugin(env) {
     }));
   }
 
-  function fetchTreatments(connection, hours = 24) {
+  function fetchTreatments(connection, hours = 24, eventType = '') {
     return fetchSince(
       connection,
       '/api/v1/treatments.json',
       'created_at',
       new Date(hoursAgo(hours)).toISOString(),
+      eventType ? { 'find[eventType]': eventType } : {},
     );
   }
 
@@ -324,7 +326,11 @@ export default function nightscoutApiPlugin(env) {
 
       if (url.pathname === '/api/nightscout/treatments') {
         const hours = requestedHours(url);
-        const records = await fetchTreatments(connection, hours);
+        const records = await fetchTreatments(
+          connection,
+          hours,
+          url.searchParams.get('eventType') || '',
+        );
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
           records,

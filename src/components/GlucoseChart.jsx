@@ -13,7 +13,11 @@ import {
   YAxis,
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
-import { INSULIN_DIA_HOURS_FALLBACK, TEMP_BASAL } from '../config/insulin';
+import {
+  INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_DIA_HOURS_FALLBACK,
+  TEMP_BASAL,
+} from '../config/insulin';
 import { calculateIOB } from '../lib/calculateIOB.js';
 import {
   diaFromProfileStore,
@@ -203,7 +207,7 @@ export default function GlucoseChart({
   );
 
   const boluses = treatmentData
-    .filter((t) => t.eventType === 'Combo Bolus' && t.insulin)
+    .filter((t) => t.eventType === INSULIN_BOLUS_EVENT_TYPE && t.insulin)
     .map((t) => ({
       insulin: Number(t.insulin),
       timestamp: new Date(t.created_at).getTime(),

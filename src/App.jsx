@@ -11,6 +11,7 @@ import {
   GLUCOSE_TARGET,
   GLUCOSE_NULL_PLACEHOLDER,
 } from './config/glucose.js';
+import { INSULIN_BOLUS_EVENT_TYPE } from './config/insulin.js';
 import {
   connectDexcomShare,
   disconnectDexcomShare,
@@ -326,6 +327,7 @@ function App() {
   const [dexcomError, setDexcomError] = useState('');
   // Nightscout glucose history, held in memory only (never persisted).
   const [historyReadings, setHistoryReadings] = useState(null);
+  const [historyBoluses, setHistoryBoluses] = useState([]);
   const [historyStart, setHistoryStart] = useState(null);
   const [historyError, setHistoryError] = useState(false);
 
@@ -468,6 +470,7 @@ function App() {
   useEffect(() => {
     if (!pump.connected) {
       setHistoryReadings(null);
+      setHistoryBoluses([]);
       setHistoryStart(null);
       setHistoryError(false);
       return undefined;
@@ -476,11 +479,14 @@ function App() {
     let timer;
     async function refreshHistory() {
       try {
-        const { records, hasEarlierReadings } = await getNightscoutReadings(
-          Math.max(...GLUCOSE_HISTORY.periods) * 24,
-        );
+        const hours = Math.max(...GLUCOSE_HISTORY.periods) * 24;
+        const [{ records, hasEarlierReadings }, boluses] = await Promise.all([
+          getNightscoutReadings(hours),
+          getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
+        ]);
         if (!cancelled) {
           setHistoryReadings(records);
+          setHistoryBoluses(boluses);
           // Earlier readings mean history reaches past every period.
           setHistoryStart(
             hasEarlierReadings ? new Date(0) : (records[0]?.timestamp ?? null),
@@ -651,10 +657,18 @@ function App() {
                 mergeGlucoseHistory(historyReadings, glucoseReadings ?? []),
                 now,
                 historyStart,
+                historyBoluses,
               )
             : [],
       },
-    [historyState, historyReadings, historyStart, glucoseReadings, now],
+    [
+      historyState,
+      historyReadings,
+      historyBoluses,
+      historyStart,
+      glucoseReadings,
+      now,
+    ],
   );
 
   return (
