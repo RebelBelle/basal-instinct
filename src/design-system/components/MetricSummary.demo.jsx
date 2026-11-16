@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time. Today shows Time in Range with its part-of-day breakdown beside the average, highest and lowest readings. When Nightscout history is available, a switch adds the Last 14 Days, and the Last 30 Days once history reaches past 14 days. Each period notes when there are too few days or too little sensor wear to rely on the numbers. Choose a state to preview it.';
+  'One summary card with one window at a time. Today shows Time in Range with its part-of-day breakdown beside the average, highest and lowest readings. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -35,7 +35,7 @@ const summary = (inRange, readingCount) => ({
   lowest: { value: 4.1, timestamp: at(3, 50) },
 });
 
-const history = ({
+const periodSummary = ({
   days,
   daysCovered,
   sensorWear,
@@ -56,54 +56,39 @@ const history = ({
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
 });
 
-const [SHORT_DAYS, LONG_DAYS] = GLUCOSE_HISTORY.periods;
+const { periods: PERIODS } = GLUCOSE_HISTORY;
+const LONGEST = PERIODS.at(-1);
 
-const ENOUGH_HISTORY = [
-  history({
-    days: SHORT_DAYS,
-    daysCovered: SHORT_DAYS,
-    sensorWear: 0.94,
-    inRange: 0.72,
-    below: 0.03,
-    average: 8.4,
-  }),
-  history({
-    days: LONG_DAYS,
-    daysCovered: LONG_DAYS,
-    sensorWear: 0.92,
-    inRange: 0.7,
-    below: 0.025,
-    average: 8.5,
-  }),
-];
+// Every period, summarized as if history reached back `historyDays`.
+function readyHistory(historyDays, wear = 0.92) {
+  return {
+    state: 'ready',
+    periods: PERIODS.map((days, index) => ({
+      days,
+      historyDays,
+      status: historyDays < days ? 'too-short' : 'ready',
+      summary: periodSummary({
+        days,
+        daysCovered: Math.min(historyDays, days),
+        sensorWear: wear,
+        inRange: 0.72 + index * 0.01,
+        below: 0.03,
+        average: 8.4,
+      }),
+    })),
+  };
+}
 
-// Twenty days of history: enough to offer the long period, which notes it
-// is still filling in.
-const PARTIAL_HISTORY = [
-  ENOUGH_HISTORY[0],
-  history({
-    days: LONG_DAYS,
-    daysCovered: 20,
-    sensorWear: 0.93,
-    inRange: 0.71,
-    below: 0.03,
-    average: 8.4,
-  }),
-];
+const FULL_HISTORY = readyHistory(LONGEST);
 
 const todayState = (label, inRange, readingCount, parts) => ({
   label,
   summary: summary(inRange, readingCount),
   dayParts: dayParts(parts),
-  history: ENOUGH_HISTORY,
+  history: FULL_HISTORY,
 });
 
-const historyState = (label, periods, period = SHORT_DAYS, error = false) => ({
-  label,
-  period,
-  history: periods,
-  error,
-});
+const periodState = (label, period, history) => ({ label, period, history });
 
 const STATES = {
   fullDay: todayState('Today: Full Day', 0.82, 288, [0.94, 0.61, 0.85, 0.88]),
@@ -121,49 +106,61 @@ const STATES = {
     0.88,
   ]),
   noReadings: { label: 'Today: No Readings', summary: null },
-  enoughData: historyState(`${SHORT_DAYS} Days: Enough Data`, ENOUGH_HISTORY),
-  earlyDays: historyState(`${SHORT_DAYS} Days: Early Days`, [
-    history({
-      days: SHORT_DAYS,
-      daysCovered: 4,
-      sensorWear: 0.9,
-      inRange: 0.8,
-      below: 0.002,
-      average: 7.6,
-    }),
-  ]),
-  lowWear: historyState(`${SHORT_DAYS} Days: Low Sensor Wear`, [
-    history({
-      days: SHORT_DAYS,
-      daysCovered: SHORT_DAYS,
-      sensorWear: 0.55,
-      inRange: 0.66,
-      below: 0.05,
-      average: 8.9,
-    }),
-  ]),
-  unavailable: historyState(
-    `${SHORT_DAYS} Days: Unavailable`,
-    [],
-    SHORT_DAYS,
-    true,
+  enoughData: periodState(
+    `${PERIODS[1]} Days: Enough Data`,
+    PERIODS[1],
+    FULL_HISTORY,
   ),
-  longEnough: historyState(
-    `${LONG_DAYS} Days: Enough Data`,
-    ENOUGH_HISTORY,
-    LONG_DAYS,
+  almostThere: periodState(
+    `${LONGEST} Days: Almost There`,
+    LONGEST,
+    readyHistory(LONGEST - 4),
   ),
-  longFilling: historyState(
-    `${LONG_DAYS} Days: Filling In`,
-    PARTIAL_HISTORY,
-    LONG_DAYS,
+  onItsWay: periodState(
+    `${PERIODS[2]} Days: On Its Way`,
+    PERIODS[2],
+    readyHistory(9),
   ),
+  earlyDays: periodState(
+    `${PERIODS[0]} Days: First Days`,
+    PERIODS[0],
+    readyHistory(4),
+  ),
+  lowWear: periodState(
+    `${PERIODS[1]} Days: Low Sensor Wear`,
+    PERIODS[1],
+    readyHistory(LONGEST, 0.55),
+  ),
+  noHistoryReadings: periodState(
+    `${PERIODS[0]} Days: No Readings`,
+    PERIODS[0],
+    {
+      state: 'ready',
+      periods: PERIODS.map((days) => ({
+        days,
+        historyDays: 0,
+        status: 'empty',
+        summary: null,
+      })),
+    },
+  ),
+  loading: periodState('History: Loading', PERIODS[1], {
+    state: 'loading',
+    periods: [],
+  }),
+  notConnected: periodState('History: Not Connected', PERIODS[1], {
+    state: 'not-connected',
+    periods: [],
+  }),
+  unavailable: periodState('History: Unavailable', PERIODS[1], {
+    state: 'error',
+    periods: [],
+  }),
 };
 
 export default function MetricSummaryDemo() {
   const [state, setState] = useState('fullDay');
   const current = STATES[state];
-  const showHistory = Boolean(current.history?.length || current.error);
 
   return (
     <div className="input-demo">
@@ -182,9 +179,8 @@ export default function MetricSummaryDemo() {
         key={state}
         summary={current.summary ?? null}
         dayParts={current.dayParts}
-        showHistory={showHistory}
-        historyPeriods={current.history ?? []}
-        historyError={current.error}
+        history={current.history ?? null}
+        onConnectHistory={() => {}}
         defaultPeriod={current.period}
       />
     </div>

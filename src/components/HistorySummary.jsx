@@ -21,11 +21,8 @@ const COPY = Object.freeze({
   gmiDetail: 'Estimated A1C',
   sensorWear: 'Sensor Wear',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
-  fewDays: (covered, days) =>
-    `${covered} of ${days} days so far, so treat these as early numbers`,
   lowWear: (minimum) =>
     `Sensor wear is under ${minimum}, so treat these as rough numbers`,
-  error: 'Glucose history is unavailable right now',
 });
 
 function percent(share) {
@@ -33,19 +30,19 @@ function percent(share) {
   return `${Math.round(share * 100)}%`;
 }
 
+// Periods only show numbers once history covers them, so the remaining
+// caveat is sensor wear.
 function caveat(history) {
-  if (history.enoughData) return '';
-  const minimum = percent(GLUCOSE_HISTORY.minSensorWear);
-  return history.daysCovered < history.days
-    ? COPY.fewDays(history.daysCovered, history.days)
-    : COPY.lowWear(minimum);
+  return history.enoughData
+    ? ''
+    : COPY.lowWear(percent(GLUCOSE_HISTORY.minSensorWear));
 }
 
 // The Last 14 Days period of the summary card, from Nightscout history. It
 // fills the same two columns as Today and says plainly when there is too
 // little data to lean on.
-export default function HistorySummary({ history, error = false }) {
-  const note = error ? COPY.error : history ? caveat(history) : '';
+export default function HistorySummary({ history }) {
+  const note = history ? caveat(history) : '';
   const split = history
     ? [
         {

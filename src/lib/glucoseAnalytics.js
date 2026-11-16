@@ -91,16 +91,19 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
   const values = readings.map((reading) => reading.value);
   const share = (test) => values.filter(test).length / values.length;
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-  const expectedReadings = (days * DAY_MS) / (readingIntervalMinutes * 60_000);
+  const firstTime = Math.max(
+    Math.min(
+      historyStart?.getTime() ?? Infinity,
+      readings[0].timestamp.getTime(),
+    ),
+    start,
+  );
+  // Wear only counts time the user's history covers, so a young history
+  // isn't marked down for days before it began.
+  const coveredMs = end.getTime() - firstTime;
+  const expectedReadings = coveredMs / (readingIntervalMinutes * 60_000);
   const sensorWear = Math.min(readings.length / expectedReadings, 1);
-  const firstTime = Math.min(
-    historyStart?.getTime() ?? Infinity,
-    readings[0].timestamp.getTime(),
-  );
-  const daysCovered = Math.min(
-    Math.ceil((end.getTime() - firstTime) / DAY_MS),
-    days,
-  );
+  const daysCovered = Math.min(Math.ceil(coveredMs / DAY_MS), days);
 
   return {
     days,
@@ -118,19 +121,32 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
   };
 }
 
-// One summary per GLUCOSE_HISTORY period. A longer period is left out until
-// history reaches past the shorter one, since until then its numbers would
-// only repeat the shorter period's.
+// Every GLUCOSE_HISTORY period, each with a status:
+// - 'ready': history covers the whole period, so its label is true
+// - 'too-short': history doesn't cover the whole period yet; showing numbers
+//   would put a shorter window under a longer period's name
+// - 'empty': no readings in the window at all
+// `historyDays` is how far back the user's history reaches.
 export function summarizeHistoryPeriods(
   allReadings,
   end = new Date(),
   historyStart = null,
 ) {
-  const { periods } = GLUCOSE_HISTORY;
-  return periods
-    .map((days) => summarizeHistory(allReadings, end, days, historyStart))
-    .filter(
-      (summary, index) =>
-        summary && (index === 0 || summary.daysCovered > periods[index - 1]),
-    );
+  const firstTime = Math.min(
+    historyStart?.getTime() ?? Infinity,
+    allReadings[0]?.timestamp.getTime() ?? Infinity,
+  );
+  const historyDays = Number.isFinite(firstTime)
+    ? Math.ceil((end.getTime() - firstTime) / DAY_MS)
+    : 0;
+
+  return GLUCOSE_HISTORY.periods.map((days) => {
+    const summary = summarizeHistory(allReadings, end, days, historyStart);
+    const status = !summary
+      ? 'empty'
+      : summary.daysCovered < days
+        ? 'too-short'
+        : 'ready';
+    return { days, status, historyDays, summary };
+  });
 }

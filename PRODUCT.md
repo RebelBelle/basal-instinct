@@ -49,11 +49,11 @@ Replace separate connect screens with one short, warm "Connect your data" wizard
 
 Done locally: a patched `process_basal.py` is mounted into the tconnectsync container and uploads `tempRate` and `profileBasalRate`; `src/lib/tempBasal.js` prefers them over the estimate. The patch is kept locally; re-check it after tconnectsync image updates.
 
-### 3. Last 14 and 30 Days
+### 3. Multi-day summaries
 
-Built: the summary card switches between Today, Last 14 Days, and Last 30 Days (`MetricSummary`, `HistorySummary`), using Nightscout glucose history when Nightscout is connected. Each period shows time in range with the below/above split, average, GMI, and sensor wear, and says plainly when there is too little data to judge, following the common guideline of 14 days with at least 70% sensor wear. Days of history and sensor wear double as the honest data-volume measure.
+Built: the summary card switches between Today and the last 7, 14, 30, and 90 days (`MetricSummary`, `HistorySummary`), using Nightscout glucose history. Each period shows time in range with the below/above split, average, GMI, and sensor wear, and notes when sensor wear is under 70%, the common guideline for trustworthy CGM summaries. Days of history and sensor wear double as the honest data-volume measure.
 
-Last 30 Days stays hidden until history reaches past 14 days, since until then it would only repeat the 14-day numbers. It is hidden rather than greyed out: a disabled option cannot be focused or explain itself, and the card should stay calm.
+Every period is always in the switch, so the card shows what it can do. A period without honest numbers shows a friendly empty state instead: connect Nightscout (with an Add Pump action), Nightscout unreachable, no readings yet, or history that doesn't cover the whole period yet (with the days to go). A period shows numbers only once history covers all of it, so "Last 90 Days" never shows a shorter window under its name. Empty states use named illustration slots (`EmptyStateIllustration`) with placeholders until finished artwork arrives. The card body shows a skeleton while history loads.
 
 ### 4. AI insights
 
@@ -81,6 +81,8 @@ Open questions:
 - Expand visual analysis: multi-day overlays, typical-day (AGP-style) view, pattern detection in this app since Nightscout has none.
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
+- Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
+- Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 
 ### References
 

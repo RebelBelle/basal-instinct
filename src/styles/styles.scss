@@ -537,6 +537,16 @@ h4 {
   margin: 0;
 }
 
+// Period switch: each option keeps its label's width, and the row wraps
+// rather than squeezing labels together in very narrow cards
+.card-today-header .range-switch {
+  flex-wrap: wrap;
+
+  button {
+    flex: 1 0 auto;
+  }
+}
+
 .today-range {
   align-content: start;
   display: grid;
@@ -627,6 +637,49 @@ h4 {
   gap: var(--space-base);
   margin-top: var(--space-sm);
   padding-top: var(--space-base);
+}
+
+// Summary empty state: spans both card columns, centred
+.summary-empty {
+  display: grid;
+  gap: var(--space-sm);
+  grid-column: 1 / -1;
+  justify-items: center;
+  padding: var(--space-lg) 0;
+  text-align: center;
+
+  .button {
+    margin-top: var(--space-sm);
+  }
+}
+
+.summary-empty-title {
+  font-size: var(--font-size-lg);
+  margin: var(--space-sm) 0 0;
+  text-wrap: balance;
+}
+
+.summary-empty-body {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+
+// Illustration slot; the placeholder holds the size until artwork arrives
+.illustration {
+  aspect-ratio: 4 / 3;
+  width: var(--illustration-width);
+}
+
+.illustration-placeholder {
+  align-items: center;
+  background: var(--primary-soft);
+  border-radius: var(--border-radius-base);
+  color: var(--primary);
+  display: flex;
+  justify-content: center;
 }
 
 // Range split: one bar in three state segments, labelled below

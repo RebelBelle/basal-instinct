@@ -105,6 +105,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --gradient-surface
 - --heading-letter-spacing
 - --highlight
+- --illustration-width
 - --info
 - --info-soft
 - --ink

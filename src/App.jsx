@@ -54,6 +54,7 @@ import DataImport from './components/DataImport.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
+import SummarySkeleton from './components/SummarySkeleton.jsx';
 
 const GlucoseChart = lazy(() => import('./components/GlucoseChart.jsx'));
 
@@ -297,19 +298,7 @@ function LoadingDashboard({ greeting, firstName }) {
         aria-label="Loading glucose summary">
         <Card className="card-today" aria-hidden="true">
           <div className="card-today-body">
-            <div className="today-range">
-              <span className="skeleton skeleton-label" />
-              <span className="skeleton skeleton-metric" />
-              <span className="skeleton skeleton-detail" />
-            </div>
-            <div className="today-stats">
-              {Array.from({ length: 3 }, (_, index) => (
-                <div className="today-stat" key={index}>
-                  <span className="skeleton skeleton-label" />
-                  <span className="skeleton skeleton-detail" />
-                </div>
-              ))}
-            </div>
+            <SummarySkeleton />
           </div>
         </Card>
       </section>
@@ -641,18 +630,31 @@ function App() {
   });
   const isLoading = share.loading && !glucoseReadings;
   // Dexcom Share covers the last 24 hours; Nightscout fills in the rest.
-  const showHistory =
-    isLive && pump.connected && (historyReadings !== null || historyError);
-  const historyPeriods = useMemo(
+  // History periods are offered whenever readings are live, so the card
+  // shows what it can do even before Nightscout is connected.
+  const historyState = !isLive
+    ? null
+    : !pump.connected
+      ? 'not-connected'
+      : historyReadings
+        ? 'ready'
+        : historyError
+          ? 'error'
+          : 'loading';
+  const history = useMemo(
     () =>
-      showHistory
-        ? summarizeHistoryPeriods(
-            mergeGlucoseHistory(historyReadings ?? [], glucoseReadings ?? []),
-            now,
-            historyStart,
-          )
-        : [],
-    [showHistory, historyReadings, historyStart, glucoseReadings, now],
+      historyState && {
+        state: historyState,
+        periods:
+          historyState === 'ready'
+            ? summarizeHistoryPeriods(
+                mergeGlucoseHistory(historyReadings, glucoseReadings ?? []),
+                now,
+                historyStart,
+              )
+            : [],
+      },
+    [historyState, historyReadings, historyStart, glucoseReadings, now],
   );
 
   return (
@@ -824,9 +826,8 @@ function App() {
             <MetricSummary
               summary={summary}
               dayParts={dayParts}
-              showHistory={showHistory}
-              historyPeriods={historyPeriods}
-              historyError={historyError && !historyReadings}
+              history={history}
+              onConnectHistory={() => setViewMode('add-pump')}
             />
           </div>
         </main>

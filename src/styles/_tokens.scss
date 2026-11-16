@@ -136,6 +136,9 @@ $color-groups: (
   --card-border: 0;
   --card-shadow: 0 10px 30px var(--shadow-color);
 
+  // Illustrations
+  --illustration-width: 10rem; // empty-state illustrations inside cards
+
   // Forms & Interactions
   --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
 }

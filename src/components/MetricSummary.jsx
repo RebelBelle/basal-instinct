@@ -5,16 +5,32 @@ import {
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
 import { formatTime } from '../lib/dateFormatters.js';
+import Button from './Button.jsx';
 import Card from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
+import EmptyStateIllustration from './EmptyStateIllustration.jsx';
 import HistorySummary from './HistorySummary.jsx';
 import Icon from './Icon.jsx';
+import SummarySkeleton from './SummarySkeleton.jsx';
 
 const COPY = Object.freeze({
   today: 'Today',
   historyHeading: (days) => `Last ${days} Days`,
-  historyOption: (days) => `${days} Days`,
+  // Matches the chart's hour switch (1h, 3h); the heading spells it out.
+  historyOption: (days) => `${days}d`,
   periodSwitch: 'Summary Period',
+  loading: 'Loading glucose history',
+  connectTitle: 'Your history lives in Nightscout',
+  connectBody: (days) =>
+    `Connect your Nightscout site to see your last ${days} days`,
+  connectAction: 'Add Pump',
+  unavailableTitle: 'History is unavailable right now',
+  unavailableBody: "Nightscout can't be reached, but Today stays live",
+  emptyTitle: (days) => `No readings in the last ${days} days`,
+  emptyBody: 'They will appear here as your sensor sends them',
+  growingTitle: (days) => `Your ${days}-day view is on its way`,
+  growingBody: (days, remaining) =>
+    `It fills in after ${days} days of readings, ${remaining} ${remaining === 1 ? 'day' : 'days'} to go`,
   timeInRange: 'Time in Range',
   readings: (count) => `Across ${count} readings`,
   noReadings: 'No readings yet',
@@ -100,36 +116,99 @@ function TodaySummary({ summary, dayParts }) {
   );
 }
 
-// One summary card with one window at a time: Today by default, and each
-// rolling period (Last 14 Days, Last 30 Days) from Nightscout history when it
-// is available. Every number in the card shares the selected window.
-// `historyPeriods` holds only the periods with enough history to differ from
-// a shorter one; without any, the first period still appears so a loading
-// gap or error can be explained.
+function HistoryEmptyState({ name, title, body, action }) {
+  return (
+    <div className="summary-empty" role="status">
+      <EmptyStateIllustration name={name} />
+      <h3 className="summary-empty-title">{title}</h3>
+      <p className="summary-empty-body">{body}</p>
+      {action && (
+        <Button variant="secondary" onClick={action.onClick}>
+          {action.label}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// The body for one history period: a skeleton while loading, a friendly
+// empty state when there is nothing honest to show yet, otherwise the numbers.
+function HistoryPeriod({ history, days, onConnectHistory }) {
+  if (history.state === 'loading')
+    return (
+      <>
+        <span className="visually-hidden" role="status">
+          {COPY.loading}
+        </span>
+        <SummarySkeleton />
+      </>
+    );
+  if (history.state === 'not-connected')
+    return (
+      <HistoryEmptyState
+        name="history-connect"
+        title={COPY.connectTitle}
+        body={COPY.connectBody(days)}
+        action={
+          onConnectHistory && {
+            label: COPY.connectAction,
+            onClick: onConnectHistory,
+          }
+        }
+      />
+    );
+  if (history.state === 'error')
+    return (
+      <HistoryEmptyState
+        name="history-unavailable"
+        title={COPY.unavailableTitle}
+        body={COPY.unavailableBody}
+      />
+    );
+
+  const period = history.periods.find((item) => item.days === days);
+  if (!period || period.status === 'empty')
+    return (
+      <HistoryEmptyState
+        name="history-growing"
+        title={COPY.emptyTitle(days)}
+        body={COPY.emptyBody}
+      />
+    );
+  if (period.status === 'too-short')
+    return (
+      <HistoryEmptyState
+        name="history-growing"
+        title={COPY.growingTitle(days)}
+        body={COPY.growingBody(days, days - period.summary.daysCovered)}
+      />
+    );
+  return <HistorySummary history={period.summary} />;
+}
+
+// One summary card with one window at a time: Today by default, plus every
+// rolling period in GLUCOSE_HISTORY when `history` is given. Every period is
+// always offered, so the card shows what it can do; a period without enough
+// history explains when it will fill in instead of showing thin numbers.
+// `history.state` is 'loading', 'not-connected', 'error' or 'ready'.
 export default function MetricSummary({
   summary,
   dayParts,
-  showHistory = false,
-  historyPeriods = [],
-  historyError = false,
+  history = null,
+  onConnectHistory,
   defaultPeriod = 'today',
 }) {
   const [selected, setSelected] = useState(defaultPeriod);
-  const periods = showHistory
-    ? historyPeriods.length
-      ? historyPeriods
-      : [{ days: GLUCOSE_HISTORY.periods[0] }]
-    : [];
   const options = [
     { id: 'today', heading: COPY.today, option: COPY.today },
-    ...periods.map((history) => ({
-      id: history.days,
-      heading: COPY.historyHeading(history.days),
-      option: COPY.historyOption(history.days),
-      history: history.readingCount ? history : null,
-    })),
+    ...(history
+      ? GLUCOSE_HISTORY.periods.map((days) => ({
+          id: days,
+          heading: COPY.historyHeading(days),
+          option: COPY.historyOption(days),
+        }))
+      : []),
   ];
-  // Fall back to Today if the selected period is no longer offered.
   const current = options.find((item) => item.id === selected) ?? options[0];
 
   return (
@@ -139,7 +218,7 @@ export default function MetricSummary({
           <h2 className="card-today-heading" id="today-heading">
             {current.heading}
           </h2>
-          {showHistory && (
+          {history && (
             <div
               className="range-switch"
               role="group"
@@ -157,10 +236,14 @@ export default function MetricSummary({
             </div>
           )}
         </div>
-        {current.id !== 'today' ? (
-          <HistorySummary history={current.history} error={historyError} />
-        ) : (
+        {current.id === 'today' ? (
           <TodaySummary summary={summary} dayParts={dayParts} />
+        ) : (
+          <HistoryPeriod
+            history={history}
+            days={current.id}
+            onConnectHistory={onConnectHistory}
+          />
         )}
       </div>
     </Card>

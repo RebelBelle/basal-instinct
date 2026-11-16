@@ -30,7 +30,7 @@ export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 // Rolling multi-day summaries, shortest first. Clinical consensus treats 14
 // days with at least 70% sensor wear as enough to judge glucose patterns.
 export const GLUCOSE_HISTORY = Object.freeze({
-  periods: Object.freeze([14, 30]),
+  periods: Object.freeze([7, 14, 30, 90]),
   minSensorWear: 0.7,
   readingIntervalMinutes: 5,
 });
