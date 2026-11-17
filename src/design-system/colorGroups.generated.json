@@ -32,7 +32,6 @@
       { "token": "--muted", "label": "Muted" },
       { "token": "--line", "label": "Line" },
       { "token": "--surface", "label": "Surface" },
-      { "token": "--surface-soft", "label": "Surface Soft" },
       { "token": "--on-brand", "label": "On Brand" },
       { "token": "--highlight", "label": "Highlight" },
       { "token": "--shadow-color", "label": "Shadow Color" }

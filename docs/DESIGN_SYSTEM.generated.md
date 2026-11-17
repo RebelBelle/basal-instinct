@@ -2,7 +2,7 @@
 # Design-system agent reference
 
 Local AINDF-inspired proof of concept; not a full conformance claim.
-Read docs/AINDF_POC.md for scope, limitations, and the pinned upstream revision.
+Read the Components section of AGENTS.md for scope and limitations.
 Visual values remain authoritative in src/styles/_tokens.scss.
 
 ## Button
@@ -144,7 +144,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --success
 - --success-soft
 - --surface
-- --surface-soft
 - --tap-target
 - --type-ratio
 - --warning

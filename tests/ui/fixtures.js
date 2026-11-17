@@ -1,6 +1,8 @@
 // Fake API responses so the checks can open the signed-in dashboard without
 // real Dexcom or Nightscout accounts. Readings are synthetic, not anyone's data.
 
+import { MMOL_L_PER_MG_DL } from '../../src/config/glucose.js';
+
 const FIVE_MINUTES = 5 * 60 * 1000;
 
 function syntheticReadings(hours = 24) {
@@ -37,15 +39,29 @@ export async function mockSignedOut(page) {
   );
 }
 
-// Signed in: Dexcom connected with a day of readings, no pump.
+// Signed in: Dexcom connected with a day of readings, plus Nightscout with
+// 10 days of history so Steady Days and the summary periods have data.
 export async function mockSignedIn(page) {
+  // Registered first: Playwright tries the last matching route first
+  await page.route('**/api/nightscout/**', (route) =>
+    json(route, { records: [], thresholds: {} }),
+  );
+  await page.route('**/api/nightscout/status', (route) =>
+    json(route, { configured: true, connected: true, available: true }),
+  );
+  await page.route('**/api/nightscout/readings**', (route) =>
+    json(route, {
+      records: syntheticReadings(10 * 24).map(({ timestamp, value }) => ({
+        date: Date.parse(timestamp),
+        sgv: Math.round(value / MMOL_L_PER_MG_DL),
+      })),
+      hasEarlierReadings: true,
+    }),
+  );
   await page.route('**/api/dexcom-share/status', (route) =>
     json(route, { configured: true, connected: true }),
   );
   await page.route('**/api/dexcom-share/readings**', (route) =>
     json(route, { records: syntheticReadings() }),
-  );
-  await page.route('**/api/nightscout/**', (route) =>
-    json(route, { error: 'Not configured' }, 404),
   );
 }

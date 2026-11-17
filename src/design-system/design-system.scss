@@ -99,7 +99,7 @@
     }
 
     &.active {
-      background: var(--surface-soft);
+      background: var(--surface);
       border-top-color: var(--primary);
       color: var(--primary);
     }
@@ -107,7 +107,7 @@
 }
 
 .design-system-tabpanel {
-  background: var(--surface-soft);
+  background: var(--surface);
   padding: var(--space-xl);
 }
 

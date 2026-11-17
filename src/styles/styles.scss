@@ -596,7 +596,9 @@ h4 {
   animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
   background: var(--gold-soft);
   border-radius: var(--border-radius-full);
-  color: var(--ink);
+
+  // Dark ink is too light on the gold tint, so dark mode uses white
+  color: light-dark(var(--ink), var(--on-brand));
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   margin: 0;
@@ -1138,7 +1140,7 @@ h4 {
   background: linear-gradient(
     100deg,
     var(--skeleton-base) 20%,
-    var(--surface-soft) 42%,
+    var(--surface) 42%,
     var(--skeleton-base) 64%
   );
   background-size: 220% 100%;

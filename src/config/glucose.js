@@ -2,7 +2,7 @@ export const GLUCOSE_NULL_PLACEHOLDER = '\u2013\u2013';
 
 // One conversion for every source, so the same mg/dL reading always shows the
 // same mmol/L value. The factor matches the Dexcom Share client's.
-const MMOL_L_PER_MG_DL = 0.0555;
+export const MMOL_L_PER_MG_DL = 0.0555;
 export const mgDlToMmolL = (mgDl) =>
   Math.round(mgDl * MMOL_L_PER_MG_DL * 10) / 10;
 

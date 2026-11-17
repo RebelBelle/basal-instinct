@@ -65,7 +65,7 @@ function hoverDot(fill) {
       cy={props.cy}
       r={GLUCOSE_CHART.hoverDot.radius}
       fill={typeof fill === 'function' ? fill(props) : fill}
-      stroke="var(--surface-soft)"
+      stroke="var(--surface)"
       strokeWidth={GLUCOSE_CHART.hoverDot.strokeWidth}
     />
   );
@@ -420,9 +420,7 @@ export default function GlucoseChart({
                       : 2.6
                   }
                   fill={glucosePointColor(props.payload.value)}
-                  stroke={
-                    props.index === lastIndex ? 'var(--surface-soft)' : 'none'
-                  }
+                  stroke={props.index === lastIndex ? 'var(--surface)' : 'none'}
                   strokeWidth={
                     props.index === lastIndex
                       ? GLUCOSE_CHART.hoverDot.strokeWidth
