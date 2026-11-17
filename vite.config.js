@@ -164,7 +164,7 @@ function dexcomShareApiPlugin(env) {
 
   function safeError(error) {
     if (error instanceof AccountError) {
-      return 'Your Dexcom username or password is incorrect. Please try again.';
+      return 'Username or password is incorrect. Please try again.';
     }
     return 'Dexcom Share is temporarily unavailable. Try again later.';
   }

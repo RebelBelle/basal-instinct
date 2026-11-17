@@ -314,9 +314,9 @@ export default function GlucoseChart({
       allowDataOverflow
       ticks={labelValues}
       tickFormatter={tickLabel}
-      tickLine={{ stroke: 'var(--line)' }}
+      tickLine={{ className: GLUCOSE_CHART.ruleClass }}
       tickSize={4}
-      axisLine={{ stroke: 'var(--line)' }}
+      axisLine={{ className: GLUCOSE_CHART.ruleClass }}
       tick={{ fill: 'var(--muted)', fontSize: 11 }}
       interval={0}
       height={28}
@@ -341,23 +341,18 @@ export default function GlucoseChart({
               stroke="var(--line)"
               strokeDasharray="2 8"
             />
-            <ReferenceArea
-              yAxisId="glucose"
-              y1={GLUCOSE_TARGET.low}
-              y2={GLUCOSE_TARGET.high}
-              fill="var(--success-soft)"
-              fillOpacity={0.8}
-              stroke="none"
-            />
-            {/* A quiet dotted line marks the low limit instead of a red band */}
-            <ReferenceLine
-              yAxisId="glucose"
-              y={GLUCOSE_TARGET.low}
-              stroke="var(--danger)"
-              strokeDasharray="1 4"
-              strokeLinecap="round"
-              strokeWidth={1.5}
-            />
+            {/* Plain lines like the hour axis mark the target range,
+                instead of a filled band */}
+            {[GLUCOSE_TARGET.high, GLUCOSE_TARGET.low].map((limit) => (
+              <ReferenceLine
+                key={limit}
+                yAxisId="glucose"
+                y={limit}
+                shape={(props) => (
+                  <line {...props} className={GLUCOSE_CHART.ruleClass} />
+                )}
+              />
+            ))}
             <XAxis
               type="number"
               dataKey="chartTime"
@@ -583,9 +578,9 @@ export default function GlucoseChart({
                 allowDataOverflow
                 ticks={labelValues}
                 tickFormatter={tickLabel}
-                tickLine={{ stroke: 'var(--line)' }}
+                tickLine={{ className: GLUCOSE_CHART.ruleClass }}
                 tickSize={4}
-                axisLine={{ stroke: 'var(--line)' }}
+                axisLine={{ className: GLUCOSE_CHART.ruleClass }}
                 tick={{ fill: 'var(--muted)', fontSize: 11 }}
                 interval={0}
                 height={28}

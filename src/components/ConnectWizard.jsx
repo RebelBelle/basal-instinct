@@ -186,12 +186,6 @@ export default function ConnectWizard({
               })
             }>
             <Input
-              autoComplete="given-name"
-              label="First Name"
-              maxLength={50}
-              {...fieldProps('firstName', firstName, setFirstName)}
-            />
-            <Input
               autoComplete="username"
               label="Dexcom Username or Email"
               required
@@ -204,13 +198,19 @@ export default function ConnectWizard({
               {...fieldProps('password', password, setPassword)}
               variant="password"
             />
+            <Input
+              autoComplete="given-name"
+              label="First Name"
+              maxLength={50}
+              {...fieldProps('firstName', firstName, setFirstName)}
+            />
             <div className="wizard-actions">
-              {cancelButton}
               <Button type="submit" variant="primary" disabled={busy}>
                 <Icon name="Droplets" size={17} />
                 {busy ? 'Connecting…' : 'Connect Dexcom'}
                 <Icon name="ArrowRight" />
               </Button>
+              {cancelButton}
             </div>
           </form>
         )}
@@ -230,8 +230,9 @@ export default function ConnectWizard({
                 lastField: 'token',
               })
             }>
-            {/* A url field, so browsers and password managers don't take it for
-                the username that goes with the token's password field. */}
+            {/* The token is a masked text field, not a password field, so
+                browsers don't save the URL and token as a login and later
+                fill them into the Dexcom sign-in. */}
             <Input
               autoComplete="url"
               label="Nightscout Site URL"
@@ -241,7 +242,6 @@ export default function ConnectWizard({
               variant="url"
             />
             <Input
-              autoComplete="off"
               data-1p-ignore
               data-bwignore
               data-lpignore="true"
@@ -249,7 +249,7 @@ export default function ConnectWizard({
               tip={COPY.pump.tokenTip}
               required
               {...fieldProps('token', token, setToken)}
-              variant="password"
+              variant="secret"
             />
             {/* Two actions only. Started on this step (Add Pump), leaving is
                 Cancel; mid-setup, Dexcom is already connected, so the quiet

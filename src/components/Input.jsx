@@ -62,7 +62,12 @@ export default function Input({
       ) : (
         <input
           className={controlClassName}
-          type={inputType}
+          type={inputType === 'secret' ? 'text' : inputType}
+          {...(inputType === 'secret' && {
+            autoCapitalize: 'off',
+            autoComplete: 'off',
+            spellCheck: false,
+          })}
           {...controlProps}
         />
       )}

@@ -112,7 +112,7 @@ a:active {
     font-weight: var(--font-weight-bold);
 
     .first-brand {
-      color: var(--coral);
+      color: var(--secondary);
     }
 
     .last-brand {
@@ -463,7 +463,7 @@ section {
 }
 
 h1 {
-  color: var(--ink-strong);
+  color: var(--ink);
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-display);
   letter-spacing: var(--heading-letter-spacing);
@@ -496,8 +496,8 @@ h4 {
 // Cards
 .card {
   background: var(--surface-raised);
-  border: var(--card-border);
-  border-radius: var(--card-radius);
+  border: 0;
+  border-radius: var(--border-radius-base);
   box-shadow: var(--card-shadow);
   padding: var(--space-lg);
 
@@ -655,7 +655,7 @@ h4 {
 }
 
 .icon-metric {
-  color: var(--teal);
+  color: var(--secondary);
 }
 
 // Day Strip and the Last 14 Days range split share one divided block
@@ -996,7 +996,7 @@ h4 {
   background: linear-gradient(
     100deg,
     var(--skeleton-base) 20%,
-    var(--skeleton-highlight) 42%,
+    var(--surface-soft) 42%,
     var(--skeleton-base) 64%
   );
   background-size: 220% 100%;
@@ -1075,6 +1075,7 @@ input:autofill {
 
   h2 {
     font-size: var(--font-size-lg);
+    margin-inline: auto;
   }
 }
 
@@ -1124,7 +1125,7 @@ input:autofill {
 .wizard-panel {
   animation: view-enter var(--motion-duration-view) var(--motion-ease-out) both;
   display: grid;
-  gap: var(--space-base);
+  gap: var(--space-xl);
 
   // Focus lands here programmatically on each step; it is not a control.
   h2:focus {
@@ -1145,7 +1146,11 @@ input:autofill {
 }
 
 .wizard-actions {
-  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
+  @include theme-flex(
+    $direction: column,
+    $align: stretch,
+    $gap: var(--space-base)
+  );
 }
 
 .input-field {
@@ -1252,6 +1257,11 @@ input:autofill {
     opacity: 1;
   }
 
+  // Masks a token typed into a text field (the secret variant)
+  &.input-secret {
+    -webkit-text-security: disc;
+  }
+
   &.input-select:has(option[value='']:checked) {
     color: var(--muted);
   }
@@ -1305,11 +1315,16 @@ input:autofill {
 .hero-layout {
   align-items: center;
   display: grid;
-  gap: clamp(var(--space-2xl), 7vw, var(--space-3xl));
+  gap: var(--space-xl);
 
   // Zero minimums let both columns share narrow tablet widths instead of
   // pushing the carousel past the screen edge.
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+
+  // How far the sample card reaches past the image into the text column.
+  // The text column reserves the same space, so the card never covers it.
+  --hero-card-overhang: var(--space-2xl);
+
   isolation: isolate;
   min-height: 590px;
   position: relative;
@@ -1317,6 +1332,7 @@ input:autofill {
 
 .hero-copy {
   container-type: inline-size;
+  padding-right: var(--hero-card-overhang);
 
   h1 {
     // The heading holds two unbreakable phrases on two lines. It stays at the
@@ -1327,13 +1343,12 @@ input:autofill {
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out']
-    :is(h1, .hero-subhead, .hero-points, .data-actions) {
+  &[data-phase='intro-out'] :is(h1, .hero-subhead, .hero-point, .data-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
 
-  &[data-returned] :is(h1, .hero-subhead, .hero-points, .data-actions) {
+  &[data-returned] :is(h1, .hero-subhead, .hero-point, .data-actions) {
     animation: hero-intro-enter var(--motion-duration-scene)
       var(--motion-ease-out) both;
   }
@@ -1357,36 +1372,25 @@ input:autofill {
 .hero-subhead {
   color: var(--ink);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-regular);
+  font-weight: var(--font-weight-light);
   line-height: 1.5;
   margin: var(--space-lg) 0 0;
   max-width: 34em;
 }
 
-// What connecting gets you: icon lines between the subhead and the action
-.hero-points {
-  display: grid;
-  gap: var(--space-base);
-  list-style: none;
+// One reassurance line under Connect Dexcom
+.hero-point {
+  @include theme-flex($justify: null);
+
+  color: var(--muted);
+  line-height: 1.4;
   margin: var(--space-xl) 0 0;
-  padding: 0;
-
-  li {
-    @include theme-flex($justify: null, $gap: var(--space-base));
-
-    color: var(--primary);
-    line-height: 1.4;
-  }
 }
 
-// A raised round chip, like the reading badges floating over the hero image
 .icon-hero-point {
   @include theme-flex;
 
-  background: var(--surface-raised);
-  border-radius: var(--border-radius-full);
-  box-shadow: var(--shadow-sm);
-  color: var(--teal);
+  color: var(--secondary);
   flex-shrink: 0;
   height: var(--size-chip);
   width: var(--size-chip);
@@ -1468,12 +1472,10 @@ input:autofill {
   position: relative;
 }
 
-// Sits above the stage so the scene rotation can always be paused (WCAG 2.2.2).
+// Sits above the stage so the scene rotation can always be paused (WCAG 2.2.2)
 .carousel-toggle {
   @include theme-flex($inline: true);
 
-  // The button is a tap-target-sized hit area; the visible chip inside it
-  // is chip-sized, like the avatar and theme toggle.
   background: transparent;
   border: 0;
   border-radius: var(--border-radius-full);
@@ -1489,7 +1491,7 @@ input:autofill {
   &::before {
     background: var(--surface-raised);
     border-radius: var(--border-radius-full);
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow-sm);
     content: '';
     height: var(--size-chip);
     position: absolute;
@@ -1585,23 +1587,22 @@ input:autofill {
 
   &.v2 {
     right: 0;
-    top: 25%;
+    top: 30%;
   }
 }
 
-// A small, honest preview of the dashboard over the hero image: the reading,
-// its trend and a glowing line, marked as sample data.
+// Small preview of dashboard
 .hero-sample-card {
   background: var(--surface-raised);
   border-radius: var(--border-radius-base);
+  bottom: 5%;
   box-shadow: var(--shadow-lg);
-  left: 0;
+  left: calc(var(--hero-card-overhang) * -1);
   margin: 0;
   padding: var(--space-base);
   position: absolute;
-  top: 52%;
-  width: 16rem;
-  z-index: 2;
+  width: 15rem;
+  z-index: 0;
 }
 
 .hero-sample-header {
@@ -1617,13 +1618,13 @@ input:autofill {
   color: var(--ink);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
-  padding: 0 var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
 }
 
 .hero-sample-value {
   @include theme-flex($justify: null, $align: baseline);
 
-  color: var(--ink-strong);
+  color: var(--ink);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-display);
   letter-spacing: var(--heading-letter-spacing);
@@ -1636,10 +1637,6 @@ input:autofill {
   margin-top: var(--space-sm);
   overflow: visible;
   width: 100%;
-}
-
-.hero-sample-band {
-  fill: var(--primary-soft);
 }
 
 // The glow is the line's own color, blurred behind it
@@ -1682,6 +1679,7 @@ input:autofill {
     border: 0;
     box-shadow: none;
     color: var(--muted);
+    font-weight: var(--font-weight-base);
     padding-inline: 0;
 
     &:hover:not(:disabled) {
@@ -1839,6 +1837,14 @@ input:autofill {
   }
 }
 
+// Axis, tick and target range lines in every chart, so they change together.
+// Set in config/glucose.js as GLUCOSE_CHART.ruleClass
+.chart-rule {
+  stroke: var(--line);
+  stroke-width: var(--border-width);
+  vector-effect: non-scaling-stroke;
+}
+
 // Recharts Overrides
 .recharts-surface,
 .recharts-zIndex-layer_100 {
@@ -1853,7 +1859,6 @@ input:autofill {
 }
 
 // Footer
-// Disclaimer on the left, tagline on the right; stacked on phones.
 footer {
   @include theme-flex($justify: space-between, $gap: var(--space-xl));
 
@@ -1885,8 +1890,6 @@ footer {
     width: 100%;
   }
 
-  // The hero button sits right under the header on phones, and the header
-  // has no room for both the brand and a second Connect Dexcom.
   .topbar-connect {
     display: none;
   }
@@ -1895,12 +1898,13 @@ footer {
     border-radius: 0;
     height: 60px;
     margin: 0;
-    padding: 0 var(--space-base);
+    padding: 0 var(--space-lg);
     top: 0;
     width: 100%;
   }
 
-  main {
+  main,
+  footer {
     padding: var(--space-lg);
   }
 
@@ -1909,10 +1913,17 @@ footer {
     flex-direction: column;
   }
 
+  // One column: the card sits under the text, so the text keeps its width,
+  // and the card stays inside the screen
   .hero-layout {
-    gap: var(--space-2xl);
+    --hero-card-overhang: 0px;
+
     grid-template-columns: 1fr;
     min-height: auto;
+  }
+
+  .hero-copy {
+    padding-right: 0;
   }
 
   .hero-visual {
@@ -1967,7 +1978,6 @@ footer {
     align-items: flex-start;
     flex-direction: column;
     gap: var(--space-sm);
-    padding: var(--space-lg) var(--space-base) var(--space-xl);
 
     .footer-tagline {
       flex-shrink: 1;

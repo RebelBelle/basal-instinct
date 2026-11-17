@@ -63,6 +63,9 @@ export const GLUCOSE_CHART = Object.freeze({
   // Below this chart width the glucose axis drops "High"/"Low" and narrows.
   compactBelow: 480,
   axisWidth: Object.freeze({ full: 68, compact: 40 }),
+  // One class styles axis, tick and target range lines in every chart,
+  // so they change together (see .chart-rule in styles.scss).
+  ruleClass: 'chart-rule',
   // One hover dot for every series on both charts.
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's

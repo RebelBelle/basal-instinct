@@ -1,4 +1,8 @@
-import { GLUCOSE_TARGET, TREND_STYLES } from '../config/glucose.js';
+import {
+  GLUCOSE_CHART,
+  GLUCOSE_TARGET,
+  TREND_STYLES,
+} from '../config/glucose.js';
 import Icon from './Icon.jsx';
 
 // Made-up readings for the homepage preview, not anyone's data.
@@ -37,8 +41,8 @@ export default function HeroSampleCard() {
   );
   const lastIndex = SAMPLE.readings.length - 1;
   const current = SAMPLE.readings[lastIndex];
-  const bandTop = y(GLUCOSE_TARGET.high);
-  const bandBottom = y(GLUCOSE_TARGET.low);
+  // Lines at the target range edges, styled like the dashboard chart's
+  const rangeEdges = [y(GLUCOSE_TARGET.high), y(GLUCOSE_TARGET.low)];
 
   return (
     <figure
@@ -67,13 +71,16 @@ export default function HeroSampleCard() {
         className="hero-sample-chart"
         viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
         aria-hidden="true">
-        <rect
-          className="hero-sample-band"
-          x={VIEW.pad}
-          y={bandTop}
-          width={VIEW.width - VIEW.pad * 2}
-          height={bandBottom - bandTop}
-        />
+        {rangeEdges.map((edge) => (
+          <line
+            key={edge}
+            className={GLUCOSE_CHART.ruleClass}
+            x1={VIEW.pad}
+            x2={VIEW.width - VIEW.pad}
+            y1={edge}
+            y2={edge}
+          />
+        ))}
         <polyline className="hero-sample-line" points={points.join(' ')} />
         <circle
           className="hero-sample-dot"

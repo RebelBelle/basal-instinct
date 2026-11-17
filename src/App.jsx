@@ -150,18 +150,11 @@ const EMPTY_STATE_COPY = Object.freeze({
   // Phrases never split, so the heading breaks only between them.
   heading: ['Let’s make sense of', 'your glucose together.'],
   subhead:
-    'A calm daily view of your readings: the trend right now, your time in range, and how each part of your day is going.',
-  // What connecting gets you, shown between the heading and Connect Dexcom.
-  points: [
-    {
-      icon: 'Lock',
-      text: 'Your sign-in is encrypted and stays on this computer',
-    },
-    {
-      icon: 'Clock',
-      text: 'Readings refresh every minute, and late ones are marked',
-    },
-  ],
+    'Check your current trend and see how morning, afternoon, and evening are shaping up.',
+  point: {
+    icon: 'Lock',
+    text: 'Your info is encrypted and stays on this computer',
+  },
 });
 
 const EMPTY_STATE_MODES = Object.freeze({
@@ -254,18 +247,6 @@ function EmptyState({
           {copy.subhead && !wizardOpen && (
             <p className="hero-subhead">{copy.subhead}</p>
           )}
-          {copy.points && !wizardOpen && (
-            <ul className="hero-points">
-              {copy.points.map(({ icon, text }) => (
-                <li key={icon}>
-                  <span className="icon-hero-point" aria-hidden="true">
-                    <Icon name={icon} size={16} />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
-          )}
           <DataImport
             empty
             initialStep={copy.initialStep}
@@ -277,6 +258,14 @@ function EmptyState({
             onFinish={onFinish}
             {...dataImportProps}
           />
+          {copy.point && !wizardOpen && (
+            <p className="hero-point">
+              <span className="icon-hero-point" aria-hidden="true">
+                <Icon name={copy.point.icon} size={16} />
+              </span>
+              {copy.point.text}
+            </p>
+          )}
         </div>
         <HeroVisual />
       </section>

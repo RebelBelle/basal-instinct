@@ -24,7 +24,7 @@ Name tokens here in backticks, such as `--primary`, so the check can find them.
 
 Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays crisp and exact.
 
-- **Dusk palette.** A lilac wash, deep plum ink (`--ink-strong`), and the coral-to-violet `--gradient-brand` saved for brand moments. A mint `--teal`, a split complement of violet (gold is the other), is the one cool accent; it's used for small marks such as icons, not for text. The palette is still being finalized.
+- **Dusk palette.** A lilac wash, deep plum ink (`--ink`), and the coral-to-violet `--gradient-brand` saved for brand moments. The palette is still being finalized.
 - **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
 - **Clear hierarchy.** Heavy headings, lighter lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing, not boxes and borders.
 - **Honest labels.** Sample data is marked, late readings are flagged, and gaps in the data stay gaps.
@@ -39,7 +39,7 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 - Cold clinical dashboards and cluttered analytics suites.
 - Alarm-heavy visuals that make normal monitoring feel urgent.
 - Childish wellness styling.
-- Old-fashioned healthcare teal: flat, greyed, and institutional. Our teal is fresh and always paired with violet.
+- Old-fashioned healthcare teal: flat, greyed, and institutional.
 
 ## Design Principles
 
@@ -52,13 +52,13 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 
 ## Colors
 
-Tokens are layered: a raw palette (`--coral`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
+Tokens are layered: a raw palette (`--gold`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
 
 Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (Bootstrap-style roles, in display order), `$palette`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
 
-- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral stays the brand color (logo, step numbers). `--brand-fill`, the unlifted primary, is the fill for brand surfaces such as the avatar.
+- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral, `--secondary`, stays the brand color (logo, step numbers). `--brand-fill`, the unlifted primary, is the fill for brand surfaces such as the avatar.
 - **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
-- **Text.** `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer; it is lighter than 4.5:1 on purpose, so it steps back. `--ink-strong` is for the page h1 only. Don't add another gray.
+- **Text.** `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer; it is lighter than 4.5:1 on purpose, so it steps back. Don't add another gray.
 - **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
 - **Text on fills.** `--on-brand` is the text color on brand fills such as primary buttons and the avatar.
 
@@ -91,7 +91,7 @@ Depth comes from tonal layering plus a soft shadow, never borders.
 
 One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
 
-Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-regular` for lead paragraphs under a heavy heading.
+Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs under a heavy heading.
 
 - `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.
@@ -109,7 +109,6 @@ Use the shared scale for gap, padding, and margin. `--space-base` is the default
 - `--space-lg`: roomy components and card padding.
 - `--space-xl`: page gutters and major surfaces.
 - `--space-2xl`: primary page-level separation.
-- `--space-3xl`: the widest layout gaps, such as two-column hero grids.
 
 Interactive controls are at least `--tap-target` tall.
 

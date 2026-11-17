@@ -65,7 +65,9 @@ export default function ColorsDemo() {
   const containerRef = useRef(null);
   const [resolvedColors, setResolvedColors] = useState({});
 
-  // Resolve again whenever the theme changes, so hexes match what's shown
+  // Resolve again whenever the theme or the stylesheet changes (a token
+  // edit reloads styles in <head> without reloading the page), so the codes
+  // match what's shown
   useEffect(() => {
     let frame;
     const resolve = () => {
@@ -87,11 +89,18 @@ export default function ColorsDemo() {
     themeObserver.observe(document.documentElement, {
       attributeFilter: ['data-theme'],
     });
+    const styleObserver = new MutationObserver(resolve);
+    styleObserver.observe(document.head, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
     const systemTheme = matchMedia('(prefers-color-scheme: dark)');
     systemTheme.addEventListener('change', resolve);
     return () => {
       cancelAnimationFrame(frame);
       themeObserver.disconnect();
+      styleObserver.disconnect();
       systemTheme.removeEventListener('change', resolve);
     };
   }, []);

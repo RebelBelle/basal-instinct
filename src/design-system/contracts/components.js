@@ -68,10 +68,13 @@ export const contracts = {
     role: 'form',
     renderTarget: 'inline',
     description:
-      'A visible label paired with a text, password, URL, or select control.',
+      'A visible label paired with a text, password, secret, URL, or select control.',
     variants: {
       text: 'text',
       password: 'password',
+      // Masked like a password, but a text field, so browsers never save or
+      // fill it as a login. For API tokens that aren't sign-in passwords.
+      secret: 'secret',
       url: 'url',
       select: 'select',
     },

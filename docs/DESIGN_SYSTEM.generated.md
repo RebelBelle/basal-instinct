@@ -65,10 +65,10 @@ A modal dialog on the native dialog element. The confirm variant asks a yes/no q
 
 Import: src/components/Input.jsx
 
-A visible label paired with a text, password, URL, or select control.
+A visible label paired with a text, password, secret, URL, or select control.
 
 - Classification: blocks / form / inline
-- Variants: text, password, url, select
+- Variants: text, password, secret, url, select
 - Default variant: text
 - States: native or content-driven
 - Initial open: not applicable
@@ -88,11 +88,8 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --border-radius-sm
 - --border-width
 - --brand-fill
-- --card-border
-- --card-radius
 - --card-shadow
 - --container-max-width
-- --coral
 - --danger
 - --danger-soft
 - --focus-ring
@@ -107,7 +104,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --font-weight-base
 - --font-weight-bold
 - --font-weight-display
-- --font-weight-regular
+- --font-weight-light
 - --glow
 - --gold
 - --gradient-brand
@@ -118,7 +115,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --info
 - --info-soft
 - --ink
-- --ink-strong
 - --line
 - --motion-duration-scene
 - --motion-duration-view
@@ -128,6 +124,8 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --page-bar-height
 - --primary
 - --primary-soft
+- --secondary
+- --secondary-soft
 - --shadow-color
 - --shadow-lg
 - --shadow-md
@@ -138,9 +136,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --size-dot
 - --size-marker
 - --skeleton-base
-- --skeleton-highlight
 - --space-2xl
-- --space-3xl
 - --space-base
 - --space-lg
 - --space-sm
@@ -152,8 +148,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --surface-raised
 - --surface-soft
 - --tap-target
-- --teal
 - --type-ratio
-- --violet-light
 - --warning
 - --warning-soft
