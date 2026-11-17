@@ -13,7 +13,7 @@ This file records intent: the principles and rules behind the design. It never c
 - **The Colors page** on the design-system page is generated from the color maps in `_tokens.scss`, before every `npm run dev` and `npm run build`.
 - **Component contracts and the token list** are generated into [`docs/DESIGN_SYSTEM.generated.md`](docs/DESIGN_SYSTEM.generated.md).
 - **`npm run check`** fails if the generated reference is stale, or if this file names a token that no longer exists.
-- **Mockups** in `docs/design-inspo/claude-design/` are inspiration only. Build with existing components and `_tokens.scss`, never the mockup's markup or inline styles. If a mockup's values disagree with `_tokens.scss`, `_tokens.scss` wins.
+- **Mockups** live in Claude Design: the [design system](https://claude.ai/artifact/PB4Bmh3z1dhvjk1VdMgN3e) and the [visual refresh canvas](https://claude.ai/artifact/A4uGzgjPsnnCN6PZyNuA66). They are inspiration only. Build with existing components and `_tokens.scss`, never the mockup's markup or inline styles. If a mockup's values disagree with `_tokens.scss`, `_tokens.scss` wins.
 
 Name tokens here in backticks, such as `--primary`, so the check can find them.
 
@@ -153,7 +153,7 @@ Keep navigation and locally known content visible. Use restrained, brand-tinted 
 
 ## UI Copy
 
-- Title case for short labels, sentence case for descriptive copy, following [the UI-label rule](docs/ENGINEERING_RULES.md#use-title-case-for-ui-labels). This applies to design-system examples too.
+- Title case for short labels, sentence case for descriptive copy, following [the UI copy rules](AGENTS.md#ui-copy). This applies to design-system examples too.
 - No trailing period on short sentences.
 - Related status lines share one format; only the lead changes.
 - Similar labels share one pattern: an icon followed by sentence-style text.
