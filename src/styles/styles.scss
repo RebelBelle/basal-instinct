@@ -496,22 +496,169 @@ h4 {
   background: var(--surface);
   border: 0;
   border-radius: var(--border-radius-base);
-  box-shadow: var(--card-shadow);
-  padding: var(--space-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-base);
+}
 
-  .card-heading {
-    grid-column: 1 / -1;
-    width: 100%;
+.card-header {
+  @include theme-flex(
+    $justify: space-between,
+    $wrap: wrap,
+    $gap: var(--space-sm) var(--space-base)
+  );
+
+  margin-bottom: var(--space-sm);
+
+  .card-title {
+    @include theme-flex($justify: null, $gap: var(--space-sm));
+
+    color: var(--ink);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: normal;
+    margin: 0;
   }
 
-  .card-body {
-    // TODO: Make this more specific
+  .card-header-end {
+    @include theme-flex($justify: null, $gap: var(--space-sm));
   }
 }
 
-.card-chart {
+.icon-card-title {
+  @include theme-flex($inline: true);
+
+  background: var(--secondary-soft);
+  border-radius: var(--border-radius-sm);
+  color: var(--secondary);
+  flex-shrink: 0;
+  height: var(--size-chip);
+  width: var(--size-chip);
+}
+
+// Every dashboard card in one grid, so the gap between rows matches the gap
+// between columns. One column on narrow screens, Right Now first so the
+// reading leads. When the chart and a column of small cards both fit at
+// their minimum widths, the small cards stack beside the chart; cards fill
+// their grid area, so the chart's bottom lines up with the last small card.
+.dashboard-cards {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-areas: 'now' 'chart' 'steady' 'today';
+  grid-template-columns: minmax(0, 1fr);
   margin-top: var(--space-lg);
-  padding: var(--space-lg);
+
+  // The grid gap spaces the cards, not the page's section margin
+  > * {
+    margin-top: 0;
+  }
+
+  > .card-now {
+    grid-area: now;
+  }
+
+  > .card-chart {
+    grid-area: chart;
+  }
+
+  > .card-steady {
+    grid-area: steady;
+  }
+
+  > .card-today {
+    grid-area: today;
+  }
+}
+
+@container dashboard (width >= 55.5rem) {
+  .dashboard-cards {
+    // Right Now hugs its content; Steady Days takes the rest of the
+    // chart's height
+    grid-template:
+      'chart now' auto
+      'chart steady' 1fr
+      'today today' auto
+      / minmax(0, 2fr) minmax(18rem, 1fr);
+  }
+}
+
+// Steady Days: whole days at or above the time-in-range goal
+.card-steady {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+
+  .button {
+    justify-self: start;
+  }
+}
+
+.steady-count {
+  animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
+  background: var(--gold-soft);
+  border-radius: var(--border-radius-full);
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+// A see-through card that invites a connection: no fill or shadow, only a
+// dashed edge
+.card-ghost {
+  background: transparent;
+  border: calc(var(--border-width) * 2) dashed var(--line);
+  box-shadow: none;
+}
+
+.steady-week {
+  display: grid;
+  gap: var(--space-xs);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: var(--space-sm) 0;
+  padding: 0;
+}
+
+.steady-day {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  min-width: 0;
+
+  .day-strip-label {
+    max-width: 100%;
+  }
+}
+
+.steady-marker {
+  @include theme-flex;
+
+  border: calc(var(--border-width) * 2) solid var(--line);
+  border-radius: var(--border-radius-full);
+  height: var(--size-marker);
+  width: var(--size-marker);
+
+  [data-status='steady'] > & {
+    animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out)
+      both;
+    animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: var(--shadow-sm);
+    color: var(--on-brand);
+  }
+
+  [data-status='empty'] > & {
+    border-style: dashed;
+  }
+}
+
+@keyframes steady-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
 
 .card-chart .chart-wrap {
@@ -550,24 +697,9 @@ h4 {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
-.card-today-header {
-  @include theme-flex(
-    $justify: space-between,
-    $wrap: wrap,
-    $gap: var(--space-sm) var(--space-base)
-  );
-
-  grid-column: 1 / -1;
-}
-
-.card-today-heading {
-  font-size: var(--font-size-lg);
-  margin: 0;
-}
-
 // Period switch: each option keeps its label's width, and the row wraps
 // rather than squeezing labels together in very narrow cards
-.card-today-header .range-switch {
+.card-today .card-header .range-switch {
   flex-wrap: wrap;
 
   button {
@@ -913,34 +1045,6 @@ h4 {
   --reading-color: var(--muted);
 }
 
-.reading-state {
-  @include theme-flex($justify: null, $gap: var(--space-xs), $inline: true);
-
-  align-self: flex-start;
-  background: color-mix(in oklch, var(--reading-color) 10%, transparent);
-  border-radius: var(--border-radius-sm);
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-sm);
-  padding: var(--space-xs) var(--space-sm);
-}
-
-// The reading, then its state label (low or high only) on the same line
-.reading-line {
-  @include theme-flex(
-    $justify: null,
-    $align: baseline,
-    $wrap: wrap,
-    $gap: var(--space-xs) var(--space-base)
-  );
-
-  .reading-state {
-    align-self: baseline;
-    margin: 0;
-  }
-}
-
 .reading-value {
   @include theme-flex($justify: null, $align: baseline);
 
@@ -954,6 +1058,46 @@ h4 {
   color: var(--reading-color);
   margin-left: var(--space-xs);
   vertical-align: middle;
+}
+
+// Right Now: the reading card. Its state classes come from .reading-block.
+.card-now {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
+
+  // Matches the other cards' headline numbers, not the page heading
+  .reading-value {
+    font-size: var(--font-size-xl);
+  }
+
+  .updated {
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  .connection-notice {
+    margin-top: 0;
+  }
+}
+
+.card-now-stretch {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+// A card's closing note, such as when its data last updated. Right-aligned
+// to balance the left-aligned header and content.
+.card-meta {
+  margin: var(--space-sm) 0 0;
+  text-align: end;
+
+  .tooltip-trigger {
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+  }
 }
 
 .connection-notice {
@@ -1171,28 +1315,73 @@ input:autofill {
   margin-left: var(--space-xs);
 }
 
-// Short help beside a label: an inverted bubble opens above the icon on hover,
-// focus, or tap, and stays in the DOM so screen readers can still read it.
-.info-tip {
+// Tooltips: one bubble look for chart hovers and anchored tooltips. An
+// anchored bubble opens above its trigger on hover, focus, or tap, and stays
+// in the DOM so screen readers can still read it. Text is always regular
+// weight, even inside a bold heading or label.
+.tooltip {
+  background: var(--surface);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-base);
+  letter-spacing: normal;
+  padding: var(--space-sm) var(--space-base);
+}
+
+.tooltip-anchor {
+  --tooltip-x: -50%;
+
   display: inline-flex;
   position: relative;
 
-  &[data-open] .info-tip-bubble {
+  > .tooltip {
+    bottom: calc(100% + var(--space-sm));
+    left: 50%;
+    max-width: min(32ch, 70vw);
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: translate(var(--tooltip-x), var(--space-xs));
+    transition:
+      opacity var(--motion-duration-view) var(--motion-ease-out),
+      transform var(--motion-duration-view) var(--motion-ease-out),
+      visibility var(--motion-duration-view);
+    visibility: hidden;
+    width: max-content;
+    z-index: 3;
+  }
+
+  &[data-align='end'] > .tooltip {
+    --tooltip-x: 0;
+
+    left: auto;
+    right: 0;
+  }
+
+  &[data-open] > .tooltip {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: translate(var(--tooltip-x), 0);
     visibility: visible;
   }
 }
 
-.info-tip-trigger {
+.tooltip-trigger {
   @include theme-flex($inline: true);
 
   background: transparent;
   border: 0;
-  border-radius: var(--border-radius-full);
-  color: var(--muted);
+  border-radius: var(--border-radius-sm);
+  color: inherit;
   cursor: help;
   padding: 0;
+}
+
+// The info icon beside a label
+.info-tip .tooltip-trigger {
+  border-radius: var(--border-radius-full);
+  color: var(--muted);
 
   &:hover,
   &:focus-visible {
@@ -1201,29 +1390,6 @@ input:autofill {
     box-shadow: 0 0 0 var(--space-xs) var(--info-soft);
     color: var(--primary);
   }
-}
-
-.info-tip-bubble {
-  background: var(--ink);
-  border-radius: var(--border-radius-sm);
-  bottom: calc(100% + var(--space-sm));
-  box-shadow: var(--card-shadow);
-  color: var(--surface);
-  font-size: var(--font-size-sm);
-  left: 50%;
-  max-width: min(32ch, 70vw);
-  opacity: 0;
-  padding: var(--space-sm) var(--space-base);
-  pointer-events: none;
-  position: absolute;
-  transform: translate(-50%, var(--space-xs));
-  transition:
-    opacity var(--motion-duration-view) var(--motion-ease-out),
-    transform var(--motion-duration-view) var(--motion-ease-out),
-    visibility var(--motion-duration-view);
-  visibility: hidden;
-  width: max-content;
-  z-index: 3;
 }
 
 // A leading icon and a show/hide toggle sit inside the field, each in a
@@ -1759,30 +1925,15 @@ input:autofill {
 }
 
 .primary-data {
+  container: dashboard / inline-size;
   margin-top: 0;
   padding-top: 0;
-}
-
-.metrics-overview {
-  margin-top: var(--space-2xl);
-}
-
-.chart-toolbar {
-  @include theme-flex(
-    $justify: space-between,
-    $align: start,
-    $gap: var(--space-base)
-  );
-}
-
-.chart-controls {
-  @include theme-flex($justify: space-between, $gap: var(--space-base));
 }
 
 .range-switch {
   @include theme-flex($justify: null, $align: null);
 
-  background: var(--surface-soft);
+  background: var(--primary-soft);
   border: 0;
   border-radius: var(--border-radius-sm);
   padding: var(--space-xs);
@@ -1857,16 +2008,11 @@ input:autofill {
   }
 }
 
-// Tooltips
+// The chart's hover bubble, on the shared .tooltip look
 .chart-tooltip {
-  background: var(--surface);
-  border: 0;
-  border-radius: var(--border-radius-sm);
-  box-shadow: var(--shadow-lg);
   display: grid;
   gap: var(--space-xs);
   min-width: 112px;
-  padding: var(--space-sm) var(--space-base);
 
   span {
     color: var(--muted);
@@ -1876,12 +2022,12 @@ input:autofill {
   strong {
     color: var(--ink);
     font-size: var(--font-size-base);
+    font-weight: inherit;
   }
 
   small {
     color: var(--muted);
     font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
   }
 }
 
@@ -1994,17 +2140,6 @@ footer {
     &.chart-wrap-glucose-only {
       height: 185px;
     }
-  }
-
-  .chart-toolbar {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--space-base);
-  }
-
-  .chart-controls {
-    align-items: flex-start;
-    width: 100%;
   }
 
   .glucose-legend {

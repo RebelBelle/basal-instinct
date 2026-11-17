@@ -76,6 +76,16 @@ Open questions:
 - Which model and provider, and is local inference worth considering for privacy?
 - How should insights handle gaps such as missing CGM readings or a stale pump sync?
 
+### 5. Tooltips on icon-only buttons
+
+Every clickable button that shows only an icon gets a tooltip naming what it does, so nobody has to guess.
+
+- **Buttons today:** theme toggle (`ThemeToggle`), avatar menu trigger (`Dropdown`), show/hide password (`Input`), carousel play/pause (`HeroVisual`).
+- **Reuse `Tooltip`:** today it renders its own trigger button. Let it wrap an existing button instead, so the button keeps its own click action and the tooltip only describes it.
+- **Same words:** the tooltip text matches the button's `aria-label` and title-case label rules, and follows its state (for example Pause or Play).
+- **Touch:** a tap runs the action, so the tooltip shows on hover and keyboard focus only.
+- **Guard it:** a UI check in `tests/ui/ui.spec.js` fails when a button with no visible text has no tooltip.
+
 ### Other ideas
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -86,6 +96,7 @@ Open questions:
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
 - Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 - Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
+- Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
 
 ### References
 

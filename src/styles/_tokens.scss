@@ -28,8 +28,8 @@ $neutrals: (
   'muted': flip(oklch(60% 0.07 307)),
   'line': flip(oklch(90% 0.07 307)),
   'surface': light-dark(
-      oklch(99% 0.04 307),
-      oklch(from flip(oklch(99% 0.04 307)) l calc(c + 0.03) calc(h - 12))
+      oklch(99% 0.02 307),
+      oklch(from flip(oklch(99% 0.02 307)) l calc(c + 0.05) h)
     ),
   'surface-soft': color-mix(in oklch, var(--surface) 75%, transparent),
   'on-brand': oklch(100% 0.07 307),
@@ -79,6 +79,10 @@ $color-groups: (
   --focus-ring: var(--primary);
   --glow: var(--primary); // the glucose line and its halo
   --skeleton-base: var(--line);
+
+  // Reward tint behind streaks and wins. Gold is light, so it needs a
+  // stronger mix than the 10% role tints to show
+  --gold-soft: color-mix(in oklch, var(--gold) 25%, transparent);
 
   // Gradients
   // Reads straight from the map, unlifted, so they never change
@@ -159,9 +163,6 @@ $color-groups: (
   // Layout
   --container-max-width: 1240px; // page content and footer, like Bootstrap's container
   --page-bar-height: 4rem; // header and footer
-
-  // Cards
-  --card-shadow: var(--shadow-lg);
 
   // Illustrations
   --illustration-width: 10rem; // empty-state illustrations inside cards

@@ -136,7 +136,7 @@ function ChartTooltip({ active, payload }) {
     : reading.time;
 
   return (
-    <div className="chart-tooltip">
+    <div className="tooltip chart-tooltip">
       <span>{time}</span>
       {reading.value != null && (
         <strong>

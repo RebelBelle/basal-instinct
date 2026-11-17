@@ -30,8 +30,8 @@ Groups related content on the shared raised surface.
 - Default variant: not applicable
 - States: native or content-driven
 - Initial open: not applicable
-- Slots: {"children":{"accepts":"React content","required":false}}
-- Accessibility: Choose the semantic element with as; label regions when appropriate.
+- Slots: {"children":{"accepts":"React content","required":false},"header":{"accepts":"Optional Card.Header with title, icon, id, level and end content as children"}}
+- Accessibility: Choose the semantic element with as; label regions when appropriate. Card.Header renders a heading at the given level (h2 by default) and hides its icon from screen readers; point aria-labelledby at its id.
 
 ## Dropdown
 
@@ -87,7 +87,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --border-radius-full
 - --border-radius-sm
 - --border-width
-- --card-shadow
 - --container-max-width
 - --danger
 - --danger-soft
@@ -106,6 +105,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --font-weight-light
 - --glow
 - --gold
+- --gold-soft
 - --gradient-brand
 - --gradient-surface
 - --heading-letter-spacing

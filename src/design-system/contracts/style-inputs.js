@@ -9,6 +9,10 @@ export const styleInputs = [
     source: 'src/components/DayStrip.jsx',
   },
   {
+    name: '--day-index',
+    source: 'src/components/SteadyDays.jsx',
+  },
+  {
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },

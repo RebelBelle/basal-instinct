@@ -1,15 +1,21 @@
 import {
   GLUCOSE_DAY_PARTS,
+  GLUCOSE_FRESHNESS,
   GLUCOSE_HISTORY,
+  GLUCOSE_RIGHT_NOW,
   GLUCOSE_TARGET,
+  GLUCOSE_TIME_IN_RANGE_GOAL,
   glucoseManagementIndicator,
+  glucoseStateFor,
+  STEADY_DAYS,
 } from '../config/glucose.js';
 import {
   detectBolusPatterns,
   detectTimeOfDayPatterns,
 } from './detectPatterns.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 
 // Share of values below, inside and above the target range.
 function rangeShares(values) {
@@ -176,4 +182,84 @@ export function summarizeHistoryPeriods(
         : 'ready';
     return { days, status, historyDays, summary };
   });
+}
+
+// The last `days` whole days before `end`'s day, oldest first, each marked
+// 'steady' (time in range at or above the goal), 'missed', or 'empty' when
+// the sensor sent too few readings to judge it.
+export function summarizeSteadyDays(
+  allReadings,
+  end = new Date(),
+  days = STEADY_DAYS.days,
+) {
+  const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
+  const expectedReadings = (24 * 60) / readingIntervalMinutes;
+  const dates = Array.from({ length: days }, (_, index) => {
+    const date = new Date(end);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (days - index));
+    return date;
+  });
+  const valuesByDay = new Map(dates.map((date) => [date.toDateString(), []]));
+  const first = dates[0].getTime();
+  for (const reading of allReadings) {
+    if (reading.timestamp.getTime() < first) continue;
+    valuesByDay.get(reading.timestamp.toDateString())?.push(reading.value);
+  }
+
+  const summaries = dates.map((date) => {
+    const values = valuesByDay.get(date.toDateString());
+    const inRange =
+      values.length / expectedReadings >= minSensorWear
+        ? rangeShares(values).inRange
+        : null;
+    const status =
+      inRange === null
+        ? 'empty'
+        : inRange >= GLUCOSE_TIME_IN_RANGE_GOAL
+          ? 'steady'
+          : 'missed';
+    return { date, inRange, status };
+  });
+
+  return {
+    days: summaries,
+    steadyCount: summaries.filter((day) => day.status === 'steady').length,
+    judgedCount: summaries.filter((day) => day.status !== 'empty').length,
+  };
+}
+
+// What the latest reading is doing: `change` against the reading
+// GLUCOSE_RIGHT_NOW.changeWindowMinutes earlier (null without one), and
+// `since`, when the current low, in-range or high stretch began. Readings
+// must be oldest first and end with the latest one.
+export function summarizeRightNow(readings, { urgentLow = null } = {}) {
+  const latest = readings.at(-1);
+  if (!latest) return null;
+  const latestTime = latest.timestamp.getTime();
+  const tolerance = GLUCOSE_HISTORY.readingIntervalMinutes * MINUTE_MS;
+  const target = latestTime - GLUCOSE_RIGHT_NOW.changeWindowMinutes * MINUTE_MS;
+  const earlier = readings.findLast(
+    (reading) => reading.timestamp.getTime() <= target + tolerance,
+  );
+  const change =
+    earlier && earlier.timestamp.getTime() >= target - tolerance
+      ? latest.value - earlier.value
+      : null;
+
+  const maxGap = GLUCOSE_FRESHNESS.staleAfterMinutes * MINUTE_MS;
+  const stateId = glucoseStateFor(latest.value, { urgentLow }).id;
+  let since = latest.timestamp;
+  for (let index = readings.length - 2; index >= 0; index -= 1) {
+    const reading = readings[index];
+    if (since.getTime() - reading.timestamp.getTime() > maxGap) break;
+    if (glucoseStateFor(reading.value, { urgentLow }).id !== stateId) break;
+    since = reading.timestamp;
+  }
+
+  return {
+    change,
+    since,
+    stretchMinutes: Math.round((latestTime - since.getTime()) / MINUTE_MS),
+  };
 }

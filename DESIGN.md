@@ -13,6 +13,7 @@ This file records intent: the principles and rules behind the design. It never c
 - **The Colors page** on the design-system page is generated from the color maps in `_tokens.scss`, before every `npm run dev` and `npm run build`.
 - **Component contracts and the token list** are generated into [`docs/DESIGN_SYSTEM.generated.md`](docs/DESIGN_SYSTEM.generated.md).
 - **`npm run check`** fails if the generated reference is stale, or if this file names a token that no longer exists.
+- **Mockups** in `docs/design-inspo/claude-design/` are inspiration only. Build with existing components and `_tokens.scss`, never the mockup's markup or inline styles. If a mockup's values disagree with `_tokens.scss`, `_tokens.scss` wins.
 
 Name tokens here in backticks, such as `--primary`, so the check can find them.
 
@@ -52,7 +53,7 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 
 ## Colors
 
-Tokens are layered: a raw palette (`--gold`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles.
+Tokens are layered: a raw palette (`--gold`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles, except `--gold-soft`, the reward tint behind streaks and wins.
 
 Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (Bootstrap-style roles, in display order), `$palette`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
 

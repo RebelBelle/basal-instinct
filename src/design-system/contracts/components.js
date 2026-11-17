@@ -20,9 +20,15 @@ export const contracts = {
     role: 'layout',
     renderTarget: 'inline',
     description: 'Groups related content on the shared raised surface.',
-    slots: { children: { accepts: 'React content', required: false } },
+    slots: {
+      children: { accepts: 'React content', required: false },
+      header: {
+        accepts:
+          'Optional Card.Header with title, icon, id, level and end content as children',
+      },
+    },
     accessibility:
-      'Choose the semantic element with as; label regions when appropriate.',
+      'Choose the semantic element with as; label regions when appropriate. Card.Header renders a heading at the given level (h2 by default) and hides its icon from screen readers; point aria-labelledby at its id.',
   },
   Dropdown: {
     layer: 'blocks',

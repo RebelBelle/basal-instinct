@@ -41,19 +41,39 @@ export function formatAgeMinutes(minutes) {
   );
 }
 
-const DURATION_FORMATTER = new Intl.DurationFormat(undefined, {
-  style: 'narrow',
-});
-// Zero would otherwise format as an empty string.
-const ZERO_DURATION_FORMATTER = new Intl.DurationFormat(undefined, {
-  style: 'narrow',
-  minutesDisplay: 'always',
+const WEEKDAY_FORMATTERS = Object.freeze({
+  short: new Intl.DateTimeFormat(undefined, { weekday: 'short' }),
+  long: new Intl.DateTimeFormat(undefined, { weekday: 'long' }),
 });
 
-// A span of whole minutes as hours and minutes, e.g. "1h 50m" in English.
-export function formatDurationMinutes(minutes) {
-  const duration = { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
-  return (minutes ? DURATION_FORMATTER : ZERO_DURATION_FORMATTER).format(
-    duration,
-  );
+export function formatWeekday(date, { long = false } = {}) {
+  return WEEKDAY_FORMATTERS[long ? 'long' : 'short'].format(date);
+}
+
+const SPAN_FORMATTERS = Object.freeze({
+  minute: new Intl.NumberFormat(undefined, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'short',
+  }),
+  hour: new Intl.NumberFormat(undefined, {
+    style: 'unit',
+    unit: 'hour',
+    unitDisplay: 'short',
+  }),
+});
+
+// A span of minutes in the same units as formatAgeMinutes: minutes under an
+// hour, then whole hours, e.g. "20 min" or "17 hr" in English. `withMinutes`
+// keeps the leftover minutes after the hours, e.g. "13 hr 50 min".
+export function formatSpanMinutes(minutes, { withMinutes = false } = {}) {
+  if (minutes < 60) return SPAN_FORMATTERS.minute.format(minutes);
+  const hours = SPAN_FORMATTERS.hour.format(Math.floor(minutes / 60));
+  const rest = minutes % 60;
+  // Each number stays on one line with its unit, so a narrow column wraps
+  // between hours and minutes, never inside "55 min".
+  const keepTogether = (text) => text.replace(/\s/g, '\u00a0');
+  return withMinutes && rest
+    ? `${keepTogether(hours)} ${keepTogether(SPAN_FORMATTERS.minute.format(rest))}`
+    : hours;
 }

@@ -4,9 +4,9 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { formatDurationMinutes, formatTime } from '../lib/dateFormatters.js';
+import { formatSpanMinutes, formatTime } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
-import Card from './Card.jsx';
+import Card, { CardHeader } from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import EmptyStateIllustration from './EmptyStateIllustration.jsx';
 import HistorySummary from './HistorySummary.jsx';
@@ -46,11 +46,12 @@ function value(number) {
 }
 
 function TodaySummary({ summary, dayParts }) {
-  // Today reads better as time spent than as a share, e.g. "1h 50m above".
+  // Today reads better as time spent than as a share, e.g. "1 hr 50 min".
   const timeFor = (share) =>
-    formatDurationMinutes(
+    formatSpanMinutes(
       Math.round(share * (summary?.readings.length ?? 0)) *
         GLUCOSE_HISTORY.readingIntervalMinutes,
+      { withMinutes: true },
     );
   const showBreakdown = Boolean(summary && dayParts?.length);
   const stats = [
@@ -225,29 +226,26 @@ export default function MetricSummary({
 
   return (
     <Card as="section" className="card-today" aria-labelledby="today-heading">
+      <CardHeader id="today-heading" icon="ChartColumn" title={current.heading}>
+        {history && (
+          <div
+            className="range-switch"
+            role="group"
+            aria-label={COPY.periodSwitch}>
+            {options.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                className={current.id === item.id ? 'active' : ''}
+                onClick={() => setSelected(item.id)}
+                aria-pressed={current.id === item.id}>
+                {item.option}
+              </button>
+            ))}
+          </div>
+        )}
+      </CardHeader>
       <div className="card-today-body">
-        <div className="card-today-header">
-          <h2 className="card-today-heading" id="today-heading">
-            {current.heading}
-          </h2>
-          {history && (
-            <div
-              className="range-switch"
-              role="group"
-              aria-label={COPY.periodSwitch}>
-              {options.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={current.id === item.id ? 'active' : ''}
-                  onClick={() => setSelected(item.id)}
-                  aria-pressed={current.id === item.id}>
-                  {item.option}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
         {current.id === 'today' ? (
           <TodaySummary summary={summary} dayParts={dayParts} />
         ) : (

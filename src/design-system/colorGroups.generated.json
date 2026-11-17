@@ -20,6 +20,7 @@
     "id": "palette",
     "colors": [
       { "token": "--gold", "label": "Gold" },
+      { "token": "--gold-soft", "label": "Gold Soft" },
       { "token": "--basal", "label": "Basal" },
       { "token": "--basal-temp", "label": "Basal Temp" }
     ]

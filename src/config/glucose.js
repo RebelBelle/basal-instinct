@@ -32,6 +32,10 @@ export function glucoseStateFor(value, { urgentLow = null } = {}) {
 // Share of readings in range that counts as a steady stretch of the day.
 export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 
+// The Steady Days card counts this many whole days before today. A day
+// counts only with GLUCOSE_HISTORY.minSensorWear of its readings.
+export const STEADY_DAYS = Object.freeze({ days: 7 });
+
 // Most time a stretch should spend below and above range, from the
 // International Consensus on Time in Range (Battelino et al., Diabetes Care
 // 2019): under 4% below 3.9 and under 25% above 10.0 mmol/L.
@@ -78,6 +82,11 @@ export const GLUCOSE_FRESHNESS = Object.freeze({
   refreshIntervalMs: 60_000,
 });
 
+// The Right Now card compares the latest reading with the one this long
+// before it. Its current stretch runs back until the state changes or the
+// readings have a gap longer than GLUCOSE_FRESHNESS.staleAfterMinutes.
+export const GLUCOSE_RIGHT_NOW = Object.freeze({ changeWindowMinutes: 15 });
+
 export const GLUCOSE_DAY_PARTS = Object.freeze([
   Object.freeze({
     id: 'overnight',
@@ -105,7 +114,8 @@ export const TREND_STYLES = Object.freeze({
   UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
   UP: { label: 'Rising', icon: 'ArrowUp' },
   UP_GENTLE: { label: 'Rising Gently', icon: 'ArrowUpRight' },
-  FLAT: { label: 'Steady', icon: 'ArrowRight' },
+  // Not "Steady": the app uses that word only for time in range.
+  FLAT: { label: 'Holding', icon: 'ArrowRight' },
   DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
   DOWN: { label: 'Falling', icon: 'ArrowDown' },
   DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },

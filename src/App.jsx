@@ -9,7 +9,6 @@ import {
   GLUCOSE_FRESHNESS,
   GLUCOSE_HISTORY,
   GLUCOSE_TARGET,
-  GLUCOSE_NULL_PLACEHOLDER,
   TREND_STYLES,
 } from './config/glucose.js';
 import { INSULIN_BOLUS_EVENT_TYPE } from './config/insulin.js';
@@ -32,15 +31,13 @@ import {
   connectionHealth,
   latestTreatmentTime,
 } from './lib/connectionHealth.js';
-import {
-  formatAgeMinutes,
-  formatLongDate,
-  formatTime,
-} from './lib/dateFormatters.js';
+import { formatLongDate } from './lib/dateFormatters.js';
 import {
   summarizeDay,
   summarizeDayParts,
   summarizeHistoryPeriods,
+  summarizeRightNow,
+  summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
 import {
   clearUserFirstName,
@@ -52,11 +49,13 @@ import AccountMenu from './components/AccountMenu.jsx';
 import { ROUTES, showPath } from './lib/routes.js';
 import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
-import Card from './components/Card.jsx';
+import Card, { CardHeader } from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
+import RightNow from './components/RightNow.jsx';
+import SteadyDays from './components/SteadyDays.jsx';
 import SummarySkeleton from './components/SummarySkeleton.jsx';
 
 const GlucoseChart = lazy(() => import('./components/GlucoseChart.jsx'));
@@ -100,10 +99,8 @@ const DEXCOM_SHARE_TRENDS = Object.freeze({
   DoubleDown: TREND_STYLES.DOWN_FAST,
 });
 
-const READING_COPY = Object.freeze({
-  updated: (time, age) => `Updated ${time} (${age})`,
-  stale: 'No New Readings',
-  none: 'No recent readings',
+const CHART_COPY = Object.freeze({
+  heading: (hours) => (hours === 1 ? 'Last Hour' : `Last ${hours} Hours`),
 });
 
 const CONNECTION_ERRORS = Object.freeze({
@@ -117,14 +114,6 @@ function dexcomErrorMessage(error) {
     ? CONNECTION_ERRORS.dexcomSignIn
     : CONNECTION_ERRORS.dexcomUnreachable;
 }
-
-// The inline notice under the reading, one message for every Dexcom failure.
-// The last good reading stays on screen. Reconnect retries the fetch when the
-// server is unreachable and reopens sign-in when the credentials stop working.
-const CONNECTION_NOTICE = Object.freeze({
-  message: 'Lost connection to Dexcom, showing your last reading',
-  action: 'Reconnect',
-});
 
 const ADD_PUMP_COPY = Object.freeze({
   heading: 'Bring in your pump.',
@@ -291,19 +280,22 @@ function LoadingDashboard({ greeting, firstName }) {
             {firstName ? `, ${firstName}` : ''}.
           </h2>
         </div>
-        <Card className="card-chart">
-          <div className="skeleton skeleton-chart" aria-hidden="true"></div>
-        </Card>
-      </section>
-
-      <section
-        className="overview metrics-overview"
-        aria-label="Loading glucose summary">
-        <Card className="card-today" aria-hidden="true">
-          <div className="card-today-body">
+        <div className="dashboard-cards">
+          <Card className="card-chart">
+            <div className="skeleton skeleton-chart" aria-hidden="true"></div>
+          </Card>
+          <Card className="card-now" aria-hidden="true">
             <SummarySkeleton />
-          </div>
-        </Card>
+          </Card>
+          <Card className="card-steady" aria-hidden="true">
+            <SummarySkeleton />
+          </Card>
+          <Card className="card-today" aria-hidden="true">
+            <div className="card-today-body">
+              <SummarySkeleton />
+            </div>
+          </Card>
+        </div>
       </section>
     </main>
   );
@@ -598,12 +590,17 @@ function App() {
   );
   // The current reading comes from every reading, not just today's, so the
   // last pre-midnight value still shows (as stale once it ages) after 00:00.
-  const latestReading = useMemo(() => {
+  const readingsSoFar = useMemo(() => {
     const readings = glucoseReadings ?? sampleReadings;
     return isLive
-      ? readings.findLast((reading) => reading.timestamp <= now)
-      : readings.at(-1);
+      ? readings.filter((reading) => reading.timestamp <= now)
+      : readings;
   }, [glucoseReadings, isLive, now]);
+  const latestReading = readingsSoFar.at(-1);
+  const rightNow = useMemo(
+    () => summarizeRightNow(readingsSoFar, { urgentLow }),
+    [readingsSoFar, urgentLow],
+  );
   const dayParts = useMemo(
     () => summarizeDayParts(displayReadings, now),
     [displayReadings, now],
@@ -672,28 +669,37 @@ function App() {
         : historyError
           ? 'error'
           : 'loading';
+  const mergedHistory = useMemo(
+    () =>
+      historyState === 'ready'
+        ? mergeGlucoseHistory(historyReadings, glucoseReadings ?? [])
+        : null,
+    [historyState, historyReadings, glucoseReadings],
+  );
   const history = useMemo(
     () =>
       historyState && {
         state: historyState,
-        periods:
-          historyState === 'ready'
-            ? summarizeHistoryPeriods(
-                mergeGlucoseHistory(historyReadings, glucoseReadings ?? []),
-                now,
-                historyStart,
-                historyBoluses,
-              )
-            : [],
+        periods: mergedHistory
+          ? summarizeHistoryPeriods(
+              mergedHistory,
+              now,
+              historyStart,
+              historyBoluses,
+            )
+          : [],
       },
-    [
-      historyState,
-      historyReadings,
-      historyBoluses,
-      historyStart,
-      glucoseReadings,
-      now,
-    ],
+    [historyState, mergedHistory, historyBoluses, historyStart, now],
+  );
+  // Whole days before today: live history when Nightscout has it, otherwise
+  // whatever readings the dashboard holds.
+  const steadyDays = useMemo(
+    () =>
+      summarizeSteadyDays(
+        mergedHistory ?? glucoseReadings ?? sampleReadings,
+        chartEnd,
+      ),
+    [mergedHistory, glucoseReadings, chartEnd],
   );
 
   return (
@@ -752,72 +758,27 @@ function App() {
                 {firstName ? `, ${firstName}` : ''}.
               </h2>
             </div>
-            <Card className="card-chart">
-              <div className="chart-toolbar">
-                <div
-                  className={`reading-block${currentGlucoseState ? ` reading-block-${currentGlucoseState.id}` : ''}${readingIsStale ? ' reading-block-stale' : ''}`}>
-                  {/* The state label sits beside the number, so the reading
-                      starts higher; in range there's no label. */}
-                  <div className="reading-line">
-                    <h1 className="reading-value" id="glucose-heading">
-                      {currentValue?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
-                      {currentValue !== null && (
-                        <span className="arrow-trend">
-                          <Icon
-                            aria-hidden="true"
-                            name={glucoseTrend.icon}
-                            size={32}
-                            strokeWidth={3}
-                          />
-                        </span>
-                      )}
-                      <small className="metric-unit">
-                        {GLUCOSE_TARGET.unit}
-                      </small>
-                    </h1>
-                    {currentGlucoseState?.label && (
-                      <p className="reading-state">
-                        {currentGlucoseState.label}
-                      </p>
-                    )}
-                  </div>
-                  {latestDate ? (
-                    // Fresh and stale share one format; only the lead
-                    // changes, from the trend to a clock and "No New Readings".
-                    <p className="updated">
-                      {readingIsStale && (
-                        <Icon aria-hidden="true" name="Clock" size={14} />
-                      )}
-                      <span className="updated-lead">
-                        {readingIsStale
-                          ? READING_COPY.stale
-                          : glucoseTrend.label}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      {READING_COPY.updated(
-                        formatTime(latestDate),
-                        formatAgeMinutes(readingAgeMinutes),
-                      )}
-                    </p>
-                  ) : (
-                    <p className="updated">{READING_COPY.none}</p>
-                  )}
-                  {isLive && dexcomError && (
-                    <div className="connection-notice" role="status">
-                      <p>{CONNECTION_NOTICE.message}</p>
-                      <Button
-                        variant="secondary"
-                        onClick={
-                          signInFailed
-                            ? () => setViewMode('reconnect')
-                            : retryDexcom
-                        }>
-                        {CONNECTION_NOTICE.action}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-                <div className="chart-controls">
+            <div className="dashboard-cards">
+              <RightNow
+                value={currentValue}
+                state={currentGlucoseState}
+                trend={glucoseTrend}
+                updatedAt={latestDate}
+                ageMinutes={readingAgeMinutes}
+                isStale={readingIsStale}
+                details={rightNow}
+                onReconnect={
+                  isLive && dexcomError
+                    ? signInFailed
+                      ? () => setViewMode('reconnect')
+                      : retryDexcom
+                    : undefined
+                }
+              />
+              <Card className="card-chart">
+                <CardHeader
+                  icon="ChartSpline"
+                  title={CHART_COPY.heading(rangeHours)}>
                   <div
                     className="range-switch"
                     role="group"
@@ -833,60 +794,65 @@ function App() {
                       </button>
                     ))}
                   </div>
+                </CardHeader>
+                <Suspense
+                  fallback={
+                    <div
+                      className={`chart-wrap skeleton${showInsulin ? '' : ' chart-wrap-glucose-only'}`}
+                      aria-busy="true">
+                      <span className="visually-hidden">
+                        Loading glucose chart…
+                      </span>
+                    </div>
+                  }>
+                  <GlucoseChart
+                    data={chartData}
+                    treatmentData={treatments}
+                    showInsulin={showInsulin}
+                    rangeHours={rangeHours}
+                    endTime={chartEnd}
+                  />
+                </Suspense>
+                <div className="glucose-legend" aria-label="Chart Colors">
+                  <span>
+                    <i className="icon-legend success" /> In Range
+                  </span>
+                  <span>
+                    <i className="icon-legend warning" /> Above{' '}
+                    {GLUCOSE_TARGET.high.toFixed(1)}
+                  </span>
+                  <span>
+                    <i className="icon-legend danger" /> Below{' '}
+                    {GLUCOSE_TARGET.low.toFixed(1)}
+                  </span>
+                  {treatments.length > 0 && (
+                    <>
+                      <span>
+                        <i className="icon-legend basal" /> Basal
+                      </span>
+                      <span>
+                        <i className="icon-legend basal-temp" /> Temp Basal
+                      </span>
+                    </>
+                  )}
                 </div>
-              </div>
-              <Suspense
-                fallback={
-                  <div
-                    className={`chart-wrap skeleton${showInsulin ? '' : ' chart-wrap-glucose-only'}`}
-                    aria-busy="true">
-                    <span className="visually-hidden">
-                      Loading glucose chart…
-                    </span>
-                  </div>
-                }>
-                <GlucoseChart
-                  data={chartData}
-                  treatmentData={treatments}
-                  showInsulin={showInsulin}
-                  rangeHours={rangeHours}
-                  endTime={chartEnd}
-                />
-              </Suspense>
-              <div className="glucose-legend" aria-label="Chart Colors">
-                <span>
-                  <i className="icon-legend success" /> In Range
-                </span>
-                <span>
-                  <i className="icon-legend warning" /> Above{' '}
-                  {GLUCOSE_TARGET.high.toFixed(1)}
-                </span>
-                <span>
-                  <i className="icon-legend danger" /> Below{' '}
-                  {GLUCOSE_TARGET.low.toFixed(1)}
-                </span>
-                {treatments.length > 0 && (
-                  <>
-                    <span>
-                      <i className="icon-legend basal" /> Basal
-                    </span>
-                    <span>
-                      <i className="icon-legend basal-temp" /> Temp Basal
-                    </span>
-                  </>
-                )}
-              </div>
-            </Card>
+              </Card>
+              <SteadyDays
+                steadyDays={steadyDays}
+                onConnect={
+                  historyState === 'not-connected'
+                    ? () => setViewMode('add-pump')
+                    : undefined
+                }
+              />
+              <MetricSummary
+                summary={summary}
+                dayParts={dayParts}
+                history={history}
+                onConnectHistory={() => setViewMode('add-pump')}
+              />
+            </div>
           </section>
-
-          <div className="overview metrics-overview">
-            <MetricSummary
-              summary={summary}
-              dayParts={dayParts}
-              history={history}
-              onConnectHistory={() => setViewMode('add-pump')}
-            />
-          </div>
         </main>
       )}
 
