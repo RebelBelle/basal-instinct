@@ -1,4 +1,5 @@
 import {
+  GLUCOSE_DAY_PART_MIN_MINUTES,
   GLUCOSE_DAY_PARTS,
   GLUCOSE_FRESHNESS,
   GLUCOSE_HISTORY,
@@ -57,6 +58,23 @@ export function summarizeDay(allReadings) {
   };
 }
 
+// The part of the day with the lowest share in range, or null without readings.
+function toughestDayPart(readings) {
+  const parts = GLUCOSE_DAY_PARTS.flatMap((part) => {
+    const values = readings
+      .filter(({ timestamp }) => {
+        const hour = timestamp.getHours();
+        return hour >= part.startHour && hour < part.endHour;
+      })
+      .map(({ value }) => value);
+    return values.length ? { id: part.id, ...rangeShares(values) } : [];
+  });
+  if (!parts.length) return null;
+  return parts.reduce((lowest, part) =>
+    part.inRange < lowest.inRange ? part : lowest,
+  ).id;
+}
+
 export function summarizeDayParts(allReadings, now = new Date()) {
   const latestDay =
     allReadings.at(-1)?.timestamp.toDateString() ?? now.toDateString();
@@ -64,6 +82,8 @@ export function summarizeDayParts(allReadings, now = new Date()) {
 
   return GLUCOSE_DAY_PARTS.map((period) => {
     const isUpcoming = isToday && now.getHours() < period.startHour;
+    const inProgress =
+      isToday && !isUpcoming && now.getHours() < period.endHour;
     const readings =
       latestDay && !isUpcoming
         ? allReadings.filter((reading) => {
@@ -83,11 +103,26 @@ export function summarizeDayParts(allReadings, now = new Date()) {
         value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
     ).length;
 
+    const judged =
+      !inProgress ||
+      readings.length * GLUCOSE_HISTORY.readingIntervalMinutes >=
+        GLUCOSE_DAY_PART_MIN_MINUTES;
+
+    // 'started': in progress with too little data to judge yet
+    const status = isUpcoming
+      ? 'upcoming'
+      : !readings.length
+        ? 'empty'
+        : judged
+          ? 'available'
+          : 'started';
+
     return {
       ...period,
       readingCount: readings.length,
+      inProgress,
       inRange: readings.length ? inRangeCount / readings.length : null,
-      status: isUpcoming ? 'upcoming' : readings.length ? 'available' : 'empty',
+      status,
     };
   });
 }
@@ -143,6 +178,7 @@ export function summarizeHistory(
     sensorWear,
     enoughData: daysCovered >= days && sensorWear >= minSensorWear,
     timeOfDayPatterns: detectTimeOfDayPatterns(readings, days),
+    toughestPartId: toughestDayPart(readings),
     bolusPattern: detectBolusPatterns(readings, boluses, days),
   };
 }

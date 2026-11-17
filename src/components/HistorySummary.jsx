@@ -2,6 +2,7 @@ import {
   GLUCOSE_HISTORY,
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
+  GLUCOSE_TIME_IN_RANGE_GOAL,
 } from '../config/glucose.js';
 import { PATTERN_BOLUS_WINDOW_MINUTES } from '../config/patterns.js';
 import Icon from './Icon.jsx';
@@ -10,9 +11,7 @@ import RangeSplit from './RangeSplit.jsx';
 const COUNT_FORMATTER = new Intl.NumberFormat();
 
 const COPY = Object.freeze({
-  timeInRange: 'Time in Range',
-  readings: (count, days) =>
-    `Across ${COUNT_FORMATTER.format(count)} readings over ${days} ${days === 1 ? 'day' : 'days'}`,
+  inRange: (count) => `in range · ${COUNT_FORMATTER.format(count)} readings`,
   noReadings: 'No readings yet',
   average: 'Average',
   gmi: 'GMI',
@@ -20,18 +19,19 @@ const COPY = Object.freeze({
   sensorWear: 'Sensor Wear',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
-    `Sensor wear is under ${minimum}, so treat these as rough numbers`,
-  steady: 'Steady all day',
+    `With under ${minimum} sensor wear, these are estimates`,
+  steady: (goal) => `Steady overall: you met the ${goal} in-range goal`,
+  toughest: (part) => `Your ${part} were the toughest stretch`,
   dayPartPlural: Object.freeze({
-    overnight: 'Nights',
-    morning: 'Mornings',
-    afternoon: 'Afternoons',
-    evening: 'Evenings',
+    overnight: 'nights',
+    morning: 'mornings',
+    afternoon: 'afternoons',
+    evening: 'evenings',
   }),
   timeOfDay: (part, direction, share, limit, goal) =>
-    `${part} spend ${share} ${direction === 'low' ? 'below' : 'above'} ${limit} (goal: under ${goal})`,
+    `You spent ${share} of your ${part} ${direction === 'low' ? 'below' : 'above'} ${limit} (goal: under ${goal})`,
   bolusResponse: (stillHigh, total, withCarbs, high) =>
-    `${stillHigh} of ${total} ${withCarbs ? 'meals' : 'boluses'} were still above ${high} ${PATTERN_BOLUS_WINDOW_MINUTES / 60} hours later`,
+    `${stillHigh} of your ${total} ${withCarbs ? 'meals' : 'boluses'} left you above ${high} after ${PATTERN_BOLUS_WINDOW_MINUTES / 60} hours`,
 });
 
 function percent(share) {
@@ -47,8 +47,8 @@ function caveat(history) {
     : COPY.lowWear(percent(GLUCOSE_HISTORY.minSensorWear));
 }
 
-// The top time-of-day flag and the bolus flag, or a steady line when neither
-// flags.
+// The top time-of-day flag and the bolus flag. Without either, a steady line
+// when the period met the same goal as Steady Days, else its toughest part.
 function insights(history) {
   const [timeOfDay] = history.timeOfDayPatterns;
   const bolus = history.bolusPattern;
@@ -69,7 +69,11 @@ function insights(history) {
         GLUCOSE_TARGET.high.toFixed(1),
       ),
   ].filter(Boolean);
-  return lines.length ? lines : [COPY.steady];
+  if (lines.length) return lines;
+  if (history.inRange >= GLUCOSE_TIME_IN_RANGE_GOAL)
+    return [COPY.steady(percent(GLUCOSE_TIME_IN_RANGE_GOAL))];
+  const toughest = COPY.dayPartPlural[history.toughestPartId];
+  return toughest ? [COPY.toughest(toughest)] : [];
 }
 
 // The Last 14 Days period of the summary card, from Nightscout history. It
@@ -102,23 +106,12 @@ export default function HistorySummary({ history }) {
   return (
     <>
       <div className="today-range">
-        <h3 className="today-label">
-          <Icon
-            aria-hidden="true"
-            className="icon-metric"
-            name="Target"
-            size={18}
-          />
-          {COPY.timeInRange}
-        </h3>
         <p className="today-range-value">
-          {history ? percent(history.inRange) : GLUCOSE_NULL_PLACEHOLDER}
+          {history ? percent(history.inRange) : GLUCOSE_NULL_PLACEHOLDER}{' '}
+          <small className="today-detail">
+            {history ? COPY.inRange(history.readingCount) : COPY.noReadings}
+          </small>
         </p>
-        <small className="today-detail">
-          {history
-            ? COPY.readings(history.readingCount, history.daysCovered)
-            : COPY.noReadings}
-        </small>
         {(history || note) && (
           <div className="range-split">
             {history && <RangeSplit shares={history} formatShare={percent} />}

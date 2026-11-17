@@ -35,7 +35,7 @@ Proposed approach:
 
 1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, glucose during and after a Temp Basal, or time in range by infusion site day (from Nightscout Site Change events, perhaps as a Site Day strip in the 14 Days period). An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Early building blocks exist: the Day Strip insight (`describeDayParts`), and the history periods (`summarizeHistory`), which flag day parts that miss the consensus goals for time below or above range and manual boluses (not extended ones) that started in range but were often still above target 3 hours later (`detectPatterns`). A later bolus check could read IOB at the peak: near zero and still high suggests the dose, significant IOB suggests timing.
 2. **Show the receipts.** Each insight names its time window and the facts behind it, and is visibly labelled as generated.
-3. **Never advise on dosing.** Insights describe what happened. They never recommend insulin, basal, or setting changes, and they suggest discussing recurring patterns with a care team.
+3. **Gently actionable, never prescriptive.** An insight may suggest one next step the user controls, phrased as an option and paired with the facts behind it: "You might try bolusing a little earlier before breakfast" or "Site day 3 often runs higher; an earlier site change may help." Insights never give insulin amounts, rates, ratios, or setting values, and never suggest changing pump settings alone: recurring patterns and setting questions point to the care team.
 4. **Protect health data.** Sending data to an LLM provider is opt-in. API keys stay server-side, payloads contain aggregated facts instead of raw readings where possible, and nothing is persisted beyond the local session.
 
 A good first slice is a single daily summary card ("Today at a glance") built from facts the app already computes, before adding chat or multi-day analysis.
@@ -57,6 +57,29 @@ Every clickable button that shows only an icon gets a tooltip naming what it doe
 - **Touch:** a tap runs the action, so the tooltip shows on hover and keyboard focus only.
 - **Guard it:** a UI check in `tests/ui/ui.spec.js` fails when a button with no visible text has no tooltip.
 
+## 6. Pump settings and what changed
+
+Show the user's pump settings in one place, then show how glucose looked before and after each settings change. Insights follow section 4: a setting change shown here may prompt a question for the care team, never a suggested value.
+
+1. **Settings panel.** Show the active Nightscout profile in one cohesive spot: basal schedule, carb ratios, correction factors, target, and DIA. Useful on its own.
+2. **Change history.** List profile versions by `created_at` and mark which settings changed in each.
+3. **Before and after.** Pick a change and compare time in range and day parts (`detectTimeOfDayPatterns`) for the two weeks before and after. Show the windows and data volume, and an empty state when either side is too short.
+
+Open questions:
+
+- Does tconnectsync upload a new profile record for every pump settings change, or only some?
+- How should overlapping changes (two changes within two weeks) be shown?
+
+## 7. Meals and bolus timing
+
+Show meals on the chart, then help the user see how bolus timing relates to the rise after a meal. Same rules as section 4: timing suggestions stay gentle, never dose amounts.
+
+1. **Meal events.** Show carb entries as markers on the glucose chart, with carbs and bolus amount in the tooltip. Useful on its own.
+2. **Post-meal response.** Detect the peak and time to peak after each meal (the deferred post-meal spike detection). Extends the existing bolus rise check in `detectPatterns`.
+3. **Timing view.** Group meals by how early the bolus was given and compare typical peaks, for example "Meals bolused 15+ minutes early peaked about 2.5 mmol/L lower."
+
+Verify first: tconnectsync may only upload carbs as a field on bolus records, not as separate meal entries. If so, a meal is a bolus with carbs, and there is no separate meal time to measure a pre-bolus gap. Check raw treatment records before scoping step 3.
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -67,4 +90,6 @@ Every clickable button that shows only an icon gets a tooltip naming what it doe
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
 - Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 - Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
+- Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!" belongs here, not in the summary card), and a tooltip on each day's check mark with that day's % in range.
+- Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.

@@ -87,6 +87,10 @@ export const GLUCOSE_FRESHNESS = Object.freeze({
 // readings have a gap longer than GLUCOSE_FRESHNESS.staleAfterMinutes.
 export const GLUCOSE_RIGHT_NOW = Object.freeze({ changeWindowMinutes: 15 });
 
+// A part of the day still in progress is judged only once it has this much
+// data, so one early reading can't make it the day's toughest stretch.
+export const GLUCOSE_DAY_PART_MIN_MINUTES = 60;
+
 export const GLUCOSE_DAY_PARTS = Object.freeze([
   Object.freeze({
     id: 'overnight',
@@ -111,13 +115,13 @@ export const GLUCOSE_DAY_PARTS = Object.freeze([
 
 // Trend arrows and labels, shared by the dashboard reading and the hero preview.
 export const TREND_STYLES = Object.freeze({
-  UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUp' },
+  UP_FAST: { label: 'Rising Quickly', icon: 'ArrowUpDouble' },
   UP: { label: 'Rising', icon: 'ArrowUp' },
   UP_GENTLE: { label: 'Rising Gently', icon: 'ArrowUpRight' },
   // Not "Steady": the app uses that word only for time in range.
   FLAT: { label: 'Holding', icon: 'ArrowRight' },
   DOWN_GENTLE: { label: 'Falling Gently', icon: 'ArrowDownRight' },
   DOWN: { label: 'Falling', icon: 'ArrowDown' },
-  DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDown' },
+  DOWN_FAST: { label: 'Falling Quickly', icon: 'ArrowDownDouble' },
   UNKNOWN: { label: 'Trend Unknown', icon: 'ArrowRight' },
 });

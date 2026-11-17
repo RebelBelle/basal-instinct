@@ -13,9 +13,20 @@ This file records intent: the principles and rules behind the design. It never c
 - **The Colors page** on the design-system page is generated from the color maps in `_tokens.scss`, before every `npm run dev` and `npm run build`.
 - **Component contracts and the token list** are generated into [`docs/DESIGN_SYSTEM.generated.md`](docs/DESIGN_SYSTEM.generated.md).
 - **`npm run check`** fails if the generated reference is stale, or if this file names a token that no longer exists.
-- **Mockups** live in Claude Design: the [design system](https://claude.ai/artifact/PB4Bmh3z1dhvjk1VdMgN3e) and the [visual refresh canvas](https://claude.ai/artifact/A4uGzgjPsnnCN6PZyNuA66). They are inspiration only. Build with existing components and `_tokens.scss`, never the mockup's markup or inline styles. If a mockup's values disagree with `_tokens.scss`, `_tokens.scss` wins.
 
 Name tokens here in backticks, such as `--primary`, so the check can find them.
+
+## Claude Design
+
+The `sync-tokens` skill reads this section. Values flow one way: code, then the design system, then the canvas.
+
+- **Token sources:** [`src/styles/_tokens.scss`](src/styles/_tokens.scss), [`src/styles/_mixins.scss`](src/styles/_mixins.scss)
+- **Design system:** https://claude.ai/artifact/PB4Bmh3z1dhvjk1VdMgN3e
+- **Canvas:** https://claude.ai/artifact/A4uGzgjPsnnCN6PZyNuA66
+
+The canvas's System page follows the tokens. Its Explorations page holds ideas, with proposed tokens kept in `proposed-tokens.css` until they are added to `_tokens.scss`.
+
+Mockups are inspiration only. Build with existing components and `_tokens.scss`, never the mockup's markup or inline styles. If a mockup's values disagree with `_tokens.scss`, `_tokens.scss` wins.
 
 ## Brand
 
@@ -33,6 +44,8 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 ### Voice
 
 - "Let's," not "you must." Short sentences and concrete facts.
+- Talk to the user as "you" ("You spent 5% of your evenings below 3.9"), never about their data in the third person ("Evenings spend 5% below 3.9").
+- Insights use the past tense. Use the present only for something still going on ("has been your toughest stretch so far", "these are estimates").
 - Plain words over clinical ones. No medical promises, no alarm for normal days.
 
 ### Anti-references

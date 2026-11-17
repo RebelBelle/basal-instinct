@@ -32,8 +32,7 @@ const COPY = Object.freeze({
   growingTitle: (days) => `Your ${days}-day view is on its way`,
   growingBody: (days, remaining) =>
     `It fills in after ${days} days of readings, ${remaining} ${remaining === 1 ? 'day' : 'days'} to go`,
-  timeInRange: 'Time in Range',
-  readings: (count) => `Across ${count} readings`,
+  inRange: (count) => `in range · ${count} readings`,
   noReadings: 'No readings yet',
   average: 'Average',
   highest: 'Highest',
@@ -77,23 +76,14 @@ function TodaySummary({ summary, dayParts }) {
   return (
     <>
       <div className="today-range">
-        <h3 className="today-label">
-          <Icon
-            aria-hidden="true"
-            className="icon-metric"
-            name="Target"
-            size={18}
-          />
-          {COPY.timeInRange}
-        </h3>
         <p className="today-range-value">
           {summary
             ? `${Math.round(summary.inRange * 100)}%`
-            : GLUCOSE_NULL_PLACEHOLDER}
+            : GLUCOSE_NULL_PLACEHOLDER}{' '}
+          <small className="today-detail">
+            {summary ? COPY.inRange(summary.readings.length) : COPY.noReadings}
+          </small>
         </p>
-        <small className="today-detail">
-          {summary ? COPY.readings(summary.readings.length) : COPY.noReadings}
-        </small>
         {summary && (
           <div className="range-split">
             <RangeSplit shares={summary} formatShare={timeFor} />

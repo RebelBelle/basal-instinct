@@ -4,6 +4,7 @@ import Icon from './Icon.jsx';
 const COPY = Object.freeze({
   label: 'Time in Range by Part of Day',
   upcoming: 'Later',
+  started: 'Now',
   empty: 'No Readings',
   steady: 'Steady all day',
   steadySoFar: 'Steady all day so far',
@@ -18,18 +19,21 @@ function percent(value) {
 
 function partValue(part) {
   if (part.status === 'upcoming') return COPY.upcoming;
+  if (part.status === 'started') return COPY.started;
   if (part.inRange === null) return COPY.empty;
   return percent(part.inRange);
 }
 
 function describeDayParts(dayParts) {
-  const available = dayParts.filter((part) => part.inRange !== null);
+  const available = dayParts.filter((part) => part.status === 'available');
   if (!available.length) return '';
 
   const toughest = available.reduce((lowest, part) =>
     part.inRange < lowest.inRange ? part : lowest,
   );
-  const hasUpcoming = dayParts.some((part) => part.status === 'upcoming');
+  const hasUpcoming = dayParts.some(
+    (part) => part.status === 'upcoming' || part.inProgress,
+  );
 
   if (toughest.inRange >= GLUCOSE_TIME_IN_RANGE_GOAL)
     return hasUpcoming ? COPY.steadySoFar : COPY.steady;
@@ -53,7 +57,10 @@ export default function DayStrip({ dayParts }) {
             <span className="day-strip-track" aria-hidden="true">
               <span
                 className="day-strip-fill"
-                style={{ '--day-strip-fill': part.inRange ?? 0 }}
+                style={{
+                  '--day-strip-fill':
+                    part.status === 'available' ? part.inRange : 0,
+                }}
               />
             </span>
             <span className="day-strip-label">{part.label}</span>

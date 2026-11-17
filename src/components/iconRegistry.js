@@ -40,13 +40,16 @@ import {
   UserRound,
   Zap,
 } from 'lucide-react';
+import { ArrowDownDouble, ArrowUpDouble } from './trendIcons.js';
 
 export const ICONS = Object.freeze({
   ArrowDown,
+  ArrowDownDouble,
   ArrowDownRight,
   ArrowDownToLine,
   ArrowRight,
   ArrowUp,
+  ArrowUpDouble,
   ArrowUpRight,
   ArrowUpToLine,
   ChartColumn,
@@ -86,10 +89,12 @@ export const ICONS = Object.freeze({
 
 export const APP_ICON_NAMES = Object.freeze([
   'ArrowDown',
+  'ArrowDownDouble',
   'ArrowDownRight',
   'ArrowDownToLine',
   'ArrowRight',
   'ArrowUp',
+  'ArrowUpDouble',
   'ArrowUpRight',
   'ArrowUpToLine',
   'ChartColumn',
