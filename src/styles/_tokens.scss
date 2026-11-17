@@ -28,8 +28,8 @@ $neutrals: (
   'muted': flip(oklch(60% 0.07 307)),
   'line': flip(oklch(90% 0.07 307)),
   'surface': light-dark(
-      oklch(95% 0.02 307),
-      oklch(from flip(oklch(95% 0.02 307)) l calc(c + 0.03) calc(h - 12))
+      oklch(99% 0.04 307),
+      oklch(from flip(oklch(99% 0.04 307)) l calc(c + 0.03) calc(h - 12))
     ),
   'surface-soft': color-mix(in oklch, var(--surface) 75%, transparent),
   'on-brand': oklch(100% 0.07 307),

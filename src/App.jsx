@@ -109,7 +109,7 @@ const READING_COPY = Object.freeze({
 const CONNECTION_ERRORS = Object.freeze({
   dexcomSignIn: 'Dexcom sign-in stopped working, reconnect to resume',
   dexcomUnreachable: 'Can’t reach Dexcom, retrying every minute',
-  pumpUnreachable: 'Can’t reach Nightscout, retrying every minute',
+  pumpUnreachable: 'Can’t reach Nightscout, check that it’s running',
 });
 
 function dexcomErrorMessage(error) {

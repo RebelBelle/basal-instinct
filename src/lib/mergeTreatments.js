@@ -35,7 +35,10 @@ export function mergeTreatments(chartPoints, treatments) {
   const suspensions = treatments.filter(
     (t) => t.eventType === 'Basal Suspension',
   );
-  const resumes = treatments.filter((t) => t.eventType === 'Basal Resume');
+  // Sort so each suspension ends at the earliest resume after it
+  const resumes = treatments
+    .filter((t) => t.eventType === 'Basal Resume')
+    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
   const autoCorrectionBolus = treatments.filter(isAutomaticBolus);
   const manualBolus = treatments.filter(isManualBolus);

@@ -198,14 +198,14 @@ a:active {
 
   // A small dot flags a stale or failing connection without opening the menu.
   &.avatar-attention::after {
-    background: var(--ink);
+    background: var(--danger);
     border: 2px solid var(--surface);
     border-radius: var(--border-radius-full);
     content: '';
     height: var(--size-dot);
     position: absolute;
-    right: 0;
-    top: 0;
+    right: calc(var(--size-dot) / -2);
+    top: calc(var(--size-dot) / -2);
     width: var(--size-dot);
   }
 }
@@ -302,12 +302,14 @@ a:active {
   font-size: var(--font-size-base);
   grid-template-columns: auto 1fr;
 
-  &[data-state='stale'] {
-    --status-color: var(--warning);
-  }
-
+  // Stale and failing both need attention, matching the avatar dot.
+  &[data-state='stale'],
   &[data-state='failing'] {
     --status-color: var(--danger);
+
+    .connection-status-label {
+      color: var(--status-color);
+    }
   }
 
   &[data-state='off'] {
