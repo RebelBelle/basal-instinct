@@ -17,6 +17,13 @@ const COPY = Object.freeze({
     siteUrl: 'Enter your Nightscout site URL',
     token: 'Enter your read token',
   },
+  // Example values, not repeats of the labels
+  placeholder: {
+    username: 'you@example.com',
+    firstName: 'What should we call you?',
+    siteUrl: 'https://your-site.example.com',
+    token: 'readable-1a2b3c4d5e6f7a8b',
+  },
   glucose: {
     heading: 'Connect your Dexcom',
   },
@@ -187,12 +194,15 @@ export default function ConnectWizard({
             }>
             <Input
               autoComplete="username"
+              icon="UserRound"
               label="Dexcom Username or Email"
+              placeholder={COPY.placeholder.username}
               required
               {...fieldProps('username', username, setUsername)}
             />
             <Input
               autoComplete="current-password"
+              icon="Lock"
               label="Dexcom Password"
               required
               {...fieldProps('password', password, setPassword)}
@@ -200,7 +210,9 @@ export default function ConnectWizard({
             />
             <Input
               autoComplete="given-name"
+              icon="Smile"
               label="First Name"
+              placeholder={COPY.placeholder.firstName}
               maxLength={50}
               {...fieldProps('firstName', firstName, setFirstName)}
             />
@@ -235,8 +247,9 @@ export default function ConnectWizard({
                 fill them into the Dexcom sign-in. */}
             <Input
               autoComplete="url"
+              icon="Link"
               label="Nightscout Site URL"
-              placeholder="https://your-site.example.com"
+              placeholder={COPY.placeholder.siteUrl}
               required
               {...fieldProps('siteUrl', siteUrl, setSiteUrl)}
               variant="url"
@@ -245,7 +258,9 @@ export default function ConnectWizard({
               data-1p-ignore
               data-bwignore
               data-lpignore="true"
+              icon="KeyRound"
               label="Read Token"
+              placeholder={COPY.placeholder.token}
               tip={COPY.pump.tokenTip}
               required
               {...fieldProps('token', token, setToken)}

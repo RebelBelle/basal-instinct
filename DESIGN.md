@@ -56,7 +56,7 @@ Tokens are layered: a raw palette (`--gold`, etc), then semantic roles (`--prima
 
 Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (Bootstrap-style roles, in display order), `$palette`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
 
-- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral, `--secondary`, stays the brand color (logo, step numbers). `--brand-fill`, the unlifted primary, is the fill for brand surfaces such as the avatar.
+- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral, `--secondary`, stays the brand color (logo, step numbers). Brand surfaces such as the avatar use the gradient.
 - **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
 - **Text.** `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer; it is lighter than 4.5:1 on purpose, so it steps back. Don't add another gray.
 - **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
@@ -75,14 +75,14 @@ Dark values come from formulas in [`src/styles/_mixins.scss`](src/styles/_mixins
 | A fill with text on top: buttons, avatar                    | nothing  | White text on it must keep passing contrast |
 | Built from another token with `var()` or `color-mix()`      | nothing  | It follows its source automatically         |
 
-Theme colors are marks, so the `$theme-colors` loop lifts them; never wrap a map value in `lift()` yourself. The one fill, `--brand-fill`, reads the unlifted primary straight from the map. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
+Theme colors are marks, so the `$theme-colors` loop lifts them; never wrap a map value in `lift()` yourself. Brand colors never change in dark mode: `--gradient-brand` reads the unlifted secondary and primary straight from the map. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
 
 ## Elevation
 
 Depth comes from tonal layering plus a soft shadow, never borders.
 
 - **Page.** `--surface` under the `--gradient-surface` wash.
-- **Raised.** Cards, the header, and controls use `--surface-raised`, which is always lighter than the page. In dark mode it carries a little more violet so it doesn't read as grey.
+- **Raised.** Cards, the header, and controls also use `--surface`, separated from the page by the wash and a shadow.
 - **Shadows.** One three-step scale: `--shadow-sm` for chips and thumbs, `--shadow-md` for buttons and menus, `--shadow-lg` for cards, tooltips, and floating badges. `--shadow-color` stays dark in both modes. A light shadow reads as a glow.
 - **Highlights.** Decorative light edges, such as the hero bubbles, use `--highlight`, which stays light in both modes.
 - **Floating.** Tooltips invert: an `--ink` bubble with `--surface` text, so they separate from any surface.

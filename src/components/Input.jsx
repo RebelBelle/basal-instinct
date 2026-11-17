@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import Icon from './Icon.jsx';
 import InfoTip from './InfoTip.jsx';
 import { variantValue } from '../design-system/contracts/components.js';
 
@@ -7,6 +8,7 @@ export default function Input({
   className = '',
   error,
   hint,
+  icon,
   id,
   label,
   tip,
@@ -21,6 +23,9 @@ export default function Input({
   const tipId = `${controlId}-tip`;
   const supportingText = error || hint;
   const inputType = variantValue('Input', variant);
+  // Password and secret fields get a show/hide toggle
+  const masked = inputType === 'password' || inputType === 'secret';
+  const [revealed, setRevealed] = useState(false);
   const controlClassName = `input-control input-${inputType}`;
   const fieldClassName = ['input-field', className].filter(Boolean).join(' ');
   const controlProps = {
@@ -60,16 +65,43 @@ export default function Input({
           {children}
         </select>
       ) : (
-        <input
-          className={controlClassName}
-          type={inputType === 'secret' ? 'text' : inputType}
-          {...(inputType === 'secret' && {
-            autoCapitalize: 'off',
-            autoComplete: 'off',
-            spellCheck: false,
-          })}
-          {...controlProps}
-        />
+        <div
+          className="input-control-wrap"
+          data-icon={icon ? 'true' : undefined}
+          data-toggle={masked ? 'true' : undefined}>
+          {icon && (
+            <span className="icon-input" aria-hidden="true">
+              <Icon name={icon} size={16} />
+            </span>
+          )}
+          <input
+            className={controlClassName}
+            data-revealed={revealed ? 'true' : undefined}
+            type={
+              inputType === 'secret' || (masked && revealed)
+                ? 'text'
+                : inputType
+            }
+            {...(inputType === 'secret' && {
+              autoCapitalize: 'off',
+              autoComplete: 'off',
+              spellCheck: false,
+            })}
+            {...controlProps}
+          />
+          {masked && (
+            <button
+              type="button"
+              className="input-toggle"
+              aria-controls={controlId}
+              aria-label={`Show ${label}`}
+              aria-pressed={revealed}
+              disabled={props.disabled}
+              onClick={() => setRevealed((current) => !current)}>
+              <Icon name={revealed ? 'EyeOff' : 'Eye'} size={16} />
+            </button>
+          )}
+        </div>
       )}
       <p
         className="input-supporting"

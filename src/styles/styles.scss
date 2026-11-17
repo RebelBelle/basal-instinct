@@ -64,10 +64,6 @@ a:active {
   overflow: visible;
   width: 100%;
 
-  // The page wash lives on the shell, not on <main>: main's entrance
-  // animation leaves a transform behind, which would trap this fixed layer
-  // inside main's container-width column instead of the browser window. It fills the
-  // window and stays put, so the sky corner shows however tall the page is.
   &::before {
     background: var(--gradient-surface);
     content: '';
@@ -81,7 +77,7 @@ a:active {
 .topbar {
   @include theme-flex($justify: space-between);
 
-  background: var(--surface-raised);
+  background: var(--surface);
   border: 0;
   border-bottom: var(--border-hairline);
   border-radius: 0;
@@ -162,7 +158,7 @@ a:active {
   .theme-toggle-thumb {
     @include theme-flex;
 
-    background: var(--surface-raised);
+    background: var(--surface);
     border-radius: var(--border-radius-full);
     box-shadow: var(--shadow-sm);
     color: var(--gold);
@@ -191,7 +187,7 @@ a:active {
 }
 
 .avatar {
-  background: var(--brand-fill);
+  background: var(--gradient-brand);
   border: none;
   border-radius: var(--border-radius-full);
   color: var(--on-brand);
@@ -203,7 +199,7 @@ a:active {
   // A small dot flags a stale or failing connection without opening the menu.
   &.avatar-attention::after {
     background: var(--ink);
-    border: 2px solid var(--surface-raised);
+    border: 2px solid var(--surface);
     border-radius: var(--border-radius-full);
     content: '';
     height: var(--size-dot);
@@ -231,7 +227,7 @@ a:active {
   .dropdown-menu {
     @include theme-flex($direction: column, $justify: null, $align: null);
 
-    background: var(--surface-raised);
+    background: var(--surface);
     border: var(--border-hairline);
     border-radius: var(--border-radius-base);
     box-shadow: var(--shadow-md);
@@ -495,7 +491,7 @@ h4 {
 
 // Cards
 .card {
-  background: var(--surface-raised);
+  background: var(--surface);
   border: 0;
   border-radius: var(--border-radius-base);
   box-shadow: var(--card-shadow);
@@ -1058,7 +1054,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:autofill {
-  box-shadow: 0 0 0 1000px var(--surface-raised) inset;
+  box-shadow: 0 0 0 1000px var(--surface) inset;
   caret-color: var(--ink);
   -webkit-text-fill-color: var(--ink);
   transition: background-color 9999s ease-in-out 0s;
@@ -1228,6 +1224,58 @@ input:autofill {
   z-index: 3;
 }
 
+// A leading icon and a show/hide toggle sit inside the field, each in a
+// chip-sized slot, so the text clears them
+.input-control-wrap {
+  position: relative;
+
+  &[data-icon] .input-control {
+    padding-left: calc(var(--space-sm) + var(--size-chip));
+  }
+
+  &[data-toggle] .input-control {
+    padding-right: calc(var(--space-sm) + var(--size-chip));
+  }
+}
+
+.icon-input,
+.input-toggle {
+  @include theme-flex;
+
+  color: var(--muted);
+  height: var(--size-chip);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--size-chip);
+}
+
+.icon-input {
+  left: var(--space-sm);
+  pointer-events: none;
+}
+
+.input-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-full);
+  cursor: pointer;
+  padding: 0;
+  right: var(--space-sm);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
 .input-supporting {
   color: var(--muted);
   font-size: var(--font-size-sm);
@@ -1239,7 +1287,7 @@ input:autofill {
 }
 
 .input-control {
-  background: var(--surface-raised);
+  background: var(--surface);
   border: var(--border-hairline);
   border-radius: var(--border-radius-sm);
   color: var(--ink);
@@ -1258,7 +1306,7 @@ input:autofill {
   }
 
   // Masks a token typed into a text field (the secret variant)
-  &.input-secret {
+  &.input-secret:not([data-revealed]) {
     -webkit-text-security: disc;
   }
 
@@ -1489,7 +1537,7 @@ input:autofill {
   z-index: 2;
 
   &::before {
-    background: var(--surface-raised);
+    background: var(--surface);
     border-radius: var(--border-radius-full);
     box-shadow: var(--shadow-sm);
     content: '';
@@ -1498,8 +1546,6 @@ input:autofill {
     width: var(--size-chip);
   }
 
-  // Filled glyphs in the brand violet; the matching stroke only rounds their
-  // corners, so no outline shows against the white button.
   svg {
     position: relative;
     stroke-linejoin: round;
@@ -1570,7 +1616,7 @@ input:autofill {
 }
 
 .hero-reading-badge {
-  background: var(--surface-raised);
+  background: var(--surface);
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-lg);
   color: var(--ink);
@@ -1593,7 +1639,7 @@ input:autofill {
 
 // Small preview of dashboard
 .hero-sample-card {
-  background: var(--surface-raised);
+  background: var(--surface);
   border-radius: var(--border-radius-base);
   bottom: 5%;
   box-shadow: var(--shadow-lg);
@@ -1653,7 +1699,7 @@ input:autofill {
 
 .hero-sample-dot {
   fill: var(--glow);
-  stroke: var(--surface-raised);
+  stroke: var(--surface);
   stroke-width: 2;
 }
 
@@ -1695,7 +1741,7 @@ input:autofill {
   }
 
   &.button-secondary {
-    background: var(--surface-raised);
+    background: var(--surface);
     border: var(--border-hairline);
   }
 
@@ -1755,7 +1801,7 @@ input:autofill {
     }
 
     &.active {
-      background: var(--surface-raised);
+      background: var(--surface);
       box-shadow: var(--shadow-sm);
       color: var(--primary);
       font-weight: var(--font-weight-bold);
@@ -1811,7 +1857,7 @@ input:autofill {
 
 // Tooltips
 .chart-tooltip {
-  background: var(--surface-raised);
+  background: var(--surface);
   border: 0;
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-lg);

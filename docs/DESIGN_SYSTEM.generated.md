@@ -72,8 +72,8 @@ A visible label paired with a text, password, secret, URL, or select control.
 - Default variant: text
 - States: native or content-driven
 - Initial open: not applicable
-- Slots: {"children":{"when":{"variant":"select"},"accepts":["option","optgroup"]},"supportingText":{"accepts":"error or hint text","alwaysRendered":true,"priority":["error","hint"]},"tip":{"accepts":"short help text shown in an info tooltip beside the label"}}
-- Accessibility: Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby.
+- Slots: {"children":{"when":{"variant":"select"},"accepts":["option","optgroup"]},"supportingText":{"accepts":"error or hint text","alwaysRendered":true,"priority":["error","hint"]},"tip":{"accepts":"short help text shown in an info tooltip beside the label"},"icon":{"accepts":"an icon name shown inside the field, before the text","when":{"variant":["text","password","secret","url"]}}}
+- Accessibility: Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby. The field icon is decorative and hidden from screen readers. Password and secret variants add a Show toggle button with aria-pressed.
 
 ## Available tokens
 
@@ -87,7 +87,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --border-radius-full
 - --border-radius-sm
 - --border-width
-- --brand-fill
 - --card-shadow
 - --container-max-width
 - --danger
@@ -145,7 +144,6 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --success
 - --success-soft
 - --surface
-- --surface-raised
 - --surface-soft
 - --tap-target
 - --type-ratio

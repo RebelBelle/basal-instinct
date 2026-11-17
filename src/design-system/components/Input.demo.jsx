@@ -3,7 +3,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'Pairs a visible label with a text, password, or select control. Choose a state to preview all three variants.';
+  'Pairs a visible label with a text, password, or select control, with an optional icon in the field. Password fields can be shown or hidden. Choose a state to preview all three variants.';
 
 const STATES = {
   default: 'Default',
@@ -33,14 +33,15 @@ export default function InputDemo() {
       </Input>
       <div className="demo-grid-3">
         <Input
+          icon="UserRound"
           label="Text Input"
-          placeholder="Enter text"
+          placeholder="you@example.com"
           error={isError ? 'Enter a valid value' : undefined}
           {...stateProps}
         />
         <Input
+          icon="Lock"
           label="Password Input"
-          placeholder="Enter password"
           variant="password"
           error={isError ? 'Enter a valid password' : undefined}
           {...stateProps}

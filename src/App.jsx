@@ -328,6 +328,8 @@ function App() {
   const [treatments, setTreatments] = useState([]);
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
+  // The basal panel collapses while Nightscout is disconnected or unreachable.
+  const showInsulin = pump.connected && !pumpError;
   const [dexcomError, setDexcomError] = useState('');
   // Nightscout glucose history, held in memory only (never persisted).
   const [historyReadings, setHistoryReadings] = useState(null);
@@ -836,7 +838,7 @@ function App() {
               <Suspense
                 fallback={
                   <div
-                    className={`chart-wrap skeleton${pump.connected ? '' : ' chart-wrap-glucose-only'}`}
+                    className={`chart-wrap skeleton${showInsulin ? '' : ' chart-wrap-glucose-only'}`}
                     aria-busy="true">
                     <span className="visually-hidden">
                       Loading glucose chart…
@@ -846,7 +848,7 @@ function App() {
                 <GlucoseChart
                   data={chartData}
                   treatmentData={treatments}
-                  showInsulin={pump.connected}
+                  showInsulin={showInsulin}
                   rangeHours={rangeHours}
                   endTime={chartEnd}
                 />

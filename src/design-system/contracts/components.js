@@ -92,9 +92,13 @@ export const contracts = {
       tip: {
         accepts: 'short help text shown in an info tooltip beside the label',
       },
+      icon: {
+        accepts: 'an icon name shown inside the field, before the text',
+        when: { variant: ['text', 'password', 'secret', 'url'] },
+      },
     },
     accessibility:
-      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby.',
+      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby. The field icon is decorative and hidden from screen readers. Password and secret variants add a Show toggle button with aria-pressed.',
   },
 };
 
