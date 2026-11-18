@@ -189,6 +189,29 @@ function describeFocus() {
   };
 }
 
+// Buttons whose name isn't shown as text (an icon, a switch, an initial)
+// need a tooltip naming them: a bubble repeating the aria-label, or an
+// info tooltip trigger.
+function findUnnamedIconButtons() {
+  const problems = [];
+  for (const button of document.querySelectorAll('button')) {
+    const rect = button.getBoundingClientRect();
+    const label = button.getAttribute('aria-label')?.trim();
+    if (!rect.width || !rect.height || !label) continue;
+    if (button.closest('.tooltip-anchor')) continue;
+    const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    let text = '';
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if (!node.parentElement.closest('.tooltip')) text += node.textContent;
+    if (text.trim() && label.includes(text.trim())) continue;
+    const tip = button.querySelector(':scope > .tooltip')?.textContent.trim();
+    if (!tip) problems.push(`"${label}" has no tooltip`);
+    else if (tip !== label)
+      problems.push(`"${label}" has a tooltip that reads "${tip}"`);
+  }
+  return problems;
+}
+
 function imageReport(maxOversize) {
   const bytes = performance
     .getEntriesByType('resource')
@@ -275,6 +298,12 @@ for (const target of PAGES) {
                 problems.push(`${key} has no visible focus style`);
             }
             expect.soft(problems).toEqual([]);
+          });
+
+          await test.step('Icon-only buttons have a tooltip', async () => {
+            expect
+              .soft(await page.evaluate(findUnnamedIconButtons))
+              .toEqual([]);
           });
 
           await test.step('Images stay within budget', async () => {

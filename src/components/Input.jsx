@@ -1,7 +1,12 @@
 import { useId, useState } from 'react';
 import Icon from './Icon.jsx';
 import InfoTip from './InfoTip.jsx';
+import Tooltip from './Tooltip.jsx';
 import { variantValue } from '../design-system/contracts/components.js';
+
+// What the show/hide toggle names, kept short: the field label already says
+// whose password or token it is.
+const MASKED_NOUN = { password: 'Password', secret: 'Token' };
 
 export default function Input({
   children,
@@ -90,16 +95,17 @@ export default function Input({
             {...controlProps}
           />
           {masked && (
-            <button
-              type="button"
-              className="input-toggle"
-              aria-controls={controlId}
-              aria-label={`Show ${label}`}
-              aria-pressed={revealed}
-              disabled={props.disabled}
-              onClick={() => setRevealed((current) => !current)}>
-              <Icon name={revealed ? 'EyeOff' : 'Eye'} size={16} />
-            </button>
+            <Tooltip align="end">
+              <button
+                type="button"
+                className="input-toggle"
+                aria-controls={controlId}
+                aria-label={`${revealed ? 'Hide' : 'Show'} ${MASKED_NOUN[inputType]}`}
+                disabled={props.disabled}
+                onClick={() => setRevealed((current) => !current)}>
+                <Icon name={revealed ? 'EyeOff' : 'Eye'} size={16} />
+              </button>
+            </Tooltip>
           )}
         </div>
       )}

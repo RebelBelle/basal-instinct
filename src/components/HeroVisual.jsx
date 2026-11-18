@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import HeroSampleCard from './HeroSampleCard.jsx';
 import Icon from './Icon.jsx';
+import Tooltip from './Tooltip.jsx';
 
 const HERO_SCENES = Object.freeze([
   {
@@ -69,18 +70,20 @@ export default function HeroVisual() {
       role="group"
       aria-roledescription="carousel"
       aria-label={CAROUSEL_COPY.label}>
-      <button
-        type="button"
-        className="carousel-toggle"
-        aria-label={playing ? CAROUSEL_COPY.pause : CAROUSEL_COPY.play}
-        onClick={() => setPlaying((current) => !current)}>
-        <Icon
-          aria-hidden="true"
-          fill="currentColor"
-          name={playing ? 'Pause' : 'Play'}
-          size={14}
-        />
-      </button>
+      <Tooltip align="end">
+        <button
+          type="button"
+          className="carousel-toggle"
+          aria-label={playing ? CAROUSEL_COPY.pause : CAROUSEL_COPY.play}
+          onClick={() => setPlaying((current) => !current)}>
+          <Icon
+            aria-hidden="true"
+            fill="currentColor"
+            name={playing ? 'Pause' : 'Play'}
+            size={14}
+          />
+        </button>
+      </Tooltip>
       <div
         className="hero-carousel-stage"
         data-motion={getHeroMotion(activeSceneIndex)}>

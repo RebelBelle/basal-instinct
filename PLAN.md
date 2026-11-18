@@ -49,6 +49,8 @@ Open questions:
 
 ## 5. Tooltips on icon-only buttons
 
+Built: `Tooltip` wraps an existing button when given no `label` and repeats its aria-label in a bubble hidden from screen readers. The theme toggle, avatar, show/hide password, carousel play/pause, and Account Menu row actions use it, and the UI checks fail on an icon-only button without one.
+
 Every clickable button that shows only an icon gets a tooltip naming what it does, so nobody has to guess.
 
 - **Buttons today:** theme toggle (`ThemeToggle`), avatar menu trigger (`Dropdown`), show/hide password (`Input`), carousel play/pause (`HeroVisual`).
@@ -80,16 +82,32 @@ Show meals on the chart, then help the user see how bolus timing relates to the 
 
 Verify first: tconnectsync may only upload carbs as a field on bolus records, not as separate meal entries. If so, a meal is a bolus with carbs, and there is no separate meal time to measure a pre-bolus gap. Check raw treatment records before scoping step 3.
 
+## 8. Positive reinforcement in Steady Days card 
+
+Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!" belongs here, not in the summary card), and a tooltip on each day's check mark with that day's % in range.
+
+## 9. Part-of-day strip optimizations
+
+Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
+
+## 10. Refresh Nightscout history incrementally
+
+In preparation for if/when Basal Instinct ever runs against a remote Nightscout,fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
+
+## 11. See How It Works section or page
+
+For visitors not ready to connect, show a See How It Works text link next to the homepage's Connect Dexcom button, and build a How It Works section or page to point to.
+
+## 12. Medical Disclaimer page
+
+Show a Medical Disclaimer text link in the footer, and build a Medical Disclaimer page to point to. Refer to `claude/medical-disclaimer-reference.md`. 
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
 - Expand visual analysis: multi-day overlays, typical-day (AGP-style) view, pattern detection in this app since Nightscout has none.
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
-- A See How It Works text link next to the homepage's Connect Dexcom button, for visitors not ready to connect; it needs a How It Works section or page to point to.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
-- Refresh Nightscout history incrementally (fetch only readings newer than the last one) if Basal Instinct ever runs against a remote Nightscout; today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 - Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
-- Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!" belongs here, not in the summary card), and a tooltip on each day's check mark with that day's % in range.
-- Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.

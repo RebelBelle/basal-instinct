@@ -7,6 +7,7 @@ import {
   watchSystemTheme,
 } from '../lib/theme.js';
 import Icon from './Icon.jsx';
+import Tooltip from './Tooltip.jsx';
 
 // A sun-and-moon switch. Until it is first used it follows the device
 // setting; after that it keeps the reader's own choice.
@@ -32,18 +33,19 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button
-      type="button"
-      className="theme-toggle"
-      role="switch"
-      aria-checked={dark}
-      aria-label="Dark Mode"
-      onClick={toggle}>
-      <span className="theme-toggle-track" aria-hidden="true">
-        <span className="theme-toggle-thumb">
-          <Icon name={dark ? 'Moon' : 'Sun'} size={14} strokeWidth={2.4} />
+    <Tooltip align="end" side="bottom">
+      <button
+        type="button"
+        className="theme-toggle"
+        data-dark={dark || undefined}
+        aria-label={dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+        onClick={toggle}>
+        <span className="theme-toggle-track" aria-hidden="true">
+          <span className="theme-toggle-thumb">
+            <Icon name={dark ? 'Moon' : 'Sun'} size={14} strokeWidth={2.4} />
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+    </Tooltip>
   );
 }

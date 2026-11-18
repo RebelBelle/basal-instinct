@@ -171,7 +171,7 @@ a:active {
     box-shadow: var(--shadow-md);
   }
 
-  &[aria-checked='true'] {
+  &[data-dark] {
     .theme-toggle-track {
       background: var(--gradient-brand);
     }
@@ -222,6 +222,11 @@ a:active {
 
   .dropdown-trigger[aria-expanded='true'] {
     @include focus-ring;
+
+    // The open menu already shows what the trigger does
+    > .tooltip {
+      display: none;
+    }
   }
 
   .dropdown-menu {
@@ -1338,13 +1343,22 @@ input:autofill {
   font-weight: var(--font-weight-base);
   letter-spacing: normal;
   padding: var(--space-sm) var(--space-base);
+  text-align: start;
 }
 
 .tooltip-anchor {
-  --tooltip-x: -50%;
-
   display: inline-flex;
+}
+
+// Zero specificity, so a wrapped button keeps its own position
+:where(.tooltip-anchor, .tooltip-host) {
   position: relative;
+}
+
+.tooltip-anchor,
+.tooltip-host {
+  --tooltip-x: -50%;
+  --tooltip-y: var(--space-xs);
 
   > .tooltip {
     bottom: calc(100% + var(--space-sm));
@@ -1353,7 +1367,7 @@ input:autofill {
     opacity: 0;
     pointer-events: none;
     position: absolute;
-    transform: translate(var(--tooltip-x), var(--space-xs));
+    transform: translate(var(--tooltip-x), var(--tooltip-y));
     transition:
       opacity var(--motion-duration-view) var(--motion-ease-out),
       transform var(--motion-duration-view) var(--motion-ease-out),
@@ -1368,6 +1382,15 @@ input:autofill {
 
     left: auto;
     right: 0;
+  }
+
+  &[data-side='bottom'] {
+    --tooltip-y: calc(var(--space-xs) * -1);
+
+    > .tooltip {
+      bottom: auto;
+      top: calc(100% + var(--space-sm));
+    }
   }
 
   &[data-open] > .tooltip {
@@ -1443,6 +1466,12 @@ input:autofill {
 
   &:hover {
     color: var(--ink);
+  }
+
+  // The global pressed scale would drop the centering, so the button jumped
+  // out from under the pointer and the click missed
+  &:not(:disabled):active {
+    transform: translateY(-50%) scale(0.97);
   }
 
   &:focus-visible {

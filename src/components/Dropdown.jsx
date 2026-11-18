@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import Tooltip from './Tooltip.jsx';
 import {
   contracts,
   dropdownState,
 } from '../design-system/contracts/components.js';
 
 function OptionButton({ option, onActivate, className, children, ...props }) {
-  const { label, onClick, active, disabled } = option;
+  const { onClick, active, disabled } = option;
   return (
     <button
       className={[className, active && 'active'].filter(Boolean).join(' ')}
@@ -17,7 +18,6 @@ function OptionButton({ option, onActivate, className, children, ...props }) {
       }}
       role={typeof active === 'boolean' ? 'menuitemradio' : 'menuitem'}
       aria-checked={typeof active === 'boolean' ? active : undefined}
-      title={props['aria-label'] ? label : undefined}
       type="button"
       {...props}>
       {children}
@@ -39,16 +39,29 @@ function ContentRow({ option, onActivate }) {
         {option.content}
       </div>
       {action && (
-        <OptionButton
-          option={action}
-          onActivate={onActivate}
-          className="dropdown-content-action"
-          aria-label={action.label}
-          aria-describedby={contentId}>
-          <Icon aria-hidden="true" name={action.icon} />
-        </OptionButton>
+        <Tooltip align="end">
+          <OptionButton
+            option={action}
+            onActivate={onActivate}
+            className="dropdown-content-action"
+            aria-label={action.label}
+            aria-describedby={contentId}>
+            <Icon aria-hidden="true" name={action.icon} />
+          </OptionButton>
+        </Tooltip>
       )}
     </div>
+  );
+}
+
+// A trigger with an aria-label shows only an icon or initial, so a tooltip
+// names it. A text trigger needs none.
+function TriggerTooltip({ label, children }) {
+  if (!label) return children;
+  return (
+    <Tooltip align="end" side="bottom">
+      {children}
+    </Tooltip>
   );
 }
 
@@ -133,20 +146,22 @@ export default function Dropdown({
       className="dropdown-container"
       ref={containerRef}
       onKeyDown={handleKeyDown}>
-      <button
-        type="button"
-        ref={triggerRef}
-        className={['dropdown-trigger', triggerClassName]
-          .filter(Boolean)
-          .join(' ')}
-        aria-label={triggerLabel}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        disabled={disabled}
-        onClick={() => setIsOpen((current) => !current)}>
-        {trigger}
-      </button>
+      <TriggerTooltip label={triggerLabel}>
+        <button
+          type="button"
+          ref={triggerRef}
+          className={['dropdown-trigger', triggerClassName]
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={triggerLabel}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
+          disabled={disabled}
+          onClick={() => setIsOpen((current) => !current)}>
+          {trigger}
+        </button>
+      </TriggerTooltip>
       {open && (
         <div
           className={classNames}

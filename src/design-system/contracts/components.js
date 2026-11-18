@@ -104,7 +104,7 @@ export const contracts = {
       },
     },
     accessibility:
-      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby. The field icon is decorative and hidden from screen readers. Password and secret variants add a Show toggle button with aria-pressed.',
+      'Provide a nonempty visible label. Only select accepts children. Pass error or hint for the persistent supporting-text slot; error takes precedence and sets aria-invalid. Supporting text is linked with aria-describedby, preserving caller descriptions. Use tip for optional how-to help that would clutter the form; it is also linked with aria-describedby. The field icon is decorative and hidden from screen readers. Password and secret variants add a toggle button whose label follows its state (Show Password, Hide Password).',
   },
 };
 
