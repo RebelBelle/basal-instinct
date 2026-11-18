@@ -14,10 +14,11 @@ Triggers an action. Supply visible text or an accessible name.
 - Classification: elements / interactive / inline
 - Variants: primary, secondary, text
 - Default variant: omitted (base style)
+- Sizes: sm (omit for default)
 - States: native or content-driven
 - Initial open: not applicable
 - Slots: label content
-- Accessibility: Use an explicit button type; icon-only actions require an accessible name.
+- Accessibility: Use an explicit button type; icon-only actions require an accessible name. The sm size keeps the minimum tap target height.
 
 ## Card
 
@@ -28,6 +29,7 @@ Groups related content on the shared raised surface.
 - Classification: blocks / layout / inline
 - Variants: none
 - Default variant: not applicable
+- Sizes: one size
 - States: native or content-driven
 - Initial open: not applicable
 - Slots: {"children":{"accepts":"React content","required":false},"header":{"accepts":"Optional Card.Header with title, icon, id, level and end content as children"}}
@@ -42,6 +44,7 @@ An action or selection menu with explicit availability and content states.
 - Classification: blocks / interactive / inline
 - Variants: none
 - Default variant: not applicable
+- Sizes: one size
 - States: default, disabled, loading, empty, error
 - Initial open: false
 - Slots: {"options":{"accepts":"Actions with id, label, optional icon, active, disabled, and onClick; content rows ({ type: \"content\", id, label, content, optional action }) for static content with an optional icon action; and separators ({ type: \"separator\", id })"}}
@@ -56,6 +59,7 @@ A modal dialog on the native dialog element. The confirm variant asks a yes/no q
 - Classification: blocks / interactive / overlay
 - Variants: confirm
 - Default variant: confirm
+- Sizes: one size
 - States: native or content-driven
 - Initial open: not applicable
 - Slots: {"title":{"accepts":"The question being asked","required":true},"children":{"accepts":"React content explaining the consequences"}}
@@ -70,6 +74,7 @@ A visible label paired with a text, password, secret, URL, or select control.
 - Classification: blocks / form / inline
 - Variants: text, password, secret, url, select
 - Default variant: text
+- Sizes: one size
 - States: native or content-driven
 - Initial open: not applicable
 - Slots: {"children":{"when":{"variant":"select"},"accepts":["option","optgroup"]},"supportingText":{"accepts":"error or hint text","alwaysRendered":true,"priority":["error","hint"]},"tip":{"accepts":"short help text shown in an info tooltip beside the label"},"icon":{"accepts":"an icon name shown inside the field, before the text","when":{"variant":["text","password","secret","url"]}}}
@@ -82,6 +87,8 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 
 - --basal
 - --basal-temp
+- --border-color
+- --border-dashed
 - --border-hairline
 - --border-radius-base
 - --border-radius-full
@@ -108,13 +115,17 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --gold-soft
 - --gradient-brand
 - --gradient-surface
+- --gray-200
+- --gray-400
 - --heading-letter-spacing
 - --highlight
 - --illustration-width
 - --info
 - --info-soft
 - --ink
-- --line
+- --input-autofill-bg
+- --input-bg
+- --input-border-width
 - --motion-duration-scene
 - --motion-duration-view
 - --motion-ease-out

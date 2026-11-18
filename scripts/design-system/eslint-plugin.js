@@ -57,6 +57,18 @@ export const contractRule = {
             `${component}: variant must be ${Object.keys(contract.variants).join(', ')}.`,
           );
         }
+        if (contract.sizes) {
+          const size = literal(attrs.size);
+          if (
+            size !== undefined &&
+            size !== unknown &&
+            !Object.hasOwn(contract.sizes, size)
+          ) {
+            report(
+              `${component}: size must be ${Object.keys(contract.sizes).join(', ')}.`,
+            );
+          }
+        }
         if (contract.states) {
           const state = literal(attrs.state);
           if (

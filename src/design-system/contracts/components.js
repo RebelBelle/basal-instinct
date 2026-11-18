@@ -12,8 +12,10 @@ export const contracts = {
       text: 'button-text',
     },
     optionalVariant: true,
+    // Omit size for the default control height
+    sizes: { sm: 'button-sm' },
     accessibility:
-      'Use an explicit button type; icon-only actions require an accessible name.',
+      'Use an explicit button type; icon-only actions require an accessible name. The sm size keeps the minimum tap target height.',
   },
   Card: {
     layer: 'blocks',
@@ -116,6 +118,15 @@ export function variantValue(component, variant) {
     throw new Error(`${component}: unsupported variant ${String(selected)}`);
   }
   return contract.variants[selected];
+}
+
+export function sizeValue(component, size) {
+  if (size === undefined) return undefined;
+  const { sizes = {} } = contracts[component];
+  if (!Object.hasOwn(sizes, size)) {
+    throw new Error(`${component}: unsupported size ${String(size)}`);
+  }
+  return sizes[size];
 }
 
 export function dropdownState(state = contracts.Dropdown.defaultState) {

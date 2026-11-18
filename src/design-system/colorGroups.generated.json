@@ -30,7 +30,8 @@
     "colors": [
       { "token": "--ink", "label": "Ink" },
       { "token": "--muted", "label": "Muted" },
-      { "token": "--line", "label": "Line" },
+      { "token": "--gray-400", "label": "Gray 400" },
+      { "token": "--gray-200", "label": "Gray 200" },
       { "token": "--surface", "label": "Surface" },
       { "token": "--on-brand", "label": "On Brand" },
       { "token": "--highlight", "label": "Highlight" },

@@ -3,7 +3,7 @@ import Button from '../../components/Button.jsx';
 
 export const name = 'Button';
 export const description =
-  'Triggers primary or secondary actions while preserving native button attributes and a safe button-type default.';
+  'Triggers primary, secondary or text actions, in the default or sm size, while preserving native button attributes and a safe button-type default.';
 
 export default function ButtonDemo() {
   return (
@@ -13,6 +13,15 @@ export default function ButtonDemo() {
       </Button>
       <Button variant="secondary">
         <Upload aria-hidden="true" size={16} /> Secondary
+      </Button>
+      <Button variant="primary" size="sm">
+        Primary Small
+      </Button>
+      <Button variant="secondary" size="sm">
+        Secondary Small
+      </Button>
+      <Button variant="text" size="sm">
+        Text Small
       </Button>
     </div>
   );

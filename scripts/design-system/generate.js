@@ -98,6 +98,7 @@ ${contract.description}
 - Classification: ${contract.layer} / ${contract.role} / ${contract.renderTarget}
 - Variants: ${contract.variants ? Object.keys(contract.variants).join(', ') : 'none'}
 - Default variant: ${contract.defaultVariant ?? (contract.optionalVariant ? 'omitted (base style)' : 'not applicable')}
+- Sizes: ${contract.sizes ? `${Object.keys(contract.sizes).join(', ')} (omit for default)` : 'one size'}
 - States: ${contract.states ? Object.keys(contract.states).join(', ') : 'native or content-driven'}
 - Initial open: ${contract.defaultOpen ?? 'not applicable'}
 - Slots: ${contract.slots ? JSON.stringify(contract.slots) : 'label content'}

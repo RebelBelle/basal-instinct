@@ -160,7 +160,7 @@ export default function ConnectWizard({
     value,
   });
   const cancelButton = onCancel && (
-    <Button variant="text" disabled={busy} onClick={onCancel}>
+    <Button variant="text" size="sm" disabled={busy} onClick={onCancel}>
       {COPY.cancel}
     </Button>
   );
@@ -193,7 +193,7 @@ export default function ConnectWizard({
             <Input
               autoComplete="username"
               icon="UserRound"
-              label="Dexcom Username or Email"
+              label="Username or Email"
               placeholder={COPY.placeholder.username}
               required
               {...fieldProps('username', username, setUsername)}
@@ -201,7 +201,7 @@ export default function ConnectWizard({
             <Input
               autoComplete="current-password"
               icon="Lock"
-              label="Dexcom Password"
+              label="Password"
               required
               {...fieldProps('password', password, setPassword)}
               variant="password"
@@ -209,7 +209,7 @@ export default function ConnectWizard({
             <Input
               autoComplete="given-name"
               icon="Smile"
-              label="First Name"
+              label="First Name (optional)"
               placeholder={COPY.placeholder.firstName}
               maxLength={50}
               {...fieldProps('firstName', firstName, setFirstName)}
@@ -276,6 +276,7 @@ export default function ConnectWizard({
               ) : (
                 <Button
                   variant="text"
+                  size="sm"
                   disabled={busy}
                   onClick={() => {
                     setErrors({});

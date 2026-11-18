@@ -145,7 +145,7 @@ a:active {
   padding: 0;
 
   .theme-toggle-track {
-    background: var(--line);
+    background: var(--gray-400);
     border-radius: var(--border-radius-full);
     box-shadow: inset 0 1px 3px var(--shadow-color);
     display: block;
@@ -215,7 +215,7 @@ a:active {
   position: relative;
 
   .dropdown-trigger:disabled {
-    background: var(--line);
+    background: var(--gray-400);
     color: var(--muted);
     cursor: not-allowed;
   }
@@ -318,7 +318,7 @@ a:active {
   }
 
   &[data-state='off'] {
-    --status-color: var(--line);
+    --status-color: var(--gray-400);
   }
 }
 
@@ -614,7 +614,7 @@ h4 {
 // dashed edge
 .card-ghost {
   background: transparent;
-  border: calc(var(--border-width) * 2) dashed var(--line);
+  border: calc(var(--border-width) * 2) dashed var(--border-color);
   box-shadow: none;
 }
 
@@ -682,7 +682,7 @@ h4 {
 .steady-marker {
   @include theme-flex;
 
-  border: calc(var(--border-width) * 2) solid var(--line);
+  border: calc(var(--border-width) * 2) solid var(--border-color);
   border-radius: var(--border-radius-full);
   height: var(--size-marker);
   width: var(--size-marker);
@@ -971,7 +971,7 @@ h4 {
 
   &[data-status='upcoming'] .day-strip-track {
     background: transparent;
-    border: var(--border-width) dashed var(--line);
+    border: var(--border-dashed);
   }
 
   &[data-status='upcoming'] .day-strip-value,
@@ -1260,18 +1260,6 @@ h4 {
   padding-top: var(--space-lg);
 }
 
-// Forms
-
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:autofill {
-  box-shadow: 0 0 0 1000px var(--surface) inset;
-  caret-color: var(--ink);
-  -webkit-text-fill-color: var(--ink);
-  transition: background-color 9999s ease-in-out 0s;
-}
-
 // Connection wizard
 .connect-wizard {
   display: grid;
@@ -1283,7 +1271,6 @@ input:autofill {
 
   h2 {
     font-size: var(--font-size-lg);
-    margin-inline: auto;
   }
 }
 
@@ -1357,7 +1344,7 @@ input:autofill {
   @include theme-flex(
     $direction: column,
     $align: stretch,
-    $gap: var(--space-base)
+    $gap: var(--space-sm)
   );
 
   // Cancel and Skip hug their label, so a click in the blank space beside
@@ -1367,15 +1354,80 @@ input:autofill {
   }
 }
 
-.input-field {
+// Forms
+
+.input-group {
   color: var(--ink);
   display: grid;
   font-size: var(--font-size-base);
   gap: var(--space-sm);
 
   label {
-    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-sm);
   }
+}
+
+.input-control {
+  background: var(--input-bg);
+  border-radius: var(--border-radius-sm);
+  border-width: var(--input-border-width);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  min-height: var(--size-control);
+  padding: 0 var(--space-base);
+  width: 100%;
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  // Masks a token typed into a text field (the secret variant)
+  &.input-secret:not([data-revealed]) {
+    -webkit-text-security: disc;
+  }
+
+  &.input-select:has(option[value='']:checked) {
+    color: var(--muted);
+  }
+
+  option {
+    color: var(--ink);
+
+    &:disabled {
+      color: var(--muted);
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    background: var(--gray-400);
+    border-color: var(--border-color);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:autofill {
+  box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  caret-color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 .input-label-row {
@@ -1552,59 +1604,6 @@ input:autofill {
 
   &[data-error='true'] {
     color: var(--danger);
-  }
-}
-
-.input-control {
-  background: var(--surface);
-  border: var(--border-hairline);
-  border-radius: var(--border-radius-sm);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--font-size-base);
-  font-style: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  min-height: var(--size-control);
-  padding: 0 var(--space-base);
-  width: 100%;
-
-  &::placeholder {
-    color: var(--muted);
-    opacity: 1;
-  }
-
-  // Masks a token typed into a text field (the secret variant)
-  &.input-secret:not([data-revealed]) {
-    -webkit-text-security: disc;
-  }
-
-  &.input-select:has(option[value='']:checked) {
-    color: var(--muted);
-  }
-
-  option {
-    color: var(--ink);
-
-    &:disabled {
-      color: var(--muted);
-    }
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    background: var(--line);
-    border-color: var(--line);
-    color: var(--muted);
-    cursor: not-allowed;
-  }
-
-  &[aria-invalid='true'] {
-    background: var(--danger-soft);
-    border-color: var(--danger);
   }
 }
 
@@ -1989,6 +1988,12 @@ input:autofill {
     transform: translateY(-1px);
   }
 
+  // Shrinks to the tap target, not below it
+  &.button-sm {
+    font-size: var(--font-size-sm);
+    min-height: var(--tap-target);
+  }
+
   &.button-text {
     background: transparent;
     border: 0;
@@ -2135,7 +2140,7 @@ input:autofill {
 // Axis, tick and target range lines in every chart, so they change together.
 // Set in config/glucose.js as GLUCOSE_CHART.ruleClass
 .chart-rule {
-  stroke: var(--line);
+  stroke: var(--border-color);
   stroke-width: var(--border-width);
   vector-effect: non-scaling-stroke;
 }

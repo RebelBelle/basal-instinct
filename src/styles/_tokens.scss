@@ -24,14 +24,16 @@ $palette: (
 
 // Text, lines and surfaces
 $neutrals: (
-  'ink': flip(oklch(50% 0.07 307)),
-  'muted': flip(oklch(60% 0.07 307)),
-  'line': flip(oklch(90% 0.07 307)),
+  'ink': flip(oklch(50% 0.02 307)),
+  'muted': flip(oklch(60% 0.02 307)),
+  'gray-400': flip(oklch(90% 0.06 307)),
+  // this is more purple than gray;convert this to a primary variant
+  'gray-200': flip(oklch(95% 0.03 307)),
   'surface': light-dark(
       oklch(99% 0.02 307),
       oklch(from flip(oklch(99% 0.02 307)) l calc(c + 0.05) h)
     ),
-  'on-brand': oklch(100% 0.07 307),
+  'on-brand': oklch(100% 0.02 307),
   'highlight': color-mix(in oklch, var(--on-brand) 55%, transparent),
   'shadow-color': light-dark(
       color-mix(in oklch, var(--ink) 15%, transparent),
@@ -132,12 +134,18 @@ $color-groups: (
   --border-radius-full: 9999px; // circles and pills
 
   // Borders
+  --border-color: var(--gray-400);
   --border-width: 1px;
-  --border-hairline: var(--border-width) solid var(--line); // dividers and control edges
+  --border-hairline: var(--border-width) solid var(--border-color);
+  --border-dashed: var(--border-width) dashed var(--border-color);
 
-  // Focus ring (color is --focus-ring above)
+  // Forms & Interactions
+  --input-bg: var(--gray-200);
+  --input-autofill-bg: var(--input-bg);
+  --input-border-width: 0;
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;
+  --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
 
   // Spacing
   --space-xs: 0.25rem;
@@ -165,9 +173,6 @@ $color-groups: (
 
   // Illustrations
   --illustration-width: 10rem; // empty-state illustrations inside cards
-
-  // Forms & Interactions
-  --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
 }
 
 // The theme toggle sets data-theme to pick light or dark

@@ -338,7 +338,7 @@ export default function GlucoseChart({
             accessibilityLayer>
             <CartesianGrid
               yAxisId="glucose"
-              stroke="var(--line)"
+              stroke="var(--border-color)"
               strokeDasharray="2 8"
             />
             {/* Plain lines like the hour axis mark the target range,

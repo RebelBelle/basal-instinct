@@ -736,6 +736,7 @@ function App() {
         {!isLoading && !source && viewMode === 'home' && !heroWizardOpen && (
           <Button
             variant="secondary"
+            size="sm"
             className="topbar-connect"
             onClick={() => setConnectRequest((count) => count + 1)}>
             {HEADER_COPY.connect}

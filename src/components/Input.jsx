@@ -32,7 +32,7 @@ export default function Input({
   const masked = inputType === 'password' || inputType === 'secret';
   const [revealed, setRevealed] = useState(false);
   const controlClassName = `input-control input-${inputType}`;
-  const fieldClassName = ['input-field', className].filter(Boolean).join(' ');
+  const fieldClassName = ['input-group', className].filter(Boolean).join(' ');
   const controlProps = {
     ...props,
     id: controlId,

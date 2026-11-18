@@ -5,6 +5,7 @@ import plugin from './eslint-plugin.js';
 import { missingReferences, tokenNames } from './tokens.js';
 import {
   dropdownState,
+  sizeValue,
   variantValue,
 } from '../../src/design-system/contracts/components.js';
 
@@ -89,6 +90,13 @@ test('runtime variant lookup rejects dynamic invalid values and preserves defaul
     assert.throws(() => variantValue(name, 'invented'), /unsupported variant/);
     assert.throws(() => variantValue(name, 'toString'), /unsupported variant/);
   }
+});
+test('Button sizes are validated in JSX and at runtime', () => {
+  assert.deepEqual(messages('<Button size="sm" />'), []);
+  assert.match(messages('<Button size="xl" />')[0].message, /size must be sm/);
+  assert.equal(sizeValue('Button'), undefined);
+  assert.equal(sizeValue('Button', 'sm'), 'button-sm');
+  assert.throws(() => sizeValue('Button', 'toString'), /unsupported size/);
 });
 test('token extraction catches unresolved references including nested fallbacks', () => {
   const css = ':root { --primary: var(--violet); --violet: red; }';
