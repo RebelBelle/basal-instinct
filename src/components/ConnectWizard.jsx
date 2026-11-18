@@ -21,8 +21,6 @@ const COPY = Object.freeze({
   placeholder: {
     username: 'you@example.com',
     firstName: 'What should we call you?',
-    siteUrl: 'https://your-site.example.com',
-    token: 'readable-1a2b3c4d5e6f7a8b',
   },
   glucose: {
     heading: 'Connect your Dexcom',
@@ -249,7 +247,6 @@ export default function ConnectWizard({
               autoComplete="url"
               icon="Link"
               label="Nightscout Site URL"
-              placeholder={COPY.placeholder.siteUrl}
               required
               {...fieldProps('siteUrl', siteUrl, setSiteUrl)}
               variant="url"
@@ -260,7 +257,6 @@ export default function ConnectWizard({
               data-lpignore="true"
               icon="KeyRound"
               label="Read Token"
-              placeholder={COPY.placeholder.token}
               tip={COPY.pump.tokenTip}
               required
               {...fieldProps('token', token, setToken)}
@@ -268,8 +264,13 @@ export default function ConnectWizard({
             />
             {/* Two actions only. Started on this step (Add Pump), leaving is
                 Cancel; mid-setup, Dexcom is already connected, so the quiet
-                way out is Skip, which opens the dashboard. */}
+                way out is Skip, which opens the dashboard. Either sits below
+                Connect Pump, as Cancel does on the Dexcom step. */}
             <div className="wizard-actions">
+              <Button type="submit" variant="primary" disabled={busy}>
+                {busy ? 'Connecting…' : 'Connect Pump'}
+                <Icon name="ArrowRight" />
+              </Button>
               {initialStep === 'pump' ? (
                 cancelButton
               ) : (
@@ -283,10 +284,6 @@ export default function ConnectWizard({
                   {COPY.pump.skip}
                 </Button>
               )}
-              <Button type="submit" variant="primary" disabled={busy}>
-                {busy ? 'Connecting…' : 'Connect Pump'}
-                <Icon name="ArrowRight" />
-              </Button>
             </div>
           </form>
         )}

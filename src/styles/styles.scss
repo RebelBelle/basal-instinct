@@ -1359,6 +1359,12 @@ input:autofill {
     $align: stretch,
     $gap: var(--space-base)
   );
+
+  // Cancel and Skip hug their label, so a click in the blank space beside
+  // them doesn't leave the wizard
+  .button-text {
+    align-self: center;
+  }
 }
 
 .input-field {
