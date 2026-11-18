@@ -5,57 +5,69 @@
 
 // Each map entry becomes a token and a Colors page swatch
 
-// Theme roles; auto-lifted for dark mode, plus a -soft tint
-$theme-colors: (
-  'primary': oklch(55% 0.2 307),
-  'secondary': oklch(65% 0.2 13),
-  'success': oklch(60% 0.16 152),
-  'danger': oklch(56% 0.2 25),
-  'warning': oklch(65% 0.2 48),
-  'info': oklch(75% 0.13 200),
+// Primitive colors: named hues with no job of their own. Roles and feature
+// colors point at them; components never use them directly.
+$primitive-colors: (
+  'rose': oklch(53% 0.22 350),
+  'orchid': oklch(57% 0.21 305),
+  'coral': oklch(64% 0.2 15),
+  'aqua': oklch(80% 0.11 210),
+  'green': oklch(60% 0.16 152),
+  'red': oklch(56% 0.2 25),
+  'orange': oklch(65% 0.2 48),
+  'gold': oklch(84% 0.16 88),
+  'blue': oklch(62% 0.12 230),
+  'amber': oklch(66% 0.14 80),
 );
 
-// Raw hues
-$palette: (
-  'gold': oklch(84% 0.16 88),
-  'basal': lift(oklch(62% 0.12 230)),
-  'basal-temp': lift(oklch(66% 0.14 80)),
+@function primitive($name) {
+  @return map.get($primitive-colors, $name);
+}
+
+// Theme roles; auto-lifted for dark mode, plus a -soft tint
+$theme-colors: (
+  'primary': primitive('rose'),
+  'secondary': primitive('orchid'),
+  'success': primitive('green'),
+  'danger': primitive('red'),
+  'warning': primitive('orange'),
+  'info': primitive('aqua'),
+);
+
+// Feature colors: one job each, outside the Bootstrap roles
+$feature-colors: (
+  'primary-light': flip(oklch(from #{primitive('rose')} 92% 0.05 h)),
+  'reward': primitive('gold'),
+  'basal': lift(primitive('blue')),
+  'basal-temp': lift(primitive('amber')),
 );
 
 // Text, lines and surfaces
 $neutrals: (
-  'ink': flip(oklch(50% 0.02 307)),
-  'muted': flip(oklch(60% 0.02 307)),
-  'gray-400': flip(oklch(90% 0.06 307)),
-  // this is more purple than gray;convert this to a primary variant
-  'gray-200': flip(oklch(95% 0.03 307)),
-  'surface': light-dark(
-      oklch(99% 0.02 307),
-      oklch(from flip(oklch(99% 0.02 307)) l calc(c + 0.05) h)
+  'ink': flip(oklch(30% 0.05 330)),
+  'ink-soft': light-dark(
+      color-mix(in oklch, var(--ink) 10%, transparent),
+      color-mix(in oklch, black 10%, transparent)
     ),
-  'on-brand': oklch(100% 0.02 307),
+  'muted': flip(oklch(52% 0.035 330)),
+  'gray-400': flip(oklch(80% 0.02 340)),
+  // unused so far
+  'gray-300': flip(oklch(92% 0.02 340)),
+  'surface': light-dark(oklch(99.3% 0.006 20), oklch(23% 0.035 325)),
+  'on-brand': oklch(100% 0 0),
   'highlight': color-mix(in oklch, var(--on-brand) 55%, transparent),
-  'shadow-color': light-dark(
-      color-mix(in oklch, var(--ink) 15%, transparent),
-      color-mix(in oklch, black 15%, transparent)
-    ),
 );
 
 // Colors page groups
 $color-groups: (
   'theme-colors': $theme-colors,
-  'palette': $palette,
+  'feature-colors': $feature-colors,
   'neutrals': $neutrals,
+  'primitive-colors': $primitive-colors,
 );
 
 :root {
-  font-family:
-    Inter,
-    ui-sans-serif,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: var(--font-family-body);
   font-size: var(--font-size-root);
   font-weight: var(--font-weight-base);
   color: var(--ink);
@@ -78,33 +90,39 @@ $color-groups: (
 
   // Usage tokens, kept off the Colors page
   --focus-ring: var(--primary);
-  --glow: var(--primary); // the glucose line and its halo
-  --skeleton-base: var(--shadow-color); // soft gray, not the lilac line
+  --glow: var(--primary);
+  --skeleton-base: var(--ink-soft);
 
   // Reward tint behind streaks and wins. Gold is light, so it needs a
   // stronger mix than the 10% role tints to show
-  --gold-soft: color-mix(in oklch, var(--gold) 25%, transparent);
+  --reward-soft: color-mix(in oklch, var(--reward) 25%, transparent);
 
   // Gradients
-  // Reads straight from the map, unlifted, so they never change
-  // in dark mode
+  // Built from primitives, so they never change in dark mode
   --gradient-brand: linear-gradient(
-    145deg,
-    #{map.get($theme-colors, 'secondary')},
-    #{map.get($theme-colors, 'primary')}
+    135deg,
+    #{primitive('coral')},
+    #{primitive('rose')} 45%,
+    #{primitive('orchid')}
   );
 
-  // Reads straight from the map, unlifted
-  --gradient-surface: linear-gradient(
-    140deg,
-    color-mix(
-      in oklch,
-      #{map.get($theme-colors, 'secondary')} 10%,
-      transparent
+  // Blush, aqua and lilac washes behind the page
+  --gradient-surface:
+    radial-gradient(
+      at 0% 0%,
+      color-mix(in oklch, #{primitive('rose')} 14%, transparent),
+      transparent 55%
     ),
-    color-mix(in oklch, #{map.get($theme-colors, 'primary')} 10%, transparent),
-    color-mix(in oklch, #{map.get($theme-colors, 'info')} 25%, transparent)
-  );
+    radial-gradient(
+      at 100% 10%,
+      color-mix(in oklch, #{primitive('aqua')} 22%, transparent),
+      transparent 50%
+    ),
+    radial-gradient(
+      at 60% 100%,
+      color-mix(in oklch, #{primitive('orchid')} 12%, transparent),
+      transparent 60%
+    );
 
   // Motion
   --motion-duration-view: 220ms;
@@ -112,37 +130,54 @@ $color-groups: (
   --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   // Typography
+  // Figtree's tall lowercase stays readable at the small size. Outfit, drawn
+  // from 100 to 900, sets thin and bold far apart in headings.
+  --font-family-body:
+    'Figtree', ui-sans-serif, -apple-system, 'BlinkMacSystemFont', 'Segoe UI',
+    sans-serif;
+  --font-family-heading: 'Outfit', var(--font-family-body);
+
   // One ratio drives every size; lg to xl jumps on purpose
   --font-size-root: 1rem;
-  --type-ratio: 1.26;
+  --type-ratio: 1.28;
   --font-size-sm: calc(var(--font-size-root) / var(--type-ratio));
   --font-size-base: var(--font-size-root);
   --font-size-lg: calc(var(--font-size-root) * var(--type-ratio));
   --font-size-xl: calc(var(--font-size-root) * pow(var(--type-ratio), 4));
   --font-size-2xl: calc(var(--font-size-root) * pow(var(--type-ratio), 6));
-  --font-weight-light: 300;
+  --font-weight-light: 200;
   --font-weight-base: 400;
-  --font-weight-bold: 700;
+  --font-weight-bold: 600;
   --font-weight-display: 800; // the page h1
 
   // Headings
-  --heading-letter-spacing: -0.025em;
+  --heading-letter-spacing: -0.035em;
 
   // Border Radius
-  --border-radius-sm: 0.5rem;
-  --border-radius-base: 1rem;
+  --border-radius-sm: 0.875rem;
+  --border-radius-base: 1.75rem;
   --border-radius-full: 9999px; // circles and pills
 
   // Borders
-  --border-color: var(--gray-400);
+  --border-color: var(--gray-300);
   --border-width: 1px;
   --border-hairline: var(--border-width) solid var(--border-color);
   --border-dashed: var(--border-width) dashed var(--border-color);
 
   // Forms & Interactions
-  --input-bg: var(--gray-200);
+  // A dusty mauve, half orchid and half ink, so fields read as filled-in
+  // places without competing with the rose buttons or looking disabled.
+  // OKLab keeps the mix from bending toward the rose surface's hue.
+  --input-bg: color-mix(
+    in oklab,
+    var(--secondary) 5%,
+    color-mix(in oklab, var(--ink) 3%, var(--surface))
+  );
+  --input-bg-disabled: var(--gray-300);
   --input-autofill-bg: var(--input-bg);
-  --input-border-width: 0;
+  --input-border-width: 1px;
+  --input-border-color: transparent;
+  --input-color-disabled: var(--muted);
   --focus-ring-width: 3px;
   --focus-ring-offset: 3px;
   --tap-target: 2.75rem; // smallest height for interactive control (WCAG 2.5.5)
@@ -162,10 +197,26 @@ $color-groups: (
   --size-chip: 2rem; // avatar, icon chips, carousel button, theme toggle track
   --size-control: 3rem; // inputs, selects and buttons share one height, like Bootstrap's $input-btn-*
 
-  // Shadows: one elevation scale
-  --shadow-sm: 0 2px 6px var(--shadow-color); // chips, thumbs, selected segments
-  --shadow-md: 0 10px 20px var(--shadow-color); // buttons, menus, brand icon
-  --shadow-lg: 0 10px 30px var(--shadow-color); // cards, tooltips, floating badges
+  // Shadows: one elevation scale, a close contact shadow under a wide haze.
+  // Rose-tinted in light mode, plain dark in dark mode.
+  --shadow-color: light-dark(
+    color-mix(in oklch, #{primitive('rose')} 12%, transparent),
+    color-mix(in oklch, black 35%, transparent)
+  );
+  --shadow-sm: 0 1px 3px var(--shadow-color); // chips, thumbs, selected segments
+
+  // Buttons, menus, brand icon
+  --shadow-md:
+    0 1px 2px var(--shadow-color), 0 8px 20px -6px var(--shadow-color);
+
+  // Cards, tooltips, floating badges
+  --shadow-lg:
+    0 1px 3px var(--shadow-color), 0 18px 44px -14px var(--shadow-color);
+
+  // Logo: a fixed mark that theme changes don't touch
+  --font-family-brand: 'Inter', ui-sans-serif, sans-serif;
+  --font-weight-brand: 700;
+  --border-radius-brand: 0.5rem;
 
   // Layout
   --container-max-width: 1240px; // page content and footer, like Bootstrap's container

@@ -6,8 +6,9 @@ import { describeColor, sortSwatches } from '../colorUtils.js';
 const GROUP_DETAILS = Object.freeze({
   // Roles keep Bootstrap's familiar map order instead of sorting by lightness
   'theme-colors': { name: 'Theme Colors', ordered: true },
-  palette: { name: 'Raw Colors' },
+  'feature-colors': { name: 'Feature Colors' },
   neutrals: { name: 'Neutrals' },
+  'primitive-colors': { name: 'Primitive Colors' },
 });
 
 const COLOR_GROUPS = colorGroups.map((group) => ({

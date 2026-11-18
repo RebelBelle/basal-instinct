@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { format } from 'prettier';
 import { compile, compileString } from 'sass';
 import { contracts } from '../../src/design-system/contracts/components.js';
@@ -76,6 +76,27 @@ const colorGroups = [
 }));
 if (!colorGroups.length)
   throw new Error('src/styles/_tokens.scss: no $color-groups found');
+// Primitive colors only feed roles inside _tokens.scss. Used anywhere else,
+// a component would skip its role and pin a raw hue.
+const primitives = new Set(
+  colorGroups
+    .find((group) => group.id === 'primitive-colors')
+    ?.colors.map((color) => color.token),
+);
+const sourcePaths = (await readdir('src', { recursive: true }))
+  .filter((path) => /\.(jsx?|scss)$/.test(path))
+  .map((path) => `src/${path}`)
+  .filter((path) => path !== 'src/styles/_tokens.scss');
+const primitiveUses = [];
+for (const path of sourcePaths) {
+  const source = await readFile(path, 'utf8');
+  for (const [, token] of source.matchAll(/var\(\s*(--[\w-]+)/g))
+    if (primitives.has(token)) primitiveUses.push(`${path}: ${token}`);
+}
+if (primitiveUses.length)
+  throw new Error(
+    `Primitive colors used outside _tokens.scss; use a role instead:\n${primitiveUses.join('\n')}`,
+  );
 const colorGroupsPath = 'src/design-system/colorGroups.generated.json';
 const colorGroupsOutput = await format(JSON.stringify(colorGroups), {
   parser: 'json',

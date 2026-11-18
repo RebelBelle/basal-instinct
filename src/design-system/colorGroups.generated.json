@@ -17,10 +17,11 @@
     ]
   },
   {
-    "id": "palette",
+    "id": "feature-colors",
     "colors": [
-      { "token": "--gold", "label": "Gold" },
-      { "token": "--gold-soft", "label": "Gold Soft" },
+      { "token": "--primary-light", "label": "Primary Light" },
+      { "token": "--reward", "label": "Reward" },
+      { "token": "--reward-soft", "label": "Reward Soft" },
       { "token": "--basal", "label": "Basal" },
       { "token": "--basal-temp", "label": "Basal Temp" }
     ]
@@ -29,13 +30,28 @@
     "id": "neutrals",
     "colors": [
       { "token": "--ink", "label": "Ink" },
+      { "token": "--ink-soft", "label": "Ink Soft" },
       { "token": "--muted", "label": "Muted" },
       { "token": "--gray-400", "label": "Gray 400" },
-      { "token": "--gray-200", "label": "Gray 200" },
+      { "token": "--gray-300", "label": "Gray 300" },
       { "token": "--surface", "label": "Surface" },
       { "token": "--on-brand", "label": "On Brand" },
-      { "token": "--highlight", "label": "Highlight" },
-      { "token": "--shadow-color", "label": "Shadow Color" }
+      { "token": "--highlight", "label": "Highlight" }
+    ]
+  },
+  {
+    "id": "primitive-colors",
+    "colors": [
+      { "token": "--rose", "label": "Rose" },
+      { "token": "--orchid", "label": "Orchid" },
+      { "token": "--coral", "label": "Coral" },
+      { "token": "--aqua", "label": "Aqua" },
+      { "token": "--green", "label": "Green" },
+      { "token": "--red", "label": "Red" },
+      { "token": "--orange", "label": "Orange" },
+      { "token": "--gold", "label": "Gold" },
+      { "token": "--blue", "label": "Blue" },
+      { "token": "--amber", "label": "Amber" }
     ]
   }
 ]

@@ -36,9 +36,9 @@ Mockups are inspiration only. Build with existing components and `_tokens.scss`,
 
 Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays crisp and exact.
 
-- **Dusk palette.** A lilac wash, deep plum ink (`--ink`), and the coral-to-violet `--gradient-brand` saved for brand moments. The palette is still being finalized.
+- **Bloom palette.** Warm white under blush, aqua, and lilac washes, deep plum ink (`--ink`), a berry-rose `--primary`, an orchid `--secondary`, and the coral-to-orchid `--gradient-brand` saved for brand moments.
 - **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
-- **Clear hierarchy.** Heavy headings, lighter lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing, not boxes and borders.
+- **Clear hierarchy.** Heavy headings, thin lead-ins and lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing.
 - **Honest labels.** Sample data is marked, late readings are flagged, and gaps in the data stay gaps.
 
 ### Voice
@@ -66,11 +66,12 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 
 ## Colors
 
-Tokens are layered: a raw palette (`--gold`, etc), then semantic roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`), then feature tokens (`--basal`, `--basal-temp`). Components use the most specific role available, never a raw color. The palette holds one value per hue; tints live only on roles, except `--gold-soft`, the reward tint behind streaks and wins.
+Tokens are layered. Primitive colors are named hues with no job (`--rose`, `--orchid`, `--gold`). Roles give a hue its job: theme roles (`--primary`, `--success`, `--danger`, `--warning`, `--info`) and feature colors (`--reward`, `--basal`, `--basal-temp`). Every role points at a primitive, so changing a hue happens in one place. Components use the most specific role available, never a primitive; `npm run check` fails if a primitive appears outside `_tokens.scss`. Tints live only on roles, such as `--reward-soft`, the reward tint behind streaks and wins.
 
-Every foundation color lives in a Sass map in `_tokens.scss`: `$theme-colors` (Bootstrap-style roles, in display order), `$palette`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
+Every foundation color lives in a Sass map in `_tokens.scss`: `$primitive-colors`, `$theme-colors` (Bootstrap-style roles, in display order), `$feature-colors`, and `$neutrals`. Each entry becomes a custom property and a swatch on the Colors page; theme colors are lifted for dark mode and get a `-soft` tint automatically. A token that only says how a component uses a color, such as `--focus-ring` or `--skeleton-base`, stays a plain property under Usage in the same file, so it never joins the Colors page. To make a color part of the design system, add it to a map; nothing else needs listing.
 
-- **Brand.** The coral-to-violet `--gradient-brand` is a deliberate, long-standing choice. Coral, `--secondary`, stays the brand color (logo, step numbers). Brand surfaces such as the avatar use the gradient.
+- **Brand.** The coral-to-orchid `--gradient-brand` is a deliberate, long-standing choice. Orchid, `--secondary`, is the brand color (logo, step numbers). Brand surfaces such as the avatar use the gradient. Brand hues stay clear of the glucose-state hues, so brand color never reads as a reading.
+- **Logo.** The logo is a fixed mark: Inter at `--font-weight-brand` in `--font-family-brand`, on an icon with `--border-radius-brand`. Theme changes to type or radii never touch it.
 - **Glucose states.** Each state has exactly one color, used for the big reading, chart marks, legend, and day tracks alike: `--success` in range, `--warning` high, `--danger` low. No darker "ink" variants. Low and high readings always pair color with visible text, so state never relies on color alone.
 - **Text.** `--ink` is for anything that must be read. `--muted` is for secondary details such as times, units, axis ticks, and the footer; it is lighter than 4.5:1 on purpose, so it steps back. Don't add another gray.
 - **Calculated variants.** Lighter, softer, or darker versions come from a formula (`color-mix()` or a lightness step from the base token), never a hand-picked value. The `*-soft` tokens are the model: a 10% tint of a role, such as `--primary-soft` for selected states. Add one only when something uses it, and delete any color nothing uses.
@@ -89,15 +90,15 @@ Dark values come from formulas in [`src/styles/_mixins.scss`](src/styles/_mixins
 | A fill with text on top: buttons, avatar                    | nothing  | White text on it must keep passing contrast |
 | Built from another token with `var()` or `color-mix()`      | nothing  | It follows its source automatically         |
 
-Theme colors are marks, so the `$theme-colors` loop lifts them; never wrap a map value in `lift()` yourself. Brand colors never change in dark mode: `--gradient-brand` reads the unlifted secondary and primary straight from the map. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
+Theme colors are marks, so the `$theme-colors` loop lifts them; never wrap a map value in `lift()` yourself. Brand colors never change in dark mode: `--gradient-brand` is built from primitives, which are never lifted. Text needs 4.5:1 and marks 3:1 against the surfaces they sit on, in both modes.
 
 ## Elevation
 
-Depth comes from tonal layering plus a soft shadow, never borders.
+Depth comes from tonal layering, a soft shadow, and a hairline edge on cards.
 
 - **Page.** `--surface` under the `--gradient-surface` wash.
-- **Raised.** Cards, the header, and controls also use `--surface`, separated from the page by the wash and a shadow.
-- **Shadows.** One three-step scale: `--shadow-sm` for chips and thumbs, `--shadow-md` for buttons and menus, `--shadow-lg` for cards, tooltips, and floating badges. `--shadow-color` stays dark in both modes. A light shadow reads as a glow.
+- **Raised.** Cards, the header, and controls also use `--surface`, separated from the page by the wash and a shadow. Cards add `--border-hairline`.
+- **Shadows.** One three-step scale: `--shadow-sm` for chips and thumbs, `--shadow-md` for buttons and menus, `--shadow-lg` for cards, tooltips, and floating badges. Each step pairs a close contact shadow with a wide soft haze. `--shadow-color` is a faint rose in light mode and dark in dark mode; it is never lighter than the surface, since a light shadow reads as a glow.
 - **Highlights.** Decorative light edges, such as the hero bubbles, use `--highlight`, which stays light in both modes.
 - **Floating.** Tooltips invert: an `--ink` bubble with `--surface` text, so they separate from any surface.
 
@@ -105,7 +106,9 @@ Depth comes from tonal layering plus a soft shadow, never borders.
 
 One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
 
-Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs under a heavy heading.
+Two faces split the work. `--font-family-heading` (Outfit) sets headings and headline numbers, where its thin and heavy weights sit far apart. `--font-family-body` (Figtree) sets everything else, including units and details next to a headline number, because its tall lowercase stays readable at `--font-size-sm`.
+
+Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs under a heavy heading, the greeting, and the thin lead-in of the hero heading.
 
 - `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.

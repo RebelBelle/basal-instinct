@@ -27,14 +27,14 @@
 
     a {
       border-radius: var(--border-radius-sm);
-      color: var(--muted);
+      color: var(--ink);
       padding: var(--space-base);
 
       // Same selected look as the segmented switches. The translucent
       // primary-soft fails contrast where it sits over the page wash.
       &:hover,
       &[aria-current='page'] {
-        background: var(--surface);
+        background: var(--primary-soft);
         color: var(--primary);
       }
     }
@@ -379,7 +379,7 @@
 
       a {
         align-items: center;
-        background: var(--surface);
+        background: var(--primary-soft);
         display: flex;
         min-height: var(--tap-target);
         padding: 0 var(--space-base);
