@@ -964,6 +964,11 @@ h4 {
   gap: var(--space-xs);
   min-width: 0;
 
+  .range-split-bar,
+  .day-strip-track {
+    margin-bottom: var(--space-xs);
+  }
+
   &[data-status='upcoming'] .day-strip-track {
     background: transparent;
     border: var(--border-width) dashed var(--line);
@@ -982,18 +987,22 @@ h4 {
   border-radius: var(--border-radius-sm);
   display: block;
   height: var(--size-bar);
-  margin-bottom: var(--space-xs);
-  overflow: hidden;
 }
 
-.day-strip-fill {
-  background: var(--success);
-  border-radius: inherit;
-  display: block;
-  height: 100%;
-  transform: scaleX(var(--day-strip-fill));
-  transform-origin: left;
-  transition: transform var(--motion-duration-scene) var(--motion-ease-out);
+// A part's name over its start hour
+.day-strip-name {
+  display: grid;
+  min-width: 0;
+
+  .day-strip-label {
+    color: var(--ink);
+  }
+}
+
+.day-strip-hours {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
 }
 
 .day-strip-label {
@@ -1013,7 +1022,7 @@ h4 {
   @include theme-flex(
     $justify: null,
     $align: flex-start,
-    $gap: var(--space-sm)
+    $gap: var(--space-xs)
   );
 
   color: var(--ink);
@@ -1054,12 +1063,13 @@ h4 {
     grid-template-areas: 'label track value';
     grid-template-columns: subgrid;
 
+    .range-split-bar,
     .day-strip-track {
       grid-area: track;
       margin-bottom: 0;
     }
 
-    .day-strip-label {
+    .day-strip-name {
       grid-area: label;
     }
 

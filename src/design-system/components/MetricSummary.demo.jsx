@@ -16,6 +16,9 @@ const today = new Date();
 const at = (hours, minutes) =>
   new Date(new Date(today).setHours(hours, minutes, 0, 0));
 
+// Today's demo days share one low share; the rest of the day runs high.
+const TODAY_BELOW = 0.04;
+
 function dayParts(values) {
   return GLUCOSE_DAY_PARTS.map((part, index) => {
     const value = values[index];
@@ -23,12 +26,16 @@ function dayParts(values) {
       return { ...part, readingCount: 0, inRange: null, status: 'upcoming' };
     if (value === null)
       return { ...part, readingCount: 0, inRange: null, status: 'empty' };
-    return { ...part, readingCount: 60, inRange: value, status: 'available' };
+    return {
+      ...part,
+      readingCount: 60,
+      below: TODAY_BELOW,
+      inRange: value,
+      above: 1 - value - TODAY_BELOW,
+      status: 'available',
+    };
   });
 }
-
-// Today's demo days share one low share; the rest of the day runs high.
-const TODAY_BELOW = 0.04;
 
 const summary = (inRange, readingCount) => ({
   readings: Array.from({ length: readingCount }),

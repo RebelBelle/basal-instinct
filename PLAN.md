@@ -90,6 +90,8 @@ Make the Steady Days card a cheerleader: warmer, celebratory copy for steady day
 
 ## 9. Part-of-day strip optimizations
 
+Built: each part shows the Time in Range split bar (`RangeSplitBar`) with below, in range and above shares from `summarizeDayParts`, and its start hour (`formatHour`) in a muted line under its name.
+
 Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
 
 ## 10. Refresh Nightscout history incrementally

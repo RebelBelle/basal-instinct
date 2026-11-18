@@ -7,11 +7,35 @@ const COPY = Object.freeze({
   above: (high) => `Above ${high}`,
 });
 
+const RANGES = Object.freeze(['below', 'in-range', 'above']);
+const SHARE_KEY = Object.freeze({
+  below: 'below',
+  'in-range': 'inRange',
+  above: 'above',
+});
+
 const LEGEND_STATE = Object.freeze({
   below: 'danger',
   'in-range': 'success',
   above: 'warning',
 });
+
+// The bar alone, one segment per range with a share, so other summaries
+// such as the part-of-day strip can show the same split.
+export function RangeSplitBar({ shares }) {
+  return (
+    <span className="range-split-bar" aria-hidden="true">
+      {RANGES.filter((id) => shares[SHARE_KEY[id]] > 0).map((id) => (
+        <span
+          className="range-split-segment"
+          data-range={id}
+          key={id}
+          style={{ '--range-share': shares[SHARE_KEY[id]] }}
+        />
+      ))}
+    </span>
+  );
+}
 
 // One bar in three state segments, with each range's value labelled below.
 // `shares` holds below, inRange and above as fractions of readings;
@@ -33,18 +57,7 @@ export default function RangeSplit({ shares, formatShare }) {
 
   return (
     <>
-      <span className="range-split-bar" aria-hidden="true">
-        {parts
-          .filter((part) => part.share > 0)
-          .map((part) => (
-            <span
-              className="range-split-segment"
-              data-range={part.id}
-              key={part.id}
-              style={{ '--range-share': part.share }}
-            />
-          ))}
-      </span>
+      <RangeSplitBar shares={shares} />
       <ul className="range-split-parts" aria-label={COPY.label}>
         {parts.map((part) => (
           <li className="range-split-part" key={part.id}>

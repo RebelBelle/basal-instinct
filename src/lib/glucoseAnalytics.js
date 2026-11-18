@@ -98,10 +98,9 @@ export function summarizeDayParts(allReadings, now = new Date()) {
             );
           })
         : [];
-    const inRangeCount = readings.filter(
-      ({ value }) =>
-        value >= GLUCOSE_TARGET.low && value <= GLUCOSE_TARGET.high,
-    ).length;
+    const shares = readings.length
+      ? rangeShares(readings.map(({ value }) => value))
+      : { below: null, inRange: null, above: null };
 
     const judged =
       !inProgress ||
@@ -121,7 +120,7 @@ export function summarizeDayParts(allReadings, now = new Date()) {
       ...period,
       readingCount: readings.length,
       inProgress,
-      inRange: readings.length ? inRangeCount / readings.length : null,
+      ...shares,
       status,
     };
   });

@@ -5,10 +5,6 @@ export const styleInputs = [
     source: 'src/design-system/components/Colors.demo.jsx',
   },
   {
-    name: '--day-strip-fill',
-    source: 'src/components/DayStrip.jsx',
-  },
-  {
     name: '--day-index',
     source: 'src/components/SteadyDays.jsx',
   },

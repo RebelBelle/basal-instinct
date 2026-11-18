@@ -13,6 +13,11 @@ export function formatClockTime(date, { showMinutes = true } = {}) {
   return (showMinutes ? CLOCK_TIME_FORMATTER : HOUR_FORMATTER).format(date);
 }
 
+// A whole clock hour, such as "5 PM", formatted for the user's locale.
+export function formatHour(hour) {
+  return HOUR_FORMATTER.format(new Date(2000, 0, 1, hour));
+}
+
 export function formatTime(date) {
   return formatClockTime(date);
 }

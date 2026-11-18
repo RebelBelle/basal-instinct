@@ -1,5 +1,7 @@
 import { GLUCOSE_TIME_IN_RANGE_GOAL } from '../config/glucose.js';
+import { formatHour } from '../lib/dateFormatters.js';
 import Icon from './Icon.jsx';
+import { RangeSplitBar } from './RangeSplit.jsx';
 
 const COPY = Object.freeze({
   label: 'Time in Range by Part of Day',
@@ -54,16 +56,17 @@ export default function DayStrip({ dayParts }) {
             className="day-strip-part"
             data-status={part.status}
             key={part.id}>
-            <span className="day-strip-track" aria-hidden="true">
-              <span
-                className="day-strip-fill"
-                style={{
-                  '--day-strip-fill':
-                    part.status === 'available' ? part.inRange : 0,
-                }}
-              />
+            {part.status === 'available' ? (
+              <RangeSplitBar shares={part} />
+            ) : (
+              <span className="day-strip-track" aria-hidden="true" />
+            )}
+            <span className="day-strip-name">
+              <span className="day-strip-label">{part.label}</span>
+              <span className="day-strip-hours">
+                {formatHour(part.startHour)}
+              </span>
             </span>
-            <span className="day-strip-label">{part.label}</span>
             <strong className="day-strip-value">{partValue(part)}</strong>
           </li>
         ))}
