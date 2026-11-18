@@ -96,6 +96,8 @@ Make the part-of-day strip self-explanatory: give each part a mini version of th
 
 ## 10. Refresh Nightscout history incrementally
 
+Built: the first load fetches 90 days of readings and boluses; each 5-minute refresh fetches only the last 6 hours (`NIGHTSCOUT_HISTORY.overlapHours`) and merges it in (`mergeRecentRecords`), since pump data can arrive late with older timestamps. A full reload every hour (`fullReloadIntervalMs`) catches deletions and older backfills.
+
 In preparation for if/when Basal Instinct ever runs against a remote Nightscout,fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 
 ## 11. See How It Works section or page

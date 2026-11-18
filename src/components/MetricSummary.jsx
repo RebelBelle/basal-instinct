@@ -21,9 +21,8 @@ const COPY = Object.freeze({
   historyOption: (days) => `${days}d`,
   periodSwitch: 'Summary Period',
   loading: 'Loading glucose history',
-  connectTitle: 'Your history lives in Nightscout',
-  connectBody: (days) =>
-    `Connect your Nightscout site to see your last ${days} days`,
+  connectTitle: 'See the full picture',
+  connectBody: 'Sync to Nightscout to view your history',
   connectAction: 'Add Pump',
   unavailableTitle: 'History is unavailable right now',
   unavailableBody: "Nightscout can't be reached, but Today stays live",
@@ -151,7 +150,7 @@ function HistoryPeriod({ history, days, onConnectHistory }) {
       <HistoryEmptyState
         name="history-connect"
         title={COPY.connectTitle}
-        body={COPY.connectBody(days)}
+        body={COPY.connectBody}
         action={
           onConnectHistory && {
             label: COPY.connectAction,

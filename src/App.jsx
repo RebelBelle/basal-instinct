@@ -26,7 +26,10 @@ import {
   getNightscoutTreatments,
   getNightscoutUrgentLow,
 } from './lib/nightscoutApi.js';
-import { mergeGlucoseHistory } from './lib/glucoseHistory.js';
+import {
+  mergeGlucoseHistory,
+  mergeRecentRecords,
+} from './lib/glucoseHistory.js';
 import {
   connectionHealth,
   latestTreatmentTime,
@@ -492,22 +495,47 @@ function App() {
     }
     let cancelled = false;
     let timer;
+    // A full reload of every period, then only the last few hours until the
+    // next full reload is due (NIGHTSCOUT_HISTORY.overlapHours).
+    let fullLoadedAt = 0;
+    const fullHours = Math.max(...GLUCOSE_HISTORY.periods) * 24;
     async function refreshHistory() {
       try {
-        const hours = Math.max(...GLUCOSE_HISTORY.periods) * 24;
+        const startedAt = Date.now();
+        const full =
+          startedAt - fullLoadedAt >= NIGHTSCOUT_HISTORY.fullReloadIntervalMs;
+        const hours = full ? fullHours : NIGHTSCOUT_HISTORY.overlapHours;
         const [{ records, hasEarlierReadings }, boluses] = await Promise.all([
           getNightscoutReadings(hours),
           getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
         ]);
-        if (!cancelled) {
+        if (cancelled) return;
+        if (full) {
+          fullLoadedAt = startedAt;
           setHistoryReadings(records);
           setHistoryBoluses(boluses);
           // Earlier readings mean history reaches past every period.
           setHistoryStart(
             hasEarlierReadings ? new Date(0) : (records[0]?.timestamp ?? null),
           );
-          setHistoryError(false);
+        } else {
+          const oldest = startedAt - fullHours * 60 * 60 * 1000;
+          setHistoryReadings((held) =>
+            mergeRecentRecords(held ?? [], records, {
+              keyOf: (reading) => reading.timestamp.getTime(),
+              timeOf: (reading) => reading.timestamp.getTime(),
+              oldest,
+            }),
+          );
+          setHistoryBoluses((held) =>
+            mergeRecentRecords(held, boluses, {
+              keyOf: (bolus) => bolus._id ?? bolus.created_at,
+              timeOf: (bolus) => Date.parse(bolus.created_at),
+              oldest,
+            }),
+          );
         }
+        setHistoryError(false);
       } catch (error) {
         if (!cancelled) {
           console.error('Failed to load Nightscout glucose history:', error);
