@@ -1,9 +1,11 @@
-import { GLUCOSE_TIME_IN_RANGE_GOAL } from '../config/glucose.js';
+import { useState } from 'react';
+import { GLUCOSE_TIME_IN_RANGE_GOAL, STEADY_DAYS } from '../config/glucose.js';
 import { formatWeekday } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import Icon from './Icon.jsx';
 import InfoTip from './InfoTip.jsx';
+import Tooltip from './Tooltip.jsx';
 
 const COPY = Object.freeze({
   heading: 'Steady Days',
@@ -16,11 +18,18 @@ const COPY = Object.freeze({
     missed: 'below goal',
     empty: 'not enough readings',
   }),
-  dayLabel: (weekday, value, status) =>
-    value
-      ? `${weekday}, ${value} in range, ${status}`
-      : `${weekday}, ${status}`,
-  perfect: 'A perfect week, every day steady',
+  dayLabel: (weekday, status) => `${weekday}, ${status}`,
+  dayValue: (value) => `${value} in range`,
+  dayEmpty: 'Not enough readings',
+  // Exclamation plus a short sentence, so these keep their periods
+  unstoppable: (streak) => `Unstoppable! ${streak} steady days in a row.`,
+  perfect: 'A perfect week! Every single day was steady.',
+  onARoll: (streak) => `You’re on a roll! ${streak} steady days in a row.`,
+  lookingGood: (steady, days) =>
+    `Looking good! ${steady} out of ${days} steady days.`,
+  solidProgress: (steady) => `Solid progress! ${steady} steady days this week.`,
+  greatStart: (weekday) => `Great start! ${weekday} was a steady day.`,
+  freshStart: 'You can do this! Ready for a fresh start today.',
   notEnough: 'Not enough readings yet to judge these days',
   ghostHeading: 'Start a Streak',
   ghostBody:
@@ -30,13 +39,57 @@ const COPY = Object.freeze({
 
 const percent = (share) => `${Math.round(share * 100)}%`;
 
-// Only a perfect week or a week without readings gets a note; the markers
-// already show everything else.
-function insight({ days, steadyCount, judgedCount }) {
-  if (steadyCount === days.length)
-    return { icon: 'Trophy', text: COPY.perfect };
+// One cheering note for the week, the biggest win first. A streak longer
+// than the week outranks a perfect week; a streak of exactly the week is one.
+function insight({ days, steadyCount, judgedCount, streak }) {
   if (!judgedCount) return { icon: 'Info', text: COPY.notEnough };
-  return null;
+  if (streak > days.length)
+    return { emoji: '🚀', text: COPY.unstoppable(streak) };
+  if (steadyCount === days.length) return { emoji: '🏆', text: COPY.perfect };
+  if (streak >= 2) return { emoji: '🔥', text: COPY.onARoll(streak) };
+  if (steadyCount >= STEADY_DAYS.goodWeek)
+    return {
+      emoji: '🌟',
+      text: COPY.lookingGood(steadyCount, days.length),
+    };
+  if (steadyCount >= 2)
+    return { emoji: '💪', text: COPY.solidProgress(steadyCount) };
+  if (steadyCount === 1) {
+    const day = days.find(({ status }) => status === 'steady');
+    return {
+      emoji: '🎉',
+      text: COPY.greatStart(formatWeekday(day.date, { long: true })),
+    };
+  }
+  return { emoji: '🌱', text: COPY.freshStart };
+}
+
+// A cheer streams in word by word, with the exclamation in bold and the
+// emoji typed after it as one more word, and streams again each time `replay` goes up. Screen
+// readers get the whole sentence at once.
+function CheerNote({ emoji, text, replay }) {
+  const [, lead = '', rest = text] = text.match(/^(.*?!)\s+(.*)$/) ?? [];
+  let index = 0;
+  const words = (part) =>
+    part.split(' ').map((word) => (
+      <span
+        className="steady-word"
+        key={index}
+        style={{ '--word-index': index++ }}>
+        {word}{' '}
+      </span>
+    ));
+
+  return (
+    <p className="day-strip-insight steady-note">
+      <span className="visually-hidden">{text}</span>
+      <span aria-hidden="true" key={replay} data-replay={replay || undefined}>
+        {lead && <strong>{words(lead)}</strong>}
+        {words(emoji)}
+        {words(rest)}
+      </span>
+    </p>
+  );
 }
 
 // A see-through card that pitches streaks until Nightscout is connected,
@@ -64,12 +117,19 @@ function SteadyDaysGhost({ onConnect }) {
 // Whole days at or above the time-in-range goal, as a row of day markers.
 // `onConnect` swaps in the ghost card when Nightscout is missing.
 export default function SteadyDays({ steadyDays, onConnect }) {
+  const [replays, setReplays] = useState(0);
   if (onConnect) return <SteadyDaysGhost onConnect={onConnect} />;
   const { days, steadyCount, judgedCount } = steadyDays;
   const note = insight(steadyDays);
 
   return (
-    <Card as="section" className="card-steady" aria-labelledby="steady-heading">
+    <Card
+      as="section"
+      className="card-steady"
+      aria-labelledby="steady-heading"
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setReplays((count) => count + 1);
+      }}>
       <CardHeader
         id="steady-heading"
         level="h3"
@@ -89,23 +149,34 @@ export default function SteadyDays({ steadyDays, onConnect }) {
 
       <ul className="steady-week" aria-label={COPY.week}>
         {days.map((day, index) => {
-          const value = day.inRange === null ? '' : percent(day.inRange);
+          const weekday = formatWeekday(day.date, { long: true });
           return (
             <li
               className="steady-day"
               data-status={day.status}
               key={day.date.toDateString()}
-              style={{ '--day-index': index }}
-              aria-label={COPY.dayLabel(
-                formatWeekday(day.date, { long: true }),
-                value,
-                COPY.dayStatus[day.status],
-              )}>
-              <span className="steady-marker" aria-hidden="true">
-                {day.status === 'steady' && (
-                  <Icon name="Check" size={14} strokeWidth={3} />
-                )}
-              </span>
+              style={{ '--day-index': index }}>
+              <Tooltip
+                className="steady-tip"
+                label={COPY.dayLabel(weekday, COPY.dayStatus[day.status])}
+                content={
+                  day.inRange === null
+                    ? COPY.dayEmpty
+                    : COPY.dayValue(percent(day.inRange))
+                }
+                align={
+                  index === 0
+                    ? 'start'
+                    : index === days.length - 1
+                      ? 'end'
+                      : 'center'
+                }>
+                <span className="steady-marker">
+                  {day.status === 'steady' && (
+                    <Icon name="Check" size={14} strokeWidth={3} />
+                  )}
+                </span>
+              </Tooltip>
               <span className="day-strip-label" aria-hidden="true">
                 {formatWeekday(day.date)}
               </span>
@@ -114,16 +185,20 @@ export default function SteadyDays({ steadyDays, onConnect }) {
         })}
       </ul>
 
-      {note && (
-        <p className="day-strip-insight">
-          <Icon
-            aria-hidden="true"
-            className="icon-insight"
-            name={note.icon}
-            size={14}
-          />
-          {note.text}
-        </p>
+      {note?.emoji ? (
+        <CheerNote emoji={note.emoji} text={note.text} replay={replays} />
+      ) : (
+        note && (
+          <p className="day-strip-insight">
+            <Icon
+              aria-hidden="true"
+              className="icon-insight"
+              name={note.icon}
+              size={14}
+            />
+            {note.text}
+          </p>
+        )
       )}
     </Card>
   );

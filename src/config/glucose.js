@@ -33,8 +33,9 @@ export function glucoseStateFor(value, { urgentLow = null } = {}) {
 export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 
 // The Steady Days card counts this many whole days before today. A day
-// counts only with GLUCOSE_HISTORY.minSensorWear of its readings.
-export const STEADY_DAYS = Object.freeze({ days: 7 });
+// counts only with GLUCOSE_HISTORY.minSensorWear of its readings. A week with
+// `goodWeek` steady days earns its own cheer.
+export const STEADY_DAYS = Object.freeze({ days: 7, goodWeek: 5 });
 
 // Most time a stretch should spend below and above range, from the
 // International Consensus on Time in Range (Battelino et al., Diabetes Care

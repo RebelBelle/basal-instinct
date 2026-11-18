@@ -82,9 +82,11 @@ Show meals on the chart, then help the user see how bolus timing relates to the 
 
 Verify first: tconnectsync may only upload carbs as a field on bolus records, not as separate meal entries. If so, a meal is a bolus with carbs, and there is no separate meal time to measure a pre-bolus gap. Check raw treatment records before scoping step 3.
 
-## 8. Positive reinforcement in Steady Days card 
+## 8. Positive reinforcement in Steady Days card
 
-Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!" belongs here, not in the summary card), and a tooltip on each day's check mark with that day's % in range.
+Built: one cheering note per week, biggest win first: a streak longer than the week, a perfect week, a streak of 2+, a good week (`STEADY_DAYS.goodWeek`), a few steady days, one steady day, and a fresh-start line when no day was steady. The streak (`summarizeSteadyDays`) counts steady days in a row ending yesterday across the whole history. Each day marker opens a tooltip with that day's % in range, and a check mark grows on hover or focus. A cheer streams in word by word with its exclamation in bold and an emoji typed after it, and streams again when the mouse enters the card; reduced motion shows it at once.
+
+Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!"). The copy rewards unbroken momentum, scaling up the excitement as the streak grows, and avoids any shame around blood sugar fluctuations. Include a tooltip on each day's check mark with that day's % in range.
 
 ## 9. Part-of-day strip optimizations
 
@@ -100,7 +102,7 @@ For visitors not ready to connect, show a See How It Works text link next to the
 
 ## 12. Medical Disclaimer page
 
-Show a Medical Disclaimer text link in the footer, and build a Medical Disclaimer page to point to. Refer to `claude/medical-disclaimer-reference.md`. 
+Show a Medical Disclaimer text link in the footer, and build a Medical Disclaimer page to point to. Refer to `claude/medical-disclaimer-reference.md`.
 
 ## Later
 

@@ -46,8 +46,8 @@ function ButtonTooltip({ content, align, side, children }) {
 // - Otherwise a trigger of its own that opens on hover, keyboard focus, or
 //   tap. The text stays in the DOM so the trigger, and any control that
 //   lists `id` in aria-describedby, can still be described by it.
-// Escape closes either (WCAG 1.4.13). `align="end"` lines the bubble up with
-// the trigger's right edge, and `side="bottom"` opens it below, for triggers
+// Escape closes either (WCAG 1.4.13). `align="start"` or `"end"` lines the
+// bubble up with the trigger's left or right edge, and `side="bottom"` opens it below, for triggers
 // near the top or right of the page.
 export default function Tooltip({
   id,

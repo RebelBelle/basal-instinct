@@ -13,6 +13,10 @@ export const styleInputs = [
     source: 'src/components/SteadyDays.jsx',
   },
   {
+    name: '--word-index',
+    source: 'src/components/SteadyDays.jsx',
+  },
+  {
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },

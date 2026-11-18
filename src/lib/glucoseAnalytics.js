@@ -222,7 +222,8 @@ export function summarizeHistoryPeriods(
 
 // The last `days` whole days before `end`'s day, oldest first, each marked
 // 'steady' (time in range at or above the goal), 'missed', or 'empty' when
-// the sensor sent too few readings to judge it.
+// the sensor sent too few readings to judge it. `streak` counts steady days
+// in a row ending yesterday, looking back through all of `allReadings`.
 export function summarizeSteadyDays(
   allReadings,
   end = new Date(),
@@ -230,21 +231,24 @@ export function summarizeSteadyDays(
 ) {
   const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
   const expectedReadings = (24 * 60) / readingIntervalMinutes;
-  const dates = Array.from({ length: days }, (_, index) => {
-    const date = new Date(end);
-    date.setHours(0, 0, 0, 0);
-    date.setDate(date.getDate() - (days - index));
-    return date;
-  });
-  const valuesByDay = new Map(dates.map((date) => [date.toDateString(), []]));
-  const first = dates[0].getTime();
+  const today = new Date(end);
+  today.setHours(0, 0, 0, 0);
+  const dayBefore = (date, count) => {
+    const day = new Date(date);
+    day.setDate(day.getDate() - count);
+    return day;
+  };
+
+  const valuesByDay = new Map();
   for (const reading of allReadings) {
-    if (reading.timestamp.getTime() < first) continue;
-    valuesByDay.get(reading.timestamp.toDateString())?.push(reading.value);
+    if (reading.timestamp >= today) continue;
+    const key = reading.timestamp.toDateString();
+    if (!valuesByDay.has(key)) valuesByDay.set(key, []);
+    valuesByDay.get(key).push(reading.value);
   }
 
-  const summaries = dates.map((date) => {
-    const values = valuesByDay.get(date.toDateString());
+  const summarizeDay = (date) => {
+    const values = valuesByDay.get(date.toDateString()) ?? [];
     const inRange =
       values.length / expectedReadings >= minSensorWear
         ? rangeShares(values).inRange
@@ -256,12 +260,24 @@ export function summarizeSteadyDays(
           ? 'steady'
           : 'missed';
     return { date, inRange, status };
-  });
+  };
+
+  const summaries = Array.from({ length: days }, (_, index) =>
+    summarizeDay(dayBefore(today, days - index)),
+  );
+
+  let streak = 0;
+  while (
+    valuesByDay.has(dayBefore(today, streak + 1).toDateString()) &&
+    summarizeDay(dayBefore(today, streak + 1)).status === 'steady'
+  )
+    streak += 1;
 
   return {
     days: summaries,
     steadyCount: summaries.filter((day) => day.status === 'steady').length,
     judgedCount: summaries.filter((day) => day.status !== 'empty').length,
+    streak,
   };
 }
 

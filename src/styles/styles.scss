@@ -638,6 +638,47 @@ h4 {
   }
 }
 
+// Each day's marker opens its % in range; a check mark grows on hover. A
+// transition, not an animation, so a quick pass in and out stays smooth
+.steady-tip .tooltip-trigger {
+  border-radius: var(--border-radius-full);
+  transition: transform var(--motion-duration-view) var(--motion-ease-out);
+
+  [data-status='steady'] &:hover,
+  [data-status='steady'] &:focus-visible {
+    transform: scale(1.25);
+  }
+}
+
+// The week's cheer streams in word by word once the markers have popped,
+// and again each time the mouse enters the card
+.steady-note {
+  align-items: center;
+
+  // Time for every marker to pop before the cheer starts
+  --note-delay: calc(var(--motion-duration-scene) * 1.5);
+  --word-gap: calc(var(--motion-duration-view) / 3);
+  --word-start: var(--note-delay);
+
+  // A replay on hover starts straight away
+  [data-replay] {
+    --word-start: 0ms;
+  }
+}
+
+.steady-word {
+  animation: steady-stream var(--motion-duration-view) linear both;
+  animation-delay: calc(
+    var(--word-start) + var(--word-index) * var(--word-gap)
+  );
+}
+
+@keyframes steady-stream {
+  from {
+    opacity: 0;
+  }
+}
+
 .steady-marker {
   @include theme-flex;
 
@@ -646,7 +687,7 @@ h4 {
   height: var(--size-marker);
   width: var(--size-marker);
 
-  [data-status='steady'] > & {
+  [data-status='steady'] & {
     animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out)
       both;
     animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
@@ -656,7 +697,7 @@ h4 {
     color: var(--on-brand);
   }
 
-  [data-status='empty'] > & {
+  [data-status='empty'] & {
     border-style: dashed;
   }
 }
@@ -1377,6 +1418,12 @@ input:autofill {
     z-index: 3;
   }
 
+  &[data-align='start'] > .tooltip {
+    --tooltip-x: 0;
+
+    left: 0;
+  }
+
   &[data-align='end'] > .tooltip {
     --tooltip-x: 0;
 
@@ -1407,7 +1454,6 @@ input:autofill {
   border: 0;
   border-radius: var(--border-radius-sm);
   color: inherit;
-  cursor: help;
   padding: 0;
 }
 
@@ -2208,6 +2254,11 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  // Delays would still hold the cheer back, so it shows at once
+  .steady-word {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {
