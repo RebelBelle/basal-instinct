@@ -17,7 +17,6 @@ const SAMPLE = Object.freeze({
 });
 
 const SAMPLE_COPY = Object.freeze({
-  label: 'Sample Preview of the Dashboard',
   now: 'Now',
   badge: 'Sample Data',
 });
@@ -45,9 +44,11 @@ export default function HeroSampleCard() {
   const rangeEdges = [y(GLUCOSE_TARGET.high), y(GLUCOSE_TARGET.low)];
 
   return (
+    // Decorative, like the reading badges: the illustration overlaps it on
+    // purpose, so screen readers skip it rather than announce a fake reading
     <figure
       className="hero-sample-card reading-block reading-block-in-range"
-      aria-label={SAMPLE_COPY.label}>
+      aria-hidden="true">
       <div className="hero-sample-header">
         <span className="hero-sample-now">{SAMPLE_COPY.now}</span>
         <span className="sample-badge">{SAMPLE_COPY.badge}</span>

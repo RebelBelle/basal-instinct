@@ -104,6 +104,7 @@ Avoid hard-coding user information, domain thresholds, product policy, repeated 
 ## Styles
 
 - Author SCSS as readable, Prettier-formatted source with alphabetized declarations. Nest related descendants and states without exceeding the configured nesting limit.
+- `styles.scss` is one file split into numbered sections, listed at its top, that stand in for partials: shared pieces first, then one section per screen. Put a rule in the section it belongs to, with its responsive and reduced-motion overrides at the end of that section. A new screen or shared component gets a new section and a line in the list.
 - Never edit or commit generated CSS or source maps; Vite produces production CSS in the ignored `dist/` directory.
 - Name classes family first: `icon-metric`, `button-primary`, `card-*`, `skeleton-*`, not `metric-icon`. Stylelint enforces this. Don't add classes that need no styling or hook, and avoid broad selectors such as `.component svg`.
 

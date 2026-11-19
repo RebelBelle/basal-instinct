@@ -49,6 +49,18 @@ export async function mockSignedIn(page) {
   await page.route('**/api/nightscout/status', (route) =>
     json(route, { configured: true, connected: true, available: true }),
   );
+  // Nightscout's default alarm thresholds in mg/dL, so the 2.6 reading shows
+  // the Urgent Low state
+  await page.route('**/api/nightscout/thresholds', (route) =>
+    json(route, {
+      thresholds: {
+        bgHigh: 260,
+        bgTargetTop: 180,
+        bgTargetBottom: 80,
+        bgLow: 55,
+      },
+    }),
+  );
   await page.route('**/api/nightscout/readings**', (route) =>
     json(route, {
       records: syntheticReadings(10 * 24).map(({ timestamp, value }) => ({

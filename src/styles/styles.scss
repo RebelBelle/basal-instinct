@@ -1,7 +1,35 @@
 // styles.scss
 
+// Sections, in order: search for "== N." to jump to one.
+// Shared pieces come first, then each screen.
+//   1. Base
+//   2. Layout
+//   3. Typography
+//   4. Buttons
+//   5. Cards
+//   6. Forms
+//   7. Dropdowns
+//   8. Dialogs
+//   9. Tooltips
+//  10. Skeletons
+//  11. Range Switch
+//  12. Legends
+//  13. Header and Account Menu
+//  14. Home
+//  15. Connect Wizard
+//  16. Dashboard Grid
+//  17. Right Now
+//  18. Glucose Chart
+//  19. Steady Days
+//  20. Today
+
 @use 'tokens';
 @use 'mixins' as *;
+
+// ==========================================================================
+// == 1. Base
+// Resets, element defaults and focus, used on every page
+// ==========================================================================
 
 * {
   box-sizing: border-box;
@@ -57,6 +85,29 @@ a:active {
   width: 1px;
 }
 
+@media (width <= 760px) {
+  html,
+  body {
+    background: var(--surface);
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// ==========================================================================
+// == 2. Layout
+// Page shell, main column, sections and footer
+// ==========================================================================
+
 .app-shell {
   isolation: isolate;
   margin: 0;
@@ -73,7 +124,871 @@ a:active {
   }
 }
 
-// Topbar
+main {
+  margin: auto;
+  max-width: var(--container-max-width);
+  padding: var(--space-xl);
+}
+
+.main {
+  isolation: isolate;
+  position: relative;
+}
+
+// A short page that fits the window on wide screens: the footer sits at the
+// bottom with no scrolling, and the content is centred between it and the
+// header. Content sizes itself from --page-fit-height. Narrow screens stack
+// and scroll as usual, and content too tall to fit still scrolls.
+@media (width > 760px) {
+  .app-shell:has(> .page-fit) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .page-fit {
+    --page-fit-height: calc(
+      100dvh - 2 * var(--page-bar-height) - 2 * var(--space-xl)
+    );
+
+    align-content: center;
+    display: grid;
+    flex: 1;
+    margin-block: 0;
+    width: 100%;
+  }
+}
+
+section {
+  margin-top: var(--space-xl);
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.view-enter {
+  animation: view-enter var(--motion-duration-view) var(--motion-ease-out) both;
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.data-section {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+}
+
+.primary-data {
+  container: dashboard / inline-size;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+footer {
+  @include theme-flex($justify: space-between, $gap: var(--space-xl));
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: auto;
+  max-width: var(--container-max-width);
+  min-height: var(--page-bar-height);
+  padding: var(--space-base) var(--space-xl);
+  width: 100%;
+
+  p {
+    margin: 0;
+  }
+
+  .footer-disclaimer {
+    max-width: 60ch;
+  }
+
+  .footer-tagline {
+    flex-shrink: 0;
+  }
+}
+
+@media (width <= 760px) {
+  main,
+  footer {
+    padding: var(--space-lg);
+  }
+
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-sm);
+
+    .footer-tagline {
+      flex-shrink: 1;
+    }
+  }
+}
+
+// ==========================================================================
+// == 3. Typography
+// Headings and the eyebrow above them
+// ==========================================================================
+
+.eyebrow {
+  color: var(--primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-sm);
+}
+
+h1 {
+  color: var(--ink);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--heading-letter-spacing);
+  margin: 0;
+  text-wrap: balance;
+}
+
+h2 {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--heading-letter-spacing);
+  margin: 0;
+  text-wrap: balance;
+}
+
+h3 {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--heading-letter-spacing);
+  margin: 0;
+  text-wrap: balance;
+}
+
+h4 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-base);
+  letter-spacing: var(--heading-letter-spacing);
+  margin: 0;
+}
+
+// ==========================================================================
+// == 4. Buttons
+// ==========================================================================
+
+.button {
+  @include theme-flex($gap: var(--space-sm));
+
+  border-radius: var(--border-radius-full);
+  box-shadow: var(--shadow-md);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  min-height: var(--size-control);
+  padding: 0 var(--space-lg);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  // Shrinks to the tap target, not below it
+  &.button-sm {
+    font-size: var(--font-size-sm);
+    min-height: var(--tap-target);
+  }
+
+  &.button-text {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--muted);
+    font-weight: var(--font-weight-base);
+    padding-inline: 0;
+
+    &:hover:not(:disabled) {
+      color: var(--ink);
+      transform: none;
+    }
+  }
+
+  &.button-primary {
+    background: var(--gradient-brand);
+    border: 0;
+    color: var(--on-brand);
+  }
+
+  &.button-secondary {
+    background: var(--surface);
+    border: var(--border-hairline);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+// ==========================================================================
+// == 5. Cards
+// ==========================================================================
+
+.card {
+  background: var(--surface);
+  border: var(--border-hairline);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(var(--space-base), 4vw, var(--space-lg));
+}
+
+.card-header {
+  @include theme-flex(
+    $justify: space-between,
+    $wrap: wrap,
+    $gap: var(--space-sm) var(--space-base)
+  );
+
+  margin-bottom: var(--space-sm);
+
+  .card-title {
+    @include theme-flex($justify: null, $gap: var(--space-sm));
+
+    color: var(--ink);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .card-header-end {
+    @include theme-flex($justify: null, $gap: var(--space-sm));
+  }
+}
+
+.icon-card-title {
+  @include theme-flex($inline: true);
+
+  background: var(--secondary-soft);
+  border-radius: var(--border-radius-sm);
+  color: var(--secondary);
+  flex-shrink: 0;
+  height: var(--size-chip);
+  width: var(--size-chip);
+}
+
+// A see-through card that invites a connection: no fill or shadow, only a
+// dashed edge
+.card-ghost {
+  background: transparent;
+  border: calc(var(--border-width) * 2) dashed var(--border-color);
+  box-shadow: none;
+}
+
+// ==========================================================================
+// == 6. Forms
+// Fields, labels, supporting text and errors
+// ==========================================================================
+
+.input-group {
+  color: var(--ink);
+  display: grid;
+  font-size: var(--font-size-base);
+  gap: var(--space-sm);
+
+  label {
+    font-size: var(--font-size-sm);
+  }
+}
+
+.input-control {
+  background: var(--input-bg);
+  border: var(--input-border-width) solid var(--input-border-color);
+  border-radius: var(--border-radius-sm);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  font-style: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  min-height: var(--size-control);
+  padding: 0 var(--space-base);
+  width: 100%;
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  // Masks a token typed into a text field (the secret variant)
+  &.input-secret:not([data-revealed]) {
+    -webkit-text-security: disc;
+  }
+
+  &.input-select:has(option[value='']:checked) {
+    color: var(--muted);
+  }
+
+  option {
+    color: var(--ink);
+
+    &:disabled {
+      color: var(--input-color-disabled);
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    background: var(--input-bg-disabled);
+    border-color: var(--input-border-color);
+    color: var(--input-color-disabled);
+    cursor: not-allowed;
+  }
+
+  &[aria-invalid='true'] {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+  }
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:autofill {
+  box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  caret-color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.input-label-row {
+  @include theme-flex($justify: null, $gap: var(--space-xs));
+}
+
+.input-required {
+  color: var(--danger);
+  margin-left: var(--space-xs);
+}
+
+// A leading icon and a show/hide toggle sit inside the field, each in a
+// chip-sized slot, so the text clears them
+.input-control-wrap {
+  position: relative;
+
+  &[data-icon] .input-control {
+    padding-left: calc(var(--space-sm) + var(--size-chip));
+  }
+
+  &[data-toggle] .input-control {
+    padding-right: calc(var(--space-sm) + var(--size-chip));
+  }
+}
+
+.icon-input,
+.input-toggle {
+  @include theme-flex;
+
+  color: var(--muted);
+  height: var(--size-chip);
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--size-chip);
+}
+
+.icon-input {
+  left: var(--space-sm);
+  pointer-events: none;
+}
+
+.input-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-full);
+  cursor: pointer;
+  padding: 0;
+  right: var(--space-sm);
+
+  &:hover {
+    color: var(--ink);
+  }
+
+  // The global pressed scale would drop the centering, so the button jumped
+  // out from under the pointer and the click missed
+  &:not(:disabled):active {
+    transform: translateY(-50%) scale(0.97);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.input-supporting {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+
+  &[data-error='true'] {
+    color: var(--danger);
+  }
+}
+
+.form-error {
+  color: var(--danger);
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  margin: 0;
+
+  // An empty alert slot takes no room; it shows once it has a message.
+  &:empty {
+    display: none;
+  }
+
+  code {
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    font-style: inherit;
+    font-weight: var(--font-weight-bold);
+    line-height: inherit;
+  }
+}
+
+// ==========================================================================
+// == 7. Dropdowns
+// ==========================================================================
+
+.dropdown-container {
+  position: relative;
+
+  .dropdown-trigger:disabled {
+    background: var(--input-bg-disabled);
+    color: var(--input-color-disabled);
+    cursor: not-allowed;
+  }
+
+  .dropdown-trigger[aria-expanded='true'] {
+    @include focus-ring;
+
+    // The open menu already shows what the trigger does
+    > .tooltip {
+      display: none;
+    }
+  }
+
+  .dropdown-menu {
+    @include theme-flex($direction: column, $justify: null, $align: null);
+
+    background: var(--surface);
+    border: var(--border-hairline);
+    border-radius: var(--border-radius-base);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-base);
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-sm));
+    width: min(300px, calc(100cqi - var(--space-xl)));
+
+    .dropdown-content {
+      @include theme-flex($justify: space-between, $gap: var(--space-sm));
+
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .dropdown-content-action {
+      @include theme-flex($inline: true);
+
+      background: transparent;
+      border: 0;
+      border-radius: var(--border-radius-sm);
+      color: var(--ink);
+      cursor: pointer;
+      flex: none;
+      height: var(--tap-target);
+      width: var(--tap-target);
+
+      &:hover,
+      &:focus-visible {
+        background: var(--primary-soft);
+        color: var(--ink);
+      }
+    }
+
+    .dropdown-separator {
+      border-top: var(--border-hairline);
+      margin: var(--space-sm) 0;
+    }
+
+    .dropdown-item {
+      @include theme-flex($justify: null, $gap: var(--space-sm));
+
+      background: transparent;
+      border: 0;
+      border-radius: var(--border-radius-sm);
+      color: inherit;
+      cursor: pointer;
+      min-height: var(--tap-target);
+      padding: 0 var(--space-sm);
+      width: 100%;
+
+      &:hover:not(:disabled),
+      &.active {
+        background: var(--input-bg-disabled);
+      }
+
+      &:disabled {
+        color: var(--input-color-disabled);
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+.dropdown-message {
+  color: var(--muted);
+  padding: var(--space-sm);
+
+  &[data-state='error'] {
+    color: var(--danger);
+  }
+}
+
+.dropdown-skeleton {
+  display: grid;
+  gap: var(--space-base);
+
+  .skeleton {
+    height: var(--font-size-base);
+  }
+}
+
+// ==========================================================================
+// == 8. Dialogs
+// ==========================================================================
+
+.dialog {
+  color: var(--ink);
+  max-width: min(420px, calc(100vw - var(--space-xl)));
+  width: 100%;
+
+  &::backdrop {
+    background: var(--shadow-color);
+  }
+
+  &[open] {
+    animation: view-enter var(--motion-duration-view) var(--motion-ease-out)
+      both;
+  }
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.dialog-body {
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  margin-top: var(--space-sm);
+
+  p {
+    margin: 0;
+  }
+}
+
+// Equal-width answers read as a direct reply to the question in the title.
+.dialog-confirm .dialog-actions {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--space-lg);
+}
+
+// ==========================================================================
+// == 9. Tooltips
+// ==========================================================================
+
+// Tooltips: one bubble look for chart hovers and anchored tooltips. An
+// anchored bubble opens above its trigger on hover, focus, or tap, and stays
+// in the DOM so screen readers can still read it. Text is always regular
+// weight, even inside a bold heading or label.
+.tooltip {
+  background: var(--surface);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-lg);
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-base);
+  letter-spacing: normal;
+  padding: var(--space-sm) var(--space-base);
+  text-align: start;
+}
+
+.tooltip-anchor {
+  display: inline-flex;
+}
+
+// Zero specificity, so a wrapped button keeps its own position
+:where(.tooltip-anchor, .tooltip-host) {
+  position: relative;
+}
+
+.tooltip-anchor,
+.tooltip-host {
+  --tooltip-x: -50%;
+  --tooltip-y: var(--space-xs);
+
+  > .tooltip {
+    bottom: calc(100% + var(--space-sm));
+    left: 50%;
+    max-width: min(32ch, 70vw);
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: translate(var(--tooltip-x), var(--tooltip-y));
+    transition:
+      opacity var(--motion-duration-view) var(--motion-ease-out),
+      transform var(--motion-duration-view) var(--motion-ease-out),
+      visibility var(--motion-duration-view);
+    visibility: hidden;
+    width: max-content;
+    z-index: 3;
+  }
+
+  &[data-align='start'] > .tooltip {
+    --tooltip-x: 0;
+
+    left: 0;
+  }
+
+  &[data-align='end'] > .tooltip {
+    --tooltip-x: 0;
+
+    left: auto;
+    right: 0;
+  }
+
+  &[data-side='bottom'] {
+    --tooltip-y: calc(var(--space-xs) * -1);
+
+    > .tooltip {
+      bottom: auto;
+      top: calc(100% + var(--space-sm));
+    }
+  }
+
+  &[data-open] > .tooltip {
+    opacity: 1;
+    transform: translate(var(--tooltip-x), 0);
+    visibility: visible;
+  }
+}
+
+.tooltip-trigger {
+  @include theme-flex($inline: true);
+
+  background: transparent;
+  border: 0;
+  border-radius: var(--border-radius-sm);
+  color: inherit;
+  padding: 0;
+}
+
+// The info icon beside a label
+.info-tip .tooltip-trigger {
+  border-radius: var(--border-radius-full);
+  color: var(--muted);
+
+  &:hover,
+  &:focus-visible {
+    // The ring grows the halo past the 16px icon without shifting the label
+    background: var(--info-soft);
+    box-shadow: 0 0 0 var(--space-xs) var(--info-soft);
+    color: var(--primary);
+  }
+}
+
+// ==========================================================================
+// == 10. Skeletons
+// Loading placeholders
+// ==========================================================================
+
+.skeleton {
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  background: linear-gradient(
+    100deg,
+    var(--skeleton-base) 20%,
+    var(--surface) 42%,
+    var(--skeleton-base) 64%
+  );
+  background-size: 220% 100%;
+  border-radius: var(--border-radius-base);
+  display: block;
+  overflow: hidden;
+}
+
+.skeleton-label {
+  height: var(--size-bar);
+  width: 78px;
+}
+
+.skeleton-metric {
+  height: 20px;
+  width: 66px;
+}
+
+.skeleton-detail {
+  height: 7px;
+  width: 52px;
+}
+
+.skeleton-eyebrow {
+  height: 10px;
+  margin-bottom: var(--space-sm);
+  width: 150px;
+}
+
+.skeleton-chart {
+  border-radius: var(--border-radius-base);
+  height: 266px;
+  margin-top: var(--space-lg);
+  opacity: 0.72;
+  position: relative;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position-x: -220%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    background: var(--skeleton-base);
+  }
+}
+
+// ==========================================================================
+// == 11. Range Switch
+// The hour and period selectors
+// ==========================================================================
+
+.range-switch {
+  @include theme-flex($justify: null, $align: null);
+
+  background: var(--primary-soft);
+  border: 0;
+  border-radius: var(--border-radius-sm);
+  padding: var(--space-xs);
+
+  button {
+    background: transparent;
+    border: 0;
+    border-radius: inherit;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    min-height: 32px;
+    min-width: 38px;
+    padding: 0 var(--space-sm);
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &.active {
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      color: var(--primary);
+      font-weight: var(--font-weight-bold);
+    }
+  }
+}
+
+@media (width <= 760px) {
+  .range-switch {
+    width: 100%;
+  }
+
+  .range-switch button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// ==========================================================================
+// == 12. Legends
+// ==========================================================================
+
+.glucose-legend {
+  @include theme-flex($align: null, $gap: var(--space-base));
+
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-base);
+
+  span {
+    @include theme-flex($justify: null, $gap: var(--space-sm));
+  }
+}
+
+.icon-legend {
+  border-radius: var(--border-radius-full);
+  display: inline-block;
+  height: var(--size-dot);
+  width: var(--size-dot);
+
+  &.success {
+    background: var(--success);
+  }
+
+  &.warning {
+    background: var(--warning);
+  }
+
+  &.danger {
+    background: var(--danger);
+  }
+
+  // Square swatches echo the basal bars rather than glucose dots
+  &.basal,
+  &.basal-temp {
+    border-radius: 0;
+  }
+
+  &.basal {
+    background: var(--basal);
+  }
+
+  &.basal-temp {
+    background: var(--basal-temp);
+  }
+}
+
+@media (width <= 760px) {
+  .glucose-legend {
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-base);
+    justify-content: flex-start;
+  }
+}
+
+// ==========================================================================
+// == 13. Header and Account Menu
+// Top bar, logo, theme toggle, avatar and connection status
+// ==========================================================================
+
 .topbar {
   @include theme-flex($justify: space-between);
 
@@ -211,94 +1126,6 @@ a:active {
   }
 }
 
-// Dropdown Menus
-.dropdown-container {
-  position: relative;
-
-  .dropdown-trigger:disabled {
-    background: var(--input-bg-disabled);
-    color: var(--input-color-disabled);
-    cursor: not-allowed;
-  }
-
-  .dropdown-trigger[aria-expanded='true'] {
-    @include focus-ring;
-
-    // The open menu already shows what the trigger does
-    > .tooltip {
-      display: none;
-    }
-  }
-
-  .dropdown-menu {
-    @include theme-flex($direction: column, $justify: null, $align: null);
-
-    background: var(--surface);
-    border: var(--border-hairline);
-    border-radius: var(--border-radius-base);
-    box-shadow: var(--shadow-md);
-    padding: var(--space-base);
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--space-sm));
-    width: min(300px, calc(100cqi - var(--space-xl)));
-
-    .dropdown-content {
-      @include theme-flex($justify: space-between, $gap: var(--space-sm));
-
-      padding: var(--space-xs) var(--space-sm);
-    }
-
-    .dropdown-content-action {
-      @include theme-flex($inline: true);
-
-      background: transparent;
-      border: 0;
-      border-radius: var(--border-radius-sm);
-      color: var(--ink);
-      cursor: pointer;
-      flex: none;
-      height: var(--tap-target);
-      width: var(--tap-target);
-
-      &:hover,
-      &:focus-visible {
-        background: var(--primary-soft);
-        color: var(--ink);
-      }
-    }
-
-    .dropdown-separator {
-      border-top: var(--border-hairline);
-      margin: var(--space-sm) 0;
-    }
-
-    .dropdown-item {
-      @include theme-flex($justify: null, $gap: var(--space-sm));
-
-      background: transparent;
-      border: 0;
-      border-radius: var(--border-radius-sm);
-      color: inherit;
-      cursor: pointer;
-      min-height: var(--tap-target);
-      padding: 0 var(--space-sm);
-      width: 100%;
-
-      &:hover:not(:disabled),
-      &.active {
-        background: var(--input-bg-disabled);
-      }
-
-      &:disabled {
-        color: var(--input-color-disabled);
-        cursor: not-allowed;
-      }
-    }
-  }
-}
-
-// Connection status (Account Menu)
 .connection-status {
   --status-color: var(--success);
 
@@ -347,1312 +1174,26 @@ a:active {
   grid-column: 2;
 }
 
-// Dialog
-.dialog {
-  border: 0;
-  color: var(--ink);
-  max-width: min(420px, calc(100vw - var(--space-xl)));
-  padding: var(--space-lg);
-  width: 100%;
-
-  &::backdrop {
-    background: var(--shadow-color);
+@media (width <= 760px) {
+  .topbar-connect {
+    display: none;
   }
 
-  &[open] {
-    animation: view-enter var(--motion-duration-view) var(--motion-ease-out)
-      both;
-  }
-
-  h2 {
-    font-size: var(--font-size-lg);
-  }
-}
-
-.dialog-body {
-  color: var(--ink);
-  font-size: var(--font-size-base);
-  margin-top: var(--space-sm);
-
-  p {
+  .topbar {
+    border-radius: 0;
+    height: 60px;
     margin: 0;
-  }
-}
-
-// Equal-width answers read as a direct reply to the question in the title.
-.dialog-confirm .dialog-actions {
-  display: grid;
-  gap: var(--space-sm);
-  grid-template-columns: 1fr 1fr;
-  margin-top: var(--space-lg);
-}
-
-.dropdown-message {
-  color: var(--muted);
-  padding: var(--space-sm);
-
-  &[data-state='error'] {
-    color: var(--danger);
-  }
-}
-
-.dropdown-skeleton {
-  display: grid;
-  gap: var(--space-base);
-
-  .skeleton {
-    height: var(--font-size-base);
-  }
-}
-
-main {
-  margin: auto;
-  max-width: var(--container-max-width);
-  padding: var(--space-xl);
-}
-
-.main {
-  isolation: isolate;
-  position: relative;
-}
-
-// A short page that fits the window on wide screens: the footer sits at the
-// bottom with no scrolling, and the content is centred between it and the
-// header. Content sizes itself from --page-fit-height. Narrow screens stack
-// and scroll as usual, and content too tall to fit still scrolls.
-@media (width > 760px) {
-  .app-shell:has(> .page-fit) {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-  }
-
-  .page-fit {
-    --page-fit-height: calc(
-      100dvh - 2 * var(--page-bar-height) - 2 * var(--space-xl)
-    );
-
-    align-content: center;
-    display: grid;
-    flex: 1;
-    margin-block: 0;
+    padding: 0 var(--space-lg);
+    top: 0;
     width: 100%;
   }
 }
 
-section {
-  margin-top: var(--space-xl);
+// ==========================================================================
+// == 14. Home
+// Signed-out hero: heading, Connect Dexcom, illustration carousel and sample card
+// ==========================================================================
 
-  &:first-of-type {
-    margin-top: 0;
-  }
-}
-
-.view-enter {
-  animation: view-enter var(--motion-duration-view) var(--motion-ease-out) both;
-}
-
-@keyframes view-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-// Headings
-.eyebrow {
-  color: var(--primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.04em;
-  margin: 0 0 var(--space-sm);
-}
-
-h1 {
-  color: var(--ink);
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-display);
-  letter-spacing: var(--heading-letter-spacing);
-  margin: 0;
-  text-wrap: balance;
-}
-
-h2 {
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--heading-letter-spacing);
-  margin: 0;
-  text-wrap: balance;
-}
-
-h3 {
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--heading-letter-spacing);
-  margin: 0;
-  text-wrap: balance;
-}
-
-h4 {
-  font-family: var(--font-family-heading);
-  font-weight: var(--font-weight-base);
-  letter-spacing: var(--heading-letter-spacing);
-  margin: 0;
-}
-
-// The greeting is a thin page heading over the dashboard cards
-.dashboard-welcome {
-  font-weight: var(--font-weight-light);
-}
-
-// Cards
-.card {
-  background: var(--surface);
-  border: var(--border-hairline);
-  border-radius: var(--border-radius-base);
-  box-shadow: var(--shadow-lg);
-  padding: clamp(var(--space-base), 4vw, var(--space-lg));
-}
-
-.card-header {
-  @include theme-flex(
-    $justify: space-between,
-    $wrap: wrap,
-    $gap: var(--space-sm) var(--space-base)
-  );
-
-  margin-bottom: var(--space-sm);
-
-  .card-title {
-    @include theme-flex($justify: null, $gap: var(--space-sm));
-
-    color: var(--ink);
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
-
-  .card-header-end {
-    @include theme-flex($justify: null, $gap: var(--space-sm));
-  }
-}
-
-.icon-card-title {
-  @include theme-flex($inline: true);
-
-  background: var(--secondary-soft);
-  border-radius: var(--border-radius-sm);
-  color: var(--secondary);
-  flex-shrink: 0;
-  height: var(--size-chip);
-  width: var(--size-chip);
-}
-
-// Every dashboard card in one grid, so the gap between rows matches the gap
-// between columns. One column on narrow screens, Right Now first so the
-// reading leads. When the chart and a column of small cards both fit at
-// their minimum widths, the small cards stack beside the chart; cards fill
-// their grid area, so the chart's bottom lines up with the last small card.
-.dashboard-cards {
-  display: grid;
-  gap: var(--space-lg);
-  grid-template-areas: 'now' 'chart' 'steady' 'today';
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: var(--space-lg);
-
-  // The grid gap spaces the cards, not the page's section margin
-  > * {
-    margin-top: 0;
-  }
-
-  > .card-now {
-    grid-area: now;
-  }
-
-  > .card-chart {
-    grid-area: chart;
-  }
-
-  > .card-steady {
-    grid-area: steady;
-  }
-
-  > .card-today {
-    grid-area: today;
-  }
-}
-
-@container dashboard (width >= 55.5rem) {
-  .dashboard-cards {
-    // Right Now hugs its content; Steady Days takes the rest of the
-    // chart's height
-    grid-template:
-      'chart now' auto
-      'chart steady' 1fr
-      'today today' auto
-      / minmax(0, 2fr) minmax(18rem, 1fr);
-  }
-}
-
-// Steady Days: whole days at or above the time-in-range goal
-.card-steady {
-  align-content: start;
-  display: grid;
-  gap: var(--space-sm);
-
-  .button {
-    justify-self: start;
-  }
-}
-
-.steady-count {
-  animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
-  background: var(--reward-soft);
-  border-radius: var(--border-radius-full);
-
-  // Dark ink is too light on the gold tint, so dark mode uses white
-  color: light-dark(var(--ink), var(--on-brand));
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  margin: 0;
-  padding: var(--space-xs) var(--space-sm);
-}
-
-// A see-through card that invites a connection: no fill or shadow, only a
-// dashed edge
-.card-ghost {
-  background: transparent;
-  border: calc(var(--border-width) * 2) dashed var(--border-color);
-  box-shadow: none;
-}
-
-.steady-week {
-  display: grid;
-  gap: var(--space-xs);
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  list-style: none;
-  margin: var(--space-sm) 0;
-  padding: 0;
-}
-
-.steady-day {
-  display: grid;
-  gap: var(--space-xs);
-  justify-items: center;
-  min-width: 0;
-
-  .day-strip-label {
-    max-width: 100%;
-  }
-}
-
-// Each day's marker opens its % in range; a check mark grows on hover. A
-// transition, not an animation, so a quick pass in and out stays smooth
-.steady-tip .tooltip-trigger {
-  border-radius: var(--border-radius-full);
-  transition: transform var(--motion-duration-view) var(--motion-ease-out);
-
-  [data-status='steady'] &:hover,
-  [data-status='steady'] &:focus-visible {
-    transform: scale(1.25);
-  }
-}
-
-// The week's cheer streams in word by word once the markers have popped,
-// and again each time the mouse enters the card
-.steady-note {
-  align-items: center;
-
-  // Time for every marker to pop before the cheer starts
-  --note-delay: calc(var(--motion-duration-scene) * 1.5);
-  --word-gap: calc(var(--motion-duration-view) / 3);
-  --word-start: var(--note-delay);
-
-  // A replay on hover starts straight away
-  [data-replay] {
-    --word-start: 0ms;
-  }
-}
-
-.steady-word {
-  animation: steady-stream var(--motion-duration-view) linear both;
-  animation-delay: calc(
-    var(--word-start) + var(--word-index) * var(--word-gap)
-  );
-}
-
-@keyframes steady-stream {
-  from {
-    opacity: 0;
-  }
-}
-
-.steady-marker {
-  @include theme-flex;
-
-  border: calc(var(--border-width) * 2) solid var(--border-color);
-  border-radius: var(--border-radius-full);
-  height: var(--size-marker);
-  width: var(--size-marker);
-
-  [data-status='steady'] & {
-    animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out)
-      both;
-    animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
-    background: var(--success);
-    border-color: var(--success);
-    box-shadow: var(--shadow-sm);
-    color: var(--on-brand);
-  }
-
-  [data-status='empty'] & {
-    border-style: dashed;
-  }
-}
-
-@keyframes steady-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-.card-chart .chart-wrap {
-  @include theme-flex($direction: column, $justify: null, $align: null);
-
-  height: 250px;
-  margin: var(--space-base) 0;
-
-  > :first-child {
-    flex: 0 0 70%;
-  }
-
-  > :not(:first-child) {
-    flex: 1;
-  }
-
-  // No basal panel: the glucose panel plus its time axis fill the height
-  &.chart-wrap-glucose-only {
-    height: 200px;
-
-    > :first-child {
-      flex: 1;
-    }
-  }
-}
-
-// Today
-// Sized by the card, not the screen, so it also fits narrow columns
-.card-today {
-  container: today / inline-size;
-}
-
-.card-today-body {
-  display: grid;
-  gap: var(--space-base) var(--space-2xl);
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
-// Period switch: each option keeps its label's width, and the row wraps
-// rather than squeezing labels together in very narrow cards
-.card-today .card-header .range-switch {
-  flex-wrap: wrap;
-
-  button {
-    flex: 1 0 auto;
-  }
-}
-
-.today-range {
-  align-content: start;
-  display: grid;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-.today-range-value {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  font-family: var(--font-family-heading);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  gap: var(--space-xs) var(--space-sm);
-  letter-spacing: var(--heading-letter-spacing);
-  line-height: 1;
-  margin: 0;
-
-  .today-detail {
-    font-weight: var(--font-weight-base);
-    letter-spacing: normal;
-  }
-}
-
-.today-detail {
-  color: var(--muted);
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-sm);
-}
-
-.today-stats {
-  align-content: center;
-  border-left: var(--border-hairline);
-  display: grid;
-  margin: 0;
-  padding-left: var(--space-2xl);
-}
-
-.today-stat {
-  @include theme-flex(
-    $justify: space-between,
-    $wrap: wrap,
-    $gap: var(--space-xs) var(--space-base)
-  );
-
-  border-bottom: var(--border-hairline);
-  padding: var(--space-base) 0;
-
-  &:first-child {
-    padding-top: 0;
-  }
-
-  &:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  dd {
-    display: grid;
-    justify-items: end;
-    margin: 0 0 0 auto;
-  }
-}
-
-.today-label {
-  @include theme-flex($justify: null, $gap: var(--space-sm));
-
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-base);
-  letter-spacing: normal;
-  margin: 0;
-}
-
-.today-stat-value {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.metric-unit {
-  color: var(--muted);
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0;
-  margin-left: var(--space-xs);
-}
-
-.icon-metric {
-  color: var(--secondary);
-}
-
-// Day Strip and the Last 14 Days range split share one divided block
-.day-strip,
-.range-split {
-  border-top: var(--border-hairline);
-  container: day-strip / inline-size;
-  display: grid;
-  gap: var(--space-base);
-  margin-top: var(--space-sm);
-  padding-top: var(--space-base);
-}
-
-// Summary empty state: spans both card columns, centred
-.summary-empty {
-  display: grid;
-  gap: var(--space-sm);
-  grid-column: 1 / -1;
-  justify-items: center;
-  padding: var(--space-lg) 0;
-  text-align: center;
-
-  .button {
-    margin-top: var(--space-sm);
-  }
-}
-
-.summary-empty-title {
-  font-size: var(--font-size-lg);
-  margin: var(--space-sm) 0 0;
-  text-wrap: balance;
-}
-
-.summary-empty-body {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0;
-  max-width: 36ch;
-  text-wrap: pretty;
-}
-
-// Illustration slot; the placeholder holds the size until artwork arrives
-.illustration {
-  aspect-ratio: 4 / 3;
-  width: var(--illustration-width);
-}
-
-.illustration-placeholder {
-  align-items: center;
-  background: var(--primary-soft);
-  border-radius: var(--border-radius-base);
-  color: var(--primary);
-  display: flex;
-  justify-content: center;
-}
-
-// Range split: one bar in three state segments, labelled below
-.range-split-bar {
-  border-radius: var(--border-radius-sm);
-  display: flex;
-  gap: var(--space-xs);
-  height: var(--size-bar);
-  overflow: hidden;
-}
-
-.range-split-segment {
-  flex: var(--range-share) 0 0;
-
-  &[data-range='below'] {
-    background: var(--danger);
-  }
-
-  &[data-range='in-range'] {
-    background: var(--success);
-  }
-
-  &[data-range='above'] {
-    background: var(--warning);
-  }
-}
-
-.range-split-parts {
-  display: grid;
-  gap: var(--space-sm);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.range-split-part {
-  align-items: center;
-  column-gap: var(--space-sm);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  min-width: 0;
-
-  // A third of a phone-width card is too narrow for "Above 10.0" on one line
-  .day-strip-label {
-    white-space: normal;
-  }
-
-  .day-strip-value {
-    grid-column: 2;
-  }
-}
-
-.day-strip-parts {
-  display: grid;
-  gap: var(--space-sm);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.day-strip-part {
-  display: grid;
-  gap: var(--space-xs);
-  min-width: 0;
-
-  .range-split-bar,
-  .day-strip-track {
-    margin-bottom: var(--space-xs);
-  }
-
-  &[data-status='upcoming'] .day-strip-track {
-    background: transparent;
-    border: var(--border-dashed);
-  }
-
-  &[data-status='upcoming'] .day-strip-value,
-  &[data-status='started'] .day-strip-value,
-  &[data-status='empty'] .day-strip-value {
-    color: var(--muted);
-    font-weight: var(--font-weight-base);
-  }
-}
-
-.day-strip-track {
-  background: var(--success-soft);
-  border-radius: var(--border-radius-sm);
-  display: block;
-  height: var(--size-bar);
-}
-
-// A part's name over its start hour
-.day-strip-name {
-  display: grid;
-  min-width: 0;
-
-  .day-strip-label {
-    color: var(--ink);
-  }
-}
-
-.day-strip-hours {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
-.day-strip-label {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.day-strip-value {
-  color: var(--ink);
-  font-size: var(--font-size-base);
-}
-
-.day-strip-insight {
-  @include theme-flex(
-    $justify: null,
-    $align: flex-start,
-    $gap: var(--space-xs)
-  );
-
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  line-height: 1.35;
-  margin: 0;
-
-  .icon-insight {
-    color: var(--reward);
-    flex-shrink: 0;
-  }
-}
-
-@container today (width < 36rem) {
-  .card-today-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .today-stats {
-    border-left: 0;
-    border-top: var(--border-hairline);
-    padding-left: 0;
-    padding-top: var(--space-base);
-  }
-}
-
-@container day-strip (width < 360px) {
-  .day-strip-parts {
-    align-items: center;
-    column-gap: var(--space-base);
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
-  }
-
-  // Scoped to day parts: the range split reuses the label and value classes
-  // in its own two-column grid.
-  .day-strip-part {
-    grid-column: 1 / -1;
-    grid-template-areas: 'label track value';
-    grid-template-columns: subgrid;
-
-    .range-split-bar,
-    .day-strip-track {
-      grid-area: track;
-      margin-bottom: 0;
-    }
-
-    .day-strip-name {
-      grid-area: label;
-    }
-
-    .day-strip-value {
-      grid-area: value;
-      text-align: end;
-    }
-  }
-}
-
-.data-actions {
-  @include theme-flex(
-    $justify: null,
-    $align: null,
-    $wrap: wrap,
-    $gap: var(--space-base)
-  );
-}
-
-.reading-block {
-  --reading-color: var(--ink);
-
-  @include theme-flex($direction: column, $align: null);
-}
-
-.reading-block-low {
-  --reading-color: var(--danger);
-}
-
-.reading-block-in-range {
-  --reading-color: var(--success);
-}
-
-.reading-block-high {
-  --reading-color: var(--warning);
-}
-
-// An old reading keeps its state label but loses its state color, so it
-// never passes for a live number.
-.reading-block-stale {
-  --reading-color: var(--muted);
-}
-
-.reading-value {
-  @include theme-flex($justify: null, $align: baseline);
-
-  color: var(--reading-color);
-  font-family: var(--font-family-heading);
-}
-
-// The trend arrow takes the reading's state color
-.arrow-trend {
-  @include theme-flex($justify: null, $align: null, $inline: true);
-
-  color: var(--reading-color);
-  margin-left: var(--space-xs);
-  vertical-align: middle;
-}
-
-// Right Now: the reading card. Its state classes come from .reading-block.
-.card-now {
-  align-content: start;
-  display: grid;
-  gap: var(--space-sm);
-  grid-template-columns: minmax(0, 1fr);
-
-  // Matches the other cards' headline numbers, not the page heading
-  .reading-value {
-    font-size: var(--font-size-xl);
-  }
-
-  .updated {
-    flex-wrap: wrap;
-    margin: 0;
-  }
-
-  .connection-notice {
-    margin-top: 0;
-  }
-}
-
-.card-now-stretch {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0;
-}
-
-.card-meta {
-  margin: 0;
-  text-align: end;
-
-  .tooltip-trigger {
-    color: var(--muted);
-    font-size: var(--font-size-sm);
-  }
-}
-
-.connection-notice {
-  @include theme-flex(
-    $justify: null,
-    $wrap: wrap,
-    $gap: var(--space-sm) var(--space-base)
-  );
-
-  background: var(--warning-soft);
-  border-radius: var(--border-radius-sm);
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  margin-top: var(--space-base);
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-base);
-
-  p {
-    margin: 0;
-  }
-}
-
-.updated {
-  @include theme-flex($justify: null, $gap: var(--space-xs));
-
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: var(--space-sm) 0 0;
-
-  .updated-lead {
-    color: var(--ink);
-    font-weight: var(--font-weight-bold);
-  }
-}
-
-// Skeletons
-.skeleton {
-  animation: skeleton-shimmer 1.5s ease-in-out infinite;
-  background: linear-gradient(
-    100deg,
-    var(--skeleton-base) 20%,
-    var(--surface) 42%,
-    var(--skeleton-base) 64%
-  );
-  background-size: 220% 100%;
-  border-radius: var(--border-radius-base);
-  display: block;
-  overflow: hidden;
-}
-
-.skeleton-label {
-  height: var(--size-bar);
-  width: 78px;
-}
-
-.skeleton-metric {
-  height: 20px;
-  width: 66px;
-}
-
-.skeleton-detail {
-  height: 7px;
-  width: 52px;
-}
-
-.skeleton-eyebrow {
-  height: 10px;
-  margin-bottom: var(--space-sm);
-  width: 150px;
-}
-
-.skeleton-welcome {
-  height: 50px;
-  width: 450px;
-}
-
-.skeleton-chart {
-  border-radius: var(--border-radius-base);
-  height: 266px;
-  margin-top: var(--space-lg);
-  opacity: 0.72;
-  position: relative;
-}
-
-@keyframes skeleton-shimmer {
-  to {
-    background-position-x: -220%;
-  }
-}
-
-.import-area {
-  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
-
-  margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
-}
-
-// Connection wizard
-.connect-wizard {
-  display: grid;
-  flex-basis: 100%;
-  gap: var(--space-lg);
-  margin-bottom: var(--space-xl);
-  max-width: 680px;
-  width: 100%;
-
-  h2 {
-    font-size: var(--font-size-lg);
-  }
-}
-
-.wizard-steps {
-  // Matches the gap inside each step, so the connector sits evenly between
-  // one step's label and the next step's marker
-  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-sm));
-
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.wizard-step {
-  @include theme-flex($justify: null, $gap: var(--space-sm));
-
-  .wizard-step-marker {
-    @include theme-flex($inline: true);
-
-    border: var(--border-hairline);
-    border-radius: var(--border-radius-full);
-    height: var(--size-marker);
-    transition:
-      background var(--motion-duration-view) var(--motion-ease-out),
-      color var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--size-marker);
-  }
-
-  // Connector line to the next step
-  &:not(:last-child)::after {
-    border-top: var(--border-hairline);
-    content: '';
-    width: var(--space-2xl);
-  }
-
-  &.wizard-step-current {
-    color: var(--primary);
-    font-weight: var(--font-weight-bold);
-
-    .wizard-step-marker {
-      background: var(--gradient-brand);
-      border-color: transparent;
-      color: var(--on-brand);
-    }
-  }
-
-  &.wizard-step-complete .wizard-step-marker {
-    background: var(--success-soft);
-    border-color: transparent;
-    color: var(--success);
-  }
-}
-
-.wizard-panel {
-  animation: view-enter var(--motion-duration-view) var(--motion-ease-out) both;
-  display: grid;
-  gap: var(--space-xl);
-
-  // Focus lands here programmatically on each step; it is not a control.
-  h2:focus {
-    outline: none;
-  }
-}
-
-.wizard-body {
-  color: var(--ink);
-  font-size: var(--font-size-base);
-  margin: 0;
-  max-width: 60ch;
-}
-
-.wizard-form {
-  display: grid;
-  gap: var(--space-base);
-}
-
-.wizard-actions {
-  @include theme-flex(
-    $direction: column,
-    $align: stretch,
-    $gap: var(--space-sm)
-  );
-
-  // Cancel and Skip hug their label, so a click in the blank space beside
-  // them doesn't leave the wizard
-  .button-text {
-    align-self: center;
-  }
-}
-
-// Forms
-
-.input-group {
-  color: var(--ink);
-  display: grid;
-  font-size: var(--font-size-base);
-  gap: var(--space-sm);
-
-  label {
-    font-size: var(--font-size-sm);
-  }
-}
-
-.input-control {
-  background: var(--input-bg);
-  border: var(--input-border-width) solid var(--input-border-color);
-  border-radius: var(--border-radius-sm);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: var(--font-size-base);
-  font-style: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-  min-height: var(--size-control);
-  padding: 0 var(--space-base);
-  width: 100%;
-
-  &::placeholder {
-    color: var(--muted);
-    opacity: 1;
-  }
-
-  // Masks a token typed into a text field (the secret variant)
-  &.input-secret:not([data-revealed]) {
-    -webkit-text-security: disc;
-  }
-
-  &.input-select:has(option[value='']:checked) {
-    color: var(--muted);
-  }
-
-  option {
-    color: var(--ink);
-
-    &:disabled {
-      color: var(--input-color-disabled);
-    }
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    background: var(--input-bg-disabled);
-    border-color: var(--input-border-color);
-    color: var(--input-color-disabled);
-    cursor: not-allowed;
-  }
-
-  &[aria-invalid='true'] {
-    background: var(--danger-soft);
-    border-color: var(--danger);
-  }
-}
-
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-input:autofill {
-  box-shadow: 0 0 0 1000px var(--input-bg) inset;
-  caret-color: var(--ink);
-  -webkit-text-fill-color: var(--ink);
-  transition: background-color 9999s ease-in-out 0s;
-}
-
-.input-label-row {
-  @include theme-flex($justify: null, $gap: var(--space-xs));
-}
-
-.input-required {
-  color: var(--danger);
-  margin-left: var(--space-xs);
-}
-
-// Tooltips: one bubble look for chart hovers and anchored tooltips. An
-// anchored bubble opens above its trigger on hover, focus, or tap, and stays
-// in the DOM so screen readers can still read it. Text is always regular
-// weight, even inside a bold heading or label.
-.tooltip {
-  background: var(--surface);
-  border-radius: var(--border-radius-sm);
-  box-shadow: var(--shadow-lg);
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-base);
-  letter-spacing: normal;
-  padding: var(--space-sm) var(--space-base);
-  text-align: start;
-}
-
-.tooltip-anchor {
-  display: inline-flex;
-}
-
-// Zero specificity, so a wrapped button keeps its own position
-:where(.tooltip-anchor, .tooltip-host) {
-  position: relative;
-}
-
-.tooltip-anchor,
-.tooltip-host {
-  --tooltip-x: -50%;
-  --tooltip-y: var(--space-xs);
-
-  > .tooltip {
-    bottom: calc(100% + var(--space-sm));
-    left: 50%;
-    max-width: min(32ch, 70vw);
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    transform: translate(var(--tooltip-x), var(--tooltip-y));
-    transition:
-      opacity var(--motion-duration-view) var(--motion-ease-out),
-      transform var(--motion-duration-view) var(--motion-ease-out),
-      visibility var(--motion-duration-view);
-    visibility: hidden;
-    width: max-content;
-    z-index: 3;
-  }
-
-  &[data-align='start'] > .tooltip {
-    --tooltip-x: 0;
-
-    left: 0;
-  }
-
-  &[data-align='end'] > .tooltip {
-    --tooltip-x: 0;
-
-    left: auto;
-    right: 0;
-  }
-
-  &[data-side='bottom'] {
-    --tooltip-y: calc(var(--space-xs) * -1);
-
-    > .tooltip {
-      bottom: auto;
-      top: calc(100% + var(--space-sm));
-    }
-  }
-
-  &[data-open] > .tooltip {
-    opacity: 1;
-    transform: translate(var(--tooltip-x), 0);
-    visibility: visible;
-  }
-}
-
-.tooltip-trigger {
-  @include theme-flex($inline: true);
-
-  background: transparent;
-  border: 0;
-  border-radius: var(--border-radius-sm);
-  color: inherit;
-  padding: 0;
-}
-
-// The info icon beside a label
-.info-tip .tooltip-trigger {
-  border-radius: var(--border-radius-full);
-  color: var(--muted);
-
-  &:hover,
-  &:focus-visible {
-    // The ring grows the halo past the 16px icon without shifting the label
-    background: var(--info-soft);
-    box-shadow: 0 0 0 var(--space-xs) var(--info-soft);
-    color: var(--primary);
-  }
-}
-
-// A leading icon and a show/hide toggle sit inside the field, each in a
-// chip-sized slot, so the text clears them
-.input-control-wrap {
-  position: relative;
-
-  &[data-icon] .input-control {
-    padding-left: calc(var(--space-sm) + var(--size-chip));
-  }
-
-  &[data-toggle] .input-control {
-    padding-right: calc(var(--space-sm) + var(--size-chip));
-  }
-}
-
-.icon-input,
-.input-toggle {
-  @include theme-flex;
-
-  color: var(--muted);
-  height: var(--size-chip);
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: var(--size-chip);
-}
-
-.icon-input {
-  left: var(--space-sm);
-  pointer-events: none;
-}
-
-.input-toggle {
-  background: transparent;
-  border: 0;
-  border-radius: var(--border-radius-full);
-  cursor: pointer;
-  padding: 0;
-  right: var(--space-sm);
-
-  &:hover {
-    color: var(--ink);
-  }
-
-  // The global pressed scale would drop the centering, so the button jumped
-  // out from under the pointer and the click missed
-  &:not(:disabled):active {
-    transform: translateY(-50%) scale(0.97);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-  }
-}
-
-.input-supporting {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0;
-
-  &[data-error='true'] {
-    color: var(--danger);
-  }
-}
-
-.form-error {
-  color: var(--danger);
-  flex-basis: 100%;
-  font-size: var(--font-size-sm);
-  margin: 0;
-
-  // An empty alert slot takes no room; it shows once it has a message.
-  &:empty {
-    display: none;
-  }
-
-  code {
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-    font-style: inherit;
-    font-weight: var(--font-weight-bold);
-    line-height: inherit;
-  }
-}
-
-// Hero
 .hero-layout {
   align-items: center;
   display: grid;
@@ -1772,6 +1313,22 @@ input:autofill {
     opacity: 0;
     transform: translateY(var(--space-xl));
   }
+}
+
+.data-actions {
+  @include theme-flex(
+    $justify: null,
+    $align: null,
+    $wrap: wrap,
+    $gap: var(--space-base)
+  );
+}
+
+.import-area {
+  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
+
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
 }
 
 .hero-import {
@@ -2006,146 +1563,352 @@ input:autofill {
   stroke-width: 2;
 }
 
-// Buttons
-.button {
-  @include theme-flex($gap: var(--space-sm));
-
-  border-radius: var(--border-radius-full);
-  box-shadow: var(--shadow-md);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-  min-height: var(--size-control);
-  padding: 0 var(--space-lg);
-
-  &:hover {
-    transform: translateY(-1px);
+@media (width <= 760px) {
+  .import-area {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
-  // Shrinks to the tap target, not below it
-  &.button-sm {
-    font-size: var(--font-size-sm);
-    min-height: var(--tap-target);
+  // One column: the card sits under the text, so the text keeps its width,
+  // and the card stays inside the screen
+  .hero-layout {
+    --hero-card-overhang: 0px;
+
+    grid-template-columns: 1fr;
+    min-height: auto;
   }
 
-  &.button-text {
-    background: transparent;
-    border: 0;
-    box-shadow: none;
-    color: var(--muted);
-    font-weight: var(--font-weight-base);
-    padding-inline: 0;
-
-    &:hover:not(:disabled) {
-      color: var(--ink);
-      transform: none;
-    }
+  .hero-copy {
+    padding-right: 0;
   }
 
-  &.button-primary {
-    background: var(--gradient-brand);
-    border: 0;
-    color: var(--on-brand);
+  .hero-visual {
+    min-height: 520px;
   }
 
-  &.button-secondary {
-    background: var(--surface);
+  .hero-carousel-stage {
+    height: 520px;
+    width: min(108%, 440px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel-stage::before {
+    filter: none;
+    transform: none;
+  }
+
+  .hero-carousel-image {
+    clip-path: none;
+    filter: drop-shadow(0 18px 24px var(--shadow-color));
+    transform: none;
+    will-change: auto;
+  }
+}
+
+// ==========================================================================
+// == 15. Connect Wizard
+// Steps for connecting Dexcom and a pump
+// ==========================================================================
+
+.connect-wizard {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-xl);
+  max-width: 680px;
+  width: 100%;
+
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.wizard-steps {
+  // Matches the gap inside each step, so the connector sits evenly between
+  // one step's label and the next step's marker
+  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-sm));
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wizard-step {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  .wizard-step-marker {
+    @include theme-flex($inline: true);
+
     border: var(--border-hairline);
+    border-radius: var(--border-radius-full);
+    height: var(--size-marker);
+    transition:
+      background var(--motion-duration-view) var(--motion-ease-out),
+      color var(--motion-duration-view) var(--motion-ease-out);
+    width: var(--size-marker);
   }
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
+  // Connector line to the next step
+  &:not(:last-child)::after {
+    border-top: var(--border-hairline);
+    content: '';
+    width: var(--space-2xl);
+  }
+
+  &.wizard-step-current {
+    color: var(--primary);
+    font-weight: var(--font-weight-bold);
+
+    .wizard-step-marker {
+      background: var(--gradient-brand);
+      border-color: transparent;
+      color: var(--on-brand);
+    }
+  }
+
+  &.wizard-step-complete .wizard-step-marker {
+    background: var(--success-soft);
+    border-color: transparent;
+    color: var(--success);
   }
 }
 
-.data-section {
-  margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
+.wizard-panel {
+  animation: view-enter var(--motion-duration-view) var(--motion-ease-out) both;
+  display: grid;
+  gap: var(--space-xl);
+
+  // Focus lands here programmatically on each step; it is not a control.
+  h2:focus {
+    outline: none;
+  }
 }
 
-.primary-data {
-  container: dashboard / inline-size;
-  margin-top: 0;
-  padding-top: 0;
+.wizard-body {
+  color: var(--ink);
+  font-size: var(--font-size-base);
+  margin: 0;
+  max-width: 60ch;
 }
 
-.range-switch {
-  @include theme-flex($justify: null, $align: null);
+.wizard-form {
+  display: grid;
+  gap: var(--space-base);
+}
 
-  background: var(--primary-soft);
-  border: 0;
-  border-radius: var(--border-radius-sm);
-  padding: var(--space-xs);
+.wizard-actions {
+  @include theme-flex(
+    $direction: column,
+    $align: stretch,
+    $gap: var(--space-sm)
+  );
 
-  button {
-    background: transparent;
-    border: 0;
-    border-radius: inherit;
-    color: var(--ink);
-    cursor: pointer;
+  // Cancel and Skip hug their label, so a click in the blank space beside
+  // them doesn't leave the wizard
+  .button-text {
+    align-self: center;
+  }
+}
+
+// ==========================================================================
+// == 16. Dashboard Grid
+// The greeting and the card grid
+// ==========================================================================
+
+// The greeting is a thin page heading over the dashboard cards
+.dashboard-welcome {
+  font-weight: var(--font-weight-light);
+}
+
+// Every dashboard card in one grid, so the gap between rows matches the gap
+// between columns. One column on narrow screens, Right Now first so the
+// reading leads. When the chart and a column of small cards both fit at
+// their minimum widths, the small cards stack beside the chart; cards fill
+// their grid area, so the chart's bottom lines up with the last small card.
+.dashboard-cards {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-areas: 'now' 'chart' 'steady' 'today';
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-lg);
+
+  // The grid gap spaces the cards, not the page's section margin
+  > * {
+    margin-top: 0;
+  }
+
+  > .card-now {
+    grid-area: now;
+  }
+
+  > .card-chart {
+    grid-area: chart;
+  }
+
+  > .card-steady {
+    grid-area: steady;
+  }
+
+  > .card-today {
+    grid-area: today;
+  }
+}
+
+@container dashboard (width >= 55.5rem) {
+  .dashboard-cards {
+    // Right Now hugs its content; Steady Days takes the rest of the
+    // chart's height
+    grid-template:
+      'chart now' auto
+      'chart steady' 1fr
+      'today today' auto
+      / minmax(0, 2fr) minmax(18rem, 1fr);
+  }
+}
+
+// ==========================================================================
+// == 17. Right Now
+// The current reading and its state colors
+// ==========================================================================
+
+.reading-block {
+  --reading-color: var(--ink);
+
+  @include theme-flex($direction: column, $align: null);
+}
+
+.reading-block-low {
+  --reading-color: var(--danger);
+}
+
+.reading-block-in-range {
+  --reading-color: var(--success);
+}
+
+.reading-block-high {
+  --reading-color: var(--warning);
+}
+
+// An old reading keeps its state label but loses its state color, so it
+// never passes for a live number.
+.reading-block-stale {
+  --reading-color: var(--muted);
+}
+
+.reading-value {
+  @include theme-flex($justify: null, $align: baseline);
+
+  color: var(--reading-color);
+  font-family: var(--font-family-heading);
+}
+
+// The trend arrow takes the reading's state color
+.arrow-trend {
+  @include theme-flex($justify: null, $align: null, $inline: true);
+
+  color: var(--reading-color);
+  margin-left: var(--space-xs);
+  vertical-align: middle;
+}
+
+// Right Now: the reading card. Its state classes come from .reading-block.
+.card-now {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
+
+  // Matches the other cards' headline numbers, not the page heading
+  .reading-value {
+    font-size: var(--font-size-xl);
+  }
+
+  .updated {
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  .connection-notice {
+    margin-top: 0;
+  }
+}
+
+.card-now-stretch {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.card-meta {
+  margin: 0;
+  text-align: end;
+
+  .tooltip-trigger {
+    color: var(--muted);
     font-size: var(--font-size-sm);
-    min-height: 32px;
-    min-width: 38px;
-    padding: 0 var(--space-sm);
-
-    &:hover {
-      color: var(--ink);
-    }
-
-    &.active {
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-      color: var(--primary);
-      font-weight: var(--font-weight-bold);
-    }
   }
 }
 
-// Legends
-.glucose-legend {
-  @include theme-flex($align: null, $gap: var(--space-base));
+.connection-notice {
+  @include theme-flex(
+    $justify: null,
+    $wrap: wrap,
+    $gap: var(--space-sm) var(--space-base)
+  );
 
+  background: var(--warning-soft);
+  border-radius: var(--border-radius-sm);
   color: var(--ink);
   font-size: var(--font-size-sm);
   margin-top: var(--space-base);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-base);
 
-  span {
-    @include theme-flex($justify: null, $gap: var(--space-sm));
+  p {
+    margin: 0;
   }
 }
 
-.icon-legend {
-  border-radius: var(--border-radius-full);
-  display: inline-block;
-  height: var(--size-dot);
-  width: var(--size-dot);
+.updated {
+  @include theme-flex($justify: null, $gap: var(--space-xs));
 
-  &.success {
-    background: var(--success);
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: var(--space-sm) 0 0;
+
+  .updated-lead {
+    color: var(--ink);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+// ==========================================================================
+// == 18. Glucose Chart
+// ==========================================================================
+
+.card-chart .chart-wrap {
+  @include theme-flex($direction: column, $justify: null, $align: null);
+
+  height: 250px;
+  margin: var(--space-base) 0;
+
+  > :first-child {
+    flex: 0 0 70%;
   }
 
-  &.warning {
-    background: var(--warning);
+  > :not(:first-child) {
+    flex: 1;
   }
 
-  &.danger {
-    background: var(--danger);
-  }
+  // No basal panel: the glucose panel plus its time axis fill the height
+  &.chart-wrap-glucose-only {
+    height: 200px;
 
-  // Square swatches echo the basal bars rather than glucose dots
-  &.basal,
-  &.basal-temp {
-    border-radius: 0;
-  }
-
-  &.basal {
-    background: var(--basal);
-  }
-
-  &.basal-temp {
-    background: var(--basal-temp);
+    > :first-child {
+      flex: 1;
+    }
   }
 }
 
@@ -2193,88 +1956,7 @@ input:autofill {
   }
 }
 
-// Footer
-footer {
-  @include theme-flex($justify: space-between, $gap: var(--space-xl));
-
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: auto;
-  max-width: var(--container-max-width);
-  min-height: var(--page-bar-height);
-  padding: var(--space-base) var(--space-xl);
-  width: 100%;
-
-  p {
-    margin: 0;
-  }
-
-  .footer-disclaimer {
-    max-width: 60ch;
-  }
-
-  .footer-tagline {
-    flex-shrink: 0;
-  }
-}
-
 @media (width <= 760px) {
-  html,
-  body {
-    background: var(--surface);
-    width: 100%;
-  }
-
-  .topbar-connect {
-    display: none;
-  }
-
-  .topbar {
-    border-radius: 0;
-    height: 60px;
-    margin: 0;
-    padding: 0 var(--space-lg);
-    top: 0;
-    width: 100%;
-  }
-
-  main,
-  footer {
-    padding: var(--space-lg);
-  }
-
-  .import-area {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  // One column: the card sits under the text, so the text keeps its width,
-  // and the card stays inside the screen
-  .hero-layout {
-    --hero-card-overhang: 0px;
-
-    grid-template-columns: 1fr;
-    min-height: auto;
-  }
-
-  .hero-copy {
-    padding-right: 0;
-  }
-
-  .hero-visual {
-    min-height: 520px;
-  }
-
-  .hero-image {
-    height: 465px;
-    width: min(96%, 400px);
-  }
-
-  .hero-carousel-stage {
-    height: 520px;
-    width: min(108%, 440px);
-  }
-
   .card-chart .chart-wrap {
     height: 230px;
 
@@ -2282,30 +1964,124 @@ footer {
       height: 185px;
     }
   }
+}
 
-  .glucose-legend {
-    flex-wrap: wrap;
-    gap: var(--space-sm) var(--space-base);
-    justify-content: flex-start;
+// ==========================================================================
+// == 19. Steady Days
+// ==========================================================================
+
+// Steady Days: whole days at or above the time-in-range goal
+.card-steady {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+
+  .button {
+    justify-self: start;
+  }
+}
+
+.steady-count {
+  animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
+  background: var(--reward-soft);
+  border-radius: var(--border-radius-full);
+
+  // Dark ink is too light on the gold tint, so dark mode uses white
+  color: light-dark(var(--ink), var(--on-brand));
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+  padding: var(--space-xs) var(--space-sm);
+}
+
+.steady-week {
+  display: grid;
+  gap: var(--space-xs);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  list-style: none;
+  margin: var(--space-sm) 0;
+  padding: 0;
+}
+
+.steady-day {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  min-width: 0;
+
+  .day-strip-label {
+    max-width: 100%;
+  }
+}
+
+// Each day's marker opens its % in range; a check mark grows on hover. A
+// transition, not an animation, so a quick pass in and out stays smooth
+.steady-tip .tooltip-trigger {
+  border-radius: var(--border-radius-full);
+  transition: transform var(--motion-duration-view) var(--motion-ease-out);
+
+  [data-status='steady'] &:hover,
+  [data-status='steady'] &:focus-visible {
+    transform: scale(1.25);
+  }
+}
+
+// The week's cheer streams in word by word once the markers have popped,
+// and again each time the mouse enters the card
+.steady-note {
+  align-items: center;
+
+  // Time for every marker to pop before the cheer starts
+  --note-delay: calc(var(--motion-duration-scene) * 1.5);
+  --word-gap: calc(var(--motion-duration-view) / 3);
+  --word-start: var(--note-delay);
+
+  // A replay on hover starts straight away
+  [data-replay] {
+    --word-start: 0ms;
+  }
+}
+
+.steady-word {
+  animation: steady-stream var(--motion-duration-view) linear both;
+  animation-delay: calc(
+    var(--word-start) + var(--word-index) * var(--word-gap)
+  );
+}
+
+@keyframes steady-stream {
+  from {
+    opacity: 0;
+  }
+}
+
+.steady-marker {
+  @include theme-flex;
+
+  border: calc(var(--border-width) * 2) solid var(--border-color);
+  border-radius: var(--border-radius-full);
+  height: var(--size-marker);
+  width: var(--size-marker);
+
+  [data-status='steady'] & {
+    animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out)
+      both;
+    animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
+    background: var(--success);
+    border-color: var(--success);
+    box-shadow: var(--shadow-sm);
+    color: var(--on-brand);
   }
 
-  .range-switch {
-    width: 100%;
+  [data-status='empty'] & {
+    border-style: dashed;
   }
+}
 
-  .range-switch button {
-    flex: 1;
-    min-width: 0;
-  }
-
-  footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: var(--space-sm);
-
-    .footer-tagline {
-      flex-shrink: 1;
-    }
+@keyframes steady-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
 
@@ -2314,28 +2090,360 @@ footer {
   .steady-word {
     animation: none;
   }
+}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+// ==========================================================================
+// == 20. Today
+// Time in range, day parts, stats and the empty state
+// ==========================================================================
+
+// Sized by the card, not the screen, so it also fits narrow columns
+.card-today {
+  container: today / inline-size;
+}
+
+.card-today-body {
+  display: grid;
+  gap: var(--space-base) var(--space-2xl);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+// Period switch: each option keeps its label's width, and the row wraps
+// rather than squeezing labels together in very narrow cards
+.card-today .card-header .range-switch {
+  flex-wrap: wrap;
+
+  button {
+    flex: 1 0 auto;
+  }
+}
+
+.today-range {
+  align-content: start;
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.today-range-value {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-xs) var(--space-sm);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: 1;
+  margin: 0;
+
+  .today-detail {
+    font-weight: var(--font-weight-base);
+    letter-spacing: normal;
+  }
+}
+
+.today-detail {
+  color: var(--muted);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+}
+
+.today-stats {
+  align-content: center;
+  border-left: var(--border-hairline);
+  display: grid;
+  margin: 0;
+  padding-left: var(--space-2xl);
+}
+
+.today-stat {
+  @include theme-flex(
+    $justify: space-between,
+    $wrap: wrap,
+    $gap: var(--space-xs) var(--space-base)
+  );
+
+  border-bottom: var(--border-hairline);
+  padding: var(--space-base) 0;
+
+  &:first-child {
+    padding-top: 0;
   }
 
-  .hero-carousel-stage::before {
-    filter: none;
-    transform: none;
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
   }
 
-  .hero-carousel-image {
-    clip-path: none;
-    filter: drop-shadow(0 18px 24px var(--shadow-color));
-    transform: none;
-    will-change: auto;
+  dd {
+    display: grid;
+    justify-items: end;
+    margin: 0 0 0 auto;
+  }
+}
+
+.today-label {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-base);
+  letter-spacing: normal;
+  margin: 0;
+}
+
+.today-stat-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.metric-unit {
+  color: var(--muted);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
+  margin-left: var(--space-xs);
+}
+
+.icon-metric {
+  color: var(--secondary);
+}
+
+// Day Strip and the Last 14 Days range split share one divided block
+.day-strip,
+.range-split {
+  border-top: var(--border-hairline);
+  container: day-strip / inline-size;
+  display: grid;
+  gap: var(--space-base);
+  margin-top: var(--space-sm);
+  padding-top: var(--space-base);
+}
+
+// Summary empty state: spans both card columns, centred
+.summary-empty {
+  display: grid;
+  gap: var(--space-sm);
+  grid-column: 1 / -1;
+  justify-items: center;
+  padding: var(--space-lg) 0;
+  text-align: center;
+
+  .button {
+    margin-top: var(--space-sm);
+  }
+}
+
+.summary-empty-title {
+  font-size: var(--font-size-lg);
+  margin: var(--space-sm) 0 0;
+  text-wrap: balance;
+}
+
+.summary-empty-body {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+
+// Illustration slot; the placeholder holds the size until artwork arrives
+.illustration {
+  aspect-ratio: 4 / 3;
+  width: var(--illustration-width);
+}
+
+.illustration-placeholder {
+  align-items: center;
+  background: var(--primary-soft);
+  border-radius: var(--border-radius-base);
+  color: var(--primary);
+  display: flex;
+  justify-content: center;
+}
+
+// Range split: one bar in three state segments, labelled below
+.range-split-bar {
+  border-radius: var(--border-radius-sm);
+  display: flex;
+  gap: var(--space-xs);
+  height: var(--size-bar);
+  overflow: hidden;
+}
+
+.range-split-segment {
+  flex: var(--range-share) 0 0;
+
+  &[data-range='below'] {
+    background: var(--danger);
   }
 
-  .skeleton {
-    background: var(--skeleton-base);
+  &[data-range='in-range'] {
+    background: var(--success);
+  }
+
+  &[data-range='above'] {
+    background: var(--warning);
+  }
+}
+
+.range-split-parts {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.range-split-part {
+  // Start keeps a one-line value from dropping its label below the others
+  align-content: start;
+  align-items: center;
+  column-gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+
+  // A third of a phone-width card is too narrow for "Above 10.0" on one line
+  .day-strip-label {
+    white-space: normal;
+  }
+
+  .day-strip-value {
+    grid-column: 2;
+  }
+}
+
+.day-strip-parts {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day-strip-part {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+
+  .range-split-bar,
+  .day-strip-track {
+    margin-bottom: var(--space-xs);
+  }
+
+  &[data-status='upcoming'] .day-strip-track {
+    background: transparent;
+    border: var(--border-dashed);
+  }
+
+  &[data-status='upcoming'] .day-strip-value,
+  &[data-status='started'] .day-strip-value,
+  &[data-status='empty'] .day-strip-value {
+    color: var(--muted);
+    font-weight: var(--font-weight-base);
+  }
+}
+
+.day-strip-track {
+  background: var(--success-soft);
+  border-radius: var(--border-radius-sm);
+  display: block;
+  height: var(--size-bar);
+}
+
+// A part's name over its start hour
+.day-strip-name {
+  display: grid;
+  min-width: 0;
+
+  .day-strip-label {
+    color: var(--ink);
+  }
+}
+
+.day-strip-hours {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.day-strip-label {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-strip-value {
+  color: var(--ink);
+  font-size: var(--font-size-base);
+}
+
+.day-strip-insight {
+  @include theme-flex(
+    $justify: null,
+    $align: flex-start,
+    $gap: var(--space-xs)
+  );
+
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  line-height: 1.35;
+  margin: 0;
+
+  .icon-insight {
+    color: var(--reward);
+    flex-shrink: 0;
+  }
+}
+
+@container today (width < 36rem) {
+  .card-today-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .today-stats {
+    border-left: 0;
+    border-top: var(--border-hairline);
+    padding-left: 0;
+    padding-top: var(--space-base);
+  }
+}
+
+@container day-strip (width < 360px) {
+  .day-strip-parts {
+    align-items: center;
+    column-gap: var(--space-base);
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+  }
+
+  // Scoped to day parts: the range split reuses the label and value classes
+  // in its own two-column grid.
+  .day-strip-part {
+    grid-column: 1 / -1;
+    grid-template-areas: 'label track value';
+    grid-template-columns: subgrid;
+
+    .range-split-bar,
+    .day-strip-track {
+      grid-area: track;
+      margin-bottom: 0;
+    }
+
+    .day-strip-name {
+      grid-area: label;
+    }
+
+    .day-strip-value {
+      grid-area: value;
+      text-align: end;
+    }
   }
 }
