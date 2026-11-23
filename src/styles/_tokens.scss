@@ -10,14 +10,13 @@
 $primitive-colors: (
   'rose': oklch(53% 0.22 350),
   'orchid': oklch(57% 0.21 305),
-  'coral': oklch(64% 0.2 15),
+  'coral': oklch(76% 0.12 22),
   'aqua': oklch(80% 0.11 210),
   'green': oklch(60% 0.16 152),
-  'red': oklch(56% 0.2 25),
-  'orange': oklch(65% 0.2 48),
+  'red': oklch(56% 0.21 33),
+  'orange': oklch(72% 0.17 65),
   'gold': oklch(84% 0.16 88),
   'blue': oklch(62% 0.12 230),
-  'amber': oklch(66% 0.14 80),
 );
 
 @function primitive($name) {
@@ -39,7 +38,8 @@ $feature-colors: (
   'primary-light': flip(oklch(from #{primitive('rose')} 92% 0.05 h)),
   'reward': primitive('gold'),
   'basal': lift(primitive('blue')),
-  'basal-temp': lift(primitive('amber')),
+  // A darker step of the basal blue, so a temp rate reads as the same insulin
+  'basal-temp': lift(oklch(from #{primitive('blue')} calc(l - 0.18) c h)),
 );
 
 // Text, lines and surfaces

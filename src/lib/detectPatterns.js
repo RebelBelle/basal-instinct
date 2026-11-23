@@ -1,12 +1,16 @@
 import {
-  PATTERN_BOLUS_MIN_SAMPLE,
-  PATTERN_BOLUS_STILL_HIGH_THRESHOLD,
+  PATTERN_BASAL,
   PATTERN_BOLUS_WINDOW_MINUTES,
+  PATTERN_OVERNIGHT,
+  PATTERN_QUIET,
+  PATTERN_UNLOGGED_RISE,
 } from '../config/patterns.js';
 import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_FRESHNESS,
+  GLUCOSE_HISTORY,
   GLUCOSE_STATES,
+  GLUCOSE_TARGET,
   GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
   glucoseStateFor,
 } from '../config/glucose.js';
@@ -15,8 +19,8 @@ import {
   INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
 
-// Both detectors take readings already limited to the period being summarized;
-// `days` names that window in the result.
+// The period detectors take readings already limited to the period being
+// summarized; `days` names that window in the result.
 
 // Day parts that miss a consensus goal for time below or above range. Lows
 // come first since they matter most, then the furthest over goal.
@@ -53,34 +57,42 @@ export function detectTimeOfDayPatterns(readings, days) {
   );
 }
 
-// Manual boluses that started in range and were still above target when the
-// window ended. Boluses given while already high (corrections), too recent for
-// a full window, or without a reading near either end are left out. Returns
-// null unless enough boluses stayed high to call it a pattern.
-export function detectBolusPatterns(readings, treatments, days) {
-  const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * 60_000;
-  const toleranceMs = GLUCOSE_FRESHNESS.staleAfterMinutes * 60_000;
-  // The latest reading at or shortly before `time`.
-  const readingAt = (time) =>
-    readings.findLast(({ timestamp }) => {
-      const t = timestamp.getTime();
-      return t <= time && t > time - toleranceMs;
-    });
+const MINUTE_MS = 60_000;
 
-  const ends = treatments
-    .filter(
-      // Extended boluses act over hours, so a 3-hour check says little.
-      (t) =>
-        Number(t.insulin) > 0 &&
-        t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE &&
-        t.notes !== INSULIN_EXTENDED_BOLUS_NOTE,
-    )
+const timeOf = (treatment) => new Date(treatment.created_at).getTime();
+const isManualBolus = (treatment) =>
+  Number(treatment.insulin) > 0 &&
+  treatment.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE;
+const isAutomaticBolus = (treatment) =>
+  Number(treatment.insulin) > 0 &&
+  treatment.notes === INSULIN_AUTOMATIC_BOLUS_NOTE;
+
+// The latest reading at or shortly before `time`.
+function readingAt(readings, time) {
+  const toleranceMs = GLUCOSE_FRESHNESS.staleAfterMinutes * MINUTE_MS;
+  return readings.findLast(({ timestamp }) => {
+    const t = timestamp.getTime();
+    return t <= time && t > time - toleranceMs;
+  });
+}
+
+// How glucose went in the PATTERN_BOLUS_WINDOW_MINUTES after each manual
+// bolus that started in range. Extended boluses act over hours, so a 3-hour
+// check says little; boluses given while already high (corrections), too
+// recent for a full window, or without a reading near either end are left
+// out. `state` is the glucose state when the window ended; `wentLow` says
+// whether any reading in the window was below range. Oldest first.
+export function bolusOutcomes(readings, treatments) {
+  const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS;
+  return treatments
+    .filter((t) => isManualBolus(t) && t.notes !== INSULIN_EXTENDED_BOLUS_NOTE)
     .map((bolus) => {
-      const start = new Date(bolus.created_at).getTime();
+      const start = timeOf(bolus);
       return {
         bolus,
-        before: readingAt(start),
-        after: readingAt(start + windowMs),
+        start,
+        before: readingAt(readings, start),
+        after: readingAt(readings, start + windowMs),
       };
     })
     .filter(
@@ -88,22 +100,277 @@ export function detectBolusPatterns(readings, treatments, days) {
         before &&
         after &&
         glucoseStateFor(before.value) === GLUCOSE_STATES.inRange,
+    )
+    .map(({ bolus, start, after }) => ({
+      bolus,
+      time: new Date(start),
+      state: glucoseStateFor(after.value),
+      wentLow: readings.some(({ timestamp, value }) => {
+        const t = timestamp.getTime();
+        return (
+          t >= start && t <= start + windowMs && value < GLUCOSE_TARGET.low
+        );
+      }),
+    }))
+    .sort((a, b) => a.time - b.time);
+}
+
+// Quick rises with no manual bolus logged around their start, most recent
+// first: possible forgotten boluses. A rise runs from its start to the peak
+// it climbs to without a gap in the readings. Rises soon after a low are left
+// out, since treating a low raises glucose without a bolus, and so are rises
+// whose bolus could still be on its way: pump data reaches Nightscout late,
+// so only rises before `pumpSyncedAt` can be judged.
+export function detectUnloggedRises(readings, treatments, pumpSyncedAt) {
+  if (!pumpSyncedAt) return [];
+  const {
+    afterLowMinutes,
+    bolusAfterMinutes,
+    bolusBeforeMinutes,
+    minRise,
+    windowMinutes,
+  } = PATTERN_UNLOGGED_RISE;
+  const gapMs = GLUCOSE_FRESHNESS.staleAfterMinutes * MINUTE_MS;
+  const bolusTimes = treatments.filter(isManualBolus).map(timeOf);
+  const rises = [];
+
+  for (let index = 0; index < readings.length; index += 1) {
+    const first = readings[index];
+    const firstTime = first.timestamp.getTime();
+    // The first reading within the window that clears the rise
+    let peakIndex = -1;
+    for (let next = index + 1; next < readings.length; next += 1) {
+      const reading = readings[next];
+      const time = reading.timestamp.getTime();
+      if (time - readings[next - 1].timestamp.getTime() > gapMs) break;
+      if (time - firstTime > windowMinutes * MINUTE_MS) break;
+      if (reading.value - first.value >= minRise) {
+        peakIndex = next;
+        break;
+      }
+    }
+    if (peakIndex < 0) continue;
+    // Follow the climb to its top
+    while (
+      peakIndex + 1 < readings.length &&
+      readings[peakIndex + 1].value >= readings[peakIndex].value &&
+      readings[peakIndex + 1].timestamp.getTime() -
+        readings[peakIndex].timestamp.getTime() <=
+        gapMs
+    )
+      peakIndex += 1;
+    const peak = readings[peakIndex];
+    // Start where the climb begins, not on the flat stretch before it
+    let startIndex = index;
+    while (
+      startIndex + 1 < peakIndex &&
+      readings[startIndex + 1].value <= readings[startIndex].value
+    )
+      startIndex += 1;
+    const start = readings[startIndex];
+    const startTime = start.timestamp.getTime();
+
+    const afterLow = readings.some(({ timestamp, value }) => {
+      const time = timestamp.getTime();
+      return (
+        value < GLUCOSE_TARGET.low &&
+        time <= startTime &&
+        time >= startTime - afterLowMinutes * MINUTE_MS
+      );
+    });
+    const judged =
+      startTime + bolusAfterMinutes * MINUTE_MS <= pumpSyncedAt.getTime();
+    const logged = bolusTimes.some(
+      (time) =>
+        time >= startTime - bolusBeforeMinutes * MINUTE_MS &&
+        time <= startTime + bolusAfterMinutes * MINUTE_MS,
     );
-  if (ends.length < PATTERN_BOLUS_MIN_SAMPLE) return null;
+    if (!afterLow && judged && !logged)
+      rises.push({
+        type: 'unlogged-rise',
+        start: start.timestamp,
+        end: peak.timestamp,
+        from: start.value,
+        to: peak.value,
+      });
+    index = peakIndex;
+  }
+  return rises.reverse();
+}
 
-  const stillHigh = ends.filter(
-    ({ after }) => glucoseStateFor(after.value) === GLUCOSE_STATES.high,
+const average = (values) =>
+  values.reduce((sum, value) => sum + value, 0) / values.length;
+
+// Glucose values between `from` and `to` (ms), or null when the sensor
+// covered too little of that time.
+function valuesBetween(readings, from, to) {
+  const values = readings
+    .filter(({ timestamp }) => {
+      const time = timestamp.getTime();
+      return time >= from && time < to;
+    })
+    .map(({ value }) => value);
+  const expected =
+    (to - from) / (GLUCOSE_HISTORY.readingIntervalMinutes * MINUTE_MS);
+  return values.length / expected < GLUCOSE_HISTORY.minSensorWear
+    ? null
+    : values;
+}
+
+// One quiet window read as a basal check: its drift, whether it went low,
+// and Control-IQ corrections during it.
+function judgeQuietWindow(values, automaticTimes, from, to) {
+  const { edgeReadings, minDrift } = PATTERN_QUIET;
+  const drift =
+    average(values.slice(-edgeReadings)) -
+    average(values.slice(0, edgeReadings));
+  const wentLow = values.some((value) => value < GLUCOSE_TARGET.low);
+  const corrections = automaticTimes.filter(
+    (time) => time >= from && time < to,
   ).length;
-  const share = stillHigh / ends.length;
-  if (share < PATTERN_BOLUS_STILL_HIGH_THRESHOLD) return null;
-
   return {
-    type: 'bolus-response',
-    window: days,
-    stillHigh,
-    percent: Math.round(share * 100),
-    sampleSize: ends.length,
-    // Without logged carbs these can't be called meals.
-    withCarbs: ends.every(({ bolus }) => Number(bolus.carbs) > 0),
+    start: new Date(from),
+    drift,
+    wentLow,
+    corrections,
+    roseHigh: !wentLow && (drift >= minDrift || corrections > 0),
   };
+}
+
+// Counts and a direction for judged quiet windows, oldest first: 'low' when
+// lows came often, 'high' when drifting up or Control-IQ corrections did,
+// 'steady' when most stayed level, or null when they were mixed.
+function summarizeQuietWindows(windows) {
+  const { highShare, lowShare } = PATTERN_QUIET;
+  const low = windows.filter(({ wentLow }) => wentLow).length;
+  const high = windows.filter(({ roseHigh }) => roseHigh);
+  const steady = windows.length - low - high.length;
+  return {
+    windows: windows.length,
+    low,
+    high: high.length,
+    corrections: windows.filter(({ corrections }) => corrections > 0).length,
+    steady,
+    typicalDrift: high.length ? median(high.map(({ drift }) => drift)) : null,
+    direction:
+      low / windows.length >= lowShare
+        ? 'low'
+        : high.length / windows.length >= highShare
+          ? 'high'
+          : steady / windows.length >= highShare
+            ? 'steady'
+            : null,
+  };
+}
+
+// Daytime basal check between meals over the last PATTERN_BASAL.days days
+// (see PATTERN_BASAL). Each quiet stretch is judged over its first
+// `windowHours`. Returns the counts and direction from summarizeQuietWindows,
+// or null with too few stretches or no pump sync.
+export function detectBasalPattern(readings, treatments, end, pumpSyncedAt) {
+  if (!pumpSyncedAt) return null;
+  const { days, minWindows, windowHours } = PATTERN_BASAL;
+  const bolusFreeMs = PATTERN_QUIET.bolusFreeHours * 60 * MINUTE_MS;
+  const windowMs = windowHours * 60 * MINUTE_MS;
+  const overnight = GLUCOSE_DAY_PARTS.find(({ id }) => id === 'overnight');
+  const manualTimes = treatments
+    .filter(isManualBolus)
+    .map(timeOf)
+    .sort((a, b) => a - b);
+  const automaticTimes = treatments.filter(isAutomaticBolus).map(timeOf);
+  const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
+
+  const first = new Date(end);
+  first.setDate(first.getDate() - (days - 1));
+  first.setHours(0, 0, 0, 0);
+  const rises = detectUnloggedRises(
+    readings.filter(({ timestamp }) => timestamp >= first),
+    treatments,
+    pumpSyncedAt,
+  );
+
+  const windows = [];
+  for (let back = days - 1; back >= 0; back -= 1) {
+    const dayStart = new Date(end);
+    dayStart.setDate(dayStart.getDate() - back);
+    dayStart.setHours(overnight.endHour, 0, 0, 0);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setHours(24, 0, 0, 0);
+    // Quiet stretches begin once the last manual bolus is far enough back,
+    // and end at the next manual bolus.
+    let from = dayStart.getTime();
+    const lastBefore = manualTimes.filter((time) => time < from).at(-1);
+    if (lastBefore !== undefined)
+      from = Math.max(from, lastBefore + bolusFreeMs);
+    while (from + windowMs <= Math.min(dayEnd.getTime(), judgedUntil)) {
+      const to = from + windowMs;
+      const next = manualTimes.find((time) => time >= from);
+      if (next !== undefined && next < to) {
+        from = next + bolusFreeMs;
+        continue;
+      }
+      const values = valuesBetween(readings, from, to);
+      const hasRise = rises.some(
+        ({ start, end: riseEnd }) =>
+          start.getTime() < to && riseEnd.getTime() > from,
+      );
+      if (values && !hasRise)
+        windows.push(judgeQuietWindow(values, automaticTimes, from, to));
+      // One window per stretch, then wait for the next quiet stretch.
+      from = next === undefined ? Infinity : next + bolusFreeMs;
+    }
+  }
+  if (windows.length < minWindows) return null;
+  return { type: 'basal', days, ...summarizeQuietWindows(windows) };
+}
+
+// The last PATTERN_OVERNIGHT.nights nights that ended by `end`, each read as
+// a basal check on quiet nights only (see PATTERN_QUIET). Nights the sensor
+// or pump data doesn't fully cover are left out. Returns the counts and
+// direction from summarizeQuietWindows, or null with too few quiet nights.
+// Not shown today; kept for a later setup step where the user picks patterns.
+export function detectOvernightPattern(
+  readings,
+  treatments,
+  end,
+  pumpSyncedAt,
+) {
+  if (!pumpSyncedAt) return null;
+  const { minNights, nights } = PATTERN_OVERNIGHT;
+  const bolusFreeMs = PATTERN_QUIET.bolusFreeHours * 60 * MINUTE_MS;
+  const overnight = GLUCOSE_DAY_PARTS.find(({ id }) => id === 'overnight');
+  const manualTimes = treatments.filter(isManualBolus).map(timeOf);
+  const automaticTimes = treatments.filter(isAutomaticBolus).map(timeOf);
+
+  const quiet = [];
+  // Calendar nights, newest first, until `nights` of them have ended. Nights
+  // after the last pump sync count toward the window but can't be judged.
+  for (let back = 0, ended = 0; ended < nights; back += 1) {
+    const nightStart = new Date(end);
+    nightStart.setDate(nightStart.getDate() - back);
+    nightStart.setHours(overnight.startHour, 0, 0, 0);
+    const nightEnd = new Date(nightStart);
+    nightEnd.setHours(overnight.endHour);
+    if (nightEnd > end) continue;
+    ended += 1;
+    if (nightEnd > pumpSyncedAt) continue;
+
+    const from = nightStart.getTime();
+    const to = nightEnd.getTime();
+    const values = valuesBetween(readings, from, to);
+    if (!values) continue;
+    if (manualTimes.some((time) => time >= from - bolusFreeMs && time < to))
+      continue;
+    quiet.unshift(judgeQuietWindow(values, automaticTimes, from, to));
+  }
+  if (quiet.length < minNights) return null;
+  return { type: 'overnight', nights, ...summarizeQuietWindows(quiet) };
+}
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle - 1] + sorted[middle]) / 2;
 }

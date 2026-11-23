@@ -55,7 +55,7 @@ Make the part-of-day strip self-explanatory: give each part a mini version of th
 
 Built: the first load fetches 90 days of readings and boluses; each 5-minute refresh fetches only the last 6 hours (`NIGHTSCOUT_HISTORY.overlapHours`) and merges it in (`mergeRecentRecords`), since pump data can arrive late with older timestamps. A full reload every hour (`fullReloadIntervalMs`) catches deletions and older backfills.
 
-In preparation for if/when Basal Instinct ever runs against a remote Nightscout,fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
+In preparation for if/when Basal Instinct ever runs against a remote Nightscout, fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
 
 ## 8. Medical Disclaimer page
 
@@ -65,11 +65,13 @@ Show a Medical Disclaimer text link in the footer, and build a Medical Disclaime
 
 ## 9. AI insights
 
-Help the user reflect on their own glucose with carefully framed, plain-language observations. Insights must follow the design principles below, especially honest uncertainty.
+Built, first slice without an LLM: the Patterns card (`PatternsCard`, `summarizePatterns`) shows up to three lines under Today, lows first: possible forgotten boluses (a quick rise with no manual bolus logged, `detectUnloggedRises`) and how glucose looked 3 hours after today's boluses (`bolusOutcomes`). A line for the last 14 days reads daytime stretches between meals (4+ hours after a manual bolus, no unlogged rise) as a basal check, shown only for lows or drifting up or Control-IQ corrections, and points to the care team (`detectBasalPattern`). Another line names the daytime part that most missed its goal for time below or above range over the last 14 days, with a bar against the goal (`detectTimeOfDayPatterns`, nights left out). `detectOvernightPattern` does the same basal check for nights and is kept for a later setup step where the user picks the patterns they want to see. A gradient sparkle chip and a "Spotted for You" badge mark the card as generated, each line keeps its receipts behind Why We Think This, nothing after the last pump sync is judged, and the facts are typed objects a later LLM step can phrase. Thresholds live in `src/config/patterns.js`; `npm run test:unit` covers the detectors.
+
+Help the user reflect on their own glucose with carefully framed, plain-language observations. Insights must follow the design principles in [DESIGN.md](DESIGN.md), especially honest uncertainty.
 
 Proposed approach:
 
-1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, glucose during and after a Temp Basal, or time in range by infusion site day (from Nightscout Site Change events, perhaps as a Site Day strip in the 14 Days period). An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Early building blocks exist: the Day Strip insight (`describeDayParts`), and the history periods (`summarizeHistory`), which flag day parts that miss the consensus goals for time below or above range and manual boluses (not extended ones) that started in range but were often still above target 3 hours later (`detectPatterns`). A later bolus check could read IOB at the peak: near zero and still high suggests the dose, significant IOB suggests timing.
+1. **Facts first, words second.** Deterministic code computes observations from the data, such as time in range by day part, overnight trend, rise after a bolus, glucose during and after a Temp Basal, or time in range by infusion site day (from Nightscout Site Change events, perhaps as a Site Day strip in the 14 Days period). An LLM may only phrase, rank, and connect those facts; it never reads raw data to invent its own. Every pattern lives in the Patterns card; the summary card (Today and the history periods) shows numbers only, so a pattern never appears twice or changes with the period switch. A later bolus check could read IOB at the peak: near zero and still high suggests the dose, significant IOB suggests timing.
 2. **Show the receipts.** Each insight names its time window and the facts behind it, and is visibly labelled as generated.
 3. **Gently actionable, never prescriptive.** An insight may suggest one next step the user controls, phrased as an option and paired with the facts behind it: "You might try bolusing a little earlier before breakfast" or "Site day 3 often runs higher; an earlier site change may help." Insights never give insulin amounts, rates, ratios, or setting values, and never suggest changing pump settings alone: recurring patterns and setting questions point to the care team.
 4. **Protect health data.** Sending data to an LLM provider is opt-in. API keys stay server-side, payloads contain aggregated facts instead of raw readings where possible, and nothing is persisted beyond the local session.
@@ -78,10 +80,8 @@ A good first slice is a single daily summary card ("Today at a glance") built fr
 
 Open questions:
 
-- Which questions does the user actually want answered day to day?
-- Daily summary, on-demand questions, or both?
-- Which model and provider, and is local inference worth considering for privacy?
-- How should insights handle gaps such as missing CGM readings or a stale pump sync?
+- On-demand questions as well as the daily card?
+- Which model and provider for the LLM step, and is local inference worth considering for privacy?
 
 ## 10. Pump settings and what changed
 

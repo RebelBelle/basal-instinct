@@ -85,7 +85,6 @@ A visible label paired with a text, password, secret, URL, or select control.
 Extracted from the compiled token source; no values are duplicated here.
 Use semantic role tokens where available. Spacing tokens may serve both margin and padding.
 
-- --amber
 - --aqua
 - --basal
 - --basal-temp

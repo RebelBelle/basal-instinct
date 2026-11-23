@@ -2,6 +2,7 @@
 // real Dexcom or Nightscout accounts. Readings are synthetic, not anyone's data.
 
 import { MMOL_L_PER_MG_DL } from '../../src/config/glucose.js';
+import { INSULIN_BOLUS_EVENT_TYPE } from '../../src/config/insulin.js';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -68,6 +69,20 @@ export async function mockSignedIn(page) {
         sgv: Math.round(value / MMOL_L_PER_MG_DL),
       })),
       hasEarlierReadings: true,
+    }),
+  );
+  // Manual boluses with carbs every 6 hours, so the Patterns card has
+  // bolus checks to show
+  await page.route('**/api/nightscout/treatments**', (route) =>
+    json(route, {
+      records: Array.from({ length: 4 * 10 }, (_, index) => ({
+        eventType: INSULIN_BOLUS_EVENT_TYPE,
+        created_at: new Date(
+          Date.now() - (index * 6 + 4) * 60 * 60 * 1000,
+        ).toISOString(),
+        insulin: 3,
+        carbs: 40,
+      })),
     }),
   );
   await page.route('**/api/dexcom-share/status', (route) =>

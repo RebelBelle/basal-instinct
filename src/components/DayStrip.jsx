@@ -1,6 +1,4 @@
-import { GLUCOSE_TIME_IN_RANGE_GOAL } from '../config/glucose.js';
 import { formatHour } from '../lib/dateFormatters.js';
-import Icon from './Icon.jsx';
 import { RangeSplitBar } from './RangeSplit.jsx';
 
 const COPY = Object.freeze({
@@ -8,11 +6,6 @@ const COPY = Object.freeze({
   upcoming: 'Later',
   started: 'Now',
   empty: 'No Readings',
-  steady: 'Steady all day',
-  steadySoFar: 'Steady all day so far',
-  toughest: (label) => `${label} was your toughest stretch`,
-  toughestSoFar: (label) => `${label} has been your toughest stretch so far`,
-  toughSoFar: (label) => `${label} has been a tough stretch so far`,
 });
 
 function percent(value) {
@@ -26,28 +19,7 @@ function partValue(part) {
   return percent(part.inRange);
 }
 
-function describeDayParts(dayParts) {
-  const available = dayParts.filter((part) => part.status === 'available');
-  if (!available.length) return '';
-
-  const toughest = available.reduce((lowest, part) =>
-    part.inRange < lowest.inRange ? part : lowest,
-  );
-  const hasUpcoming = dayParts.some(
-    (part) => part.status === 'upcoming' || part.inProgress,
-  );
-
-  if (toughest.inRange >= GLUCOSE_TIME_IN_RANGE_GOAL)
-    return hasUpcoming ? COPY.steadySoFar : COPY.steady;
-  if (available.length === 1) return COPY.toughSoFar(toughest.label);
-  return hasUpcoming
-    ? COPY.toughestSoFar(toughest.label)
-    : COPY.toughest(toughest.label);
-}
-
 export default function DayStrip({ dayParts }) {
-  const insight = describeDayParts(dayParts);
-
   return (
     <div className="day-strip">
       <ul className="day-strip-parts" aria-label={COPY.label}>
@@ -71,17 +43,6 @@ export default function DayStrip({ dayParts }) {
           </li>
         ))}
       </ul>
-      {insight && (
-        <p className="day-strip-insight">
-          <Icon
-            aria-hidden="true"
-            className="icon-insight"
-            name="Lightbulb"
-            size={14}
-          />
-          {insight}
-        </p>
-      )}
     </div>
   );
 }

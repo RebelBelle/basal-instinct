@@ -92,3 +92,13 @@ export function formatSpanMinutes(minutes, { withMinutes = false } = {}) {
     ? `${keepTogether(hours)} ${keepTogether(SPAN_FORMATTERS.minute.format(rest))}`
     : hours;
 }
+
+const LIST_FORMATTER = new Intl.ListFormat(undefined, {
+  style: 'long',
+  type: 'conjunction',
+});
+
+// Clock times as one list, such as "8:05 AM, 12:30 PM and 6:10 PM".
+export function formatTimeList(dates) {
+  return LIST_FORMATTER.format(dates.map(formatTime));
+}

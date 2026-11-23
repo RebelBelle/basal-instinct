@@ -66,9 +66,6 @@ const periodSummary = ({
   sensorWear,
   enoughData:
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
-  // No flagged patterns, so each period shows its steady line.
-  timeOfDayPatterns: [],
-  bolusPattern: null,
 });
 
 const { periods: PERIODS } = GLUCOSE_HISTORY;

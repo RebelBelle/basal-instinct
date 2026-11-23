@@ -38,6 +38,7 @@ import { formatLongDate } from './lib/dateFormatters.js';
 import {
   summarizeDay,
   summarizeDayParts,
+  summarizePatterns,
   summarizeHistoryPeriods,
   summarizeRightNow,
   summarizeSteadyDays,
@@ -58,6 +59,7 @@ import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
+import PatternsCard from './components/PatternsCard.jsx';
 import RightNow from './components/RightNow.jsx';
 import SteadyDays from './components/SteadyDays.jsx';
 import SummarySkeleton from './components/SummarySkeleton.jsx';
@@ -292,6 +294,9 @@ function LoadingDashboard({ greeting, firstName }) {
             <div className="card-today-body">
               <SummarySkeleton />
             </div>
+          </Card>
+          <Card className="card-patterns" aria-hidden="true">
+            <SummarySkeleton />
           </Card>
         </div>
       </section>
@@ -704,15 +709,26 @@ function App() {
       historyState && {
         state: historyState,
         periods: mergedHistory
-          ? summarizeHistoryPeriods(
-              mergedHistory,
-              now,
-              historyStart,
-              historyBoluses,
-            )
+          ? summarizeHistoryPeriods(mergedHistory, now, historyStart)
           : [],
       },
-    [historyState, mergedHistory, historyBoluses, historyStart, now],
+    [historyState, mergedHistory, historyStart, now],
+  );
+  // Pump data reaches Nightscout late, so the Patterns card judges nothing after
+  // the newest pump event of either feed.
+  const pumpSyncedAt = useMemo(
+    () => latestTreatmentTime([...treatments, ...historyBoluses], now),
+    [treatments, historyBoluses, now],
+  );
+  const patterns = useMemo(
+    () =>
+      mergedHistory
+        ? summarizePatterns(mergedHistory, historyBoluses, {
+            now,
+            pumpSyncedAt,
+          })
+        : null,
+    [mergedHistory, historyBoluses, now, pumpSyncedAt],
   );
   // Whole days before today: live history when Nightscout has it, otherwise
   // whatever readings the dashboard holds.
@@ -875,6 +891,14 @@ function App() {
                 history={history}
                 onConnectHistory={() => setViewMode('add-pump')}
               />
+              {historyState && (
+                <PatternsCard
+                  state={historyState}
+                  patterns={patterns}
+                  now={now}
+                  onConnect={() => setViewMode('add-pump')}
+                />
+              )}
             </div>
           </section>
         </main>

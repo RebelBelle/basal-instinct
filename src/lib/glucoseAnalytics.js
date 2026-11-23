@@ -7,12 +7,20 @@ import {
   GLUCOSE_TARGET,
   GLUCOSE_TIME_IN_RANGE_GOAL,
   glucoseManagementIndicator,
+  GLUCOSE_STATES,
   glucoseStateFor,
   STEADY_DAYS,
 } from '../config/glucose.js';
 import {
-  detectBolusPatterns,
+  PATTERNS_MAX_TODAY,
+  PATTERN_BOLUS_WINDOW_MINUTES,
+  PATTERN_DAY_PARTS,
+} from '../config/patterns.js';
+import {
+  bolusOutcomes,
+  detectBasalPattern,
   detectTimeOfDayPatterns,
+  detectUnloggedRises,
 } from './detectPatterns.js';
 
 const MINUTE_MS = 60 * 1000;
@@ -56,23 +64,6 @@ export function summarizeDay(allReadings) {
     lowest,
     delta: previous ? latest.value - previous.value : 0,
   };
-}
-
-// The part of the day with the lowest share in range, or null without readings.
-function toughestDayPart(readings) {
-  const parts = GLUCOSE_DAY_PARTS.flatMap((part) => {
-    const values = readings
-      .filter(({ timestamp }) => {
-        const hour = timestamp.getHours();
-        return hour >= part.startHour && hour < part.endHour;
-      })
-      .map(({ value }) => value);
-    return values.length ? { id: part.id, ...rangeShares(values) } : [];
-  });
-  if (!parts.length) return null;
-  return parts.reduce((lowest, part) =>
-    part.inRange < lowest.inRange ? part : lowest,
-  ).id;
 }
 
 export function summarizeDayParts(allReadings, now = new Date()) {
@@ -130,15 +121,8 @@ export function summarizeDayParts(allReadings, now = new Date()) {
 // readings received with readings a sensor would send. `historyStart` is when
 // the user's history begins, if known; days covered count from it, so a
 // sensor gap at the start of the window lowers sensor wear rather than
-// looking like history that only just began. `treatments` are Nightscout
-// boluses, used only for pattern detection.
-export function summarizeHistory(
-  allReadings,
-  end,
-  days,
-  historyStart = null,
-  treatments = [],
-) {
+// looking like history that only just began.
+export function summarizeHistory(allReadings, end, days, historyStart = null) {
   const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
   const start = end.getTime() - days * DAY_MS;
   const readings = allReadings.filter((reading) => {
@@ -146,10 +130,6 @@ export function summarizeHistory(
     return time > start && time <= end.getTime();
   });
   if (!readings.length) return null;
-  const boluses = treatments.filter((treatment) => {
-    const time = new Date(treatment.created_at).getTime();
-    return time > start && time <= end.getTime();
-  });
 
   const values = readings.map((reading) => reading.value);
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -176,9 +156,6 @@ export function summarizeHistory(
     gmi: glucoseManagementIndicator(average),
     sensorWear,
     enoughData: daysCovered >= days && sensorWear >= minSensorWear,
-    timeOfDayPatterns: detectTimeOfDayPatterns(readings, days),
-    toughestPartId: toughestDayPart(readings),
-    bolusPattern: detectBolusPatterns(readings, boluses, days),
   };
 }
 
@@ -192,7 +169,6 @@ export function summarizeHistoryPeriods(
   allReadings,
   end = new Date(),
   historyStart = null,
-  treatments = [],
 ) {
   const firstTime = Math.min(
     historyStart?.getTime() ?? Infinity,
@@ -203,13 +179,7 @@ export function summarizeHistoryPeriods(
     : 0;
 
   return GLUCOSE_HISTORY.periods.map((days) => {
-    const summary = summarizeHistory(
-      allReadings,
-      end,
-      days,
-      historyStart,
-      treatments,
-    );
+    const summary = summarizeHistory(allReadings, end, days, historyStart);
     const status = !summary
       ? 'empty'
       : summary.daysCovered < days
@@ -312,5 +282,106 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
     change,
     since,
     stretchMinutes: Math.round((latestTime - since.getTime()) / MINUTE_MS),
+  };
+}
+
+// Facts for the Patterns card, each with the window and numbers behind it, so
+// every line can show its receipts. A later LLM step may phrase or rank these
+// facts, never add its own. `allReadings` is the merged glucose history,
+// `boluses` the Nightscout boluses, and `pumpSyncedAt` the newest pump event:
+// pump data reaches Nightscout late, so nothing after it is judged. Today's
+// facts come lows first, then possible forgotten boluses, then the bolus
+// check; `lately` holds the day part that most missed its
+// goal over the last two weeks and the between-meals basal check when it
+// found lows or drifting up.
+export function summarizePatterns(
+  allReadings,
+  boluses,
+  { now = new Date(), pumpSyncedAt = null } = {},
+) {
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  const readings = allReadings.filter(
+    ({ timestamp }) => timestamp >= dayStart && timestamp <= now,
+  );
+  const todayBoluses = boluses.filter(
+    (bolus) => new Date(bolus.created_at) >= dayStart,
+  );
+
+  const facts = [];
+  const outcomes = bolusOutcomes(readings, todayBoluses);
+  if (outcomes.length) {
+    const wentLow = outcomes.filter((outcome) => outcome.wentLow).length;
+    const count = (state) =>
+      outcomes.filter((outcome) => !outcome.wentLow && outcome.state === state)
+        .length;
+    facts.push({
+      id: 'boluses-today',
+      kind: 'bolus-outcomes',
+      priority: wentLow ? 0 : 2,
+      window: {
+        start: outcomes[0].time,
+        end: new Date(
+          outcomes.at(-1).time.getTime() +
+            PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS,
+        ),
+      },
+      sampleSize: outcomes.length,
+      values: {
+        wentLow,
+        backInRange: count(GLUCOSE_STATES.inRange),
+        stillHigh: count(GLUCOSE_STATES.high),
+        withCarbs: outcomes.every(({ bolus }) => Number(bolus.carbs) > 0),
+        times: outcomes.map(({ time }) => time),
+      },
+    });
+  }
+  for (const rise of detectUnloggedRises(readings, boluses, pumpSyncedAt))
+    facts.push({
+      id: `rise-${rise.start.getTime()}`,
+      kind: 'unlogged-rise',
+      priority: 1,
+      window: { start: rise.start, end: rise.end },
+      sampleSize: 1,
+      values: { from: rise.from, to: rise.to },
+    });
+
+  const basal = detectBasalPattern(allReadings, boluses, now, pumpSyncedAt);
+  const recentStart = new Date(dayStart);
+  recentStart.setDate(recentStart.getDate() - (PATTERN_DAY_PARTS.days - 1));
+  const [dayPart] = detectTimeOfDayPatterns(
+    allReadings.filter(
+      ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
+    ),
+    PATTERN_DAY_PARTS.days,
+  ).filter(({ partId }) => !PATTERN_DAY_PARTS.skipParts.includes(partId));
+
+  return {
+    today: facts
+      .sort(
+        (a, b) =>
+          a.priority - b.priority ||
+          b.window.start.getTime() - a.window.start.getTime(),
+      )
+      .slice(0, PATTERNS_MAX_TODAY),
+    // The worst day part, then the basal check when it found lows or
+    // drifting up; steady stretches need no line.
+    lately: [
+      dayPart && {
+        id: `day-part-${dayPart.partId}-${dayPart.direction}`,
+        kind: 'day-part',
+        window: { days: dayPart.window },
+        sampleSize: dayPart.sampleSize,
+        values: dayPart,
+      },
+      ['low', 'high'].includes(basal?.direction) && {
+        id: 'basal',
+        kind: 'basal-check',
+        window: { days: basal.days },
+        sampleSize: basal.windows,
+        values: basal,
+      },
+    ].filter(Boolean),
+    pumpSyncedAt,
   };
 }

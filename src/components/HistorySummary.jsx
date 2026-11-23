@@ -2,9 +2,7 @@ import {
   GLUCOSE_HISTORY,
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
-  GLUCOSE_TIME_IN_RANGE_GOAL,
 } from '../config/glucose.js';
-import { PATTERN_BOLUS_WINDOW_MINUTES } from '../config/patterns.js';
 import Icon from './Icon.jsx';
 import RangeSplit from './RangeSplit.jsx';
 
@@ -20,18 +18,6 @@ const COPY = Object.freeze({
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `With under ${minimum} sensor wear, these are estimates`,
-  steady: (goal) => `Steady overall: you met the ${goal} in-range goal`,
-  toughest: (part) => `Your ${part} were the toughest stretch`,
-  dayPartPlural: Object.freeze({
-    overnight: 'nights',
-    morning: 'mornings',
-    afternoon: 'afternoons',
-    evening: 'evenings',
-  }),
-  timeOfDay: (part, direction, share, limit, goal) =>
-    `You spent ${share} of your ${part} ${direction === 'low' ? 'below' : 'above'} ${limit} (goal: under ${goal})`,
-  bolusResponse: (stillHigh, total, withCarbs, high) =>
-    `${stillHigh} of your ${total} ${withCarbs ? 'meals' : 'boluses'} left you above ${high} after ${PATTERN_BOLUS_WINDOW_MINUTES / 60} hours`,
 });
 
 function percent(share) {
@@ -47,41 +33,11 @@ function caveat(history) {
     : COPY.lowWear(percent(GLUCOSE_HISTORY.minSensorWear));
 }
 
-// The top time-of-day flag and the bolus flag. Without either, a steady line
-// when the period met the same goal as Steady Days, else its toughest part.
-function insights(history) {
-  const [timeOfDay] = history.timeOfDayPatterns;
-  const bolus = history.bolusPattern;
-  const lines = [
-    timeOfDay &&
-      COPY.timeOfDay(
-        COPY.dayPartPlural[timeOfDay.partId],
-        timeOfDay.direction,
-        `${timeOfDay.percent}%`,
-        GLUCOSE_TARGET[timeOfDay.direction].toFixed(1),
-        `${timeOfDay.goalPercent}%`,
-      ),
-    bolus &&
-      COPY.bolusResponse(
-        bolus.stillHigh,
-        bolus.sampleSize,
-        bolus.withCarbs,
-        GLUCOSE_TARGET.high.toFixed(1),
-      ),
-  ].filter(Boolean);
-  if (lines.length) return lines;
-  if (history.inRange >= GLUCOSE_TIME_IN_RANGE_GOAL)
-    return [COPY.steady(percent(GLUCOSE_TIME_IN_RANGE_GOAL))];
-  const toughest = COPY.dayPartPlural[history.toughestPartId];
-  return toughest ? [COPY.toughest(toughest)] : [];
-}
-
 // The Last 14 Days period of the summary card, from Nightscout history. It
 // fills the same two columns as Today and says plainly when there is too
 // little data to lean on.
 export default function HistorySummary({ history }) {
   const note = history ? caveat(history) : '';
-  const patternLines = history ? insights(history) : [];
   const stats = [
     {
       label: COPY.average,
@@ -115,17 +71,6 @@ export default function HistorySummary({ history }) {
         {(history || note) && (
           <div className="range-split">
             {history && <RangeSplit shares={history} formatShare={percent} />}
-            {patternLines.map((line) => (
-              <p className="day-strip-insight" key={line}>
-                <Icon
-                  aria-hidden="true"
-                  className="icon-insight"
-                  name="Lightbulb"
-                  size={14}
-                />
-                {line}
-              </p>
-            ))}
             {note && (
               <p className="day-strip-insight" role="status">
                 <Icon

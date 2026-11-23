@@ -50,8 +50,7 @@
       { "token": "--red", "label": "Red" },
       { "token": "--orange", "label": "Orange" },
       { "token": "--gold", "label": "Gold" },
-      { "token": "--blue", "label": "Blue" },
-      { "token": "--amber", "label": "Amber" }
+      { "token": "--blue", "label": "Blue" }
     ]
   }
 ]

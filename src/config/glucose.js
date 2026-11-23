@@ -89,7 +89,7 @@ export const GLUCOSE_FRESHNESS = Object.freeze({
 export const GLUCOSE_RIGHT_NOW = Object.freeze({ changeWindowMinutes: 15 });
 
 // A part of the day still in progress is judged only once it has this much
-// data, so one early reading can't make it the day's toughest stretch.
+// data, so one early reading can't decide its share in range.
 export const GLUCOSE_DAY_PART_MIN_MINUTES = 60;
 
 export const GLUCOSE_DAY_PARTS = Object.freeze([
@@ -113,6 +113,14 @@ export const GLUCOSE_DAY_PARTS = Object.freeze([
     endHour: 24,
   }),
 ]);
+
+// Day parts in running text, such as "your afternoons"
+export const GLUCOSE_DAY_PART_PLURALS = Object.freeze({
+  overnight: 'nights',
+  morning: 'mornings',
+  afternoon: 'afternoons',
+  evening: 'evenings',
+});
 
 // Trend arrows and labels, shared by the dashboard reading and the hero preview.
 export const TREND_STYLES = Object.freeze({

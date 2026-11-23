@@ -1,6 +1,61 @@
 // Glucose after a manual bolus that started in range: how long until glucose
-// should be back in range, the share of boluses still above target by then
-// that flags a pattern, and the fewest boluses to judge.
+// should be back in range.
 export const PATTERN_BOLUS_WINDOW_MINUTES = 180;
-export const PATTERN_BOLUS_STILL_HIGH_THRESHOLD = 0.5;
-export const PATTERN_BOLUS_MIN_SAMPLE = 3;
+
+// A quick rise with no manual bolus logged around it, a possible forgotten
+// bolus: how far glucose must climb (mmol/L) and within how many minutes, how
+// long before and after the rise starts a bolus still counts as logged for
+// it, and how long after a low a rise is left out, since treating a low
+// raises glucose without a bolus.
+export const PATTERN_UNLOGGED_RISE = Object.freeze({
+  minRise: 3,
+  windowMinutes: 45,
+  bolusBeforeMinutes: 60,
+  bolusAfterMinutes: 15,
+  afterLowMinutes: 60,
+});
+
+// How a quiet stretch (no manual bolus for `bolusFreeHours` before it or
+// during it) is read as a basal check. Control-IQ's automatic boluses still
+// count, since a correction is part of what the check looks for. A stretch
+// drifts up when it ends at least `minDrift` mmol/L above where it started,
+// averaging `edgeReadings` readings at each end so one noisy value can't
+// decide it. A pattern needs lows on `lowShare` of the stretches, or drifting
+// up or Control-IQ corrections on `highShare`.
+export const PATTERN_QUIET = Object.freeze({
+  bolusFreeHours: 4,
+  minDrift: 1.5,
+  edgeReadings: 3,
+  lowShare: 0.25,
+  highShare: 0.5,
+});
+
+// Basal check between meals: daytime stretches (from the end of the
+// overnight day part to midnight) over the last `days` days, each the first
+// `windowHours` after a quiet stretch begins. Stretches with a quick rise
+// and no bolus are left out, since an unlogged meal isn't basal. Fewer than
+// `minWindows` stretches leaves the check out.
+export const PATTERN_BASAL = Object.freeze({
+  days: 14,
+  windowHours: 2,
+  minWindows: 5,
+});
+
+// Overnight basal check, read on quiet nights. Not shown on the Patterns
+// card today; kept for a later setup step where the user picks the patterns
+// they want to see.
+export const PATTERN_OVERNIGHT = Object.freeze({
+  nights: 14,
+  minNights: 7,
+});
+
+// Day parts that missed a consensus goal for time below or above range over
+// the last `days` days. Overnight is left out, since the user said nights
+// are steady and not a concern.
+export const PATTERN_DAY_PARTS = Object.freeze({
+  days: 14,
+  skipParts: Object.freeze(['overnight']),
+});
+
+// The Patterns card shows at most this many lines about today.
+export const PATTERNS_MAX_TODAY = 3;
