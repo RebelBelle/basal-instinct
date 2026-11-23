@@ -38,6 +38,12 @@ const PAGES = [
     ready: '.recharts-surface',
   },
   {
+    name: 'Medical Disclaimer',
+    mock: mockSignedOut,
+    path: '/medical-disclaimer',
+    ready: '.disclaimer-page',
+  },
+  {
     name: 'Design System',
     mock: mockSignedOut,
     path: '/design-system',

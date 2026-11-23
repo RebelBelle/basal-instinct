@@ -22,6 +22,7 @@
 //  18. Glucose Chart
 //  19. Steady Days
 //  20. Today
+//  21. Medical Disclaimer
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -206,6 +207,15 @@ footer {
 
   .footer-disclaimer {
     max-width: 60ch;
+  }
+
+  .footer-link {
+    color: inherit;
+    font-size: var(--font-size-sm);
+
+    &:hover {
+      color: var(--ink);
+    }
   }
 
   .footer-tagline {
@@ -2446,4 +2456,62 @@ input:autofill {
       text-align: end;
     }
   }
+}
+
+// ==========================================================================
+// == 21. Medical Disclaimer
+// Readable prose on the left, an uplifting scene on the right. The scene
+// wraps below the text when both don't fit side by side.
+// ==========================================================================
+
+.disclaimer-page {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl) var(--space-2xl);
+}
+
+.disclaimer-content {
+  display: grid;
+  flex: 1 1 32rem;
+  gap: var(--space-base);
+  max-width: 65ch;
+  min-width: 0;
+
+  // A reading page, so the title is a step below the hero's display size,
+  // in the same light weight as the dashboard greeting
+  h1 {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-light);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  // Nested so every section gets the same space, the first included
+  .disclaimer-section {
+    display: grid;
+    gap: var(--space-sm);
+    margin-top: var(--space-base);
+
+    h2 {
+      font-size: var(--font-size-lg);
+    }
+  }
+}
+
+// Never narrower than 18rem, so the 813px-wide artwork isn't oversized on a
+// 2x screen
+.disclaimer-image {
+  flex: 1 1 18rem;
+  height: auto;
+  margin-inline: auto;
+  max-width: 24rem;
+  min-width: min(18rem, 100%);
+}
+
+.disclaimer-updated {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
 }

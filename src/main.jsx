@@ -2,15 +2,21 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import DesignSystem from './design-system/DesignSystem.jsx';
+import MedicalDisclaimer from './MedicalDisclaimer.jsx';
 import { currentPath, ROUTES } from './lib/routes.js';
 import './styles/styles.scss';
 
-const isDesignSystem = currentPath() === ROUTES.designSystem;
-const rootPage = isDesignSystem ? <DesignSystem /> : <App />;
+// Pages with their own path; every other path is the app.
+const PAGES = Object.freeze({
+  [ROUTES.designSystem]: DesignSystem,
+  [ROUTES.medicalDisclaimer]: MedicalDisclaimer,
+});
+const Page = PAGES[currentPath()] ?? App;
+const rootPage = <Page />;
 
 // The dashboard always opens at the top. Restoring the previous scroll
 // position on reload lands mid-page once readings finish loading.
-if (!isDesignSystem && 'scrollRestoration' in window.history)
+if (Page === App && 'scrollRestoration' in window.history)
   window.history.scrollRestoration = 'manual';
 
 createRoot(document.getElementById('root')).render(

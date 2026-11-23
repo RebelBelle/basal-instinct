@@ -27,7 +27,43 @@ Built: the summary card switches between Today and the last 7, 14, 30, and 90 da
 
 Every period is always in the switch, so the card shows what it can do. A period without honest numbers shows a friendly empty state instead: connect Nightscout (with an Add Pump action), Nightscout unreachable, no readings yet, or history that doesn't cover the whole period yet (with the days to go). A period shows numbers only once history covers all of it, so "Last 90 Days" never shows a shorter window under its name. Empty states use named illustration slots (`EmptyStateIllustration`) with placeholders until finished artwork arrives. The card body shows a skeleton while history loads.
 
-## 4. AI insights
+## 4. Tooltips on icon-only buttons
+
+Built: `Tooltip` wraps an existing button when given no `label` and repeats its aria-label in a bubble hidden from screen readers. The theme toggle, avatar, show/hide password, carousel play/pause, and Account Menu row actions use it, and the UI checks fail on an icon-only button without one.
+
+Every clickable button that shows only an icon gets a tooltip naming what it does, so nobody has to guess.
+
+- **Buttons today:** theme toggle (`ThemeToggle`), avatar menu trigger (`Dropdown`), show/hide password (`Input`), carousel play/pause (`HeroVisual`).
+- **Reuse `Tooltip`:** today it renders its own trigger button. Let it wrap an existing button instead, so the button keeps its own click action and the tooltip only describes it.
+- **Same words:** the tooltip text matches the button's `aria-label` and title-case label rules, and follows its state (for example Pause or Play).
+- **Touch:** a tap runs the action, so the tooltip shows on hover and keyboard focus only.
+- **Guard it:** a UI check in `tests/ui/ui.spec.js` fails when a button with no visible text has no tooltip.
+
+## 5. Positive reinforcement in Steady Days card
+
+Built: one cheering note per week, biggest win first: a streak longer than the week, a perfect week, a streak of 2+, a good week (`STEADY_DAYS.goodWeek`), a few steady days, one steady day, and a fresh-start line when no day was steady. The streak (`summarizeSteadyDays`) counts steady days in a row ending yesterday across the whole history. Each day marker opens a tooltip with that day's % in range, and a check mark grows on hover or focus. A cheer streams in word by word with its exclamation in bold and an emoji typed after it, and streams again when the mouse enters the card; reduced motion shows it at once.
+
+Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!"). The copy rewards unbroken momentum, scaling up the excitement as the streak grows, and avoids any shame around blood sugar fluctuations. Include a tooltip on each day's check mark with that day's % in range.
+
+## 6. Part-of-day strip optimizations
+
+Built: each part shows the Time in Range split bar (`RangeSplitBar`) with below, in range and above shares from `summarizeDayParts`, and its start hour (`formatHour`) in a muted line under its name.
+
+Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
+
+## 7. Refresh Nightscout history incrementally
+
+Built: the first load fetches 90 days of readings and boluses; each 5-minute refresh fetches only the last 6 hours (`NIGHTSCOUT_HISTORY.overlapHours`) and merges it in (`mergeRecentRecords`), since pump data can arrive late with older timestamps. A full reload every hour (`fullReloadIntervalMs`) catches deletions and older backfills.
+
+In preparation for if/when Basal Instinct ever runs against a remote Nightscout,fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
+
+## 8. Medical Disclaimer page
+
+Built: `/medical-disclaimer` (`MedicalDisclaimer`) with a last-updated date, and a shared `Footer` reading "Not a medical device · Medical Disclaimer". The UI checks cover the page.
+
+Show a Medical Disclaimer text link in the footer, and build a Medical Disclaimer page to point to.
+
+## 9. AI insights
 
 Help the user reflect on their own glucose with carefully framed, plain-language observations. Insights must follow the design principles below, especially honest uncertainty.
 
@@ -47,21 +83,9 @@ Open questions:
 - Which model and provider, and is local inference worth considering for privacy?
 - How should insights handle gaps such as missing CGM readings or a stale pump sync?
 
-## 5. Tooltips on icon-only buttons
+## 10. Pump settings and what changed
 
-Built: `Tooltip` wraps an existing button when given no `label` and repeats its aria-label in a bubble hidden from screen readers. The theme toggle, avatar, show/hide password, carousel play/pause, and Account Menu row actions use it, and the UI checks fail on an icon-only button without one.
-
-Every clickable button that shows only an icon gets a tooltip naming what it does, so nobody has to guess.
-
-- **Buttons today:** theme toggle (`ThemeToggle`), avatar menu trigger (`Dropdown`), show/hide password (`Input`), carousel play/pause (`HeroVisual`).
-- **Reuse `Tooltip`:** today it renders its own trigger button. Let it wrap an existing button instead, so the button keeps its own click action and the tooltip only describes it.
-- **Same words:** the tooltip text matches the button's `aria-label` and title-case label rules, and follows its state (for example Pause or Play).
-- **Touch:** a tap runs the action, so the tooltip shows on hover and keyboard focus only.
-- **Guard it:** a UI check in `tests/ui/ui.spec.js` fails when a button with no visible text has no tooltip.
-
-## 6. Pump settings and what changed
-
-Show the user's pump settings in one place, then show how glucose looked before and after each settings change. Insights follow section 4: a setting change shown here may prompt a question for the care team, never a suggested value.
+Show the user's pump settings in one place, then show how glucose looked before and after each settings change. Insights follow section 9: a setting change shown here may prompt a question for the care team, never a suggested value.
 
 1. **Settings panel.** Show the active Nightscout profile in one cohesive spot: basal schedule, carb ratios, correction factors, target, and DIA. Useful on its own.
 2. **Change history.** List profile versions by `created_at` and mark which settings changed in each.
@@ -72,9 +96,9 @@ Open questions:
 - Does tconnectsync upload a new profile record for every pump settings change, or only some?
 - How should overlapping changes (two changes within two weeks) be shown?
 
-## 7. Meals and bolus timing
+## 11. Meals and bolus timing
 
-Show meals on the chart, then help the user see how bolus timing relates to the rise after a meal. Same rules as section 4: timing suggestions stay gentle, never dose amounts.
+Show meals on the chart, then help the user see how bolus timing relates to the rise after a meal. Same rules as section 9: timing suggestions stay gentle, never dose amounts.
 
 1. **Meal events.** Show carb entries as markers on the glucose chart, with carbs and bolus amount in the tooltip. Useful on its own.
 2. **Post-meal response.** Detect the peak and time to peak after each meal (the deferred post-meal spike detection). Extends the existing bolus rise check in `detectPatterns`.
@@ -82,31 +106,9 @@ Show meals on the chart, then help the user see how bolus timing relates to the 
 
 Verify first: tconnectsync may only upload carbs as a field on bolus records, not as separate meal entries. If so, a meal is a bolus with carbs, and there is no separate meal time to measure a pre-bolus gap. Check raw treatment records before scoping step 3.
 
-## 8. Positive reinforcement in Steady Days card
-
-Built: one cheering note per week, biggest win first: a streak longer than the week, a perfect week, a streak of 2+, a good week (`STEADY_DAYS.goodWeek`), a few steady days, one steady day, and a fresh-start line when no day was steady. The streak (`summarizeSteadyDays`) counts steady days in a row ending yesterday across the whole history. Each day marker opens a tooltip with that day's % in range, and a check mark grows on hover or focus. A cheer streams in word by word with its exclamation in bold and an emoji typed after it, and streams again when the mouse enters the card; reduced motion shows it at once.
-
-Make the Steady Days card a cheerleader: warmer, celebratory copy for steady days and streaks ("Great job!"). The copy rewards unbroken momentum, scaling up the excitement as the streak grows, and avoids any shame around blood sugar fluctuations. Include a tooltip on each day's check mark with that day's % in range.
-
-## 9. Part-of-day strip optimizations
-
-Built: each part shows the Time in Range split bar (`RangeSplitBar`) with below, in range and above shares from `summarizeDayParts`, and its start hour (`formatHour`) in a muted line under its name.
-
-Make the part-of-day strip self-explanatory: give each part a mini version of the Time in Range split bar (below, in range, above), so an 82% Afternoon shows its 18% out of range instead of looking unfinished. Also show each part's hours (Evening is 5 PM to midnight, from `GLUCOSE_DAY_PARTS`). Needs below and above shares per part from `summarizeDayParts`.
-
-## 10. Refresh Nightscout history incrementally
-
-Built: the first load fetches 90 days of readings and boluses; each 5-minute refresh fetches only the last 6 hours (`NIGHTSCOUT_HISTORY.overlapHours`) and merges it in (`mergeRecentRecords`), since pump data can arrive late with older timestamps. A full reload every hour (`fullReloadIntervalMs`) catches deletions and older backfills.
-
-In preparation for if/when Basal Instinct ever runs against a remote Nightscout,fetch only readings newer than the last one. Today it reloads 90 days (about 680 KB) every 5 minutes from the local site.
-
-## 11. See How It Works section or page
+## 12. See How It Works section or page
 
 For visitors not ready to connect, show a See How It Works text link next to the homepage's Connect Dexcom button, and build a How It Works section or page to point to.
-
-## 12. Medical Disclaimer page
-
-Show a Medical Disclaimer text link in the footer, and build a Medical Disclaimer page to point to. Refer to `claude/medical-disclaimer-reference.md`.
 
 ## Later
 

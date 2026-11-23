@@ -54,6 +54,7 @@ import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
 import Card, { CardHeader } from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
+import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
@@ -126,12 +127,6 @@ const ADD_PUMP_COPY = Object.freeze({
 const RECONNECT_COPY = Object.freeze({
   heading: 'Reconnect your Dexcom.',
   initialStep: 'glucose',
-});
-
-const FOOTER_COPY = Object.freeze({
-  disclaimer:
-    'Basal Instinct is not a medical device. Don’t use it to make treatment decisions. Dexcom is a trademark of its owner.',
-  tagline: 'Built with care, one glucose reading at a time',
 });
 
 const HEADER_COPY = Object.freeze({
@@ -885,10 +880,7 @@ function App() {
         </main>
       )}
 
-      <footer>
-        <p className="footer-disclaimer">{FOOTER_COPY.disclaimer}</p>
-        <p className="footer-tagline">{FOOTER_COPY.tagline}</p>
-      </footer>
+      <Footer />
     </div>
   );
 }

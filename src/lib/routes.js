@@ -4,6 +4,7 @@ export const ROUTES = Object.freeze({
   home: '/',
   dashboard: '/dashboard',
   designSystem: '/design-system',
+  medicalDisclaimer: '/medical-disclaimer',
 });
 
 export function currentPath() {

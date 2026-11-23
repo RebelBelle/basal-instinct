@@ -3,6 +3,11 @@ const CLOCK_TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
   minute: '2-digit',
 });
 const HOUR_FORMATTER = new Intl.DateTimeFormat(undefined, { hour: 'numeric' });
+const CALENDAR_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
 const LONG_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
   weekday: 'long',
   month: 'long',
@@ -20,6 +25,11 @@ export function formatHour(hour) {
 
 export function formatTime(date) {
   return formatClockTime(date);
+}
+
+// A date with its year, such as "November 22, 2026".
+export function formatCalendarDate(date) {
+  return CALENDAR_DATE_FORMATTER.format(date);
 }
 
 export function formatLongDate(date) {
