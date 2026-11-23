@@ -143,7 +143,7 @@ export default function SteadyDays({ steadyDays, onConnect }) {
           </>
         }>
         {judgedCount > 0 && (
-          <p className="card-badge steady-count">
+          <p className="badge badge-reward steady-count">
             {COPY.count(steadyCount, days.length)}
           </p>
         )}

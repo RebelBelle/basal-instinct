@@ -393,14 +393,32 @@ h4 {
   width: var(--size-chip);
 }
 
-// A pill on the right of a card header, such as a count or a label. Each
-// card picks its tint.
-.card-badge {
+// The bottom-right note on a card, such as when it was last updated
+.card-meta {
+  margin: 0;
+  text-align: end;
+
+  .tooltip-trigger {
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+  }
+}
+
+// A small pill for a count or label, such as in a card header. The intent
+// sets its tint: `badge-reward` for wins and counts worth celebrating.
+.badge {
   border-radius: var(--border-radius-full);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   margin: 0;
   padding: var(--space-xs) var(--space-sm);
+
+  &.badge-reward {
+    background: var(--reward-soft);
+
+    // Dark ink is too light on the gold tint, so dark mode uses white
+    color: light-dark(var(--ink), var(--on-brand));
+  }
 }
 
 // A see-through card that invites a connection: no fill or shadow, only a
@@ -1868,16 +1886,6 @@ input:autofill {
   margin: 0;
 }
 
-.card-meta {
-  margin: 0;
-  text-align: end;
-
-  .tooltip-trigger {
-    color: var(--muted);
-    font-size: var(--font-size-sm);
-  }
-}
-
 .connection-notice {
   @include theme-flex(
     $justify: null,
@@ -2009,10 +2017,6 @@ input:autofill {
 
 .steady-count {
   animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
-  background: var(--reward-soft);
-
-  // Dark ink is too light on the gold tint, so dark mode uses white
-  color: light-dark(var(--ink), var(--on-brand));
 }
 
 .steady-week {
@@ -2479,14 +2483,11 @@ input:autofill {
   display: grid;
   gap: var(--space-sm);
 
+  // Lets the patterns row scroll instead of widening the card
+  grid-template-columns: minmax(0, 1fr);
+
   .card-header {
     margin-bottom: 0;
-  }
-
-  // The brand gradient marks the card as generated
-  .icon-card-title {
-    background: var(--gradient-brand);
-    color: var(--on-brand);
   }
 
   .button {
@@ -2494,55 +2495,101 @@ input:autofill {
   }
 }
 
-// Orchid, the brand color, rather than the gold kept for wins
-.patterns-generated {
-  background: var(--secondary-soft);
-  color: var(--ink);
-}
-
-.patterns-sync,
-.patterns-quiet {
+.patterns-quiet,
+.patterns-note {
   color: var(--muted);
   font-size: var(--font-size-sm);
   margin: 0;
 }
 
-.patterns-body {
-  display: grid;
-  gap: var(--space-base);
-}
-
-.patterns-list {
-  display: grid;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.patterns-item {
+.patterns-footer {
   @include theme-flex(
-    $justify: null,
-    $align: flex-start,
-    $gap: var(--space-base)
+    $justify: space-between,
+    $align: baseline,
+    $wrap: wrap,
+    $gap: var(--space-xs) var(--space-base)
   );
 
-  padding-block: var(--space-base);
-
-  & + & {
-    border-top: var(--border-hairline);
+  // Stays on the right when it wraps below the note
+  .card-meta {
+    margin-inline-start: auto;
   }
 }
 
-// The chip takes the pattern's state color: a question, low, in range or high
+.patterns-body {
+  display: grid;
+  gap: var(--space-base);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// Patterns sit side by side in one row. When they don't all fit, the row
+// scrolls sideways and snaps to each pattern; the browser's own scrollbar is
+// hidden in favor of the always-visible bar below.
+.patterns-list {
+  display: grid;
+  gap: var(--space-xl);
+  grid-auto-columns: min(22rem, 85%);
+  grid-auto-flow: column;
+  list-style: none;
+  margin: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--space-sm) 0 var(--space-base);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.patterns-scroll {
+  background: var(--border-color);
+  block-size: var(--space-xs);
+  border-radius: var(--border-radius-full);
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+.patterns-scroll-thumb {
+  background: var(--secondary);
+  block-size: 100%;
+  border-radius: inherit;
+  inline-size: calc(var(--scroll-thumb-size) * 100%);
+  inset-inline-start: calc(var(--scroll-thumb-start) * 100%);
+  position: absolute;
+}
+
+// The number hangs on the left, and everything else lines up beside it
+.patterns-item {
+  align-items: baseline;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: auto minmax(0, 1fr);
+  scroll-snap-align: start;
+}
+
+.patterns-number {
+  color: var(--secondary);
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+}
+
+.patterns-tag {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+// A tinted chip after each title, in the pattern's state color: a question,
+// low, in range or high
 .icon-pattern {
   @include theme-flex($inline: true);
 
   background: var(--secondary-soft);
-  block-size: var(--size-chip);
+  block-size: var(--space-lg);
   border-radius: var(--border-radius-full);
   color: var(--secondary);
   flex-shrink: 0;
-  inline-size: var(--size-chip);
+  inline-size: var(--space-lg);
 
   &.icon-pattern-low {
     background: var(--danger-soft);
@@ -2572,17 +2619,11 @@ input:autofill {
 }
 
 .patterns-title {
-  @include theme-flex(
-    $justify: space-between,
-    $align: baseline,
-    $wrap: wrap,
-    $gap: 0 var(--space-sm)
-  );
+  @include theme-flex($justify: null, $gap: var(--space-sm));
 
   color: var(--ink);
 }
 
-.patterns-tag,
 .patterns-receipt {
   color: var(--muted);
   font-size: var(--font-size-sm);
@@ -2629,7 +2670,7 @@ input:autofill {
   }
 
   .patterns-receipt {
-    display: block;
+    display: grid;
     margin: var(--space-xs) 0 0;
   }
 

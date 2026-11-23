@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_DAY_PART_PLURALS,
@@ -16,6 +17,7 @@ import {
 } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
+import CardMeta from './CardMeta.jsx';
 import Icon from './Icon.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
@@ -24,16 +26,18 @@ const WINDOW_HOURS = PATTERN_BOLUS_WINDOW_MINUTES / 60;
 
 const COPY = Object.freeze({
   heading: 'Patterns',
-  generated: 'Spotted for You',
-  why: 'Why We Think This',
+  spotted: (count) => `${count} Spotted for You`,
+  // Sentence case: it reads as a statement, not a label
+  why: 'Why we think this',
+  note: 'Detected from your recent readings and boluses',
+  // "01", so numbers line up
+  number: (index) => String(index + 1).padStart(2, '0'),
   today: 'Today',
   lastDays: (days) => `Last ${days} days`,
   loading: 'Loading glucose history',
   nothing: 'Nothing stood out so far today',
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
   careTeam: 'Worth raising with your care team',
-  synced: (time) => `Boluses checked through ${time}`,
-  noPumpToday: 'No pump data yet today, so boluses aren’t checked',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
   connectAction: 'Add Pump',
@@ -64,27 +68,46 @@ const COPY = Object.freeze({
     `${capitalize(share)} left you in range after ${WINDOW_HOURS} hours`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
-  riseReceipt: (start, end, from, to) =>
-    `${start}–${end} · ${from} → ${to} ${GLUCOSE_TARGET.unit} · no manual bolus from an hour before`,
   dayPartHighTitle: (parts) => `${capitalize(parts)} run high`,
   dayPartLowTitle: (parts) => `${capitalize(parts)} dip low`,
   dayPart: (part, direction, percent, goal) =>
     `${percent}% of ${part} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
-  dayPartReceipt: (from, to, days) =>
-    `${from}–${to} each day over the last ${days} days`,
   basalLowTitle: 'Lows between meals',
   basalLow: (low, total) =>
     `Below ${LOW} in ${low} of ${total} stretches with no meal bolus`,
   basalHighTitle: 'Rising between meals',
   basalHigh: (high, total) =>
     `Drifted up or Control-IQ corrected in ${high} of ${total} stretches with no meal bolus`,
-  basalReceipt: (hours, bolusFree) =>
-    `First ${hours} hours of each stretch, ${bolusFree}+ hours after a manual bolus`,
-  bolusReceipt: (times) =>
-    `Checked ${WINDOW_HOURS} hours after each bolus at ${times}`,
-  driftReceipt: (drift) =>
+  // Every receipt has three lines, When, Glucose and Basis, so they compare
+  // at a glance.
+  // New kinds of insight (meals, infusion sites) may need their own format.
+  receipt: (when, glucose, basis) => [when, glucose, basis],
+  riseWhen: (start, end) => `${start}–${end}`,
+  riseGlucose: (from, to) => `${from} → ${to} ${GLUCOSE_TARGET.unit}`,
+  riseBasis: 'No bolus from an hour before',
+  bolusGlucose: (counts) => `${counts} at ${WINDOW_HOURS} hours`,
+  bolusCount: (count, state) => `${count} ${state}`,
+  bolusStates: Object.freeze({
+    low: `below ${LOW}`,
+    high: `above ${HIGH}`,
+    inRange: 'in range',
+  }),
+  bolusBasis: 'Boluses that started in range',
+  dayPartWhen: (from, to, days) => `${from}–${to}, last ${days} days`,
+  dayPartGlucose: (percent, direction, readings) =>
+    `${percent}% of ${readings} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
+  dayPartBasis: (goal) => `Consensus goal under ${goal}%`,
+  basalWhen: (days) => `Daytime, last ${days} days`,
+  basalGlucose: (count, total, low) =>
+    `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
+  driftGlucose: (drift) =>
     `typical rise ${drift.toFixed(1)} ${GLUCOSE_TARGET.unit}`,
+  basalBasis: (bolusFree, hours) =>
+    `First ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
 });
+
+const COUNT_FORMATTER = new Intl.NumberFormat();
+const MINUTE_MS = 60_000;
 
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -101,11 +124,13 @@ function describe(fact) {
       title: COPY.riseTitle,
       tag: COPY.today,
       text: COPY.rise(formatTime(fact.window.start)),
-      receipt: COPY.riseReceipt(
-        formatTime(fact.window.start),
-        formatTime(fact.window.end),
-        values.from.toFixed(1),
-        values.to.toFixed(1),
+      receipt: COPY.receipt(
+        COPY.riseWhen(
+          formatTime(fact.window.start),
+          formatTime(fact.window.end),
+        ),
+        COPY.riseGlucose(values.from.toFixed(1), values.to.toFixed(1)),
+        COPY.riseBasis,
       ),
     };
   if (fact.kind === 'bolus-outcomes') {
@@ -130,7 +155,20 @@ function describe(fact) {
       title,
       tag: COPY.today,
       text,
-      receipt: COPY.bolusReceipt(formatTimeList(values.times)),
+      receipt: COPY.receipt(
+        formatTimeList(values.times),
+        COPY.bolusGlucose(
+          [
+            [values.wentLow, COPY.bolusStates.low],
+            [values.stillHigh, COPY.bolusStates.high],
+            [values.backInRange, COPY.bolusStates.inRange],
+          ]
+            .filter(([count]) => count > 0)
+            .map(([count, state]) => COPY.bolusCount(count, state))
+            .join(', '),
+        ),
+        COPY.bolusBasis,
+      ),
     };
   }
   if (fact.kind === 'day-part') {
@@ -148,10 +186,18 @@ function describe(fact) {
         values.percent,
         values.goalPercent,
       ),
-      receipt: COPY.dayPartReceipt(
-        formatHour(part.startHour),
-        formatHour(part.endHour % 24),
-        fact.window.days,
+      receipt: COPY.receipt(
+        COPY.dayPartWhen(
+          formatHour(part.startHour),
+          formatHour(part.endHour % 24),
+          fact.window.days,
+        ),
+        COPY.dayPartGlucose(
+          values.percent,
+          values.direction,
+          COUNT_FORMATTER.format(fact.sampleSize),
+        ),
+        COPY.dayPartBasis(values.goalPercent),
       ),
     };
   }
@@ -165,31 +211,85 @@ function describe(fact) {
     text: low
       ? COPY.basalLow(values.low, values.windows)
       : COPY.basalHigh(values.high, values.windows),
-    receipt: [
-      COPY.basalReceipt(
-        PATTERN_BASAL.windowHours,
-        PATTERN_QUIET.bolusFreeHours,
-      ),
-      !low &&
-        values.typicalDrift !== null &&
-        COPY.driftReceipt(values.typicalDrift),
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    receipt: COPY.receipt(
+      COPY.basalWhen(values.days),
+      [
+        COPY.basalGlucose(low ? values.low : values.high, values.windows, low),
+        !low &&
+          values.typicalDrift !== null &&
+          COPY.driftGlucose(values.typicalDrift),
+      ]
+        .filter(Boolean)
+        .join(', '),
+      COPY.basalBasis(PATTERN_QUIET.bolusFreeHours, PATTERN_BASAL.windowHours),
+    ),
   };
 }
 
-function PatternItem({ fact }) {
+// The patterns in one row that scrolls sideways when they don't fit, with a
+// bar below showing which part of the row is in view. The bar is decorative:
+// touch, trackpad and keyboard focus scroll the row itself.
+function PatternsRow({ facts }) {
+  const listRef = useRef(null);
+  const [thumb, setThumb] = useState(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    const update = () => {
+      const { clientWidth, scrollLeft, scrollWidth } = list;
+      setThumb(
+        scrollWidth > clientWidth + 1
+          ? { size: clientWidth / scrollWidth, start: scrollLeft / scrollWidth }
+          : null,
+      );
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    list.addEventListener('scroll', update, { passive: true });
+    return () => {
+      observer.disconnect();
+      list.removeEventListener('scroll', update);
+    };
+  }, [facts.length]);
+
+  return (
+    <div className="patterns-row">
+      <ul className="patterns-list" ref={listRef}>
+        {facts.map((fact, index) => (
+          <PatternItem fact={fact} index={index} key={fact.id} />
+        ))}
+      </ul>
+      {thumb && (
+        <span className="patterns-scroll" aria-hidden="true">
+          <span
+            className="patterns-scroll-thumb"
+            style={{
+              '--scroll-thumb-size': thumb.size,
+              '--scroll-thumb-start': thumb.start,
+            }}
+          />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function PatternItem({ fact, index }) {
   const { icon, tone, title, tag, text, receipt } = describe(fact);
   return (
     <li className="patterns-item">
-      <span className={`icon-pattern icon-pattern-${tone}`} aria-hidden="true">
-        <Icon name={icon} size={16} />
-      </span>
+      <span className="patterns-number">{COPY.number(index)}</span>
       <div className="patterns-text">
+        <p className="patterns-tag">{tag}</p>
         <p className="patterns-title">
           <strong>{title}</strong>
-          <span className="patterns-tag">{tag}</span>
+          <span
+            className={`icon-pattern icon-pattern-${tone}`}
+            aria-hidden="true">
+            <Icon name={icon} size={14} />
+          </span>
         </p>
         <p className="patterns-detail">{text}</p>
         <details className="patterns-why">
@@ -197,7 +297,11 @@ function PatternItem({ fact }) {
             {COPY.why}
             <Icon aria-hidden="true" name="ChevronDown" size={14} />
           </summary>
-          <p className="patterns-receipt">{receipt}</p>
+          <p className="patterns-receipt">
+            {receipt.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
         </details>
       </div>
     </li>
@@ -246,11 +350,7 @@ function PatternsGhost({ onConnect }) {
 export default function PatternsCard({ state, patterns, now, onConnect }) {
   if (state === 'not-connected') return <PatternsGhost onConnect={onConnect} />;
 
-  const dayStart = new Date(now);
-  dayStart.setHours(0, 0, 0, 0);
   const ready = state === 'ready' && patterns;
-  const syncedToday =
-    patterns?.pumpSyncedAt && patterns.pumpSyncedAt >= dayStart;
   const facts = ready ? [...patterns.today, ...patterns.lately] : [];
   const needsCareTeam = Boolean(
     patterns?.lately.some(({ kind }) => kind === 'basal-check'),
@@ -267,7 +367,11 @@ export default function PatternsCard({ state, patterns, now, onConnect }) {
         level="h3"
         icon="Sparkles"
         title={COPY.heading}>
-        <span className="card-badge patterns-generated">{COPY.generated}</span>
+        {facts.length > 0 && (
+          <span className="badge badge-reward">
+            {COPY.spotted(facts.length)}
+          </span>
+        )}
       </CardHeader>
       {state === 'loading' ? (
         <>
@@ -291,13 +395,7 @@ export default function PatternsCard({ state, patterns, now, onConnect }) {
           {patterns.today.length === 0 && (
             <p className="patterns-quiet">{COPY.nothing}</p>
           )}
-          {facts.length > 0 && (
-            <ul className="patterns-list">
-              {facts.map((fact) => (
-                <PatternItem fact={fact} key={fact.id} />
-              ))}
-            </ul>
-          )}
+          {facts.length > 0 && <PatternsRow facts={facts} />}
           {needsCareTeam && (
             <p className="patterns-care">
               <Icon
@@ -309,11 +407,17 @@ export default function PatternsCard({ state, patterns, now, onConnect }) {
               {COPY.careTeam}
             </p>
           )}
-          <p className="patterns-sync">
-            {syncedToday
-              ? COPY.synced(formatTime(patterns.pumpSyncedAt))
-              : COPY.noPumpToday}
-          </p>
+          <div className="patterns-footer">
+            <p className="patterns-note">{COPY.note}</p>
+            {patterns.pumpSyncedAt && (
+              <CardMeta
+                updatedAt={patterns.pumpSyncedAt}
+                ageMinutes={Math.floor(
+                  (now - patterns.pumpSyncedAt) / MINUTE_MS,
+                )}
+              />
+            )}
+          </div>
         </div>
       )}
     </Card>

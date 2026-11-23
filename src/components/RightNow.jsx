@@ -3,20 +3,14 @@ import {
   GLUCOSE_RIGHT_NOW,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import {
-  formatAgeMinutes,
-  formatSpanMinutes,
-  formatTime,
-} from '../lib/dateFormatters.js';
+import { formatSpanMinutes } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
+import CardMeta from './CardMeta.jsx';
 import Icon from './Icon.jsx';
-import Tooltip from './Tooltip.jsx';
 
 const COPY = Object.freeze({
   heading: 'Right Now',
-  updated: (age) => `Updated ${age}`,
-  updatedNow: 'Updated just now',
   stale: 'No New Readings',
   none: 'No recent readings',
   change: (value, duration) => `${value} in ${duration}`,
@@ -106,15 +100,7 @@ export default function RightNow({
         <span className="updated-lead">{lead}</span>
       </p>
       {detail && <p className="card-now-stretch">{detail}</p>}
-      {updatedAt && (
-        <p className="card-meta">
-          <Tooltip align="end" content={formatTime(updatedAt)}>
-            {ageMinutes < 1
-              ? COPY.updatedNow
-              : COPY.updated(formatAgeMinutes(ageMinutes))}
-          </Tooltip>
-        </p>
-      )}
+      {updatedAt && <CardMeta updatedAt={updatedAt} ageMinutes={ageMinutes} />}
 
       {onReconnect && (
         <div className="connection-notice" role="status">

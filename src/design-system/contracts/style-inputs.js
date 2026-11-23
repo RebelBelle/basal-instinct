@@ -16,4 +16,12 @@ export const styleInputs = [
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },
+  {
+    name: '--scroll-thumb-size',
+    source: 'src/components/PatternsCard.jsx',
+  },
+  {
+    name: '--scroll-thumb-start',
+    source: 'src/components/PatternsCard.jsx',
+  },
 ];
