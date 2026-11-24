@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NIGHTSCOUT_HISTORY } from '../src/config/dataSources.js';
+import { errorBody, publicError } from './apiErrors.js';
+import { isCrossSite, isJsonRequest } from './sameOrigin.js';
 
 export default function nightscoutApiPlugin(env) {
   const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET;
@@ -13,7 +15,7 @@ export default function nightscoutApiPlugin(env) {
   // An error that belongs to one connection field (`siteUrl` or `token`), so
   // the wizard can show it under that field.
   function fieldError(message, field, options) {
-    return Object.assign(new Error(message, options), { field });
+    return publicError(message, { field }, options);
   }
 
   function sendJson(response, status, body) {
@@ -83,8 +85,9 @@ export default function nightscoutApiPlugin(env) {
       return JSON.parse(plaintext.toString('utf8'));
     } catch (error) {
       if (error.code === 'ENOENT') return null;
-      throw new Error(
+      throw publicError(
         'The stored Nightscout connection could not be opened. Remove the local session file and reconnect.',
+        {},
         { cause: error },
       );
     }
@@ -115,7 +118,7 @@ export default function nightscoutApiPlugin(env) {
     let size = 0;
     for await (const chunk of request) {
       size += chunk.length;
-      if (size > 16_384) throw new Error('Connection details are too large.');
+      if (size > 16_384) throw publicError('Connection details are too large.');
       chunks.push(chunk);
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
@@ -180,7 +183,7 @@ export default function nightscoutApiPlugin(env) {
       if (records.size === before) break;
       until = body.at(-1)[field];
     }
-    throw new Error(
+    throw publicError(
       'Nightscout returned more records than Basal Instinct can load for this range.',
     );
   }
@@ -241,6 +244,10 @@ export default function nightscoutApiPlugin(env) {
         });
       }
 
+      if (request.method === 'POST' && isCrossSite(request)) {
+        return sendJson(response, 403, { error: 'Request not allowed' });
+      }
+
       if (!sessionSecret) {
         return sendJson(response, 503, {
           error: 'Add BASAL_INSTINCT_SESSION_SECRET to the server environment.',
@@ -251,6 +258,8 @@ export default function nightscoutApiPlugin(env) {
         url.pathname === '/api/nightscout/connect' &&
         request.method === 'POST'
       ) {
+        if (!isJsonRequest(request))
+          return sendJson(response, 415, { error: 'Send JSON' });
         const body = await requestBody(request);
         let siteUrl;
         try {
@@ -386,10 +395,7 @@ export default function nightscoutApiPlugin(env) {
 
       return sendJson(response, 404, { error: 'Not found' });
     } catch (error) {
-      return sendJson(response, 500, {
-        error: error.message,
-        field: error.field,
-      });
+      return sendJson(response, 500, errorBody(error));
     }
   }
 

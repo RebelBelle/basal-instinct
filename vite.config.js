@@ -5,6 +5,8 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import DexcomShare, { AccountError, Region } from 'dexcom-share-client';
 import { dexcomShareTimestamp } from './server/dexcomShareTimestamp.js';
+import { errorBody, publicError } from './server/apiErrors.js';
+import { isCrossSite, isJsonRequest } from './server/sameOrigin.js';
 import { mgDlToMmolL } from './src/config/glucose.js';
 
 class CompatibleDexcomShare extends DexcomShare {
@@ -91,8 +93,9 @@ function dexcomShareApiPlugin(env) {
       return JSON.parse(plaintext.toString('utf8'));
     } catch (error) {
       if (error.code === 'ENOENT') return null;
-      throw new Error(
+      throw publicError(
         'The stored Dexcom Share connection could not be opened. Remove the local session file and reconnect.',
+        {},
         { cause: error },
       );
     }
@@ -123,7 +126,7 @@ function dexcomShareApiPlugin(env) {
     let size = 0;
     for await (const chunk of request) {
       size += chunk.length;
-      if (size > 8_192) throw new Error('Connection details are too large.');
+      if (size > 8_192) throw publicError('Connection details are too large.');
       chunks.push(chunk);
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
@@ -183,6 +186,10 @@ function dexcomShareApiPlugin(env) {
         });
       }
 
+      if (request.method === 'POST' && isCrossSite(request)) {
+        return sendJson(response, 403, { error: 'Request not allowed' });
+      }
+
       if (!sessionSecret) {
         return sendJson(response, 503, {
           error: 'Add BASAL_INSTINCT_SESSION_SECRET to the server environment.',
@@ -193,6 +200,8 @@ function dexcomShareApiPlugin(env) {
         url.pathname === '/api/dexcom-share/connect' &&
         request.method === 'POST'
       ) {
+        if (!isJsonRequest(request))
+          return sendJson(response, 415, { error: 'Send JSON' });
         const body = await requestBody(request);
         const username = String(body.username || '').trim();
         const password = String(body.password || '');
@@ -274,7 +283,7 @@ function dexcomShareApiPlugin(env) {
 
       return sendJson(response, 404, { error: 'Not found' });
     } catch (error) {
-      return sendJson(response, 500, { error: error.message });
+      return sendJson(response, 500, errorBody(error));
     }
   }
 
@@ -307,8 +316,14 @@ export default defineConfig(async ({ mode }) => {
     },
     // A dedicated port keeps this app from sharing 5173 with other local
     // Vite projects; strictPort fails loudly instead of silently moving.
+    // Local only by default: the API holds health-data credentials. The
+    // preview server inherits this host.
     server: {
-      host: true,
+      fs: {
+        // Vite's defaults plus the encrypted session files.
+        deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '*.local'],
+      },
+      host: env.BASAL_INSTINCT_HOST || 'localhost',
       port: Number(env.BASAL_INSTINCT_PORT) || DEFAULT_DEV_PORT,
       strictPort: true,
     },
