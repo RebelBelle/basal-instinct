@@ -24,6 +24,7 @@
 //  20. Today
 //  21. Patterns
 //  22. Medical Disclaimer
+//  23. Settings
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -254,14 +255,22 @@ footer {
   margin: 0 0 var(--space-sm);
 }
 
+// One page title style: light, with a heavy brand-colored accent. The home
+// hero is the one bigger h1 (see .hero-copy).
 h1 {
   color: var(--ink);
   font-family: var(--font-family-heading);
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-light);
   letter-spacing: var(--heading-letter-spacing);
   margin: 0;
   text-wrap: balance;
+
+  // A light lead-in, then a heavy payoff in the brand color
+  strong {
+    color: var(--primary);
+    font-weight: var(--font-weight-display);
+  }
 }
 
 h2 {
@@ -906,6 +915,10 @@ input:autofill {
   position: relative;
 }
 
+.skeleton-row {
+  height: var(--space-xl);
+}
+
 @keyframes skeleton-shimmer {
   to {
     background-position-x: -220%;
@@ -1255,21 +1268,10 @@ input:autofill {
   container-type: inline-size;
   padding-right: var(--hero-card-overhang);
 
+  // Home is the one bigger title. Phones scale it with the screen so the
+  // payoff still fits at 320px.
   h1 {
-    // The heading holds two unbreakable phrases on two lines. It stays at the
-    // display size wherever "your glucose together." fits, and scales down
-    // with the column only where it doesn't. That phrase is 9.8em wide, so
-    // 10cqi is its fit.
-    font-size: min(var(--font-size-2xl), 10cqi);
-
-    // A thin lead-in, then a heavy payoff in the brand color
-    .heading-phrase:first-child {
-      font-weight: var(--font-weight-light);
-    }
-
-    .heading-phrase:last-child {
-      color: var(--primary);
-    }
+    font-size: min(var(--font-size-2xl), 13vw);
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
@@ -1294,11 +1296,6 @@ input:autofill {
   }
 }
 
-.heading-phrase {
-  white-space: nowrap;
-}
-
-// One sentence on what the app shows, under the heading
 .hero-subhead {
   color: var(--muted);
   font-size: var(--font-size-lg);
@@ -1757,11 +1754,6 @@ input:autofill {
 // The greeting and the card grid
 // ==========================================================================
 
-// The greeting is a thin page heading over the dashboard cards
-.dashboard-welcome {
-  font-weight: var(--font-weight-light);
-}
-
 // Every dashboard card in one grid, so the gap between rows matches the gap
 // between columns. One column on narrow screens, Right Now first so the
 // reading leads. When the chart and a column of small cards both fit at
@@ -1847,6 +1839,9 @@ input:autofill {
 
   color: var(--reading-color);
   font-family: var(--font-family-heading);
+  font-size: var(--font-size-2xl);
+  letter-spacing: var(--heading-letter-spacing);
+  margin: 0;
 }
 
 // The trend arrow takes the reading's state color
@@ -1864,11 +1859,6 @@ input:autofill {
   display: grid;
   gap: var(--space-sm);
   grid-template-columns: minmax(0, 1fr);
-
-  // Matches the other cards' headline numbers, not the page heading
-  .reading-value {
-    font-size: var(--font-size-xl);
-  }
 
   .updated {
     flex-wrap: wrap;
@@ -2713,13 +2703,6 @@ input:autofill {
   max-width: 65ch;
   min-width: 0;
 
-  // A reading page, so the title is a step below the hero's display size,
-  // in the same light weight as the dashboard greeting
-  h1 {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-light);
-  }
-
   p {
     margin: 0;
   }
@@ -2749,4 +2732,142 @@ input:autofill {
 .disclaimer-updated {
   color: var(--muted);
   font-size: var(--font-size-sm);
+}
+
+// ==========================================================================
+// == 23. Settings
+// Reference values the user looks up now and then, one card per group at
+// the dashboard's width. The pump card puts its summary beside the schedule
+// table when both fit, and stacks them on narrow screens.
+// ==========================================================================
+
+.settings-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.card-settings {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.settings-pump {
+  display: grid;
+  gap: var(--space-lg) var(--space-2xl);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (width > 760px) {
+    align-items: start;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  }
+}
+
+.settings-summary {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.settings-meta,
+.settings-note {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.settings-note {
+  align-items: center;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+// Label over value; side by side on phones, one column beside the table
+.settings-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-base) var(--space-xl);
+  margin: 0;
+
+  @media (width > 760px) {
+    flex-direction: column;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--font-size-sm);
+  }
+
+  dd {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    margin: 0;
+  }
+}
+
+.settings-table-scroll {
+  overflow-x: auto;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.settings-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+
+  th,
+  td {
+    border-bottom: var(--border-hairline);
+    padding: var(--space-sm) var(--space-base);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    padding-inline-start: 0;
+    text-align: start;
+  }
+
+  // Headers wrap so all columns fit on a phone
+  thead th {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    vertical-align: bottom;
+    white-space: normal;
+  }
+
+  tbody th {
+    font-weight: var(--font-weight-base);
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  .settings-unit {
+    color: var(--muted);
+    display: block;
+    font-weight: var(--font-weight-base);
+    white-space: nowrap;
+  }
+}
+
+// Values the last change touched
+.settings-changed {
+  background: var(--primary-light);
+  font-weight: var(--font-weight-bold);
+}
+
+.settings-changed-swatch {
+  background: var(--primary-light);
+  border-radius: var(--border-radius-full);
+  flex-shrink: 0;
+  height: var(--space-base);
+  width: var(--space-base);
+}
+
+.settings-skeleton {
+  display: grid;
+  gap: var(--space-sm);
 }

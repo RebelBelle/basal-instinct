@@ -27,7 +27,7 @@ const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
 // Share of values below, inside and above the target range.
-function rangeShares(values) {
+export function rangeShares(values) {
   const share = (test) => values.filter(test).length / values.length;
   return {
     below: share((value) => value < GLUCOSE_TARGET.low),

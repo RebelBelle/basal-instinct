@@ -44,6 +44,12 @@ const PAGES = [
     ready: '.disclaimer-page',
   },
   {
+    name: 'Settings',
+    mock: mockSignedIn,
+    path: '/settings',
+    ready: '.settings-table',
+  },
+  {
     name: 'Design System',
     mock: mockSignedOut,
     path: '/design-system',

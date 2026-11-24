@@ -80,7 +80,7 @@ export default function RightNow({
         title={COPY.heading}
       />
 
-      <h1 className="reading-value" id="glucose-heading">
+      <p className="reading-value" id="glucose-heading">
         {value?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
         {value !== null && (
           <span className="arrow-trend">
@@ -93,7 +93,7 @@ export default function RightNow({
           </span>
         )}
         <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
-      </h1>
+      </p>
 
       <p className="updated">
         {isStale && <Icon aria-hidden="true" name="Clock" size={14} />}

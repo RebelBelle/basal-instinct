@@ -86,18 +86,27 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 10. Pump settings and what changed
 
-**Problem:** pump settings (basal schedule, carb ratios, correction factors, target, DIA) are hard to see in one place, and there's no way to tell whether a settings change helped.
+**Problem:** pump settings (basal schedule, carb ratios, correction factors, target, DIA) are hard to see in one place, and there's no way to tell whether a settings change helped. Most users rarely change settings (often once a year, by their care team) and only need to look them up. Some treat a change as an experiment and want to know whether it helped, so they can keep it, revert it or adjust again.
 
-**Data and limits:** Nightscout profiles carry `created_at`. It's unknown whether tconnectsync uploads a new profile for every pump change. Two changes close together blur any before and after.
+**Data and limits:** Nightscout profiles carry `created_at`. Two changes close together blur any before and after. A change to one time of day (a 15:00 carb ratio) shows mostly in that part of the day.
 
-**Rules:** as in section 9. A change may prompt a question for the care team, never a suggested value.
+**Rules:** as in section 9. A change may prompt a question for the care team, never a suggested value. The outcome may show the value before the change as a receipt, but never recommends reverting to it or any other value.
 
 **Done when:** the user can see their current settings, see what changed and when, and compare glucose before and after a change, with enough data shown to judge whether the comparison is fair.
 
-**Open questions:**
+**Decisions:**
 
-- Does tconnectsync upload a profile for every settings change, or only some?
-- How should overlapping changes be handled?
+- tconnectsync uploads one profile doc per pump settings change, not per sync. The user confirmed the local docs (2026-08-22, 10-02, 11-02, 11-04, 11-08) match their pump changes.
+- Changes closer together than the minimum comparison window are grouped into one change and compared before the first and after the last, so they aren't judged one at a time. A side with too few days or too little sensor wear shows no numbers.
+- Once tconnectsync has uploaded a profile, profiles from anywhere else (such as Nightscout's own `Default` placeholder) are ignored, so the first pump profile is the baseline, not a change.
+- Current settings and the outcome of a change live apart. Current settings, with the date they last changed, are on a Settings page reached from the Account Menu, which later also holds display preferences. The outcome is a pattern in the Patterns card that appears only after a change, waits until the after side has enough data, and leaves after a set time.
+- The outcome compares the parts of the day a change touches as well as whole days.
+
+**Built:**
+
+- Settings history, change grouping and before/after comparison (`settingsHistory`, `groupChanges`, `compareSettingsChanges` in `src/lib/pumpSettings.js`; windows in `src/config/pumpSettings.js`; tests in `tests/unit/pumpSettings.test.js`).
+- Settings page at `/settings` (`src/Settings.jsx`), opened from the Account Menu: current pump schedule, active profile, insulin duration and the date of the last change, with the values that change touched marked. Targets are left out until it's known what tconnectsync uploads for them.
+- Outcome of the latest change (or group of close changes) in the Patterns card (`summarizeSettingsOutcome`, `changedRanges`): it waits for 7 days after the change, then compares the parts of the day the change touched. Like the other patterns it names the days compared, the part of the day that moved and the number behind it; its receipt shows both windows, the other glucose number and what changed. Old and new values stay on the Settings page. It leaves 14 days after its after window fills (`PUMP_SETTINGS_OUTCOME`). More lows counts only when time below also misses the consensus goal, and both more lows and less in range add the care-team line.
 
 ## 11. Meals and bolus timing
 
@@ -117,6 +126,34 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Open question:** a homepage section or its own page?
 
+## 13. Carb ratio or correction factor
+
+**Problem:** a pattern such as running high after meals can come from the carb ratio, the correction factor, carb counting or timing. The user wants to know which setting a pattern points to, so they know what to bring to their care team.
+
+**Data and limits:** tconnectsync uploads each bolus with total insulin, carbs and the glucose entered, but not the pump's split into meal and correction insulin, although the pump records it in the same bolus events. Over 30 days (Oct 25 – Nov 24) the user's data has 139 meal boluses, 29 manual boluses with no carbs, and 105 Control-IQ automatic boluses, which are also correction doses. Control-IQ adjusts basal at the same time, carb counts are estimates, and a meal bolus given while high mixes both settings.
+
+**Rules:** as in section 9. A pattern may say which setting it points to, never what to change it to.
+
+**Done when:** a pattern about meals or corrections says whether it points to the carb ratio, the correction factor or neither clearly, and its receipt shows the boluses it used.
+
+**Open questions:**
+
+- Can the patched tconnectsync upload the pump's meal and correction insulin split, as it does for Temp Rate %?
+- Without the split, are meal boluses that started in range (carb ratio) and no-carb boluses while high (correction factor) enough to tell them apart?
+- How to count Control-IQ automatic boluses, which follow the correction factor but are only part of a full correction?
+
+## 14. Clearer receipts
+
+**Problem:** "Why we think this" receipts hold the right proof but are dense, and each pattern words them differently. Lines have no labels, ranges are written differently ("5 PM–12 AM" next to "Nov 8 – 22"), and some lines repeat the detail line above them.
+
+**Data and limits:** every receipt is three lines (When, Glucose, Basis) built in `PatternsCard.jsx`. Date ranges come from `Intl` `formatRange`, which spaces the dash, and time ranges are joined by hand.
+
+**Rules:** as in section 9: receipts keep the time window and the numbers behind a pattern. Less is more: nothing the detail line already says.
+
+**Done when:** a person can read any receipt at a glance, every pattern's receipt follows one format, and ranges look the same everywhere.
+
+**Open question:** should receipts carry visible labels (When, Glucose, Basis), or should the wording make each line clear?
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -125,5 +162,8 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Agents that support product development as well as personal reflection.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
 - Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
+- Mark pump settings changes on the glucose chart, with what changed.
+- Show pump targets on the Settings page. tconnectsync uploads 80–200 mg/dL as `target_low` and `target_high`, which doesn't look like the pump's Target BG, so check what it sends before showing them.
+- Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.

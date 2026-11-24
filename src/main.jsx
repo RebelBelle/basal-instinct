@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import DesignSystem from './design-system/DesignSystem.jsx';
 import MedicalDisclaimer from './MedicalDisclaimer.jsx';
+import Settings from './Settings.jsx';
 import { currentPath, ROUTES } from './lib/routes.js';
 import './styles/styles.scss';
 
@@ -10,6 +11,7 @@ import './styles/styles.scss';
 const PAGES = Object.freeze({
   [ROUTES.designSystem]: DesignSystem,
   [ROUTES.medicalDisclaimer]: MedicalDisclaimer,
+  [ROUTES.settings]: Settings,
 });
 const Page = PAGES[currentPath()] ?? App;
 const rootPage = <Page />;

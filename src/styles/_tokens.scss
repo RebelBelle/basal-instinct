@@ -144,7 +144,7 @@ $color-groups: (
   --font-size-base: var(--font-size-root);
   --font-size-lg: calc(var(--font-size-root) * var(--type-ratio));
   --font-size-xl: calc(var(--font-size-root) * pow(var(--type-ratio), 4));
-  --font-size-2xl: calc(var(--font-size-root) * pow(var(--type-ratio), 6));
+  --font-size-2xl: calc(var(--font-size-root) * pow(var(--type-ratio), 5));
   --font-weight-light: 200;
   --font-weight-base: 400;
   --font-weight-bold: 600;

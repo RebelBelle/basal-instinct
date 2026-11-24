@@ -3,6 +3,7 @@ import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_DAY_PART_PLURALS,
   GLUCOSE_TARGET,
+  GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
 } from '../config/glucose.js';
 import {
   PATTERNS_MAX_TODAY,
@@ -11,7 +12,13 @@ import {
   PATTERN_QUIET,
 } from '../config/patterns.js';
 import {
+  PUMP_SETTINGS_DIA,
+  PUMP_SETTINGS_SCHEDULES,
+} from '../config/pumpSettings.js';
+import {
   formatHour,
+  formatList,
+  formatMonthDay,
   formatTime,
   formatTimeList,
 } from '../lib/dateFormatters.js';
@@ -29,13 +36,20 @@ const COPY = Object.freeze({
   spotted: (count) => `${count} Spotted for You`,
   // Sentence case: it reads as a statement, not a label
   why: 'Why we think this',
-  note: 'Detected from your recent readings and boluses',
+  // "Detected from your recent readings, boluses and pump settings"
+  note: (sources) => `Detected from your recent ${formatList(sources)}`,
+  sources: Object.freeze({
+    readings: 'readings',
+    boluses: 'boluses',
+    settings: 'pump settings',
+  }),
   // "01", so numbers line up
   number: (index) => String(index + 1).padStart(2, '0'),
   today: 'Today',
   lastDays: (days) => `Last ${days} days`,
   loading: 'Loading glucose history',
-  nothing: 'Nothing stood out so far today',
+  // Only when there's no pattern at all, so the card isn't empty
+  nothing: 'Nothing stands out right now',
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
   careTeam: 'Worth raising with your care team',
   ghostHeading: 'Spot Patterns',
@@ -104,6 +118,35 @@ const COPY = Object.freeze({
     `typical rise ${drift.toFixed(1)} ${GLUCOSE_TARGET.unit}`,
   basalBasis: (bolusFree, hours) =>
     `First ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
+  // "Nov 8 – 22", the days after the change that were compared
+  settingsSince: (date) => `Since ${date}`,
+  settingsCheckingTitle: 'Checking your settings change',
+  settingsUnavailableTitle: 'Too little data to compare',
+  // "Whole days more in range", "Afternoons and evenings dip lower"
+  settingsTitles: Object.freeze({
+    better: (scope) => `${scope} more in range`,
+    worse: (scope) => `${scope} less in range`,
+    'more-lows': (scope) => `${scope} dip lower`,
+    same: (scope) => `${scope} about the same`,
+  }),
+  settingsWholeDays: 'whole days',
+  // The proof, like the other patterns' detail line
+  // "84% in range, up from 78% on your Oct 2 settings"
+  settingsInRange: (after, before, verdict, since) =>
+    `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
+  settingsBelow: (after, before, since, goal) =>
+    `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
+  settingsWaiting: (needed, soFar) =>
+    `Results after ${needed} days of readings (${soFar} so far)`,
+  settingsUnavailable:
+    'Each side needs a week of readings with good sensor wear',
+  settingsWhen: (after, before, days) =>
+    `${after} vs ${before}, ${days} days each`,
+  settingsWhenUneven: (after, before) => `${after} vs ${before}`,
+  settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
+  settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
+  // "Nov 2 – 8: carb ratio and correction factor changes made"
+  settingsChanged: (names, dates) => `${dates}: ${names} changes made`,
 });
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -113,10 +156,92 @@ function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const percent = (share) => Math.round(share * 100);
+
+// Words for a settings outcome, in the same shape as the other patterns: the
+// days compared, which part of the day moved, and the numbers behind it.
+function describeSettings(fact) {
+  const { values, status, verdict } = fact;
+  const names = [
+    ...new Set(
+      values.ranges.map(({ name }) =>
+        PUMP_SETTINGS_SCHEDULES[name].label.toLowerCase(),
+      ),
+    ),
+    values.dia && PUMP_SETTINGS_DIA.label.toLowerCase(),
+    values.profile && 'profile',
+  ].filter(Boolean);
+  const changed = COPY.settingsChanged(
+    formatList(names),
+    formatMonthDay(fact.window.start, fact.window.end),
+  );
+  const since = formatMonthDay(values.previousSince);
+
+  if (status !== 'ready')
+    return {
+      icon: 'Hourglass',
+      tone: 'question',
+      title:
+        status === 'collecting'
+          ? COPY.settingsCheckingTitle
+          : COPY.settingsUnavailableTitle,
+      tag: COPY.settingsSince(formatMonthDay(fact.window.end)),
+      text:
+        status === 'collecting'
+          ? COPY.settingsWaiting(values.daysNeeded, values.daysSoFar)
+          : COPY.settingsUnavailable,
+      receipt: [changed],
+    };
+
+  const { before, after } = values;
+  const scope = capitalize(
+    values.parts
+      ? formatList(values.parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]))
+      : COPY.settingsWholeDays,
+  );
+  const lows = verdict === 'more-lows';
+  const afterDates = formatMonthDay(after.start, after.end);
+  const beforeDates = formatMonthDay(before.start, before.end);
+  return {
+    icon: 'FlaskConical',
+    tone:
+      { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
+      'question',
+    title: COPY.settingsTitles[verdict](scope),
+    tag: afterDates,
+    text: lows
+      ? COPY.settingsBelow(
+          percent(after.below),
+          percent(before.below),
+          since,
+          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
+        )
+      : COPY.settingsInRange(
+          percent(after.inRange),
+          percent(before.inRange),
+          verdict,
+          since,
+        ),
+    receipt: COPY.receipt(
+      before.days === after.days
+        ? COPY.settingsWhen(afterDates, beforeDates, after.days)
+        : COPY.settingsWhenUneven(afterDates, beforeDates),
+      lows
+        ? COPY.settingsOtherInRange(
+            percent(before.inRange),
+            percent(after.inRange),
+          )
+        : COPY.settingsOtherBelow(percent(before.below), percent(after.below)),
+      changed,
+    ),
+  };
+}
+
 // The words for one fact: a short title, what happened, and the times and
 // numbers behind it.
 function describe(fact) {
   const { values } = fact;
+  if (fact.kind === 'settings-outcome') return describeSettings(fact);
   if (fact.kind === 'unlogged-rise')
     return {
       icon: 'ArrowUpRight',
@@ -346,15 +471,30 @@ function PatternsGhost({ onConnect }) {
 // Observations computed from today's readings and boluses, plus what keeps
 // happening over the last two weeks. Each row keeps its
 // receipts behind Why We Think This. `state` is 'loading',
-// 'not-connected', 'error' or 'ready'; `patterns` comes from summarizePatterns.
-export default function PatternsCard({ state, patterns, now, onConnect }) {
+// 'not-connected', 'error' or 'ready'; `patterns` comes from summarizePatterns
+// and `settingsOutcome` from summarizeSettingsOutcome.
+export default function PatternsCard({
+  state,
+  patterns,
+  settingsOutcome = null,
+  now,
+  onConnect,
+}) {
   if (state === 'not-connected') return <PatternsGhost onConnect={onConnect} />;
 
   const ready = state === 'ready' && patterns;
-  const facts = ready ? [...patterns.today, ...patterns.lately] : [];
-  const needsCareTeam = Boolean(
-    patterns?.lately.some(({ kind }) => kind === 'basal-check'),
-  );
+  const facts = ready
+    ? [
+        ...patterns.today,
+        ...(settingsOutcome ? [settingsOutcome] : []),
+        ...patterns.lately,
+      ]
+    : [];
+  // Recurring patterns and settings that didn't help are questions for the
+  // care team.
+  const needsCareTeam =
+    Boolean(patterns?.lately.some(({ kind }) => kind === 'basal-check')) ||
+    ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
 
   return (
     <Card
@@ -392,7 +532,7 @@ export default function PatternsCard({ state, patterns, now, onConnect }) {
         </p>
       ) : (
         <div className="patterns-body">
-          {patterns.today.length === 0 && (
+          {facts.length === 0 && (
             <p className="patterns-quiet">{COPY.nothing}</p>
           )}
           {facts.length > 0 && <PatternsRow facts={facts} />}
@@ -408,7 +548,15 @@ export default function PatternsCard({ state, patterns, now, onConnect }) {
             </p>
           )}
           <div className="patterns-footer">
-            <p className="patterns-note">{COPY.note}</p>
+            <p className="patterns-note">
+              {COPY.note(
+                [
+                  COPY.sources.readings,
+                  COPY.sources.boluses,
+                  settingsOutcome && COPY.sources.settings,
+                ].filter(Boolean),
+              )}
+            </p>
             {patterns.pumpSyncedAt && (
               <CardMeta
                 updatedAt={patterns.pumpSyncedAt}

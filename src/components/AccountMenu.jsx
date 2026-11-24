@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { needsAttention } from '../lib/connectionHealth.js';
+import { ROUTES } from '../lib/routes.js';
 import Dialog from './Dialog.jsx';
 import Dropdown from './Dropdown.jsx';
 import Icon from './Icon.jsx';
@@ -110,6 +111,12 @@ export default function AccountMenu({
                 { type: 'separator', id: 'connections-separator' },
               ]
             : []),
+          {
+            id: 'settings',
+            icon: 'Settings',
+            label: 'Settings',
+            onClick: () => window.location.assign(ROUTES.settings),
+          },
           {
             id: 'sign-out',
             icon: 'LogOut',

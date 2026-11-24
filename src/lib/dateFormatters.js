@@ -32,6 +32,19 @@ export function formatCalendarDate(date) {
   return CALENDAR_DATE_FORMATTER.format(date);
 }
 
+const MONTH_DAY_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  month: 'short',
+  day: 'numeric',
+});
+
+// A short date or date range without the year, such as "Nov 8" or
+// "Nov 2 – 8".
+export function formatMonthDay(start, end = start) {
+  return start.toDateString() === end.toDateString()
+    ? MONTH_DAY_FORMATTER.format(start)
+    : MONTH_DAY_FORMATTER.formatRange(start, end);
+}
+
 export function formatLongDate(date) {
   return LONG_DATE_FORMATTER.format(date);
 }
@@ -97,6 +110,11 @@ const LIST_FORMATTER = new Intl.ListFormat(undefined, {
   style: 'long',
   type: 'conjunction',
 });
+
+// Words as one list, such as "basal rate, carb ratio and correction factor".
+export function formatList(items) {
+  return LIST_FORMATTER.format(items);
+}
 
 // Clock times as one list, such as "8:05 AM, 12:30 PM and 6:10 PM".
 export function formatTimeList(dates) {

@@ -1,4 +1,4 @@
-import { Fragment, lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   CONNECTION_HEALTH,
   isDexcomShareSource,
@@ -60,6 +60,11 @@ import HeroVisual from './components/HeroVisual.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 import PatternsCard from './components/PatternsCard.jsx';
+import { getProfileHistory } from './lib/nightscoutProfile.js';
+import {
+  settingsHistory,
+  summarizeSettingsOutcome,
+} from './lib/pumpSettings.js';
 import RightNow from './components/RightNow.jsx';
 import SteadyDays from './components/SteadyDays.jsx';
 import SummarySkeleton from './components/SummarySkeleton.jsx';
@@ -136,7 +141,7 @@ const HEADER_COPY = Object.freeze({
 });
 
 const EMPTY_STATE_COPY = Object.freeze({
-  // Phrases never split, so the heading breaks only between them.
+  // A lead-in and a payoff, each starting its own line
   heading: ['Let’s make sense of', 'your glucose together.'],
   subhead:
     'Check your current trend and see how morning, afternoon, and evening are shaping up.',
@@ -154,12 +159,15 @@ const EMPTY_STATE_MODES = Object.freeze({
 
 function HeadingText({ heading }) {
   if (!Array.isArray(heading)) return heading;
-  return heading.map((phrase, index) => (
-    <Fragment key={phrase}>
-      {index > 0 && ' '}
-      <span className="heading-phrase">{phrase}</span>
-    </Fragment>
-  ));
+  // A light lead-in, then the payoff on its own line
+  const [lead, payoff] = heading;
+  return (
+    <>
+      {lead}
+      <br />
+      <strong>{payoff}</strong>
+    </>
+  );
 }
 
 // The hero swaps between its intro (heading and Connect Dexcom) and the
@@ -275,10 +283,14 @@ function LoadingDashboard({ greeting, firstName }) {
         aria-label="Loading current glucose and chart">
         <div className="panel-heading">
           <div className="skeleton skeleton-eyebrow" aria-hidden="true"></div>
-          <h2 className="dashboard-welcome">
+          <h1>
             {greeting}
-            {firstName ? `, ${firstName}` : ''}.
-          </h2>
+            {firstName && (
+              <>
+                , <strong>{firstName}</strong>
+              </>
+            )}
+          </h1>
         </div>
         <div className="dashboard-cards">
           <Card className="card-chart">
@@ -330,6 +342,7 @@ function App() {
   const [historyReadings, setHistoryReadings] = useState(null);
   const [historyBoluses, setHistoryBoluses] = useState([]);
   const [historyStart, setHistoryStart] = useState(null);
+  const [profiles, setProfiles] = useState([]);
   const [historyError, setHistoryError] = useState(false);
   const [urgentLow, setUrgentLow] = useState(null);
 
@@ -484,6 +497,21 @@ function App() {
       clearTimeout(timer);
     };
   }, [rangeHours, pump.connected]);
+
+  // Pump profiles, for the outcome of the latest settings change
+  useEffect(() => {
+    if (!pump.connected) {
+      setProfiles([]);
+      return undefined;
+    }
+    let cancelled = false;
+    getProfileHistory().then((records) => {
+      if (!cancelled) setProfiles(records);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pump.connected]);
 
   useEffect(() => {
     if (!pump.connected) {
@@ -730,6 +758,16 @@ function App() {
         : null,
     [mergedHistory, historyBoluses, now, pumpSyncedAt],
   );
+  const settingsOutcome = useMemo(
+    () =>
+      mergedHistory
+        ? summarizeSettingsOutcome(settingsHistory(profiles), mergedHistory, {
+            now,
+            historyStart,
+          })
+        : null,
+    [profiles, mergedHistory, now, historyStart],
+  );
   // Whole days before today: live history when Nightscout has it, otherwise
   // whatever readings the dashboard holds.
   const steadyDays = useMemo(
@@ -793,10 +831,14 @@ function App() {
             aria-labelledby="glucose-heading">
             <div className="panel-heading">
               <p className="eyebrow">{dateLabel}</p>
-              <h2 className="dashboard-welcome">
+              <h1>
                 {greeting}
-                {firstName ? `, ${firstName}` : ''}.
-              </h2>
+                {firstName && (
+                  <>
+                    , <strong>{firstName}</strong>
+                  </>
+                )}
+              </h1>
             </div>
             <div className="dashboard-cards">
               <RightNow
@@ -895,6 +937,7 @@ function App() {
                 <PatternsCard
                   state={historyState}
                   patterns={patterns}
+                  settingsOutcome={settingsOutcome}
                   now={now}
                   onConnect={() => setViewMode('add-pump')}
                 />

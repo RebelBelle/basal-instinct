@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import Footer from './components/Footer.jsx';
+import PageAccountMenu from './components/PageAccountMenu.jsx';
 import Topbar from './components/Topbar.jsx';
 import { formatCalendarDate } from './lib/dateFormatters.js';
 
@@ -51,7 +52,9 @@ export default function MedicalDisclaimer() {
 
   return (
     <div className="app-shell">
-      <Topbar />
+      <Topbar>
+        <PageAccountMenu />
+      </Topbar>
 
       <main className="main disclaimer-page">
         <div className="disclaimer-content">

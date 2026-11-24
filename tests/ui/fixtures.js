@@ -22,6 +22,30 @@ function syntheticReadings(hours = 24) {
   });
 }
 
+// A pump profile from `daysAgo`, in the shape tconnectsync uploads. The
+// afternoon carb ratio differs between the two used.
+function syntheticProfile(daysAgo) {
+  const at = (time, value) => ({
+    time,
+    timeAsSeconds: Number(time.slice(0, 2)) * 3600,
+    value,
+  });
+  return {
+    defaultProfile: 'Pump',
+    created_at: new Date(Date.now() - daysAgo * 24 * 3600 * 1000).toISOString(),
+    enteredBy: 'Pump (tconnectsync)',
+    store: {
+      Pump: {
+        dia: '5.0',
+        units: 'mg/dl',
+        basal: [at('00:00', 0.9), at('06:00', 1.1), at('21:00', 1)],
+        carbratio: [at('00:00', 10), at('15:00', daysAgo ? 10 : 8)],
+        sens: [at('00:00', 45)],
+      },
+    },
+  };
+}
+
 function json(route, body, status = 200) {
   return route.fulfill({
     status,
@@ -84,6 +108,10 @@ export async function mockSignedIn(page) {
         carbs: 40,
       })),
     }),
+  );
+  // Two pump profiles a week apart, so Settings shows a change
+  await page.route('**/api/nightscout/profile', (route) =>
+    json(route, { records: [7, 0].map(syntheticProfile) }),
   );
   await page.route('**/api/dexcom-share/status', (route) =>
     json(route, { configured: true, connected: true }),
