@@ -41,6 +41,7 @@ import {
   Trophy,
   Unlink,
   UserRound,
+  Utensils,
   Zap,
 } from 'lucide-react';
 import { ArrowDownDouble, ArrowUpDouble } from './trendIcons.js';
@@ -90,6 +91,7 @@ export const ICONS = Object.freeze({
   Trophy,
   Unlink,
   UserRound,
+  Utensils,
   Zap,
 });
 
@@ -130,5 +132,6 @@ export const APP_ICON_NAMES = Object.freeze([
   'Trophy',
   'Unlink',
   'UserRound',
+  'Utensils',
   'Zap',
 ]);

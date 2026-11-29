@@ -76,6 +76,10 @@ export const GLUCOSE_CHART = Object.freeze({
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's
   // top row.
   bolusMarker: Object.freeze({ iconSize: 16, barHeight: 4 }),
+  // Meal icons sit on the glucose panel's bottom edge, above the bolus icons;
+  // a meal's peak label sits this far beside and above the peak, and turns to
+  // the other side when less than `labelWidth` is left.
+  mealMarker: Object.freeze({ iconSize: 16, labelOffset: 12, labelWidth: 180 }),
 });
 
 export const GLUCOSE_FRESHNESS = Object.freeze({

@@ -73,6 +73,7 @@ export function mergeTreatments(chartPoints, treatments) {
       ...point,
       basalRate: isSuspended ? 0 : (activeBasal?.rate ?? null),
       manualBolus: nearest(manualBolus, pointTime)?.insulin ?? null,
+      carbs: Number(nearest(manualBolus, pointTime)?.carbs) || null,
       extendedNowBolus: nearest(extendedNowBolus, pointTime)?.insulin ?? null,
       autoCorrectionBolus:
         nearest(autoCorrectionBolus, pointTime)?.insulin ?? null,

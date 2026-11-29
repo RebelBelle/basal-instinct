@@ -1967,6 +1967,24 @@ input:autofill {
   vector-effect: non-scaling-stroke;
 }
 
+// A hovered meal's rise: guide lines from the meal to its peak, and the peak
+// label, haloed in the surface color so it reads over readings
+.chart-meal-guide {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+  stroke-width: var(--border-width);
+}
+
+.chart-meal-label {
+  fill: var(--ink);
+  font-size: var(--font-size-sm);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-linejoin: round;
+  stroke-width: 4px;
+}
+
 // Recharts Overrides
 .recharts-surface,
 .recharts-zIndex-layer_100 {

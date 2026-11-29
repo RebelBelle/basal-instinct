@@ -141,7 +141,13 @@ export default function nightscoutApiPlugin(env) {
     return url.toString().replace(/\/$/, '');
   }
 
-  async function nightscoutGet(connection, pathname, params) {
+  // Most endpoints return a list of records; status.json returns one object.
+  async function nightscoutGet(
+    connection,
+    pathname,
+    params,
+    { list = true } = {},
+  ) {
     const url = new URL(pathname, `${connection.siteUrl}/`);
     for (const [key, value] of Object.entries(params))
       url.searchParams.set(key, String(value));
@@ -150,7 +156,10 @@ export default function nightscoutApiPlugin(env) {
       headers: { Accept: 'application/json' },
     });
     const body = await nightscoutResponse.json().catch(() => null);
-    if (!nightscoutResponse.ok || !Array.isArray(body)) {
+    const expectedShape = list
+      ? Array.isArray(body)
+      : Boolean(body) && typeof body === 'object';
+    if (!nightscoutResponse.ok || !expectedShape) {
       throw nightscoutResponse.status === 401 ||
         nightscoutResponse.status === 403
         ? fieldError('Nightscout did not accept this read token.', 'token')
@@ -367,6 +376,7 @@ export default function nightscoutApiPlugin(env) {
           connection,
           '/api/v1/status.json',
           {},
+          { list: false },
         );
         return sendJson(response, 200, {
           thresholds: status?.settings?.thresholds ?? {},

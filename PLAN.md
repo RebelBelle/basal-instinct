@@ -112,11 +112,15 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** the user can't see when meals happened alongside glucose, or whether bolusing earlier tends to soften the rise after eating.
 
-**Data and limits:** carbs may exist only as a field on bolus records, so a meal's time would equal its bolus time and a pre-bolus gap couldn't be measured. Check raw treatment records before scoping the timing question.
+**Data and limits:** checked 2026-11-28 over 30 days: carbs exist only as a field on `Combo Bolus` records from tconnectsync (138 of 262 carry carbs), with no separate meal entries, so a meal's time equals its bolus time and a pre-bolus gap can't be measured directly. The glucose chart already shows boluses but not carbs.
 
 **Rules:** as in section 9. Timing ideas stay gentle; never dose amounts.
 
 **Done when:** meals are visible alongside glucose, the rise after each meal (peak and time to peak) is known, and, if the data allows, the user can compare rises by how early the bolus came.
+
+**Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise (19 of 58 meals over 14 days, mostly bolused while glucose was falling), and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
+
+**Open question:** bolus timing can't be measured. Estimate it from when glucose started rising compared with the bolus, ask the user for meal times, or leave it out?
 
 ## 12. How it works for visitors
 
