@@ -22,6 +22,8 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI and sensor wear. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
 
+**Next:** total insulin (basal, manual bolus and Control-IQ bolus) and total carbs for each period. Carbs exist only on bolus records (section 11). Patterns from these totals belong in section 9.
+
 ## 4. Tooltips on icon-only buttons
 
 **Problem:** buttons that show only an icon make people guess what they do.
@@ -83,6 +85,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - On-demand questions as well as the card?
 - Which LLM provider, or is local inference worth it for privacy?
 - Which facts next: Temp Basal outcomes, infusion site day, or insulin on board at a high (near zero suggests the dose, a lot suggests timing)?
+- Which patterns can total insulin and total carbs over a period show (section 3)?
 
 ## 10. Pump settings and what changed
 
@@ -158,6 +161,19 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Open question:** should receipts carry visible labels (When, Glucose, Basis), or should the wording make each line clear?
 
+## 15. Pump activity alongside glucose
+
+**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board shows only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
+
+**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only, and basal suspension detection (`mergeTreatments.js`).
+
+**Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
+
+**Open questions:**
+
+- Which field tells a Control-IQ basal stop from a manual one?
+- Does tconnectsync upload Sleep and Exercise activity?
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -171,3 +187,4 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.
+- Primary button labels are 3.9:1 on the coral end of `--gradient-brand`, under the 4.5:1 AA target; axe can't measure text on gradients, so the UI check misses it. Kept by choice for now.
