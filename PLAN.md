@@ -20,9 +20,13 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Problem:** today's numbers alone can't show whether a day was typical.
 
-**Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI and sensor wear. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
+**Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI, sensor wear and carbs. Carbs come from bolus records (section 11): Today shows its total so far, and each longer period shows the average per day. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
 
-**Next:** total insulin (basal, manual bolus and Control-IQ bolus) and total carbs for each period. Carbs exist only on bolus records (section 11). Totals are numbers only, with no pattern built on them.
+**Next:** insulin (basal, manual bolus and Control-IQ bolus) for each period, numbers only, with no pattern built on them.
+
+**Decisions:**
+
+- Average carbs per day divides a period's carbs by its 24-hour stretches that hold at least one bolus record. A stretch with no bolus record at all is missing pump data, not a day without carbs, so it is left out.
 
 ## 4. Tooltips on icon-only buttons
 

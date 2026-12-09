@@ -43,7 +43,7 @@ import {
   summarizeRightNow,
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
-import { totalCarbs } from './lib/meals.js';
+import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
 import {
   clearUserFirstName,
   getGreeting,
@@ -745,10 +745,10 @@ function App() {
                       ...period,
                       summary: {
                         ...period.summary,
-                        carbs: totalCarbs(
+                        averageCarbs: averageDailyCarbs(
                           historyBoluses,
-                          now.getTime() - period.days * 24 * 60 * 60 * 1000,
                           now.getTime(),
+                          period.days,
                         ),
                       },
                     }

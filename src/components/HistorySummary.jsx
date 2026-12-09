@@ -17,6 +17,7 @@ const COPY = Object.freeze({
   gmiDetail: 'Estimated A1C',
   sensorWear: 'Sensor Wear',
   carbs: 'Carbs',
+  carbsDetail: 'Average per day',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `With under ${minimum} sensor wear, these are estimates`,
@@ -63,10 +64,11 @@ export default function HistorySummary({ history }) {
       label: COPY.carbs,
       icon: 'Utensils',
       value:
-        history?.carbs != null
-          ? COUNT_FORMATTER.format(Math.round(history.carbs))
+        history?.averageCarbs != null
+          ? COUNT_FORMATTER.format(Math.round(history.averageCarbs))
           : GLUCOSE_NULL_PLACEHOLDER,
       unit: MEAL_CARB_UNIT,
+      detail: COPY.carbsDetail,
     },
   ];
 

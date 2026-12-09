@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings and, once bolus records load, total carbs. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Every period adds total carbs from bolus records. Choose a state to preview it.';
+  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings and, once bolus records load, total carbs. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Every period adds average carbs per day from bolus records. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -67,7 +67,7 @@ const periodSummary = ({
   average,
   gmi: glucoseManagementIndicator(average),
   sensorWear,
-  carbs: daysCovered * DEMO_DAILY_CARBS,
+  averageCarbs: DEMO_DAILY_CARBS,
   enoughData:
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
 });
