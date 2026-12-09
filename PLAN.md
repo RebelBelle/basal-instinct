@@ -22,7 +22,7 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI and sensor wear. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
 
-**Next:** total insulin (basal, manual bolus and Control-IQ bolus) and total carbs for each period. Carbs exist only on bolus records (section 11). Patterns from these totals belong in section 9.
+**Next:** total insulin (basal, manual bolus and Control-IQ bolus) and total carbs for each period. Carbs exist only on bolus records (section 11). Totals are numbers only, with no pattern built on them.
 
 ## 4. Tooltips on icon-only buttons
 
@@ -54,11 +54,11 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Built:** `/medical-disclaimer` (`MedicalDisclaimer`), linked from a shared footer (`Footer`), with a last-updated date.
 
-## 9. AI insights
+## 9. Pattern insights
 
 **Problem:** the data shows what happened, not what keeps happening or what's worth a question. The user wants plain-language observations about their own patterns, framed honestly, without being told what to do.
 
-**Built, first slice without an LLM** (`PatternsCard`, `summarizePatterns`; thresholds in `src/config/patterns.js`, tests in `npm run test:unit`):
+**Built** (`PatternsCard`, `summarizePatterns`; thresholds in `src/config/patterns.js`, tests in `npm run test:unit`):
 
 - **Possible forgotten meal bolus:** a quick rise with no manual bolus logged (`detectUnloggedRises`).
 - **After boluses:** whether today's manual boluses left glucose in range, high or low after 3 hours (`bolusOutcomes`).
@@ -71,21 +71,19 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Rules:**
 
-1. **Facts first, words second.** Deterministic code computes the facts. A later LLM may only phrase, rank and connect them; it never reads raw data to invent its own.
-2. **Show the receipts.** Each insight can show its time window and the numbers behind it, and is visibly marked as generated.
+1. **Facts first, words second.** Deterministic code computes the facts, and fixed templates word them.
+2. **Show the receipts.** Each insight can show its time window and the numbers behind it.
 3. **Gently actionable, never prescriptive.** At most one next step the user controls, phrased as an option. Never insulin amounts, rates, ratios or setting values; recurring patterns and setting questions point to the care team.
 4. **Honest uncertainty.** Nothing after the last pump sync is judged, and too little data means no insight.
-5. **Protect health data.** Sending data to an LLM is opt-in, keys stay server-side, payloads carry aggregated facts instead of raw readings, and nothing is kept beyond the local session.
 
 **Done when:** the user can tell at a glance what's worth a look today and lately, trusts why each item was raised, and knows when something belongs with the care team.
 
-**Open questions:**
+**Decisions:**
 
-- Should the user choose which patterns they see (nights, for example), and when: during setup or later?
-- On-demand questions as well as the card?
-- Which LLM provider, or is local inference worth it for privacy?
-- Which facts next: Temp Basal outcomes, infusion site day, or insulin on board at a high (near zero suggests the dose, a lot suggests timing)?
-- Which patterns can total insulin and total carbs over a period show (section 3)?
+- The user chooses which patterns they see later, with switches on the Settings page, not during setup.
+- The next fact is insulin on board at a high: near zero suggests the dose, a lot suggests timing. Temp Basal outcomes and infusion site day come after it.
+- Recurring patterns stay in the card for a set time after they stop, marked Resolved with their dates. One-day patterns, such as today's, are left out.
+- The Patterns card uses fixed templates only, with no LLM. An LLM belongs only to typed questions on the Later list.
 
 ## 10. Pump settings and what changed
 
@@ -119,11 +117,11 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Rules:** as in section 9. Timing ideas stay gentle; never dose amounts.
 
-**Done when:** meals are visible alongside glucose, the rise after each meal (peak and time to peak) is known, and, if the data allows, the user can compare rises by how early the bolus came.
+**Done when:** meals are visible alongside glucose and the rise after each meal (peak and time to peak) is known.
 
 **Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise (19 of 58 meals over 14 days, mostly bolused while glucose was falling), and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
 
-**Open question:** bolus timing can't be measured. Estimate it from when glucose started rising compared with the bolus, ask the user for meal times, or leave it out?
+**Decision:** bolus timing is left out. It can't be measured, and CGM lag is about as long as a typical pre-bolus, so an estimate would be noise.
 
 ## 12. How it works for visitors
 
@@ -131,7 +129,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** from the homepage, a visitor can learn what Basal Instinct shows and how it handles their data, without connecting.
 
-**Open question:** a homepage section or its own page?
+**Decision:** a section on the homepage, not its own page.
 
 ## 13. Carb ratio or correction factor
 
@@ -143,11 +141,11 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** a pattern about meals or corrections says whether it points to the carb ratio, the correction factor or neither clearly, and its receipt shows the boluses it used.
 
-**Open questions:**
+**Decisions:**
 
-- Can the patched tconnectsync upload the pump's meal and correction insulin split, as it does for Temp Rate %?
-- Without the split, are meal boluses that started in range (carb ratio) and no-carb boluses while high (correction factor) enough to tell them apart?
-- How to count Control-IQ automatic boluses, which follow the correction factor but are only part of a full correction?
+- First patch tconnectsync to upload the pump's meal and correction insulin split, as it does for Temp Rate %.
+- If the patch can't work, meal boluses that started in range point to the carb ratio, and no-carb boluses while high point to the correction factor.
+- Control-IQ automatic boluses stay out of the test, because each is only part of a full correction.
 
 ## 14. Clearer receipts
 
@@ -159,7 +157,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** a person can read any receipt at a glance, every pattern's receipt follows one format, and ranges look the same everywhere.
 
-**Open question:** should receipts carry visible labels (When, Glucose, Basis), or should the wording make each line clear?
+**Decision:** every receipt shows three labeled lines, When, Glucose and Basis, in the same format for every pattern.
 
 ## 15. Pump activity alongside glucose
 
@@ -169,10 +167,10 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
-**Open questions:**
+**Check first, in the local Nightscout data and tconnectsync:**
 
-- Which field tells a Control-IQ basal stop from a manual one?
-- Does tconnectsync upload Sleep and Exercise activity?
+- Which field tells a Control-IQ basal stop from a manual one.
+- Whether tconnectsync uploads Sleep and Exercise activity.
 
 ## Later
 
@@ -187,4 +185,5 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.
+- Let the user type their own questions about their data in a small chat, answered by an LLM from computed facts only (section 9 rules). Sending data is opt-in, keys stay server-side, payloads carry aggregated facts instead of raw readings, and nothing is kept beyond the local session. Choose the provider then: the hosted Claude API, or a local model for privacy.
 - Primary button labels are 3.9:1 on the coral end of `--gradient-brand`, under the 4.5:1 AA target; axe can't measure text on gradients, so the UI check misses it. Kept by choice for now.
