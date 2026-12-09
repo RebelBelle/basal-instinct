@@ -38,6 +38,7 @@ const COPY = Object.freeze({
   highest: 'Highest',
   lowest: 'Lowest',
   carbs: 'Bolus Carbs',
+  carbsDetail: 'Total so far',
   at: (time) => `At ${time}`,
 });
 
@@ -85,6 +86,7 @@ function TodaySummary({ summary, dayParts, carbs }) {
             icon: 'Utensils',
             value: CARBS_FORMATTER.format(Math.round(carbs)),
             unit: MEAL_CARB_UNIT,
+            detail: COPY.carbsDetail,
           },
         ]
       : []),
