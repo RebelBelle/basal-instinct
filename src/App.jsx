@@ -43,6 +43,7 @@ import {
   summarizeRightNow,
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
+import { totalCarbs } from './lib/meals.js';
 import {
   clearUserFirstName,
   getGreeting,
@@ -737,11 +738,33 @@ function App() {
       historyState && {
         state: historyState,
         periods: mergedHistory
-          ? summarizeHistoryPeriods(mergedHistory, now, historyStart)
+          ? summarizeHistoryPeriods(mergedHistory, now, historyStart).map(
+              (period) =>
+                period.summary
+                  ? {
+                      ...period,
+                      summary: {
+                        ...period.summary,
+                        carbs: totalCarbs(
+                          historyBoluses,
+                          now.getTime() - period.days * 24 * 60 * 60 * 1000,
+                          now.getTime(),
+                        ),
+                      },
+                    }
+                  : period,
+            )
           : [],
       },
-    [historyState, mergedHistory, historyStart, now],
+    [historyState, mergedHistory, historyStart, historyBoluses, now],
   );
+  // Today's carbs come from the same bolus records, once they are loaded.
+  const todayCarbs = useMemo(() => {
+    if (historyState !== 'ready') return null;
+    const midnight = new Date(now);
+    midnight.setHours(0, 0, 0, 0);
+    return totalCarbs(historyBoluses, midnight.getTime(), now.getTime());
+  }, [historyState, historyBoluses, now]);
   // Pump data reaches Nightscout late, so the Patterns card judges nothing after
   // the newest pump event of either feed.
   const pumpSyncedAt = useMemo(
@@ -930,6 +953,7 @@ function App() {
               <MetricSummary
                 summary={summary}
                 dayParts={dayParts}
+                carbs={todayCarbs}
                 history={history}
                 onConnectHistory={() => setViewMode('add-pump')}
               />

@@ -4,6 +4,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
+import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { formatSpanMinutes, formatTime } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
@@ -36,14 +37,18 @@ const COPY = Object.freeze({
   average: 'Average',
   highest: 'Highest',
   lowest: 'Lowest',
+  carbs: 'Carbs',
   at: (time) => `At ${time}`,
 });
+
+const CARBS_FORMATTER = new Intl.NumberFormat();
 
 function value(number) {
   return number?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER;
 }
 
-function TodaySummary({ summary, dayParts }) {
+// `carbs` is today's total, or null until bolus records are loaded.
+function TodaySummary({ summary, dayParts, carbs }) {
   // Today reads better as time spent than as a share, e.g. "1 hr 50 min".
   const timeFor = (share) =>
     formatSpanMinutes(
@@ -57,19 +62,32 @@ function TodaySummary({ summary, dayParts }) {
       label: COPY.average,
       icon: 'Droplets',
       value: value(summary?.average),
+      unit: GLUCOSE_TARGET.unit,
     },
     {
       label: COPY.highest,
       icon: 'ArrowUpToLine',
       value: value(summary?.highest.value),
+      unit: GLUCOSE_TARGET.unit,
       detail: summary && COPY.at(formatTime(summary.highest.timestamp)),
     },
     {
       label: COPY.lowest,
       icon: 'ArrowDownToLine',
       value: value(summary?.lowest.value),
+      unit: GLUCOSE_TARGET.unit,
       detail: summary && COPY.at(formatTime(summary.lowest.timestamp)),
     },
+    ...(carbs != null
+      ? [
+          {
+            label: COPY.carbs,
+            icon: 'Utensils',
+            value: CARBS_FORMATTER.format(Math.round(carbs)),
+            unit: MEAL_CARB_UNIT,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -105,7 +123,7 @@ function TodaySummary({ summary, dayParts }) {
             <dd>
               <span className="today-stat-value">
                 {stat.value}
-                <small className="metric-unit">{GLUCOSE_TARGET.unit}</small>
+                <small className="metric-unit">{stat.unit}</small>
               </span>
               {stat.detail && (
                 <small className="today-detail">{stat.detail}</small>
@@ -196,6 +214,7 @@ function HistoryPeriod({ history, days, onConnectHistory }) {
 export default function MetricSummary({
   summary,
   dayParts,
+  carbs = null,
   history = null,
   onConnectHistory,
   defaultPeriod = 'today',
@@ -236,7 +255,7 @@ export default function MetricSummary({
       </CardHeader>
       <div className="card-today-body">
         {current.id === 'today' ? (
-          <TodaySummary summary={summary} dayParts={dayParts} />
+          <TodaySummary summary={summary} dayParts={dayParts} carbs={carbs} />
         ) : (
           <HistoryPeriod
             history={history}

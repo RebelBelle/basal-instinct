@@ -25,6 +25,13 @@ export function meals(treatments) {
     .sort((a, b) => a.time - b.time);
 }
 
+// Carbs of the meals after `start` up to `end`, times in ms.
+export function totalCarbs(treatments, start, end) {
+  return meals(treatments)
+    .filter((meal) => meal.time > start && meal.time <= end)
+    .reduce((sum, meal) => sum + meal.carbs, 0);
+}
+
 // Each meal with its rise: `start` is the reading nearest the meal, `peak`
 // the highest reading after it in its window, and `minutesToPeak` the time
 // between the meal and the peak. `outcome` says how to read the peak:

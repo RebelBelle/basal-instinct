@@ -3,6 +3,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
+import { MEAL_CARB_UNIT } from '../config/meals.js';
 import Icon from './Icon.jsx';
 import RangeSplit from './RangeSplit.jsx';
 
@@ -15,6 +16,7 @@ const COPY = Object.freeze({
   gmi: 'GMI',
   gmiDetail: 'Estimated A1C',
   sensorWear: 'Sensor Wear',
+  carbs: 'Carbs',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `With under ${minimum} sensor wear, these are estimates`,
@@ -56,6 +58,15 @@ export default function HistorySummary({ history }) {
       icon: 'Radio',
       value: history ? percent(history.sensorWear) : GLUCOSE_NULL_PLACEHOLDER,
       detail: COPY.sensorWearDetail(percent(GLUCOSE_HISTORY.minSensorWear)),
+    },
+    {
+      label: COPY.carbs,
+      icon: 'Utensils',
+      value:
+        history?.carbs != null
+          ? COUNT_FORMATTER.format(Math.round(history.carbs))
+          : GLUCOSE_NULL_PLACEHOLDER,
+      unit: MEAL_CARB_UNIT,
     },
   ];
 
