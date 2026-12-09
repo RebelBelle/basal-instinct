@@ -37,6 +37,7 @@ import {
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
 import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
+import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { mealAt, mealRises } from '../lib/meals.js';
 import Icon from '../components/Icon.jsx';
 
@@ -59,7 +60,7 @@ function describeChart(data, rangeHours, rises = []) {
       rises
         .map(
           (meal) =>
-            `. Meal at ${formatClockTime(new Date(meal.time))}, ${meal.carbs} g carbs${meal.peak ? `, ${peakLabel(meal).toLowerCase()}` : ''}`,
+            `. Meal at ${formatClockTime(new Date(meal.time))}, ${meal.carbs} ${MEAL_CARB_UNIT} carbs${meal.peak ? `, ${peakLabel(meal).toLowerCase()}` : ''}`,
         )
         .join(''),
     );
@@ -277,7 +278,9 @@ function ChartTooltip({ active, payload }) {
       </div>
       {reading.carbs != null && (
         <div>
-          <small>Carbs: {reading.carbs} g</small>
+          <small>
+            Carbs: {reading.carbs} {MEAL_CARB_UNIT}
+          </small>
         </div>
       )}
       {reading.extendedNowBolus != null && (

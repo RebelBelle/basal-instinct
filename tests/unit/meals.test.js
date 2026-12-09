@@ -5,7 +5,13 @@ import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
 } from '../../src/config/insulin.js';
-import { mealAt, mealRises, meals } from '../../src/lib/meals.js';
+import {
+  averageDailyCarbs,
+  mealAt,
+  mealRises,
+  meals,
+  totalCarbs,
+} from '../../src/lib/meals.js';
 
 const MINUTE_MS = 60_000;
 const at = (hour, minute = 0) => new Date(2026, 10, 20, hour, minute);
@@ -102,4 +108,31 @@ test('mealAt finds the meal whose window holds a time', () => {
   assert.equal(mealAt(rises, at(13, 30).getTime()), rises[0]);
   assert.equal(mealAt(rises, at(11, 30).getTime()), null);
   assert.equal(mealAt(rises, at(15, 30).getTime()), null);
+});
+
+test('totalCarbs sums meal carbs inside the window only', () => {
+  const treatments = [
+    bolus(at(8), { carbs: 30 }),
+    bolus(at(12), { carbs: 45 }),
+    bolus(at(13), { carbs: 20, notes: INSULIN_AUTOMATIC_BOLUS_NOTE }),
+    bolus(at(18), { carbs: 60 }),
+  ];
+  assert.equal(totalCarbs(treatments, at(8).getTime(), at(18).getTime()), 105);
+  assert.equal(totalCarbs([], at(0).getTime(), at(23).getTime()), 0);
+});
+
+test('averageDailyCarbs skips 24-hour stretches without pump data', () => {
+  const end = at(20).getTime();
+  const DAY_MS = 24 * 60 * MINUTE_MS;
+  const treatments = [
+    bolus(at(12), { carbs: 60 }),
+    bolus(new Date(end - 2 * DAY_MS - 60 * MINUTE_MS), { carbs: 40 }),
+    // An automatic bolus with no carbs still shows the pump was syncing.
+    bolus(new Date(end - 3 * DAY_MS - 60 * MINUTE_MS), {
+      carbs: 0,
+      notes: INSULIN_AUTOMATIC_BOLUS_NOTE,
+    }),
+  ];
+  assert.equal(averageDailyCarbs(treatments, end, 7), 100 / 3);
+  assert.equal(averageDailyCarbs([], end, 7), null);
 });
