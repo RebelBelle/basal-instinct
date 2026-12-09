@@ -1,5 +1,6 @@
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
+  INSULIN_BASAL_EVENT_TYPE,
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
@@ -31,7 +32,9 @@ const totalInsulin = (list) =>
   list.length ? list.reduce((sum, t) => sum + Number(t.insulin), 0) : null;
 
 export function mergeTreatments(chartPoints, treatments) {
-  const basals = treatments.filter((t) => t.eventType === 'Temp Basal');
+  const basals = treatments.filter(
+    (t) => t.eventType === INSULIN_BASAL_EVENT_TYPE,
+  );
   const suspensions = treatments.filter(
     (t) => t.eventType === 'Basal Suspension',
   );

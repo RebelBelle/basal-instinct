@@ -5,6 +5,7 @@ import {
 } from '../config/glucose.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import Icon from './Icon.jsx';
+import { insulinStat } from './insulinStat.js';
 import RangeSplit from './RangeSplit.jsx';
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -18,6 +19,7 @@ const COPY = Object.freeze({
   sensorWear: 'Sensor Wear',
   carbs: 'Bolus Carbs',
   carbsDetail: 'Average per day',
+  insulinDetail: 'Average per day',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `With under ${minimum} sensor wear, these are estimates`,
@@ -70,6 +72,9 @@ export default function HistorySummary({ history }) {
       unit: MEAL_CARB_UNIT,
       detail: COPY.carbsDetail,
     },
+    ...(history?.averageInsulin
+      ? [insulinStat(history.averageInsulin, COPY.insulinDetail)]
+      : []),
   ];
 
   return (
@@ -120,6 +125,11 @@ export default function HistorySummary({ history }) {
               {stat.detail && (
                 <small className="today-detail">{stat.detail}</small>
               )}
+              {stat.parts?.map((part) => (
+                <small className="today-detail" key={part}>
+                  {part}
+                </small>
+              ))}
             </dd>
           </div>
         ))}

@@ -2,6 +2,8 @@ export const INSULIN_DIA_HOURS_FALLBACK = 5;
 
 // Nightscout event type of pump boluses, manual and automatic alike.
 export const INSULIN_BOLUS_EVENT_TYPE = 'Combo Bolus';
+// Nightscout event type of basal rates the pump ran, from tconnectsync.
+export const INSULIN_BASAL_EVENT_TYPE = 'Temp Basal';
 // Nightscout `notes` that mark a bolus the pump gave on its own.
 export const INSULIN_AUTOMATIC_BOLUS_NOTE = 'Automatic Bolus';
 // Nightscout `notes` on both parts of an extended bolus: the upfront part and
@@ -23,4 +25,19 @@ export const TEMP_BASAL = Object.freeze({
   // most frequent commanded rate, which needs this many matching entries.
   minRepeatedRates: 2,
   percentStep: 1,
+});
+
+// Unit of insulin amounts.
+export const INSULIN_UNIT = 'u';
+
+// Insulin in the summary card. Delivered basal comes from "Temp Basal"
+// entries, which tconnectsync uploads for every basal rate the pump runs
+// (profile, Control-IQ, Temp Rate and suspended alike). The pump keeps its
+// rate until the next entry, so a gap shorter than `maxGapMs` carries the
+// rate on; a longer gap is missing data. A 24-hour stretch counts toward an
+// average per day only when entries cover at least `minBasalCoverage` of it,
+// so a stretch with missing basal data doesn't pull the average down.
+export const INSULIN_SUMMARY = Object.freeze({
+  maxGapMs: TEMP_BASAL.maxGapMs,
+  minBasalCoverage: 0.9,
 });

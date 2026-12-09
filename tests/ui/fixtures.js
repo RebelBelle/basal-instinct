@@ -2,7 +2,10 @@
 // real Dexcom or Nightscout accounts. Readings are synthetic, not anyone's data.
 
 import { MMOL_L_PER_MG_DL } from '../../src/config/glucose.js';
-import { INSULIN_BOLUS_EVENT_TYPE } from '../../src/config/insulin.js';
+import {
+  INSULIN_BASAL_EVENT_TYPE,
+  INSULIN_BOLUS_EVENT_TYPE,
+} from '../../src/config/insulin.js';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -108,6 +111,23 @@ export async function mockSignedIn(page) {
         carbs: 40,
       })),
     }),
+  );
+  // Hourly basal entries at 1 u/hr, so the Insulin stat shows every period.
+  // Registered after the boluses, so it answers basal requests first.
+  await page.route(
+    (url) =>
+      url.pathname === '/api/nightscout/treatments' &&
+      url.searchParams.get('eventType') === INSULIN_BASAL_EVENT_TYPE,
+    (route) =>
+      json(route, {
+        records: Array.from({ length: 10 * 24 }, (_, index) => ({
+          created_at: new Date(
+            Date.now() - (index + 1) * 60 * 60 * 1000,
+          ).toISOString(),
+          duration: 60,
+          rate: 1,
+        })),
+      }),
   );
   // Two pump profiles a week apart, so Settings shows a change
   await page.route('**/api/nightscout/profile', (route) =>

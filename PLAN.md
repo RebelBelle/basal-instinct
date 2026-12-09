@@ -20,13 +20,13 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Problem:** today's numbers alone can't show whether a day was typical.
 
-**Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI, sensor wear and Bolus Carbs. Bolus Carbs are the carbs entered on boluses (section 11), not everything eaten: Today shows its total so far, and each longer period shows the average per day. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
-
-**Next:** insulin (basal, manual bolus and Control-IQ bolus) for each period, numbers only, with no pattern built on them.
+**Built:** the summary card covers Today and the last 7, 14, 30 and 90 days from Nightscout history (`MetricSummary`, `HistorySummary`): time in range with below and above, average, GMI, sensor wear, Bolus Carbs and Insulin. Bolus Carbs are the carbs entered on boluses (section 11), not everything eaten. Insulin is split into basal, manual bolus and Control-IQ bolus (`src/lib/insulinTotals.js`), numbers only, with no pattern built on them. For both, Today shows the total so far, and each longer period shows the average per day. A period shows numbers only once history covers all of it, flags sensor wear under 70% (the usual guideline for trustworthy CGM summaries), and otherwise explains why there are no numbers yet.
 
 **Decisions:**
 
 - Average carbs per day divides a period's carbs by its 24-hour stretches that hold at least one bolus record. A stretch with no bolus record at all is missing pump data, not a day without carbs, so it is left out.
+- Delivered basal comes from tconnectsync's Temp Basal entries, which cover every rate the pump ran (profile, Control-IQ, Temp Rate and suspended), about 99% of a normal day. A gap under 6 minutes carries the rate on; a longer gap is missing data. Average insulin per day counts only the 24-hour stretches that Temp Basal entries cover for at least 90% (`INSULIN_SUMMARY`): on 2026-12-03 Nightscout is missing 25 hours of pump records (about 3,800 pump events never uploaded), so the 24-hour stretches around it hold boluses but little basal, and counting them would show less basal than the pump delivered.
+- Insulin stays in the summary card as one compact stat for now. Bolus Carbs and Insulin move into their own sections only when a third related data point gives a reason (see Later).
 
 ## 4. Tooltips on icon-only buttons
 
@@ -188,7 +188,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Show pump targets on the Settings page. tconnectsync uploads 80–200 mg/dL as `target_low` and `target_high`, which doesn't look like the pump's Target BG, so check what it sends before showing them.
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
-- Group summaries by measurement, like Glooko: separate sections for Glucose, Bolus Carbs and Insulin instead of one glucose card that also holds Bolus Carbs.
+- Group summaries by measurement, like Glooko: separate sections for Glucose, Bolus Carbs and Insulin instead of one glucose card that also holds Bolus Carbs and Insulin. Do it only when a third related data point (beyond Bolus Carbs and Insulin) gives a reason; until then keep them in the card as compact stats.
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.
 - Let the user type their own questions about their data in a small chat, answered by an LLM from computed facts only (section 9 rules). Sending data is opt-in, keys stay server-side, payloads carry aggregated facts instead of raw readings, and nothing is kept beyond the local session. Choose the provider then: the hosted Claude API, or a local model for privacy.
 - Primary button labels are 3.9:1 on the coral end of `--gradient-brand`, under the 4.5:1 AA target; axe can't measure text on gradients, so the UI check misses it. Kept by choice for now.

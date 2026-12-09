@@ -12,6 +12,7 @@ import DayStrip from './DayStrip.jsx';
 import EmptyStateIllustration from './EmptyStateIllustration.jsx';
 import HistorySummary from './HistorySummary.jsx';
 import Icon from './Icon.jsx';
+import { insulinStat } from './insulinStat.js';
 import RangeSplit from './RangeSplit.jsx';
 import SummarySkeleton from './SummarySkeleton.jsx';
 
@@ -39,6 +40,7 @@ const COPY = Object.freeze({
   lowest: 'Lowest',
   carbs: 'Bolus Carbs',
   carbsDetail: 'Total so far',
+  insulinDetail: 'Total so far',
   at: (time) => `At ${time}`,
 });
 
@@ -48,8 +50,8 @@ function value(number) {
   return number?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER;
 }
 
-// `carbs` is today's total, or null until bolus records are loaded.
-function TodaySummary({ summary, dayParts, carbs }) {
+// `carbs` and `insulin` are today's totals, or null until pump records load.
+function TodaySummary({ summary, dayParts, carbs, insulin }) {
   // Today reads better as time spent than as a share, e.g. "1 hr 50 min".
   const timeFor = (share) =>
     formatSpanMinutes(
@@ -90,6 +92,7 @@ function TodaySummary({ summary, dayParts, carbs }) {
           },
         ]
       : []),
+    ...(insulin != null ? [insulinStat(insulin, COPY.insulinDetail)] : []),
   ];
 
   return (
@@ -130,6 +133,11 @@ function TodaySummary({ summary, dayParts, carbs }) {
               {stat.detail && (
                 <small className="today-detail">{stat.detail}</small>
               )}
+              {stat.parts?.map((part) => (
+                <small className="today-detail" key={part}>
+                  {part}
+                </small>
+              ))}
             </dd>
           </div>
         ))}
@@ -217,6 +225,7 @@ export default function MetricSummary({
   summary,
   dayParts,
   carbs = null,
+  insulin = null,
   history = null,
   onConnectHistory,
   defaultPeriod = 'today',
@@ -257,7 +266,12 @@ export default function MetricSummary({
       </CardHeader>
       <div className="card-today-body">
         {current.id === 'today' ? (
-          <TodaySummary summary={summary} dayParts={dayParts} carbs={carbs} />
+          <TodaySummary
+            summary={summary}
+            dayParts={dayParts}
+            carbs={carbs}
+            insulin={insulin}
+          />
         ) : (
           <HistoryPeriod
             history={history}
