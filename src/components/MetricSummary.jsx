@@ -37,7 +37,7 @@ const COPY = Object.freeze({
   average: 'Average',
   highest: 'Highest',
   lowest: 'Lowest',
-  carbs: 'Carbs',
+  carbs: 'Bolus Carbs',
   at: (time) => `At ${time}`,
 });
 

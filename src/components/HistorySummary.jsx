@@ -16,7 +16,7 @@ const COPY = Object.freeze({
   gmi: 'GMI',
   gmiDetail: 'Estimated A1C',
   sensorWear: 'Sensor Wear',
-  carbs: 'Carbs',
+  carbs: 'Bolus Carbs',
   carbsDetail: 'Average per day',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
