@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../../src/config/insulin.js';
 import {
   averageDailyInsulin,
@@ -35,7 +36,7 @@ const fullDay = (stretchEnd) =>
     basal(stretchEnd - DAY_MS + index * 5 * MINUTE_MS, 5, 1),
   );
 
-test('insulinTotals splits basal, manual and Control-IQ boluses', () => {
+test('insulinTotals splits basal and bolus and counts each bolus type', () => {
   const start = end - 2 * 60 * MINUTE_MS;
   const totals = insulinTotals(
     [basal(start, 60, 1.2), basal(start + 60 * MINUTE_MS, 60, 0)],
@@ -48,10 +49,30 @@ test('insulinTotals splits basal, manual and Control-IQ boluses', () => {
     end,
   );
   assert.equal(totals.basal.toFixed(2), '1.20');
-  assert.equal(totals.manualBolus, 4);
-  assert.equal(totals.automaticBolus, 0.5);
+  assert.equal(totals.bolus, 4.5);
   assert.equal(totals.total.toFixed(2), '5.70');
+  assert.equal(totals.manualBoluses, 1);
+  assert.equal(totals.automaticBoluses, 1);
   assert.equal(totals.basalCoverage, 1);
+});
+
+test('insulinTotals counts an extended bolus once', () => {
+  const start = end - 2 * 60 * MINUTE_MS;
+  const extendedPart = {
+    ...bolus(end - 10 * MINUTE_MS, 2, INSULIN_EXTENDED_BOLUS_NOTE),
+    extendedStart: new Date(start + 30 * MINUTE_MS).toISOString(),
+  };
+  const totals = insulinTotals(
+    [],
+    [
+      bolus(start + 30 * MINUTE_MS, 3, INSULIN_EXTENDED_BOLUS_NOTE),
+      extendedPart,
+    ],
+    start,
+    end,
+  );
+  assert.equal(totals.bolus, 5);
+  assert.equal(totals.manualBoluses, 1);
 });
 
 test('insulinTotals carries a rate over short gaps only', () => {
@@ -86,15 +107,17 @@ test('averageDailyInsulin skips stretches with too little basal data', () => {
   const averages = averageDailyInsulin(basals, boluses, end, [1, 7]);
   assert.deepEqual(rounded(averages.get(1)), {
     basal: 24,
-    manualBolus: 10,
-    automaticBolus: 0,
+    bolus: 10,
     total: 34,
+    manualBoluses: 1,
+    automaticBoluses: 0,
   });
   assert.deepEqual(rounded(averages.get(7)), {
     basal: 24,
-    manualBolus: 5,
-    automaticBolus: 3,
+    bolus: 8,
     total: 32,
+    manualBoluses: 0.5,
+    automaticBoluses: 0.5,
   });
   assert.equal(averageDailyInsulin([], boluses, end, [7]).get(7), null);
 });

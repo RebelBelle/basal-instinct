@@ -3,6 +3,7 @@ import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_SUMMARY,
 } from '../config/insulin.js';
+import { isExtendedBolusPart } from './mergeTreatments.js';
 
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -25,8 +26,10 @@ function basalSegments(tempBasals) {
 }
 
 // Insulin delivered after `start` up to `end` (ms), in units: basal from
-// Temp Basal entries, manual boluses and Control-IQ automatic boluses.
-// `basalCoverage` is the share of the window that basal entries cover.
+// Temp Basal entries and boluses, with the number of manual and Control-IQ
+// automatic boluses. An extended bolus counts once, though Nightscout holds
+// its upfront and extended parts apart. `basalCoverage` is the share of the
+// window that basal entries cover.
 function insulinBetween(segments, boluses, start, end) {
   let basal = 0;
   let covered = 0;
@@ -36,21 +39,24 @@ function insulinBetween(segments, boluses, start, end) {
     covered += overlap;
     basal += (segment.rate * overlap) / HOUR_MS;
   }
-  let manualBolus = 0;
-  let automaticBolus = 0;
-  for (const bolus of boluses) {
-    const time = timeOf(bolus);
-    if (bolus.eventType !== INSULIN_BOLUS_EVENT_TYPE) continue;
+  let bolus = 0;
+  let manualBoluses = 0;
+  let automaticBoluses = 0;
+  for (const record of boluses) {
+    const time = timeOf(record);
+    if (record.eventType !== INSULIN_BOLUS_EVENT_TYPE) continue;
     if (!(time > start && time <= end)) continue;
-    const insulin = Number(bolus.insulin) || 0;
-    if (bolus.notes === INSULIN_AUTOMATIC_BOLUS_NOTE) automaticBolus += insulin;
-    else manualBolus += insulin;
+    bolus += Number(record.insulin) || 0;
+    if (isExtendedBolusPart(record)) continue;
+    if (record.notes === INSULIN_AUTOMATIC_BOLUS_NOTE) automaticBoluses += 1;
+    else manualBoluses += 1;
   }
   return {
     basal,
-    manualBolus,
-    automaticBolus,
-    total: basal + manualBolus + automaticBolus,
+    bolus,
+    total: basal + bolus,
+    manualBoluses,
+    automaticBoluses,
     basalCoverage: covered / (end - start),
   };
 }
@@ -89,9 +95,10 @@ export function averageDailyInsulin(tempBasals, boluses, end, periods) {
         days,
         {
           basal: average('basal'),
-          manualBolus: average('manualBolus'),
-          automaticBolus: average('automaticBolus'),
+          bolus: average('bolus'),
           total: average('total'),
+          manualBoluses: average('manualBoluses'),
+          automaticBoluses: average('automaticBoluses'),
         },
       ];
     }),

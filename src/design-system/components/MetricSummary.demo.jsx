@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings and, once bolus records load, total Bolus Carbs and Insulin, split into basal, manual bolus and Control-IQ bolus. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Every period adds average Bolus Carbs and Insulin per day. Choose a state to preview it.';
+  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings and, once bolus records load, total Bolus Carbs and Insulin, split into basal and bolus with their shares and the number of manual and Control-IQ boluses. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Every period adds average Bolus Carbs and Insulin per day. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -52,9 +52,10 @@ const DEMO_DAILY_CARBS = 160;
 // Sample insulin per day in units, for the Insulin stat.
 const DEMO_DAILY_INSULIN = Object.freeze({
   basal: 23.4,
-  manualBolus: 34.6,
-  automaticBolus: 2.8,
+  bolus: 37.4,
   total: 60.8,
+  manualBoluses: 5.2,
+  automaticBoluses: 2.1,
 });
 
 const periodSummary = ({
