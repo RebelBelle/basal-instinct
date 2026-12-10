@@ -230,8 +230,7 @@ export default function nightscoutApiPlugin(env) {
       new Date(hoursAgo(hours)).toISOString(),
       eventType ? { 'find[eventType]': eventType } : {},
     );
-    // Basal entries come every few minutes, tens of thousands over 90 days,
-    // so a request for them alone keeps only the fields the summary reads.
+    // Basal entries are numerous: keep only the fields the summary reads.
     return eventType === INSULIN_BASAL_EVENT_TYPE
       ? treatments.map(({ created_at: createdAt, duration, rate }) => ({
           created_at: createdAt,

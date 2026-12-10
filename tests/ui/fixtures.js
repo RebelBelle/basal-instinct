@@ -112,8 +112,7 @@ export async function mockSignedIn(page) {
       })),
     }),
   );
-  // Hourly basal entries at 1 u/hr, so the Insulin stat shows every period.
-  // Registered after the boluses, so it answers basal requests first.
+  // Hourly basal at 1 u/hr. Registered after boluses so it matches first.
   await page.route(
     (url) =>
       url.pathname === '/api/nightscout/treatments' &&

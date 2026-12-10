@@ -25,13 +25,10 @@ const COPY = Object.freeze({
   detail: (perDay) => (perDay ? 'Average per day' : 'Total so far'),
 });
 
-// The Insulin & Carbs face of the summary card: total insulin with its basal
-// and bolus shares, like Tandem Source, beside the number of manual and
-// automatic boluses and Bolus Carbs. `insulin` and `carbs` are today's
-// totals, or averages per day when `perDay` is set; null while pump records
-// load or when no stretch had enough basal data.
+// The summary card's Insulin & Carbs face. `insulin` and `carbs` are null
+// until loaded or when basal data is too thin.
 export default function PumpSummary({ insulin, carbs, perDay = false }) {
-  // Bolus takes the rest, so the two shares always add up to 100%.
+  // Bolus takes the rest, so the shares add up to 100%.
   const basalShare =
     insulin?.total > 0 ? Math.round((insulin.basal / insulin.total) * 100) : 0;
   const parts = insulin

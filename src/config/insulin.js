@@ -27,9 +27,7 @@ export const TEMP_BASAL = Object.freeze({
   percentStep: 1,
 });
 
-// What screens call each kind of bolus, in one place so the chart, the
-// summary card and the Patterns card use the same words. Automatic Bolus
-// names no brand (Control-IQ is Tandem's), so it fits any automated pump.
+// Bolus names on every screen. Brand-free, to fit any automated pump.
 export const INSULIN_BOLUS_LABEL = Object.freeze({
   manual: Object.freeze({ one: 'Manual Bolus', other: 'Manual Boluses' }),
   automatic: Object.freeze({
@@ -41,13 +39,9 @@ export const INSULIN_BOLUS_LABEL = Object.freeze({
 // Unit of insulin amounts.
 export const INSULIN_UNIT = 'u';
 
-// Insulin in the summary card. Delivered basal comes from "Temp Basal"
-// entries, which tconnectsync uploads for every basal rate the pump runs
-// (profile, Control-IQ, Temp Rate and suspended alike). The pump keeps its
-// rate until the next entry, so a gap shorter than `maxGapMs` carries the
-// rate on; a longer gap is missing data. A 24-hour stretch counts toward an
-// average per day only when entries cover at least `minBasalCoverage` of it,
-// so a stretch with missing basal data doesn't pull the average down.
+// Delivered basal comes from Temp Basal entries. A gap under `maxGapMs`
+// keeps the last rate; a longer one is missing data. A day counts toward an
+// average only when basal entries cover `minBasalCoverage` of it.
 export const INSULIN_SUMMARY = Object.freeze({
   maxGapMs: TEMP_BASAL.maxGapMs,
   minBasalCoverage: 0.9,

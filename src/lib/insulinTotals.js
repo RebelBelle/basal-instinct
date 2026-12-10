@@ -10,8 +10,7 @@ const DAY_MS = 24 * HOUR_MS;
 
 const timeOf = (record) => Date.parse(record.created_at);
 
-// Temp Basal entries as { start, end, rate }, times in ms, oldest first. A
-// short gap before the next entry carries the rate on (INSULIN_SUMMARY).
+// Temp Basal entries as { start, end, rate } in ms, oldest first.
 function basalSegments(tempBasals) {
   const sorted = tempBasals
     .filter((t) => Number.isFinite(timeOf(t)))
@@ -25,11 +24,8 @@ function basalSegments(tempBasals) {
   });
 }
 
-// Insulin delivered after `start` up to `end` (ms), in units: basal from
-// Temp Basal entries and boluses, with the number of manual and Control-IQ
-// automatic boluses. An extended bolus counts once, though Nightscout holds
-// its upfront and extended parts apart. `basalCoverage` is the share of the
-// window that basal entries cover.
+// Insulin delivered in (`start`, `end`], with bolus counts. An extended
+// bolus counts once though Nightscout stores two parts.
 function insulinBetween(segments, boluses, start, end) {
   let basal = 0;
   let covered = 0;
@@ -61,14 +57,12 @@ function insulinBetween(segments, boluses, start, end) {
   };
 }
 
-// Today's insulin so far, from `start` (midnight) up to `end` (ms).
 export function insulinTotals(tempBasals, boluses, start, end) {
   return insulinBetween(basalSegments(tempBasals), boluses, start, end);
 }
 
-// Average insulin per day over the `days` 24-hour stretches before `end`
-// (ms), for each of `periods` (lists of days). Stretches with too little
-// basal data are left out (INSULIN_SUMMARY). Null for a period with none.
+// Average per day for each period in `periods` (days before `end`),
+// skipping stretches with too little basal data. Null when none qualify.
 export function averageDailyInsulin(tempBasals, boluses, end, periods) {
   const segments = basalSegments(tempBasals);
   const stretches = Array.from({ length: Math.max(...periods) }, (_, index) =>

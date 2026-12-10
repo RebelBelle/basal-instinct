@@ -218,7 +218,6 @@ export default function MetricSummary({
   defaultFace = 'glucose',
 }) {
   const [selected, setSelected] = useState(defaultPeriod);
-  // Glucose, or the pump's Insulin & Carbs, on the same card and period.
   const [face, setFace] = useState(defaultFace);
   const options = [
     { id: 'today', heading: COPY.today, option: COPY.today },

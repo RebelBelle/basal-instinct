@@ -2145,8 +2145,7 @@ input:autofill {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
-// Glucose or Insulin & Carbs, on the card's bottom edge, apart from the
-// period switch so the two don't read as one control
+// Face switch, kept apart from the period switch
 .card-today-footer {
   border-top: var(--border-hairline);
   display: flex;
@@ -2354,7 +2353,6 @@ input:autofill {
   padding: 0;
 }
 
-// Basal and Bolus on the Insulin & Carbs face
 .range-split-parts-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

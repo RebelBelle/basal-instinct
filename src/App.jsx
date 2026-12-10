@@ -749,8 +749,7 @@ function App() {
         : null,
     [historyState, historyReadings, glucoseReadings],
   );
-  // Average insulin per day for every period, from one pass over the basal
-  // entries, since they number in the tens of thousands over 90 days.
+  // Computed once for all periods: basal entries are numerous.
   const averageInsulin = useMemo(
     () =>
       historyState === 'ready'
@@ -804,7 +803,6 @@ function App() {
     midnight.setHours(0, 0, 0, 0);
     return totalCarbs(historyBoluses, midnight.getTime(), now.getTime());
   }, [historyState, historyBoluses, now]);
-  // Today's insulin so far, from the same history records.
   const todayInsulin = useMemo(() => {
     if (historyState !== 'ready') return null;
     const midnight = new Date(now);
