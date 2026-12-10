@@ -91,7 +91,7 @@ const COPY = Object.freeze({
     `Below ${LOW} in ${low} of ${total} stretches with no meal bolus`,
   basalHighTitle: 'Rising between meals',
   basalHigh: (high, total) =>
-    `Drifted up or Control-IQ corrected in ${high} of ${total} stretches with no meal bolus`,
+    `Drifted up or got an automatic bolus in ${high} of ${total} stretches with no meal bolus`,
   // Every receipt has three lines, When, Glucose and Basis, so they compare
   // at a glance.
   // New kinds of insight (meals, infusion sites) may need their own format.

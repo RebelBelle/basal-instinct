@@ -294,7 +294,7 @@ function ChartTooltip({ active, payload }) {
         {reading.autoCorrectionBolus !== null &&
           reading.autoCorrectionBolus !== undefined && (
             <small>
-              Auto-Correction Bolus: {reading.autoCorrectionBolus.toFixed(2)} u
+              Automatic Bolus: {reading.autoCorrectionBolus.toFixed(2)} u
             </small>
           )}
       </div>

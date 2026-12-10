@@ -20,14 +20,14 @@ const COPY = Object.freeze({
   share: (units, percent) =>
     `${UNITS_FORMATTER.format(units)} ${INSULIN_UNIT} · ${percent}%`,
   manualBoluses: 'Manual Boluses',
-  automaticBoluses: 'Control-IQ Boluses',
+  automaticBoluses: 'Automatic Boluses',
   carbs: 'Bolus Carbs',
   detail: (perDay) => (perDay ? 'Average per day' : 'Total so far'),
 });
 
 // The Insulin & Carbs face of the summary card: total insulin with its basal
 // and bolus shares, like Tandem Source, beside the number of manual and
-// Control-IQ boluses and Bolus Carbs. `insulin` and `carbs` are today's
+// automatic boluses and Bolus Carbs. `insulin` and `carbs` are today's
 // totals, or averages per day when `perDay` is set; null while pump records
 // load or when no stretch had enough basal data.
 export default function PumpSummary({ insulin, carbs, perDay = false }) {
