@@ -47,7 +47,11 @@ import {
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
 import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
-import { averageDailyInsulin, insulinTotals } from './lib/insulinTotals.js';
+import {
+  averageDailyInsulin,
+  dailyStretches,
+  insulinTotals,
+} from './lib/insulinTotals.js';
 import {
   clearUserFirstName,
   getGreeting,
@@ -750,17 +754,23 @@ function App() {
     [historyState, historyReadings, glucoseReadings],
   );
   // Computed once for all periods: basal entries are numerous.
-  const averageInsulin = useMemo(
+  const historyStretches = useMemo(
     () =>
       historyState === 'ready'
-        ? averageDailyInsulin(
+        ? dailyStretches(
             historyBasals,
             historyBoluses,
             now.getTime(),
-            GLUCOSE_HISTORY.periods,
+            Math.max(...GLUCOSE_HISTORY.periods),
           )
         : null,
     [historyState, historyBasals, historyBoluses, now],
+  );
+  const averageInsulin = useMemo(
+    () =>
+      historyStretches &&
+      averageDailyInsulin(historyStretches, GLUCOSE_HISTORY.periods),
+    [historyStretches],
   );
   const history = useMemo(
     () =>
@@ -776,7 +786,7 @@ function App() {
                         ...period.summary,
                         averageCarbs: averageDailyCarbs(
                           historyBoluses,
-                          now.getTime(),
+                          historyStretches,
                           period.days,
                         ),
                         averageInsulin:
@@ -792,6 +802,7 @@ function App() {
       mergedHistory,
       historyStart,
       historyBoluses,
+      historyStretches,
       averageInsulin,
       now,
     ],

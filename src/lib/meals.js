@@ -7,7 +7,6 @@ import { MEAL_RISE } from '../config/meals.js';
 import { isExtendedBolusPart } from './mergeTreatments.js';
 
 const MINUTE_MS = 60_000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 
 // Manual boluses with carbs, oldest first, as { time, carbs } with time in ms.
 export function meals(treatments) {
@@ -33,20 +32,17 @@ export function totalCarbs(treatments, start, end) {
     .reduce((sum, meal) => sum + meal.carbs, 0);
 }
 
-// Average carbs per day over the `days` 24-hour stretches before `end` (ms).
-// A stretch with no bolus record at all is missing pump data, not a day
-// without carbs, so it is left out. Null when no stretch has pump data.
-export function averageDailyCarbs(treatments, end, days) {
-  const start = end - days * DAY_MS;
-  const stretches = new Set();
-  for (const t of treatments) {
-    const time = new Date(t.created_at).getTime();
-    if (t.eventType === INSULIN_BOLUS_EVENT_TYPE && time > start && time <= end)
-      stretches.add(Math.floor((end - time) / DAY_MS));
-  }
-  return stretches.size
-    ? totalCarbs(treatments, start, end) / stretches.size
-    : null;
+// Average carbs per day over the first `days` of `stretches` (from
+// `dailyStretches`), counting only stretches with enough pump data, the same
+// as the insulin average. Null when none qualify.
+export function averageDailyCarbs(treatments, stretches, days) {
+  const counted = stretches.slice(0, days).filter((stretch) => stretch.counted);
+  if (!counted.length) return null;
+  const carbs = counted.reduce(
+    (sum, stretch) => sum + totalCarbs(treatments, stretch.start, stretch.end),
+    0,
+  );
+  return carbs / counted.length;
 }
 
 // Each meal with its rise: `start` is the reading nearest the meal, `peak`

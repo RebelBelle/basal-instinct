@@ -69,8 +69,7 @@ a:focus-visible {
   @include focus-ring;
 }
 
-// Pressed feedback for every clickable control. The focus ring stays
-// keyboard-only, so a mouse or touch press settles the control instead.
+// The focus ring stays keyboard-only; a pointer press scales instead
 button:not(:disabled):active,
 a:active {
   transform: scale(0.97);
@@ -138,10 +137,7 @@ main {
   position: relative;
 }
 
-// A short page that fits the window on wide screens: the footer sits at the
-// bottom with no scrolling, and the content is centred between it and the
-// header. Content sizes itself from --page-fit-height. Narrow screens stack
-// and scroll as usual, and content too tall to fit still scrolls.
+// Fits the window on wide screens; content sizes from --page-fit-height
 @media (width > 760px) {
   .app-shell:has(> .page-fit) {
     display: flex;
@@ -255,8 +251,7 @@ footer {
   margin: 0 0 var(--space-sm);
 }
 
-// One page title style: light, with a heavy brand-colored accent. The home
-// hero is the one bigger h1 (see .hero-copy).
+// The home hero is the one bigger h1 (see .hero-copy)
 h1 {
   color: var(--ink);
   font-family: var(--font-family-heading);
@@ -266,7 +261,6 @@ h1 {
   margin: 0;
   text-wrap: balance;
 
-  // A light lead-in, then a heavy payoff in the brand color
   strong {
     color: var(--primary);
     font-weight: var(--font-weight-display);
@@ -413,8 +407,7 @@ h4 {
   }
 }
 
-// A small pill for a count or label, such as in a card header. The intent
-// sets its tint: `badge-reward` for wins and counts worth celebrating.
+// `badge-reward` for wins and counts worth celebrating
 .badge {
   border-radius: var(--border-radius-full);
   font-size: var(--font-size-sm);
@@ -430,8 +423,6 @@ h4 {
   }
 }
 
-// A see-through card that invites a connection: no fill or shadow, only a
-// dashed edge
 .card-ghost {
   background: transparent;
   border: calc(var(--border-width) * 2) dashed var(--border-color);
@@ -526,8 +517,7 @@ input:autofill {
   margin-left: var(--space-xs);
 }
 
-// A leading icon and a show/hide toggle sit inside the field, each in a
-// chip-sized slot, so the text clears them
+// Padding clears the leading icon and show/hide toggle
 .input-control-wrap {
   position: relative;
 
@@ -569,8 +559,7 @@ input:autofill {
     color: var(--ink);
   }
 
-  // The global pressed scale would drop the centering, so the button jumped
-  // out from under the pointer and the click missed
+  // The global pressed scale drops the centering, so clicks missed
   &:not(:disabled):active {
     transform: translateY(-50%) scale(0.97);
   }
@@ -767,10 +756,7 @@ input:autofill {
 // == 9. Tooltips
 // ==========================================================================
 
-// Tooltips: one bubble look for chart hovers and anchored tooltips. An
-// anchored bubble opens above its trigger on hover, focus, or tap, and stays
-// in the DOM so screen readers can still read it. Text is always regular
-// weight, even inside a bold heading or label.
+// Stays in the DOM when hidden so screen readers can still read it
 .tooltip {
   background: var(--surface);
   border-radius: var(--border-radius-sm);
@@ -1104,8 +1090,7 @@ input:autofill {
   @include theme-flex($justify: null, $gap: var(--space-base));
 }
 
-// Sun-and-moon switch. The button keeps a full tap target around a smaller
-// track; the thumb slides one --space-xl and swaps its icon.
+// Full tap target around a smaller track
 .theme-toggle {
   @include theme-flex($inline: true);
 
@@ -1151,8 +1136,7 @@ input:autofill {
     .theme-toggle-thumb {
       color: var(--primary);
 
-      // The track is twice as wide as it is tall, so the thumb travels
-      // one track height.
+      // Track is twice as wide as tall
       transform: translateX(var(--size-chip));
     }
   }
@@ -1168,7 +1152,6 @@ input:autofill {
   position: relative;
   width: var(--size-chip);
 
-  // A small dot flags a stale or failing connection without opening the menu.
   &.avatar-attention::after {
     background: var(--danger);
     border: 2px solid var(--surface);
@@ -1255,12 +1238,10 @@ input:autofill {
   display: grid;
   gap: var(--space-xl);
 
-  // Zero minimums let both columns share narrow tablet widths instead of
-  // pushing the carousel past the screen edge.
+  // Zero minimums keep the carousel on screen at tablet widths
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 
-  // How far the sample card reaches past the image into the text column.
-  // The text column reserves the same space, so the card never covers it.
+  // The text column reserves the same space, so the card never covers it
   --hero-card-overhang: var(--space-2xl);
 
   isolation: isolate;
@@ -1272,8 +1253,7 @@ input:autofill {
   container-type: inline-size;
   padding-right: var(--hero-card-overhang);
 
-  // Home is the one bigger title. Phones scale it with the screen so the
-  // payoff still fits at 320px.
+  // Scales on phones so the payoff fits at 320px
   h1 {
     font-size: min(var(--font-size-2xl), 13vw);
   }
@@ -1463,9 +1443,7 @@ input:autofill {
   width: min(112%, 560px);
 }
 
-// On a fit-to-window page the carousel shrinks with the window's height, so
-// the hero and footer fit without scrolling. It stops shrinking at 420px;
-// shorter windows scroll instead.
+// Shrinks with window height down to 420px; shorter windows scroll
 @media (width > 760px) {
   .page-fit {
     .hero-layout {
@@ -1609,8 +1587,6 @@ input:autofill {
     flex-direction: column;
   }
 
-  // One column: the card sits under the text, so the text keeps its width,
-  // and the card stays inside the screen
   .hero-layout {
     --hero-card-overhang: 0px;
 
@@ -1665,8 +1641,7 @@ input:autofill {
 }
 
 .wizard-steps {
-  // Matches the gap inside each step, so the connector sits evenly between
-  // one step's label and the next step's marker
+  // Matches the step's inner gap so the connector sits evenly
   @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-sm));
 
   color: var(--muted);
@@ -1746,8 +1721,7 @@ input:autofill {
     $gap: var(--space-sm)
   );
 
-  // Cancel and Skip hug their label, so a click in the blank space beside
-  // them doesn't leave the wizard
+  // Hug the label so a click beside them doesn't leave the wizard
   .button-text {
     align-self: center;
   }
@@ -1758,11 +1732,7 @@ input:autofill {
 // The greeting and the card grid
 // ==========================================================================
 
-// Every dashboard card in one grid, so the gap between rows matches the gap
-// between columns. One column on narrow screens, Right Now first so the
-// reading leads. When the chart and a column of small cards both fit at
-// their minimum widths, the small cards stack beside the chart; cards fill
-// their grid area, so the chart's bottom lines up with the last small card.
+// One grid so row and column gaps match
 .dashboard-cards {
   display: grid;
   gap: var(--space-lg);
@@ -1798,8 +1768,6 @@ input:autofill {
 
 @container dashboard (width >= 55.5rem) {
   .dashboard-cards {
-    // Right Now hugs its content; Steady Days takes the rest of the
-    // chart's height
     grid-template:
       'chart now' auto
       'chart steady' 1fr
@@ -1832,8 +1800,7 @@ input:autofill {
   --reading-color: var(--warning);
 }
 
-// An old reading keeps its state label but loses its state color, so it
-// never passes for a live number.
+// Stale readings lose their state color so they never pass for live
 .reading-block-stale {
   --reading-color: var(--muted);
 }
@@ -1848,7 +1815,6 @@ input:autofill {
   margin: 0;
 }
 
-// The trend arrow takes the reading's state color
 .arrow-trend {
   @include theme-flex($justify: null, $align: null, $inline: true);
 
@@ -1971,8 +1937,7 @@ input:autofill {
   vector-effect: non-scaling-stroke;
 }
 
-// A hovered meal's rise: guide lines from the meal to its peak, and the peak
-// label, haloed in the surface color so it reads over readings
+// Haloed so the peak label reads over readings
 .chart-meal-guide {
   fill: none;
   stroke: var(--muted);
@@ -2051,8 +2016,7 @@ input:autofill {
   }
 }
 
-// Each day's marker opens its % in range; a check mark grows on hover. A
-// transition, not an animation, so a quick pass in and out stays smooth
+// A transition, not an animation, so a quick hover stays smooth
 .steady-tip .tooltip-trigger {
   border-radius: var(--border-radius-full);
   transition: transform var(--motion-duration-view) var(--motion-ease-out);
@@ -2063,8 +2027,6 @@ input:autofill {
   }
 }
 
-// The week's cheer streams in word by word once the markers have popped,
-// and again each time the mouse enters the card
 .steady-note {
   align-items: center;
 
@@ -2154,8 +2116,7 @@ input:autofill {
   padding-top: var(--space-base);
 }
 
-// Period switch: each option keeps its label's width, and the row wraps
-// rather than squeezing labels together in very narrow cards
+// Wraps rather than squeezing labels in narrow cards
 .card-today .card-header .range-switch {
   flex-wrap: wrap;
 
@@ -2555,9 +2516,7 @@ input:autofill {
   grid-template-columns: minmax(0, 1fr);
 }
 
-// Patterns sit side by side in one row. When they don't all fit, the row
-// scrolls sideways and snaps to each pattern; the browser's own scrollbar is
-// hidden in favor of the always-visible bar below.
+// Native scrollbar hidden in favor of the always-visible bar below
 .patterns-list {
   display: grid;
   gap: var(--space-xl);
@@ -2590,7 +2549,6 @@ input:autofill {
   position: absolute;
 }
 
-// The number hangs on the left, and everything else lines up beside it
 .patterns-item {
   align-items: baseline;
   display: grid;
@@ -2612,8 +2570,6 @@ input:autofill {
   font-size: var(--font-size-sm);
 }
 
-// A tinted chip after each title, in the pattern's state color: a question,
-// low, in range or high
 .icon-pattern {
   @include theme-flex($inline: true);
 
@@ -2728,8 +2684,6 @@ input:autofill {
 
 // ==========================================================================
 // == 22. Medical Disclaimer
-// Readable prose on the left, an uplifting scene on the right. The scene
-// wraps below the text when both don't fit side by side.
 // ==========================================================================
 
 .disclaimer-page {
@@ -2762,8 +2716,7 @@ input:autofill {
   }
 }
 
-// Never narrower than 18rem, so the 813px-wide artwork isn't oversized on a
-// 2x screen
+// 18rem minimum keeps the 813px artwork sharp on 2x screens
 .disclaimer-image {
   flex: 1 1 18rem;
   height: auto;
@@ -2779,9 +2732,6 @@ input:autofill {
 
 // ==========================================================================
 // == 23. Settings
-// Reference values the user looks up now and then, one card per group at
-// the dashboard's width. The pump card puts its summary beside the schedule
-// table when both fit, and stacks them on narrow screens.
 // ==========================================================================
 
 .settings-page {
