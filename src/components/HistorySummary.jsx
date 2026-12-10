@@ -3,9 +3,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { MEAL_CARB_UNIT } from '../config/meals.js';
 import Icon from './Icon.jsx';
-import { insulinStat } from './insulinStat.js';
 import RangeSplit from './RangeSplit.jsx';
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -17,9 +15,6 @@ const COPY = Object.freeze({
   gmi: 'GMI',
   gmiDetail: 'Estimated A1C',
   sensorWear: 'Sensor Wear',
-  carbs: 'Bolus Carbs',
-  carbsDetail: 'Average per day',
-  insulinDetail: 'Average per day',
   sensorWearDetail: (minimum) => `${minimum} or more is reliable`,
   lowWear: (minimum) =>
     `With under ${minimum} sensor wear, these are estimates`,
@@ -62,19 +57,6 @@ export default function HistorySummary({ history }) {
       value: history ? percent(history.sensorWear) : GLUCOSE_NULL_PLACEHOLDER,
       detail: COPY.sensorWearDetail(percent(GLUCOSE_HISTORY.minSensorWear)),
     },
-    {
-      label: COPY.carbs,
-      icon: 'Utensils',
-      value:
-        history?.averageCarbs != null
-          ? COUNT_FORMATTER.format(Math.round(history.averageCarbs))
-          : GLUCOSE_NULL_PLACEHOLDER,
-      unit: MEAL_CARB_UNIT,
-      detail: COPY.carbsDetail,
-    },
-    ...(history?.averageInsulin
-      ? [insulinStat(history.averageInsulin, COPY.insulinDetail)]
-      : []),
   ];
 
   return (
@@ -125,11 +107,6 @@ export default function HistorySummary({ history }) {
               {stat.detail && (
                 <small className="today-detail">{stat.detail}</small>
               )}
-              {stat.parts?.map((part) => (
-                <small className="today-detail" key={part}>
-                  {part}
-                </small>
-              ))}
             </dd>
           </div>
         ))}

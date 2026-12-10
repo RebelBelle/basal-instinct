@@ -4,15 +4,14 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { formatSpanMinutes, formatTime } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import EmptyStateIllustration from './EmptyStateIllustration.jsx';
 import HistorySummary from './HistorySummary.jsx';
+import PumpSummary from './PumpSummary.jsx';
 import Icon from './Icon.jsx';
-import { insulinStat } from './insulinStat.js';
 import RangeSplit from './RangeSplit.jsx';
 import SummarySkeleton from './SummarySkeleton.jsx';
 
@@ -38,20 +37,16 @@ const COPY = Object.freeze({
   average: 'Average',
   highest: 'Highest',
   lowest: 'Lowest',
-  carbs: 'Bolus Carbs',
-  carbsDetail: 'Total so far',
-  insulinDetail: 'Total so far',
+  faceSwitch: 'Measurement',
+  faces: Object.freeze({ glucose: 'Glucose', pump: 'Insulin & Carbs' }),
   at: (time) => `At ${time}`,
 });
-
-const CARBS_FORMATTER = new Intl.NumberFormat();
 
 function value(number) {
   return number?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER;
 }
 
-// `carbs` and `insulin` are today's totals, or null until pump records load.
-function TodaySummary({ summary, dayParts, carbs, insulin }) {
+function TodaySummary({ summary, dayParts }) {
   // Today reads better as time spent than as a share, e.g. "1 hr 50 min".
   const timeFor = (share) =>
     formatSpanMinutes(
@@ -81,18 +76,6 @@ function TodaySummary({ summary, dayParts, carbs, insulin }) {
       unit: GLUCOSE_TARGET.unit,
       detail: summary && COPY.at(formatTime(summary.lowest.timestamp)),
     },
-    ...(carbs != null
-      ? [
-          {
-            label: COPY.carbs,
-            icon: 'Utensils',
-            value: CARBS_FORMATTER.format(Math.round(carbs)),
-            unit: MEAL_CARB_UNIT,
-            detail: COPY.carbsDetail,
-          },
-        ]
-      : []),
-    ...(insulin != null ? [insulinStat(insulin, COPY.insulinDetail)] : []),
   ];
 
   return (
@@ -133,11 +116,6 @@ function TodaySummary({ summary, dayParts, carbs, insulin }) {
               {stat.detail && (
                 <small className="today-detail">{stat.detail}</small>
               )}
-              {stat.parts?.map((part) => (
-                <small className="today-detail" key={part}>
-                  {part}
-                </small>
-              ))}
             </dd>
           </div>
         ))}
@@ -163,7 +141,7 @@ function HistoryEmptyState({ name, title, body, action }) {
 
 // The body for one history period: a skeleton while loading, a friendly
 // empty state when there is nothing honest to show yet, otherwise the numbers.
-function HistoryPeriod({ history, days, onConnectHistory }) {
+function HistoryPeriod({ history, days, face, onConnectHistory }) {
   if (history.state === 'loading')
     return (
       <>
@@ -213,7 +191,15 @@ function HistoryPeriod({ history, days, onConnectHistory }) {
         body={COPY.growingBody(days, days - period.summary.daysCovered)}
       />
     );
-  return <HistorySummary history={period.summary} />;
+  return face === 'pump' ? (
+    <PumpSummary
+      carbs={period.summary.averageCarbs}
+      insulin={period.summary.averageInsulin}
+      perDay
+    />
+  ) : (
+    <HistorySummary history={period.summary} />
+  );
 }
 
 // One summary card with one window at a time: Today by default, plus every
@@ -229,8 +215,11 @@ export default function MetricSummary({
   history = null,
   onConnectHistory,
   defaultPeriod = 'today',
+  defaultFace = 'glucose',
 }) {
   const [selected, setSelected] = useState(defaultPeriod);
+  // Glucose, or the pump's Insulin & Carbs, on the same card and period.
+  const [face, setFace] = useState(defaultFace);
   const options = [
     { id: 'today', heading: COPY.today, option: COPY.today },
     ...(history
@@ -265,21 +254,38 @@ export default function MetricSummary({
         )}
       </CardHeader>
       <div className="card-today-body">
-        {current.id === 'today' ? (
-          <TodaySummary
-            summary={summary}
-            dayParts={dayParts}
-            carbs={carbs}
-            insulin={insulin}
-          />
-        ) : (
+        {current.id !== 'today' ? (
           <HistoryPeriod
             history={history}
             days={current.id}
+            face={face}
             onConnectHistory={onConnectHistory}
           />
+        ) : face === 'pump' ? (
+          <PumpSummary carbs={carbs} insulin={insulin} />
+        ) : (
+          <TodaySummary summary={summary} dayParts={dayParts} />
         )}
       </div>
+      {history && (
+        <div className="card-today-footer">
+          <div
+            className="range-switch"
+            role="group"
+            aria-label={COPY.faceSwitch}>
+            {Object.entries(COPY.faces).map(([id, label]) => (
+              <button
+                type="button"
+                key={id}
+                className={face === id ? 'active' : ''}
+                onClick={() => setFace(id)}
+                aria-pressed={face === id}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
