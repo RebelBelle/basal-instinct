@@ -1034,8 +1034,8 @@ input:autofill {
 
 .scroller {
   display: grid;
-  gap: var(--space-sm);
   grid-template-columns: minmax(0, 1fr);
+  position: relative;
 
   &-list {
     --scroller-fade-end: var(--space-2xl);
@@ -1053,6 +1053,9 @@ input:autofill {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     padding: 0;
+
+    // Snapped items start clear of the Previous button
+    scroll-padding-inline: var(--space-2xl);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
 
@@ -1065,15 +1068,25 @@ input:autofill {
     }
   }
 
-  &-controls {
-    display: flex;
-    gap: var(--space-sm);
-    justify-content: flex-end;
-  }
-
+  // Over the faded edge; top, not transform, so the hover lift still works
   &-button {
     inline-size: var(--tap-target);
     justify-content: center;
+    padding: 0;
+    position: absolute;
+    top: calc(50% - var(--tap-target) / 2);
+
+    &[data-at='start'] {
+      left: 0;
+    }
+
+    &[data-at='end'] {
+      right: 0;
+    }
+
+    &:disabled {
+      visibility: hidden;
+    }
   }
 }
 
@@ -1978,6 +1991,10 @@ input:autofill {
     color: var(--muted);
     font-size: var(--font-size-sm);
   }
+
+  .chart-tooltip-rise {
+    font-style: italic;
+  }
 }
 
 // Axis, tick and target range lines in every chart, so they change together.
@@ -2209,7 +2226,6 @@ input:autofill {
   color: var(--muted);
   font-size: var(--font-size-sm);
   margin: 0 0 var(--space-base);
-  text-align: end;
 }
 
 .today-stats-list {

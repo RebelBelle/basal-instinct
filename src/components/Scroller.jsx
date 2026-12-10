@@ -8,13 +8,17 @@ const COPY = Object.freeze({
   forward: 'Next',
 });
 
+const BUTTONS = Object.freeze([
+  { direction: -1, label: COPY.back, icon: 'ChevronLeft', at: 'start' },
+  { direction: 1, label: COPY.forward, icon: 'ChevronRight', at: 'end' },
+]);
+
 // Share of the visible width each button press scrolls; snap points settle
 // it on the nearest item.
 const STEP = 0.8;
 
 // A row of list items that scrolls sideways when they don't fit. Edges fade
-// where more items wait, and Previous and Next buttons appear only while the
-// row overflows. Touch, trackpad and keyboard focus scroll the row itself.
+// where more items wait, with a Previous or Next button over each such edge. Touch, trackpad and keyboard focus scroll the row itself.
 // `className` goes on the list, which lays out the items.
 export default function Scroller({ className = '', children }) {
   const listRef = useRef(null);
@@ -59,36 +63,21 @@ export default function Scroller({ className = '', children }) {
         ref={listRef}>
         {children}
       </ul>
-      {overflows && (
-        <div className="scroller-controls">
-          {[
-            {
-              direction: -1,
-              label: COPY.back,
-              icon: 'ChevronLeft',
-              at: 'start',
-            },
-            {
-              direction: 1,
-              label: COPY.forward,
-              icon: 'ChevronRight',
-              at: 'end',
-            },
-          ].map(({ direction, label, icon, at }) => (
-            <Tooltip key={at} align="end">
-              <Button
-                variant="text"
-                size="sm"
-                className="scroller-button"
-                aria-label={label}
-                disabled={edges[at]}
-                onClick={() => scroll(direction)}>
-                <Icon name={icon} size={18} aria-hidden="true" />
-              </Button>
-            </Tooltip>
-          ))}
-        </div>
-      )}
+      {overflows &&
+        BUTTONS.map(({ direction, label, icon, at }) => (
+          <Tooltip key={at} align={at}>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="scroller-button"
+              data-at={at}
+              aria-label={label}
+              disabled={edges[at]}
+              onClick={() => scroll(direction)}>
+              <Icon name={icon} size={18} aria-hidden="true" />
+            </Button>
+          </Tooltip>
+        ))}
     </div>
   );
 }

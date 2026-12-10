@@ -238,7 +238,7 @@ function ChartTooltip({ active, payload, rises = [] }) {
         </strong>
       )}
       {meal && (
-        <small>
+        <small className="chart-tooltip-rise">
           {riseHeading}
           {riseValue && (
             <>
