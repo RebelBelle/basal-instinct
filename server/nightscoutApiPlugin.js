@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NIGHTSCOUT_HISTORY } from '../src/config/dataSources.js';
+import { INSULIN_BASAL_EVENT_TYPE } from '../src/config/insulin.js';
 import { errorBody, publicError } from './apiErrors.js';
 import { isCrossSite, isJsonRequest } from './sameOrigin.js';
 
@@ -221,14 +222,22 @@ export default function nightscoutApiPlugin(env) {
     }));
   }
 
-  function fetchTreatments(connection, hours = 24, eventType = '') {
-    return fetchSince(
+  async function fetchTreatments(connection, hours = 24, eventType = '') {
+    const treatments = await fetchSince(
       connection,
       '/api/v1/treatments.json',
       'created_at',
       new Date(hoursAgo(hours)).toISOString(),
       eventType ? { 'find[eventType]': eventType } : {},
     );
+    // Basal entries are numerous: keep only the fields the summary reads.
+    return eventType === INSULIN_BASAL_EVENT_TYPE
+      ? treatments.map(({ created_at: createdAt, duration, rate }) => ({
+          created_at: createdAt,
+          duration,
+          rate,
+        }))
+      : treatments;
   }
 
   function fetchProfile(connection) {

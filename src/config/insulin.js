@@ -2,6 +2,8 @@ export const INSULIN_DIA_HOURS_FALLBACK = 5;
 
 // Nightscout event type of pump boluses, manual and automatic alike.
 export const INSULIN_BOLUS_EVENT_TYPE = 'Combo Bolus';
+// Nightscout event type of basal rates the pump ran, from tconnectsync.
+export const INSULIN_BASAL_EVENT_TYPE = 'Temp Basal';
 // Nightscout `notes` that mark a bolus the pump gave on its own.
 export const INSULIN_AUTOMATIC_BOLUS_NOTE = 'Automatic Bolus';
 // Nightscout `notes` on both parts of an extended bolus: the upfront part and
@@ -23,4 +25,24 @@ export const TEMP_BASAL = Object.freeze({
   // most frequent commanded rate, which needs this many matching entries.
   minRepeatedRates: 2,
   percentStep: 1,
+});
+
+// Bolus names on every screen. Brand-free, to fit any automated pump.
+export const INSULIN_BOLUS_LABEL = Object.freeze({
+  manual: Object.freeze({ one: 'Manual Bolus', other: 'Manual Boluses' }),
+  automatic: Object.freeze({
+    one: 'Automatic Bolus',
+    other: 'Automatic Boluses',
+  }),
+});
+
+// Unit of insulin amounts.
+export const INSULIN_UNIT = 'u';
+
+// Delivered basal comes from Temp Basal entries. A gap under `maxGapMs`
+// keeps the last rate; a longer one is missing data. A day counts toward an
+// average only when basal entries cover `minBasalCoverage` of it.
+export const INSULIN_SUMMARY = Object.freeze({
+  maxGapMs: TEMP_BASAL.maxGapMs,
+  minBasalCoverage: 0.9,
 });

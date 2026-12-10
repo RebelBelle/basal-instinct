@@ -1,4 +1,4 @@
-import { TEMP_BASAL } from '../config/insulin.js';
+import { INSULIN_BASAL_EVENT_TYPE, TEMP_BASAL } from '../config/insulin.js';
 import { profileStoreAt, scheduledBasalRate } from './nightscoutProfile.js';
 
 const startOf = (entry) => new Date(entry.created_at).getTime();
@@ -50,7 +50,10 @@ function estimatePercent(entries, profiles) {
  */
 export function tempBasalPeriods(treatments, profiles) {
   const basals = treatments
-    .filter((t) => t.eventType === 'Temp Basal' && Number.isFinite(startOf(t)))
+    .filter(
+      (t) =>
+        t.eventType === INSULIN_BASAL_EVENT_TYPE && Number.isFinite(startOf(t)),
+    )
     .sort((a, b) => startOf(a) - startOf(b));
 
   const groups = [];

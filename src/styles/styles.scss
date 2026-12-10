@@ -1026,6 +1026,10 @@ input:autofill {
   &.basal-temp {
     background: var(--basal-temp);
   }
+
+  &.bolus {
+    background: var(--primary);
+  }
 }
 
 @media (width <= 760px) {
@@ -2141,6 +2145,15 @@ input:autofill {
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 }
 
+// Face switch, kept apart from the period switch
+.card-today-footer {
+  border-top: var(--border-hairline);
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-base);
+}
+
 // Period switch: each option keeps its label's width, and the row wraps
 // rather than squeezing labels together in very narrow cards
 .card-today .card-header .range-switch {
@@ -2321,6 +2334,14 @@ input:autofill {
   &[data-range='above'] {
     background: var(--warning);
   }
+
+  &[data-range='basal'] {
+    background: var(--basal);
+  }
+
+  &[data-range='bolus'] {
+    background: var(--primary);
+  }
 }
 
 .range-split-parts {
@@ -2330,6 +2351,10 @@ input:autofill {
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+.range-split-parts-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .range-split-part {

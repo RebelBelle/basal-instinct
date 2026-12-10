@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time. Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings and, once bolus records load, total Bolus Carbs. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Every period adds average Bolus Carbs per day. Choose a state to preview it.';
+  'One summary card with one window at a time and two faces, switched at its bottom edge. Glucose: Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings. Insulin & Carbs: total insulin with its basal and bolus shares, beside the number of manual and automatic boluses and Bolus Carbs; Today shows totals so far and each period shows averages per day. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -49,6 +49,14 @@ const summary = (inRange, readingCount) => ({
 
 // Sample carbs per day, for the Carbs stat.
 const DEMO_DAILY_CARBS = 160;
+// Sample insulin per day in units, for the Insulin stat.
+const DEMO_DAILY_INSULIN = Object.freeze({
+  basal: 23.4,
+  bolus: 37.4,
+  total: 60.8,
+  manualBoluses: 5.2,
+  automaticBoluses: 2.1,
+});
 
 const periodSummary = ({
   days,
@@ -68,6 +76,7 @@ const periodSummary = ({
   gmi: glucoseManagementIndicator(average),
   sensorWear,
   averageCarbs: DEMO_DAILY_CARBS,
+  averageInsulin: DEMO_DAILY_INSULIN,
   enoughData:
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
 });
@@ -101,6 +110,7 @@ const todayState = (label, inRange, readingCount, parts) => ({
   label,
   summary: summary(inRange, readingCount),
   carbs: DEMO_DAILY_CARBS,
+  insulin: DEMO_DAILY_INSULIN,
   dayParts: dayParts(parts),
   history: FULL_HISTORY,
 });
@@ -123,6 +133,27 @@ const STATES = {
     0.88,
   ]),
   noReadings: { label: 'Today: No Readings', summary: null },
+  pumpToday: {
+    ...todayState(
+      'Insulin & Carbs: Today',
+      0.82,
+      288,
+      [0.94, 0.61, 0.85, 0.88],
+    ),
+    insulin: Object.freeze({
+      basal: 14.2,
+      bolus: 21.6,
+      total: 35.8,
+      manualBoluses: 3,
+      automaticBoluses: 2,
+    }),
+    carbs: 95,
+    face: 'pump',
+  },
+  pumpPeriod: {
+    ...periodState(`Insulin & Carbs: ${LONGEST} Days`, LONGEST, FULL_HISTORY),
+    face: 'pump',
+  },
   enoughData: periodState(
     `${PERIODS[1]} Days: Enough Data`,
     PERIODS[1],
@@ -197,9 +228,11 @@ export default function MetricSummaryDemo() {
         summary={current.summary ?? null}
         dayParts={current.dayParts}
         carbs={current.carbs ?? null}
+        insulin={current.insulin ?? null}
         history={current.history ?? null}
         onConnectHistory={() => {}}
         defaultPeriod={current.period}
+        defaultFace={current.face}
       />
     </div>
   );

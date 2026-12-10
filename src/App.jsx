@@ -11,7 +11,10 @@ import {
   GLUCOSE_TARGET,
   TREND_STYLES,
 } from './config/glucose.js';
-import { INSULIN_BOLUS_EVENT_TYPE } from './config/insulin.js';
+import {
+  INSULIN_BASAL_EVENT_TYPE,
+  INSULIN_BOLUS_EVENT_TYPE,
+} from './config/insulin.js';
 import {
   connectDexcomShare,
   disconnectDexcomShare,
@@ -44,6 +47,7 @@ import {
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
 import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
+import { averageDailyInsulin, insulinTotals } from './lib/insulinTotals.js';
 import {
   clearUserFirstName,
   getGreeting,
@@ -342,6 +346,7 @@ function App() {
   // Nightscout glucose history, held in memory only (never persisted).
   const [historyReadings, setHistoryReadings] = useState(null);
   const [historyBoluses, setHistoryBoluses] = useState([]);
+  const [historyBasals, setHistoryBasals] = useState([]);
   const [historyStart, setHistoryStart] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const [historyError, setHistoryError] = useState(false);
@@ -518,6 +523,7 @@ function App() {
     if (!pump.connected) {
       setHistoryReadings(null);
       setHistoryBoluses([]);
+      setHistoryBasals([]);
       setHistoryStart(null);
       setHistoryError(false);
       return undefined;
@@ -534,15 +540,18 @@ function App() {
         const full =
           startedAt - fullLoadedAt >= NIGHTSCOUT_HISTORY.fullReloadIntervalMs;
         const hours = full ? fullHours : NIGHTSCOUT_HISTORY.overlapHours;
-        const [{ records, hasEarlierReadings }, boluses] = await Promise.all([
-          getNightscoutReadings(hours),
-          getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
-        ]);
+        const [{ records, hasEarlierReadings }, boluses, basals] =
+          await Promise.all([
+            getNightscoutReadings(hours),
+            getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
+            getNightscoutTreatments(hours, INSULIN_BASAL_EVENT_TYPE),
+          ]);
         if (cancelled) return;
         if (full) {
           fullLoadedAt = startedAt;
           setHistoryReadings(records);
           setHistoryBoluses(boluses);
+          setHistoryBasals(basals);
           // Earlier readings mean history reaches past every period.
           setHistoryStart(
             hasEarlierReadings ? new Date(0) : (records[0]?.timestamp ?? null),
@@ -560,6 +569,13 @@ function App() {
             mergeRecentRecords(held, boluses, {
               keyOf: (bolus) => bolus._id ?? bolus.created_at,
               timeOf: (bolus) => Date.parse(bolus.created_at),
+              oldest,
+            }),
+          );
+          setHistoryBasals((held) =>
+            mergeRecentRecords(held, basals, {
+              keyOf: (basal) => basal.created_at,
+              timeOf: (basal) => Date.parse(basal.created_at),
               oldest,
             }),
           );
@@ -733,6 +749,19 @@ function App() {
         : null,
     [historyState, historyReadings, glucoseReadings],
   );
+  // Computed once for all periods: basal entries are numerous.
+  const averageInsulin = useMemo(
+    () =>
+      historyState === 'ready'
+        ? averageDailyInsulin(
+            historyBasals,
+            historyBoluses,
+            now.getTime(),
+            GLUCOSE_HISTORY.periods,
+          )
+        : null,
+    [historyState, historyBasals, historyBoluses, now],
+  );
   const history = useMemo(
     () =>
       historyState && {
@@ -750,13 +779,22 @@ function App() {
                           now.getTime(),
                           period.days,
                         ),
+                        averageInsulin:
+                          averageInsulin?.get(period.days) ?? null,
                       },
                     }
                   : period,
             )
           : [],
       },
-    [historyState, mergedHistory, historyStart, historyBoluses, now],
+    [
+      historyState,
+      mergedHistory,
+      historyStart,
+      historyBoluses,
+      averageInsulin,
+      now,
+    ],
   );
   // Today's carbs come from the same bolus records, once they are loaded.
   const todayCarbs = useMemo(() => {
@@ -765,6 +803,17 @@ function App() {
     midnight.setHours(0, 0, 0, 0);
     return totalCarbs(historyBoluses, midnight.getTime(), now.getTime());
   }, [historyState, historyBoluses, now]);
+  const todayInsulin = useMemo(() => {
+    if (historyState !== 'ready') return null;
+    const midnight = new Date(now);
+    midnight.setHours(0, 0, 0, 0);
+    return insulinTotals(
+      historyBasals,
+      historyBoluses,
+      midnight.getTime(),
+      now.getTime(),
+    );
+  }, [historyState, historyBasals, historyBoluses, now]);
   // Pump data reaches Nightscout late, so the Patterns card judges nothing after
   // the newest pump event of either feed.
   const pumpSyncedAt = useMemo(
@@ -954,6 +1003,7 @@ function App() {
                 summary={summary}
                 dayParts={dayParts}
                 carbs={todayCarbs}
+                insulin={todayInsulin}
                 history={history}
                 onConnectHistory={() => setViewMode('add-pump')}
               />

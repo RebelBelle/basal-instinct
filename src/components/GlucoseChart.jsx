@@ -37,6 +37,7 @@ import {
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
 import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
+import { INSULIN_BOLUS_LABEL } from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { mealAt, mealRises } from '../lib/meals.js';
 import Icon from '../components/Icon.jsx';
@@ -273,7 +274,9 @@ function ChartTooltip({ active, payload }) {
       </div>
       <div>
         {reading.manualBolus !== null && reading.manualBolus !== undefined && (
-          <small>Manual Bolus: {reading.manualBolus.toFixed(2)} u</small>
+          <small>
+            {INSULIN_BOLUS_LABEL.manual.one}: {reading.manualBolus.toFixed(2)} u
+          </small>
         )}
       </div>
       {reading.carbs != null && (
@@ -294,7 +297,8 @@ function ChartTooltip({ active, payload }) {
         {reading.autoCorrectionBolus !== null &&
           reading.autoCorrectionBolus !== undefined && (
             <small>
-              Auto-Correction Bolus: {reading.autoCorrectionBolus.toFixed(2)} u
+              {INSULIN_BOLUS_LABEL.automatic.one}:{' '}
+              {reading.autoCorrectionBolus.toFixed(2)} u
             </small>
           )}
       </div>
