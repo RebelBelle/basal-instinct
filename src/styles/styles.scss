@@ -14,17 +14,18 @@
 //  10. Skeletons
 //  11. Range Switch
 //  12. Legends
-//  13. Header and Account Menu
-//  14. Home
-//  15. Connect Wizard
-//  16. Dashboard Grid
-//  17. Right Now
-//  18. Glucose Chart
-//  19. Steady Days
-//  20. Today
-//  21. Patterns
-//  22. Medical Disclaimer
-//  23. Settings
+//  13. Scroller
+//  14. Header and Account Menu
+//  15. Home
+//  16. Connect Wizard
+//  17. Dashboard Grid
+//  18. Right Now
+//  19. Glucose Chart
+//  20. Steady Days
+//  21. Today
+//  22. Patterns
+//  23. Medical Disclaimer
+//  24. Settings
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -1027,7 +1028,57 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 13. Header and Account Menu
+// == 13. Scroller
+// A row that scrolls sideways, with edge fades and Previous and Next buttons
+// ==========================================================================
+
+.scroller {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: minmax(0, 1fr);
+
+  &-list {
+    --scroller-fade-end: var(--space-2xl);
+    --scroller-fade-start: var(--space-2xl);
+
+    list-style: none;
+    margin: 0;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ink) var(--scroller-fade-start),
+      var(--ink) calc(100% - var(--scroller-fade-end)),
+      transparent
+    );
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &[data-start] {
+      --scroller-fade-start: 0px;
+    }
+
+    &[data-end] {
+      --scroller-fade-end: 0px;
+    }
+  }
+
+  &-controls {
+    display: flex;
+    gap: var(--space-sm);
+    justify-content: flex-end;
+  }
+
+  &-button {
+    inline-size: var(--tap-target);
+    justify-content: center;
+  }
+}
+
+// ==========================================================================
+// == 14. Header and Account Menu
 // Top bar, logo, theme toggle, avatar and connection status
 // ==========================================================================
 
@@ -1229,7 +1280,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 14. Home
+// == 15. Home
 // Signed-out hero: heading, Connect Dexcom, illustration carousel and sample card
 // ==========================================================================
 
@@ -1623,7 +1674,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 15. Connect Wizard
+// == 16. Connect Wizard
 // Steps for connecting Dexcom and a pump
 // ==========================================================================
 
@@ -1728,7 +1779,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 16. Dashboard Grid
+// == 17. Dashboard Grid
 // The greeting and the card grid
 // ==========================================================================
 
@@ -1778,7 +1829,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 17. Right Now
+// == 18. Right Now
 // The current reading and its state colors
 // ==========================================================================
 
@@ -1879,7 +1930,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 18. Glucose Chart
+// == 19. Glucose Chart
 // ==========================================================================
 
 .card-chart .chart-wrap {
@@ -1937,21 +1988,11 @@ input:autofill {
   vector-effect: non-scaling-stroke;
 }
 
-// Haloed so the peak label reads over readings
 .chart-meal-guide {
   fill: none;
   stroke: var(--muted);
   stroke-dasharray: 3 3;
   stroke-width: var(--border-width);
-}
-
-.chart-meal-label {
-  fill: var(--ink);
-  font-size: var(--font-size-sm);
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-linejoin: round;
-  stroke-width: 4px;
 }
 
 // Recharts Overrides
@@ -1978,7 +2019,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 19. Steady Days
+// == 20. Steady Days
 // ==========================================================================
 
 // Steady Days: whole days at or above the time-in-range goal
@@ -2092,7 +2133,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 20. Today
+// == 21. Today
 // Time in range, day parts, stats and the empty state
 // ==========================================================================
 
@@ -2162,6 +2203,17 @@ input:autofill {
   display: grid;
   margin: 0;
   padding-left: var(--space-2xl);
+}
+
+.today-stats-heading {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0 0 var(--space-base);
+  text-align: end;
+}
+
+.today-stats-list {
+  margin: 0;
 }
 
 .today-stat {
@@ -2468,7 +2520,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 21. Patterns
+// == 22. Patterns
 // Patterns spotted in today's data and lately, each with its receipts
 // ==========================================================================
 
@@ -2516,37 +2568,12 @@ input:autofill {
   grid-template-columns: minmax(0, 1fr);
 }
 
-// Native scrollbar hidden in favor of the always-visible bar below
 .patterns-list {
   display: grid;
   gap: var(--space-xl);
   grid-auto-columns: min(22rem, 85%);
   grid-auto-flow: column;
-  list-style: none;
-  margin: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding: var(--space-sm) 0 var(--space-base);
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.patterns-scroll {
-  background: var(--border-color);
-  block-size: var(--space-xs);
-  border-radius: var(--border-radius-full);
-  display: block;
-  overflow: hidden;
-  position: relative;
-}
-
-.patterns-scroll-thumb {
-  background: var(--secondary);
-  block-size: 100%;
-  border-radius: inherit;
-  inline-size: calc(var(--scroll-thumb-size) * 100%);
-  inset-inline-start: calc(var(--scroll-thumb-start) * 100%);
-  position: absolute;
+  padding-top: var(--space-sm);
 }
 
 .patterns-item {
@@ -2683,7 +2710,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 22. Medical Disclaimer
+// == 23. Medical Disclaimer
 // ==========================================================================
 
 .disclaimer-page {
@@ -2731,7 +2758,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 23. Settings
+// == 24. Settings
 // ==========================================================================
 
 .settings-page {

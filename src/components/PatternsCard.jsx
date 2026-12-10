@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_DAY_PART_PLURALS,
@@ -27,6 +26,7 @@ import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
 import Icon from './Icon.jsx';
+import Scroller from './Scroller.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
 const HIGH = GLUCOSE_TARGET.high.toFixed(1);
@@ -352,53 +352,13 @@ function describe(fact) {
   };
 }
 
-// The patterns in one row that scrolls sideways when they don't fit, with a
-// bar below showing which part of the row is in view. The bar is decorative:
-// touch, trackpad and keyboard focus scroll the row itself.
 function PatternsRow({ facts }) {
-  const listRef = useRef(null);
-  const [thumb, setThumb] = useState(null);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return undefined;
-    const update = () => {
-      const { clientWidth, scrollLeft, scrollWidth } = list;
-      setThumb(
-        scrollWidth > clientWidth + 1
-          ? { size: clientWidth / scrollWidth, start: scrollLeft / scrollWidth }
-          : null,
-      );
-    };
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(list);
-    list.addEventListener('scroll', update, { passive: true });
-    return () => {
-      observer.disconnect();
-      list.removeEventListener('scroll', update);
-    };
-  }, [facts.length]);
-
   return (
-    <div className="patterns-row">
-      <ul className="patterns-list" ref={listRef}>
-        {facts.map((fact, index) => (
-          <PatternItem fact={fact} index={index} key={fact.id} />
-        ))}
-      </ul>
-      {thumb && (
-        <span className="patterns-scroll" aria-hidden="true">
-          <span
-            className="patterns-scroll-thumb"
-            style={{
-              '--scroll-thumb-size': thumb.size,
-              '--scroll-thumb-start': thumb.start,
-            }}
-          />
-        </span>
-      )}
-    </div>
+    <Scroller className="patterns-list">
+      {facts.map((fact, index) => (
+        <PatternItem fact={fact} index={index} key={fact.id} />
+      ))}
+    </Scroller>
   );
 }
 
