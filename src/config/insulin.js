@@ -27,6 +27,17 @@ export const TEMP_BASAL = Object.freeze({
   percentStep: 1,
 });
 
+// What screens call each kind of bolus, in one place so the chart, the
+// summary card and the Patterns card use the same words. Automatic Bolus
+// names no brand (Control-IQ is Tandem's), so it fits any automated pump.
+export const INSULIN_BOLUS_LABEL = Object.freeze({
+  manual: Object.freeze({ one: 'Manual Bolus', other: 'Manual Boluses' }),
+  automatic: Object.freeze({
+    one: 'Automatic Bolus',
+    other: 'Automatic Boluses',
+  }),
+});
+
 // Unit of insulin amounts.
 export const INSULIN_UNIT = 'u';
 

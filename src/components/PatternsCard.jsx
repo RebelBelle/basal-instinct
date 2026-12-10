@@ -5,6 +5,7 @@ import {
   GLUCOSE_TARGET,
   GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
 } from '../config/glucose.js';
+import { INSULIN_BOLUS_LABEL } from '../config/insulin.js';
 import {
   PATTERNS_MAX_TODAY,
   PATTERN_BASAL,
@@ -91,7 +92,7 @@ const COPY = Object.freeze({
     `Below ${LOW} in ${low} of ${total} stretches with no meal bolus`,
   basalHighTitle: 'Rising between meals',
   basalHigh: (high, total) =>
-    `Drifted up or got an automatic bolus in ${high} of ${total} stretches with no meal bolus`,
+    `Drifted up or got an ${INSULIN_BOLUS_LABEL.automatic.one.toLowerCase()} in ${high} of ${total} stretches with no meal bolus`,
   // Every receipt has three lines, When, Glucose and Basis, so they compare
   // at a glance.
   // New kinds of insight (meals, infusion sites) may need their own format.

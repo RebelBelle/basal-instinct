@@ -1,5 +1,5 @@
 import { GLUCOSE_NULL_PLACEHOLDER } from '../config/glucose.js';
-import { INSULIN_UNIT } from '../config/insulin.js';
+import { INSULIN_BOLUS_LABEL, INSULIN_UNIT } from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import Icon from './Icon.jsx';
 
@@ -19,8 +19,8 @@ const COPY = Object.freeze({
   bolus: 'Bolus',
   share: (units, percent) =>
     `${UNITS_FORMATTER.format(units)} ${INSULIN_UNIT} · ${percent}%`,
-  manualBoluses: 'Manual Boluses',
-  automaticBoluses: 'Automatic Boluses',
+  manualBoluses: INSULIN_BOLUS_LABEL.manual.other,
+  automaticBoluses: INSULIN_BOLUS_LABEL.automatic.other,
   carbs: 'Bolus Carbs',
   detail: (perDay) => (perDay ? 'Average per day' : 'Total so far'),
 });
