@@ -61,85 +61,67 @@ function describeChart(data, rangeHours, rises = []) {
       rises
         .map(
           (meal) =>
-            `. Meal at ${formatClockTime(new Date(meal.time))}, ${meal.carbs} ${MEAL_CARB_UNIT} carbs${meal.peak ? `, ${peakLabel(meal).toLowerCase()}` : ''}`,
+            `. Meal at ${formatClockTime(new Date(meal.time))}, ${meal.carbs} ${MEAL_CARB_UNIT} carbs${meal.peak ? `, ${peakLabel(meal).join(' ').toLowerCase()}` : ''}`,
         )
         .join(''),
     );
 }
 
-// What a meal's rise reached, such as "Peak 11.0 after 1 hr 5 min"; see
-// mealRises for the outcomes
+// What a meal's rise reached, as a heading and its value, such as "Peak" and
+// "11.0 after 1 hr 5 min"; see mealRises for the outcomes. No clear rise has
+// a heading only.
 const PEAK_LABELS = Object.freeze({
   peak: 'Peak',
   open: 'Highest so far',
-  'cut-short': 'Still rising at next meal:',
+  'cut-short': 'Still rising at next meal',
 });
 const FLAT_LABELS = Object.freeze({
   'no-clear-rise': 'No clear rise',
   'no-rise-yet': 'No clear rise yet',
 });
 function peakLabel(meal) {
-  if (FLAT_LABELS[meal.outcome]) return FLAT_LABELS[meal.outcome];
+  if (FLAT_LABELS[meal.outcome]) return [FLAT_LABELS[meal.outcome]];
   const after = formatSpanMinutes(meal.minutesToPeak, { withMinutes: true });
-  return `${PEAK_LABELS[meal.outcome]} ${meal.peak.value.toFixed(1)} after ${after}`;
+  return [
+    PEAK_LABELS[meal.outcome],
+    `${meal.peak.value.toFixed(1)} after ${after}`,
+  ];
 }
 
 // Meal marks along the bottom of the glucose panel, and, while the hover or
 // keyboard focus is inside a meal's window, its rise: a ring on the peak, a
-// line up from the meal's first reading, a line across to the peak, and the
-// peak with the time it took. No clear rise shows only its label, at the
-// meal's reading. The label and the hover bubble sit on opposite
-// sides of the hovered time, so neither covers the other; `onTooltipLeft`
-// tells the chart which side the bubble takes.
-function MealRises({ rises, onTooltipLeft }) {
+// line up from the meal's first reading and a line across to the peak. The
+// hover bubble names what the rise reached.
+function MealRises({ rises }) {
   const xScale = useXAxisScale();
   const yScale = useYAxisScale('glucose');
   const plot = usePlotArea();
   const [active] = useActiveTooltipDataPoints() ?? [];
-  const meal = active ? mealAt(rises, active.chartTime) : null;
-  const flat = Boolean(FLAT_LABELS[meal?.outcome]);
-  const beforePeak =
-    Boolean(meal) && !flat && active.chartTime < meal.peak.time;
-  useEffect(() => onTooltipLeft(beforePeak), [beforePeak, onTooltipLeft]);
   if (!xScale || !yScale || !plot) return null;
 
+  const meal = active ? mealAt(rises, active.chartTime) : null;
   const { mealMarker, hoverDot } = GLUCOSE_CHART;
   const markY = plot.y + plot.height - mealMarker.iconSize;
   let rise = null;
-  if (meal) {
+  if (meal && !FLAT_LABELS[meal.outcome]) {
     const mealX = xScale(meal.time);
     const startY = yScale(meal.start.value);
-    const peakX = flat ? mealX : xScale(meal.peak.time);
-    const peakY = flat ? startY : yScale(meal.peak.value);
-    // Right of the peak while hovering before it, unless that runs out of room
-    const labelRight =
-      beforePeak && peakX + mealMarker.labelWidth < plot.x + plot.width;
+    const peakX = xScale(meal.peak.time);
+    const peakY = yScale(meal.peak.value);
     rise = (
       <g>
-        {!flat && (
-          <>
-            <path
-              className="chart-meal-guide"
-              d={`M${mealX},${startY} V${peakY} H${peakX}`}
-            />
-            <circle
-              cx={peakX}
-              cy={peakY}
-              r={hoverDot.radius + hoverDot.strokeWidth}
-              fill="none"
-              stroke={glucosePointColor(meal.peak.value)}
-              strokeWidth={hoverDot.strokeWidth / 1.5}
-            />
-          </>
-        )}
-        <text
-          className="chart-meal-label"
-          x={peakX + (labelRight ? 1 : -1) * mealMarker.labelOffset}
-          y={peakY - mealMarker.labelOffset}
-          dominantBaseline="middle"
-          textAnchor={labelRight ? 'start' : 'end'}>
-          {peakLabel(meal)}
-        </text>
+        <path
+          className="chart-meal-guide"
+          d={`M${mealX},${startY} V${peakY} H${peakX}`}
+        />
+        <circle
+          cx={peakX}
+          cy={peakY}
+          r={hoverDot.radius + hoverDot.strokeWidth}
+          fill="none"
+          stroke={glucosePointColor(meal.peak.value)}
+          strokeWidth={hoverDot.strokeWidth / 1.5}
+        />
       </g>
     );
   }
@@ -238,9 +220,11 @@ function tempBasalRate(rate, period) {
   return `${rate.toFixed(1)} u/hr${percent ? ` (${percent})` : ''}`;
 }
 
-function ChartTooltip({ active, payload }) {
+function ChartTooltip({ active, payload, rises = [] }) {
   if (!active || !payload?.length) return null;
   const reading = payload[0].payload;
+  const meal = mealAt(rises, reading.chartTime);
+  const [riseHeading, riseValue] = meal ? peakLabel(meal) : [];
   const time = reading.timestamp
     ? formatClockTime(reading.timestamp)
     : reading.time;
@@ -252,6 +236,17 @@ function ChartTooltip({ active, payload }) {
         <strong>
           {reading.value.toFixed(1)} <small>mmol/L</small>
         </strong>
+      )}
+      {meal && (
+        <small className="chart-tooltip-rise">
+          {riseHeading}
+          {riseValue && (
+            <>
+              <br />
+              {riseValue}
+            </>
+          )}
+        </small>
       )}
       <div>
         {reading.basalRate !== null &&
@@ -331,7 +326,6 @@ export default function GlucoseChart({
   const [profiles, setProfiles] = useState([]);
   const chartRef = useRef(null);
   const [chartWidth, setChartWidth] = useState(0);
-  const [tooltipLeft, setTooltipLeft] = useState(false);
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) =>
@@ -521,12 +515,9 @@ export default function GlucoseChart({
               }}
             />
 
-            <Tooltip
-              content={<ChartTooltip />}
-              reverseDirection={{ x: tooltipLeft, y: false }}
-            />
+            <Tooltip content={<ChartTooltip rises={rises} />} />
 
-            <MealRises rises={rises} onTooltipLeft={setTooltipLeft} />
+            <MealRises rises={rises} />
 
             {/* Glucose Area */}
             <Area
@@ -587,7 +578,7 @@ export default function GlucoseChart({
                 width={axisWidth}
                 hide
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip rises={rises} />} />
 
               {/* Extended Bolus Delivery, in the bolus icon row */}
               {visibleExtendedPeriods.map((period) => (

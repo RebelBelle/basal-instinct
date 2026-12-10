@@ -61,26 +61,35 @@ export function insulinTotals(tempBasals, boluses, start, end) {
   return insulinBetween(basalSegments(tempBasals), boluses, start, end);
 }
 
-// Average per day for each period in `periods` (days before `end`),
-// skipping stretches with too little basal data. Null when none qualify.
-export function averageDailyInsulin(tempBasals, boluses, end, periods) {
+// The `days` 24-hour stretches before `end`, newest first, each with its
+// insulin totals. `counted` stretches have enough basal data to average.
+export function dailyStretches(tempBasals, boluses, end, days) {
   const segments = basalSegments(tempBasals);
-  const stretches = Array.from({ length: Math.max(...periods) }, (_, index) =>
-    insulinBetween(
+  return Array.from({ length: days }, (_, index) => {
+    const stretchEnd = end - index * DAY_MS;
+    const stretch = insulinBetween(
       segments,
       boluses,
-      end - (index + 1) * DAY_MS,
-      end - index * DAY_MS,
-    ),
-  );
+      stretchEnd - DAY_MS,
+      stretchEnd,
+    );
+    return {
+      ...stretch,
+      start: stretchEnd - DAY_MS,
+      end: stretchEnd,
+      counted: stretch.basalCoverage >= INSULIN_SUMMARY.minBasalCoverage,
+    };
+  });
+}
+
+// Average per day for each period in `periods` (days), from the counted
+// `stretches` of `dailyStretches`. Null for a period with none.
+export function averageDailyInsulin(stretches, periods) {
   return new Map(
     periods.map((days) => {
       const counted = stretches
         .slice(0, days)
-        .filter(
-          (stretch) =>
-            stretch.basalCoverage >= INSULIN_SUMMARY.minBasalCoverage,
-        );
+        .filter((stretch) => stretch.counted);
       if (!counted.length) return [days, null];
       const average = (key) =>
         counted.reduce((sum, stretch) => sum + stretch[key], 0) /

@@ -8,6 +8,7 @@ import {
 } from '../../src/config/insulin.js';
 import {
   averageDailyInsulin,
+  dailyStretches,
   insulinTotals,
 } from '../../src/lib/insulinTotals.js';
 
@@ -104,7 +105,10 @@ test('averageDailyInsulin skips stretches with too little basal data', () => {
     bolus(end - DAY_MS - 60 * MINUTE_MS, 8),
     bolus(end - 2 * DAY_MS - 60 * MINUTE_MS, 6, INSULIN_AUTOMATIC_BOLUS_NOTE),
   ];
-  const averages = averageDailyInsulin(basals, boluses, end, [1, 7]);
+  const averages = averageDailyInsulin(
+    dailyStretches(basals, boluses, end, 7),
+    [1, 7],
+  );
   assert.deepEqual(rounded(averages.get(1)), {
     basal: 24,
     bolus: 10,
@@ -119,5 +123,8 @@ test('averageDailyInsulin skips stretches with too little basal data', () => {
     manualBoluses: 0.5,
     automaticBoluses: 0.5,
   });
-  assert.equal(averageDailyInsulin([], boluses, end, [7]).get(7), null);
+  assert.equal(
+    averageDailyInsulin(dailyStretches([], boluses, end, 7), [7]).get(7),
+    null,
+  );
 });

@@ -12,6 +12,7 @@ import {
   meals,
   totalCarbs,
 } from '../../src/lib/meals.js';
+import { dailyStretches } from '../../src/lib/insulinTotals.js';
 
 const MINUTE_MS = 60_000;
 const at = (hour, minute = 0) => new Date(2026, 10, 20, hour, minute);
@@ -121,18 +122,35 @@ test('totalCarbs sums meal carbs inside the window only', () => {
   assert.equal(totalCarbs([], at(0).getTime(), at(23).getTime()), 0);
 });
 
-test('averageDailyCarbs skips 24-hour stretches without pump data', () => {
+test('averageDailyCarbs skips stretches with too little basal data', () => {
   const end = at(20).getTime();
   const DAY_MS = 24 * 60 * MINUTE_MS;
+  const fullDay = (stretchEnd) =>
+    Array.from({ length: 288 }, (_, index) => ({
+      created_at: new Date(
+        stretchEnd - DAY_MS + index * 5 * MINUTE_MS,
+      ).toISOString(),
+      duration: 5,
+      rate: 1,
+    }));
   const treatments = [
     bolus(at(12), { carbs: 60 }),
+    // Inside a sync gap: this stretch has two hours of basal only.
+    bolus(new Date(end - DAY_MS - 60 * MINUTE_MS), { carbs: 90 }),
     bolus(new Date(end - 2 * DAY_MS - 60 * MINUTE_MS), { carbs: 40 }),
-    // An automatic bolus with no carbs still shows the pump was syncing.
-    bolus(new Date(end - 3 * DAY_MS - 60 * MINUTE_MS), {
-      carbs: 0,
-      notes: INSULIN_AUTOMATIC_BOLUS_NOTE,
-    }),
   ];
-  assert.equal(averageDailyCarbs(treatments, end, 7), 100 / 3);
-  assert.equal(averageDailyCarbs([], end, 7), null);
+  const basals = [
+    ...fullDay(end),
+    {
+      created_at: new Date(end - DAY_MS - 2 * 60 * MINUTE_MS).toISOString(),
+      duration: 120,
+      rate: 1,
+    },
+    ...fullDay(end - 2 * DAY_MS),
+    ...fullDay(end - 3 * DAY_MS),
+  ];
+  const stretches = dailyStretches(basals, treatments, end, 7);
+  assert.equal(averageDailyCarbs(treatments, stretches, 7), 100 / 3);
+  assert.equal(averageDailyCarbs(treatments, stretches, 1), 60);
+  assert.equal(averageDailyCarbs([], dailyStretches([], [], end, 7), 7), null);
 });

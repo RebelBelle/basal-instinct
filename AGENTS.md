@@ -71,7 +71,13 @@ docker compose logs -f tconnectsync
 docker compose exec tconnectsync python3 -u main.py --pretend --features CGM --start-date YYYY-MM-DD --end-date YYYY-MM-DD
 ```
 
-Keep `--features CGM` alone so pump events aren't uploaded twice. Re-runs are safe, but a backfill can't fill gaps older than the newest reading already stored. Then add `CGM` to the tconnectsync `--features` in `docker-compose.yml` and run `docker compose up -d` so new readings keep arriving.
+Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM` to the tconnectsync `--features` in `docker-compose.yml` and run `docker compose up -d` so new readings keep arriving.
+
+**Sync gaps.** The hourly sync fetches only yesterday and today, as whole days in pump time, so days the Mac sleeps through never arrive. `catchup.py` in the Nightscout folder, run hourly by the `local.nightscout.catchup` LaunchAgent, backfills any of the last 14 days with under 90% basal coverage and logs to `catchup.log.local`. `python3 catchup.py --dry-run` lists those days; `launchctl bootout gui/$(id -u)/local.nightscout.catchup` turns it off. To backfill by hand, run one day per command (`--start-date` and `--end-date` the same day):
+
+- A longer range skips records older than the newest one already stored before its end date, so gaps inside it stay empty.
+- Nightscout replaces records with the same time and type, so re-uploading a day doesn't duplicate it.
+- The day's last Temp Basal entry comes back with a negative duration; set it to the minutes until the next entry.
 
 **Setup notes:**
 

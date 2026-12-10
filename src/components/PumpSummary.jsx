@@ -113,30 +113,32 @@ export default function PumpSummary({ insulin, carbs, perDay = false }) {
           </div>
         )}
       </div>
-      <dl className="today-stats">
-        {stats.map((stat) => (
-          <div className="today-stat" key={stat.label}>
-            <dt className="today-label">
-              <Icon
-                aria-hidden="true"
-                className="icon-metric"
-                name={stat.icon}
-                size={18}
-              />
-              {stat.label}
-            </dt>
-            <dd>
-              <span className="today-stat-value">
-                {stat.value}
-                {stat.unit && (
-                  <small className="metric-unit">{stat.unit}</small>
-                )}
-              </span>
-              <small className="today-detail">{COPY.detail(perDay)}</small>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="today-stats">
+        <p className="today-stats-heading">{COPY.detail(perDay)}</p>
+        <dl className="today-stats-list">
+          {stats.map((stat) => (
+            <div className="today-stat" key={stat.label}>
+              <dt className="today-label">
+                <Icon
+                  aria-hidden="true"
+                  className="icon-metric"
+                  name={stat.icon}
+                  size={18}
+                />
+                {stat.label}
+              </dt>
+              <dd>
+                <span className="today-stat-value">
+                  {stat.value}
+                  {stat.unit && (
+                    <small className="metric-unit">{stat.unit}</small>
+                  )}
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </>
   );
 }
