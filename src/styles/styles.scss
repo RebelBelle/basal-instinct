@@ -2222,10 +2222,28 @@ input:autofill {
   padding-left: var(--space-2xl);
 }
 
+// The heading shares the first row with the total, on its baseline
+.card-today-body:has(.today-stats-heading) {
+  > .today-range,
+  > .today-stats {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .today-range-value {
+    align-self: baseline;
+  }
+
+  .range-split {
+    align-self: start;
+  }
+}
+
 .today-stats-heading {
+  align-self: baseline;
   color: var(--muted);
   font-size: var(--font-size-sm);
-  margin: 0 0 var(--space-base);
+  margin: 0;
 }
 
 .today-stats-list {
