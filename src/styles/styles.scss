@@ -2215,7 +2215,7 @@ input:autofill {
 }
 
 .today-stats {
-  align-content: center;
+  align-content: start;
   border-left: var(--border-hairline);
   display: grid;
   margin: 0;
@@ -2248,6 +2248,12 @@ input:autofill {
 
 .today-stats-list {
   margin: 0;
+}
+
+// Starts at the same height on every range, level with the Insulin & Carbs
+// face's first stat
+.today-stats > .today-stat:first-child {
+  padding-top: var(--space-2xl);
 }
 
 .today-stat {
@@ -2519,6 +2525,10 @@ input:autofill {
     border-top: var(--border-hairline);
     padding-left: 0;
     padding-top: var(--space-base);
+  }
+
+  .today-stats > .today-stat:first-child {
+    padding-top: 0;
   }
 }
 
