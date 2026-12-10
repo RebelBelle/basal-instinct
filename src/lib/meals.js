@@ -38,10 +38,13 @@ export function totalCarbs(treatments, start, end) {
 export function averageDailyCarbs(treatments, stretches, days) {
   const counted = stretches.slice(0, days).filter((stretch) => stretch.counted);
   if (!counted.length) return null;
-  const carbs = counted.reduce(
-    (sum, stretch) => sum + totalCarbs(treatments, stretch.start, stretch.end),
-    0,
-  );
+  const carbs = meals(treatments)
+    .filter((meal) =>
+      counted.some(
+        (stretch) => meal.time > stretch.start && meal.time <= stretch.end,
+      ),
+    )
+    .reduce((sum, meal) => sum + meal.carbs, 0);
   return carbs / counted.length;
 }
 
