@@ -8,6 +8,7 @@ import InfoTip from './InfoTip.jsx';
 import Tooltip from './Tooltip.jsx';
 
 const COPY = Object.freeze({
+  // UI labels & day markers
   heading: 'Steady Days',
   about: 'About Steady Days',
   goal: (goal) => `Days with ${goal} or more in range`,
@@ -21,47 +22,61 @@ const COPY = Object.freeze({
   dayLabel: (weekday, status) => `${weekday}, ${status}`,
   dayValue: (value) => `${value} in range`,
   dayEmpty: 'Not enough readings',
-  // Exclamation plus a short sentence, so these keep their periods
-  unstoppable: (streak) => `Unstoppable! ${streak} steady days in a row.`,
-  perfect: 'A perfect week! Every single day was steady.',
-  onARoll: (streak) => `You’re on a roll! ${streak} steady days in a row.`,
-  lookingGood: (steady, days) =>
-    `Looking good! ${steady} out of ${days} steady days.`,
-  solidProgress: (steady) => `Solid progress! ${steady} steady days this week.`,
-  greatStart: (weekday) => `Great start! ${weekday} was a steady day.`,
-  freshStart: 'You can do this! Ready for a fresh start today.',
-  notEnough: 'Not enough readings yet to judge these days',
+
+  // Multi-day messages (2+ days: streaks & week totals)
+  // Exclamation + short sentence keeps trailing periods.
+  // Avoids repeating "X of Y days" since the header badge already shows it.
+  streakBeyondWeek: (streak) => `Unstoppable! ${streak} steady days in a row.`,
+  allDaysSteady: 'A perfect week! Every single day was steady.',
+  almostFullWeek: 'Impressive! Nearly every day was steady.',
+  goodWeekTotal: 'On a roll! More than half your week was steady.',
+  streakInWeek: (streak) =>
+    `Building momentum! ${streak} steady days in a row.`,
+  multipleDaysTotal: 'Building momentum! A few steady days this week.',
+
+  // Single-day messages (1 day steady / 0 days steady)
+  oneDaySteady: (weekday) => `Great start! ${weekday} was a steady day.`,
+  zeroDaysSteady: 'You can do this! Ready for a fresh start today.',
+
+  // Missing readings & disconnected state
+  notEnoughReadings: 'Not enough readings yet to track these days',
   ghostHeading: 'Start a Streak',
   ghostBody:
     'Sync Nightscout and watch your daily data turn into a winning streak!',
   connectAction: 'Add Pump',
 });
 
+const CONFETTI_PARTICLES = Array.from({ length: 8 }, (_, index) => index);
+
 const percent = (share) => `${Math.round(share * 100)}%`;
 
-// One cheering note for the week, the biggest win first. A streak longer
-// than the week outranks a perfect week; a streak of exactly the week is one.
+// Ordered by scope: multi-day streaks/totals first, then 1 day, then 0 days.
 function insight({ days, steadyCount, judgedCount, streak }) {
-  if (!judgedCount) return { icon: 'Info', text: COPY.notEnough };
+  if (!judgedCount) return { icon: 'Info', text: COPY.notEnoughReadings };
+
+  // Multi-day (2+ days)
   if (streak > days.length)
-    return { emoji: '🚀', text: COPY.unstoppable(streak) };
-  if (steadyCount === days.length) return { emoji: '🏆', text: COPY.perfect };
-  if (streak >= 2) return { emoji: '🔥', text: COPY.onARoll(streak) };
-  if (steadyCount >= STEADY_DAYS.goodWeek)
-    return {
-      emoji: '🌟',
-      text: COPY.lookingGood(steadyCount, days.length),
-    };
-  if (steadyCount >= 2)
-    return { emoji: '💪', text: COPY.solidProgress(steadyCount) };
+    return { emoji: '🚀', text: COPY.streakBeyondWeek(streak) };
+  if (steadyCount === days.length && days.length >= 2)
+    return { emoji: '🏆', text: COPY.allDaysSteady };
+  if (steadyCount === days.length - 1 && days.length >= 4)
+    return { emoji: '✨', text: COPY.almostFullWeek };
+  if (steadyCount >= STEADY_DAYS.goodWeek && steadyCount > days.length / 2)
+    return { emoji: '🌟', text: COPY.goodWeekTotal };
+  if (streak >= 2) return { emoji: '🔥', text: COPY.streakInWeek(streak) };
+  if (steadyCount >= 2) return { emoji: '💪', text: COPY.multipleDaysTotal };
+
+  // Single-day (1 steady day)
   if (steadyCount === 1) {
     const day = days.find(({ status }) => status === 'steady');
     return {
       emoji: '🎉',
-      text: COPY.greatStart(formatWeekday(day.date, { long: true })),
+      text: COPY.oneDaySteady(formatWeekday(day.date, { long: true })),
     };
   }
-  return { emoji: '🌱', text: COPY.freshStart };
+
+  // Zero steady days (with at least 1 judged day)
+  return { emoji: '🌱', text: COPY.zeroDaysSteady };
 }
 
 // A cheer streams in word by word, with the exclamation in bold and the
@@ -92,6 +107,19 @@ function CheerNote({ emoji, text, replay }) {
   );
 }
 
+function ConfettiBurst({ replay }) {
+  return (
+    <span
+      className="steady-confetti"
+      aria-hidden="true"
+      data-replay={replay || undefined}>
+      {CONFETTI_PARTICLES.map((particle) => (
+        <span className="steady-confetti-piece" key={particle} />
+      ))}
+    </span>
+  );
+}
+
 // A see-through card that pitches streaks until Nightscout is connected,
 // because without history the week can never fill in.
 function SteadyDaysGhost({ onConnect }) {
@@ -116,10 +144,13 @@ function SteadyDaysGhost({ onConnect }) {
 
 // Whole days at or above the time-in-range goal, as a row of day markers.
 // `onConnect` swaps in the ghost card when Nightscout is missing.
+
 export default function SteadyDays({ steadyDays, onConnect }) {
   const [replays, setReplays] = useState(0);
+  const [confetti, setConfetti] = useState({ dayIndex: null, replay: 0 });
   if (onConnect) return <SteadyDaysGhost onConnect={onConnect} />;
   const { days, steadyCount, judgedCount } = steadyDays;
+  const firstSteadyDay = days.findIndex(({ status }) => status === 'steady');
   const note = insight(steadyDays);
 
   return (
@@ -173,7 +204,29 @@ export default function SteadyDays({ steadyDays, onConnect }) {
                       ? 'end'
                       : 'center'
                 }>
-                <span className="steady-marker">
+
+                <span
+                  className="steady-marker"
+                  onPointerEnter={
+                    day.status === 'steady'
+                      ? (event) => {
+                          if (event.pointerType === 'mouse')
+                            setConfetti(({ replay }) => ({
+                              dayIndex: index,
+                              replay: replay + 1,
+                            }));
+                        }
+                      : undefined
+                  }>
+                  {day.status === 'steady' &&
+                    (confetti.dayIndex === null
+                      ? index === firstSteadyDay
+                      : confetti.dayIndex === index) && (
+                      <ConfettiBurst
+                        key={`${index}-${confetti.replay}`}
+                        replay={confetti.replay}
+                      />
+                    )}
                   {day.status === 'steady' && (
                     <Icon name="Check" size={14} strokeWidth={3} />
                   )}

@@ -16,6 +16,25 @@ import {
 import { mockSignedIn, mockSignedOut } from './fixtures.js';
 import { THEME_STORAGE_KEY } from '../../src/lib/theme.js';
 
+async function mockSteadyHistory(page, value) {
+  await mockSignedIn(page);
+  const end = Date.now();
+  const readingCount = 10 * 24 * 12;
+  await page.route('**/api/nightscout/readings**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        records: Array.from({ length: readingCount + 1 }, (_, index) => ({
+          date: end - (readingCount - index) * 5 * 60 * 1000,
+          sgv: value,
+        })),
+        hasEarlierReadings: true,
+      }),
+    }),
+  );
+}
+
 // Tags elements whose text is drawn in the --muted token.
 function markMutedText() {
   const probe = document.createElement('span');
@@ -333,6 +352,58 @@ for (const target of PAGES) {
     }
   });
 }
+
+test('Steady Days celebrates a goal-hit day on load and hover', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: VIEWPORT_HEIGHT });
+  await mockSteadyHistory(page, 108);
+  await page.goto('/');
+
+  const card = page.locator('.card-steady');
+  await expect(card.locator('.steady-count')).toHaveText(/[1-7] of 7 days/);
+  const burst = card.locator('.steady-confetti');
+  await expect(burst).toHaveCount(1);
+  await expect(burst.locator('.steady-confetti-piece')).toHaveCount(8);
+  const firstParticle = burst.locator('.steady-confetti-piece').first();
+  await expect(firstParticle).toHaveCSS('animation-name', 'animate-confetti');
+  expect(await burst.getAttribute('data-replay')).toBeNull();
+
+  await card.locator('.card-header').hover();
+  expect(await burst.getAttribute('data-replay')).toBeNull();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(firstParticle).toHaveCSS(
+    'animation-name',
+    'animate-confetti-fade',
+  );
+
+  const steadyMarkers = card.locator(
+    '.steady-day[data-status="steady"] .steady-marker',
+  );
+  const steadyCount = await steadyMarkers.count();
+  for (let index = 0; index < steadyCount; index += 1) {
+    const marker = steadyMarkers.nth(index);
+    await marker.hover();
+    await expect(marker.locator('.steady-confetti')).toHaveAttribute(
+      'data-replay',
+      String(index + 1),
+    );
+    await expect(card.locator('.steady-confetti')).toHaveCount(1);
+  }
+});
+
+test('Steady Days stays quiet when no day hits the goal', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: VIEWPORT_HEIGHT });
+  await mockSteadyHistory(page, 360);
+  await page.goto('/');
+
+  const card = page.locator('.card-steady');
+  await expect(card.locator('.steady-count')).toHaveText('0 of 7 days');
+  await expect(card.locator('.steady-confetti')).toHaveCount(0);
+  await card.locator('.steady-count').hover();
+  await expect(card.locator('.steady-confetti')).toHaveCount(0);
+});
 
 test('active extended bolus shows start markers and estimated tooltip details', async ({
   page,

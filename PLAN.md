@@ -39,7 +39,9 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Problem:** glucose apps tend to dwell on what went wrong. Steady days and streaks deserve celebration, without shame around fluctuations.
 
-**Built:** one cheering note per week, biggest win first, and a streak of steady days in a row ending yesterday (`summarizeSteadyDays`). Each day's % in range is one hover or focus away. Motion respects reduced motion.
+**Built:** one cheering note per week, biggest win first, and a streak of steady days in a row ending yesterday (`summarizeSteadyDays`). Each day's % in range is one hover or focus away. A goal-hit day gets a brief confetti burst on load; hovering any goal-hit marker replays it there. No hits means no confetti. Motion respects reduced motion.
+
+**Open tension:** the card copy looks forward through phrases such as "this week" and "a perfect week," while the markers show the last 7 whole days, which are a backward-looking rolling window. Decide whether the card should change to the current calendar week or change the copy and other cues to describe the last 7 days consistently.
 
 ## 6. Part-of-day strip
 
