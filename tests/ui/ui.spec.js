@@ -390,7 +390,7 @@ test('active extended bolus shows start markers and estimated tooltip details', 
 
   const tooltip = chart.locator('.chart-tooltip');
   await expect(tooltip).toContainText(
-    /Extended Bolus · 5 u over 3 hr\(.+ – .+\)/,
+    /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
   );
   await expect(tooltip).toContainText('Upfront: 2 u delivered');
   await expect(tooltip).toContainText(/Extended: ~.+ of 3 u delivered/);
@@ -399,9 +399,9 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   await expect(tooltip).not.toContainText('Extended Bolus (Later)');
   const extendedSummary = tooltip
     .locator(':scope > div')
-    .filter({ hasText: 'Extended Bolus · 5 u over 3 hr' });
+    .filter({ hasText: 'Extended Bolus: 5 u over 3 hr' });
   await expect(extendedSummary.locator('small').nth(0)).toHaveText(
-    'Extended Bolus · 5 u over 3 hr',
+    'Extended Bolus: 5 u over 3 hr',
   );
   await expect(extendedSummary.locator('small').nth(1)).toHaveText(
     /\(.+ – .+\)/,
@@ -451,7 +451,7 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   );
   const upfrontTooltip = basalChart.locator('.chart-tooltip');
   await expect(upfrontTooltip).toContainText(
-    /Extended Bolus · 5 u over 3 hr\(.+ – .+\)/,
+    /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
   );
   await expect(upfrontTooltip).toContainText('Upfront: 2 u delivered');
   await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);

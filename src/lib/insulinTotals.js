@@ -85,9 +85,23 @@ function insulinBetween(segments, boluses, start, end) {
       }
       continue;
     }
+    if (isExtendedBolusPart(record)) {
+      const extendedStart = Date.parse(record.extendedStart);
+      const extendedEnd = time;
+      const delivered = Number(record.insulin) || 0;
+      if (Number.isFinite(extendedStart) && extendedEnd > extendedStart) {
+        const overlap =
+          Math.min(end, extendedEnd) - Math.max(start, extendedStart);
+        if (overlap > 0) {
+          bolus += (delivered * overlap) / (extendedEnd - extendedStart);
+        }
+      } else if (time > start && time <= end) {
+        bolus += delivered;
+      }
+      continue;
+    }
     if (!(time > start && time <= end)) continue;
     bolus += Number(record.insulin) || 0;
-    if (isExtendedBolusPart(record)) continue;
     if (record.notes === INSULIN_AUTOMATIC_BOLUS_NOTE) automaticBoluses += 1;
     else manualBoluses += 1;
   }

@@ -106,6 +106,50 @@ test('insulinTotals counts only the elapsed share of an active extended bolus', 
   );
 });
 
+test('completed extended bolus is split across reporting intervals', () => {
+  const midnight = Date.UTC(2026, 11, 14);
+  const extendedStart = midnight - 30 * MINUTE_MS;
+  const extendedEnd = midnight + 30 * MINUTE_MS;
+  const completed = {
+    ...bolus(extendedEnd, 6, INSULIN_EXTENDED_BOLUS_NOTE),
+    bolusStartedAt: new Date(extendedStart - 120 * MINUTE_MS).toISOString(),
+    extendedActive: false,
+    extendedBolusId: 'cross-midnight',
+    extendedNowAt: new Date(extendedStart - 120 * MINUTE_MS).toISOString(),
+    extendedNowDelivered: 1,
+    extendedRequested: 6,
+    extendedStart: new Date(extendedStart).toISOString(),
+  };
+
+  assert.equal(
+    insulinTotals([], [completed], extendedStart, midnight).bolus,
+    3,
+  );
+  assert.equal(insulinTotals([], [completed], midnight, extendedEnd).bolus, 3);
+});
+
+test('completed extended bolus without a known start counts at completion', () => {
+  const completedAt = end - 10 * MINUTE_MS;
+  const completed = {
+    ...bolus(completedAt, 2, INSULIN_EXTENDED_BOLUS_NOTE),
+    extendedStart: null,
+  };
+
+  assert.equal(
+    insulinTotals([], [completed], completedAt - MINUTE_MS, completedAt).bolus,
+    2,
+  );
+  assert.equal(
+    insulinTotals(
+      [],
+      [completed],
+      completedAt - 2 * MINUTE_MS,
+      completedAt - MINUTE_MS,
+    ).bolus,
+    0,
+  );
+});
+
 test('insulinTotals carries a rate over short gaps only', () => {
   const start = end - 60 * MINUTE_MS;
   // A 3-minute gap carries the rate on; a 20-minute gap is missing data.
