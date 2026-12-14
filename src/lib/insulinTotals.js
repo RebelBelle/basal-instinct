@@ -3,7 +3,11 @@ import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_SUMMARY,
 } from '../config/insulin.js';
-import { isExtendedBolusPart } from './mergeTreatments.js';
+import {
+  extendedNowBoluses,
+  isExtendedBolusPart,
+  isExtendedNowBolus,
+} from './mergeTreatments.js';
 
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -38,9 +42,49 @@ function insulinBetween(segments, boluses, start, end) {
   let bolus = 0;
   let manualBoluses = 0;
   let automaticBoluses = 0;
+  const completedExtendedIds = new Set(
+    boluses
+      .filter(
+        (record) =>
+          record.eventType === INSULIN_BOLUS_EVENT_TYPE &&
+          isExtendedBolusPart(record) &&
+          !record.extendedActive,
+      )
+      .map((record) => record.extendedBolusId)
+      .filter(Boolean),
+  );
+  const countedActiveIds = new Set();
+  for (const nowBolus of extendedNowBoluses(boluses)) {
+    if (nowBolus.timestamp > start && nowBolus.timestamp <= end) {
+      bolus += nowBolus.insulin;
+      manualBoluses += 1;
+    }
+  }
   for (const record of boluses) {
     const time = timeOf(record);
     if (record.eventType !== INSULIN_BOLUS_EVENT_TYPE) continue;
+    if (isExtendedNowBolus(record)) continue;
+    if (record.extendedActive) {
+      if (
+        completedExtendedIds.has(record.extendedBolusId) ||
+        (record.extendedBolusId && countedActiveIds.has(record.extendedBolusId))
+      )
+        continue;
+      if (record.extendedBolusId) countedActiveIds.add(record.extendedBolusId);
+      const extendedStart = Date.parse(record.extendedStart);
+      const extendedEnd = Date.parse(record.extendedEnd);
+      const overlap =
+        Math.min(end, extendedEnd) - Math.max(start, extendedStart);
+      const requested = Number(record.extendedRequested);
+      if (
+        overlap > 0 &&
+        extendedEnd > extendedStart &&
+        Number.isFinite(requested)
+      ) {
+        bolus += (requested * overlap) / (extendedEnd - extendedStart);
+      }
+      continue;
+    }
     if (!(time > start && time <= end)) continue;
     bolus += Number(record.insulin) || 0;
     if (isExtendedBolusPart(record)) continue;

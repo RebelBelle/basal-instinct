@@ -10,22 +10,140 @@ const isAutomaticBolus = (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE;
 export const isExtendedBolusPart = (t) =>
   t.notes === INSULIN_EXTENDED_BOLUS_NOTE && t.extendedStart !== undefined;
 // The upfront part of an extended bolus.
-const isExtendedNowBolus = (t) =>
+export const isExtendedNowBolus = (t) =>
   t.notes === INSULIN_EXTENDED_BOLUS_NOTE && !isExtendedBolusPart(t);
 const isManualBolus = (t) =>
   t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
   !isAutomaticBolus(t) &&
   t.notes !== INSULIN_EXTENDED_BOLUS_NOTE;
 
-// Extended parts as { insulin, requested, start, end }, times in ms. start is
-// null when unknown; requested is set only when it was stopped early.
-export function extendedBoluses(treatments) {
-  return treatments.filter(isExtendedBolusPart).map((t) => ({
-    insulin: Number(t.insulin),
-    requested: t.extendedRequested ? Number(t.extendedRequested) : null,
-    start: t.extendedStart ? new Date(t.extendedStart).getTime() : null,
-    end: new Date(t.created_at).getTime(),
+// The upfront dose can be stored on the extended treatment when Nightscout
+// cannot keep two treatments with the same timestamp.
+export function extendedNowBoluses(treatments) {
+  const extendedParts = new Map();
+  const nowParts = new Map();
+  const unlinkedNowParts = [];
+
+  for (const treatment of treatments) {
+    if (isExtendedBolusPart(treatment) && treatment.extendedBolusId) {
+      const parts = extendedParts.get(treatment.extendedBolusId) ?? [];
+      parts.push(treatment);
+      extendedParts.set(treatment.extendedBolusId, parts);
+    }
+    if (!isExtendedNowBolus(treatment)) continue;
+    if (treatment.extendedBolusId)
+      nowParts.set(treatment.extendedBolusId, treatment);
+    else unlinkedNowParts.push(treatment);
+  }
+
+  const linked = [
+    ...new Set([...extendedParts.keys(), ...nowParts.keys()]),
+  ].map((bolusId) => {
+    const parts = extendedParts.get(bolusId) ?? [];
+    const active = parts.find((part) => part.extendedActive);
+    const completed = parts.find((part) => !part.extendedActive);
+    const nowPart = nowParts.get(bolusId);
+    const metadata =
+      [completed, active].find((part) => part?.extendedNowDelivered != null) ??
+      active ??
+      completed;
+    const separateInsulin = Number(nowPart?.insulin);
+    const insulin =
+      Number.isFinite(separateInsulin) && separateInsulin > 0
+        ? separateInsulin
+        : Number(metadata?.extendedNowDelivered);
+    const timestamp =
+      Number.isFinite(separateInsulin) && separateInsulin > 0
+        ? Date.parse(nowPart.created_at)
+        : Date.parse(
+            metadata?.extendedNowAt ??
+              active?.created_at ??
+              metadata?.created_at,
+          );
+    const markerTimeSource =
+      metadata?.bolusStartedAt ??
+      nowPart?.bolusStartedAt ??
+      nowPart?.created_at ??
+      metadata?.extendedStart;
+    const markerTime =
+      markerTimeSource == null ? timestamp : Date.parse(markerTimeSource);
+    return { bolusId, insulin, markerTime, timestamp };
+  });
+  const unlinked = unlinkedNowParts.map((treatment) => ({
+    insulin: Number(treatment.insulin),
+    markerTime: Date.parse(treatment.bolusStartedAt ?? treatment.created_at),
+    timestamp: Date.parse(treatment.created_at),
   }));
+
+  return [...linked, ...unlinked].filter(
+    (bolus) =>
+      Number.isFinite(bolus.insulin) &&
+      bolus.insulin > 0 &&
+      Number.isFinite(bolus.markerTime) &&
+      Number.isFinite(bolus.timestamp),
+  );
+}
+
+// Extended parts as { insulin, requested, start, end, active }, times in ms.
+// Active records describe the planned delivery; prefer the completed record
+// when both versions of the same pump bolus are available.
+export function extendedBoluses(treatments) {
+  const nowById = new Map(
+    extendedNowBoluses(treatments)
+      .filter((bolus) => bolus.bolusId)
+      .map((bolus) => [bolus.bolusId, bolus]),
+  );
+  const completedIds = new Set(
+    treatments
+      .filter((t) => isExtendedBolusPart(t) && !t.extendedActive)
+      .map((t) => t.extendedBolusId)
+      .filter(Boolean),
+  );
+  const activeIds = new Set();
+  return treatments
+    .filter((t) => {
+      if (!isExtendedBolusPart(t)) return false;
+      if (!t.extendedActive || !t.extendedBolusId) return true;
+      if (
+        completedIds.has(t.extendedBolusId) ||
+        activeIds.has(t.extendedBolusId)
+      )
+        return false;
+      activeIds.add(t.extendedBolusId);
+      return true;
+    })
+    .map((t) => ({
+      active: t.extendedActive === true,
+      end: t.extendedActive
+        ? Date.parse(t.extendedEnd)
+        : new Date(t.created_at).getTime(),
+      insulin: Number(t.extendedActive ? t.extendedRequested : t.insulin),
+      requested:
+        t.extendedRequested == null ? null : Number(t.extendedRequested),
+      start: t.extendedStart ? Date.parse(t.extendedStart) : null,
+      bolusStart:
+        nowById.get(t.extendedBolusId)?.markerTime ??
+        Date.parse(t.bolusStartedAt ?? t.extendedStart),
+      now: nowById.get(t.extendedBolusId)?.insulin ?? null,
+    }))
+    .filter(
+      (bolus) =>
+        !bolus.active ||
+        (Number.isFinite(bolus.start) &&
+          Number.isFinite(bolus.end) &&
+          bolus.end > bolus.start &&
+          Number.isFinite(bolus.insulin) &&
+          bolus.insulin > 0),
+    );
+}
+
+export function extendedBolusDeliveredAt(bolus, time) {
+  if (!bolus.active) return bolus.insulin;
+  const fraction = Math.min(
+    1,
+    Math.max(0, (time - bolus.start) / (bolus.end - bolus.start)),
+  );
+  return bolus.insulin * fraction;
 }
 
 const totalInsulin = (list) =>
@@ -45,12 +163,15 @@ export function mergeTreatments(chartPoints, treatments) {
 
   const autoCorrectionBolus = treatments.filter(isAutomaticBolus);
   const manualBolus = treatments.filter(isManualBolus);
-  const extendedNowBolus = treatments.filter(isExtendedNowBolus);
+  const extendedNowBolus = extendedNowBoluses(treatments);
   const extended = extendedBoluses(treatments);
 
   const isNear = (time, pointTime) => Math.abs(time - pointTime) < 3 * 60000;
-  const nearest = (list, pointTime) =>
-    list.find((t) => isNear(new Date(t.created_at).getTime(), pointTime));
+  const nearest = (
+    list,
+    pointTime,
+    getTime = (t) => Date.parse(t.created_at),
+  ) => list.find((t) => isNear(getTime(t), pointTime));
 
   return chartPoints.map((point) => {
     const pointTime = point.timestamp.getTime();
@@ -77,15 +198,19 @@ export function mergeTreatments(chartPoints, treatments) {
       basalRate: isSuspended ? 0 : (activeBasal?.rate ?? null),
       manualBolus: nearest(manualBolus, pointTime)?.insulin ?? null,
       carbs: Number(nearest(manualBolus, pointTime)?.carbs) || null,
-      extendedNowBolus: nearest(extendedNowBolus, pointTime)?.insulin ?? null,
+      extendedNowBolus:
+        nearest(extendedNowBolus, pointTime, (bolus) => bolus.timestamp)
+          ?.insulin ?? null,
       autoCorrectionBolus:
         nearest(autoCorrectionBolus, pointTime)?.insulin ?? null,
       // Delivering at this time, or, without a known start, finishing near it
       extendedBolus:
-        extended.find((b) =>
-          b.start === null
-            ? isNear(b.end, pointTime)
-            : pointTime >= b.start && pointTime <= b.end,
+        extended.find(
+          (b) =>
+            b.bolusStart === pointTime ||
+            (b.start === null
+              ? isNear(b.end, pointTime)
+              : pointTime >= b.start && pointTime <= b.end),
         ) ?? null,
       suspended: isSuspended,
     };
@@ -95,11 +220,21 @@ export function mergeTreatments(chartPoints, treatments) {
 // Treatments have their own timeline, even when there are no CGM readings
 export function treatmentChartPoints(treatments, startTime, endTime) {
   const times = new Set([startTime, endTime]);
+  const nowBoluses = extendedNowBoluses(treatments);
   for (const treatment of treatments) {
     const start = new Date(treatment.created_at).getTime();
     const end = start + Number(treatment.duration) * 60000;
     const extendedStart = Date.parse(treatment.extendedStart);
-    for (const time of [start, end, end + 1, extendedStart]) {
+    const extendedEnd = Date.parse(treatment.extendedEnd);
+    const bolusStartedAt = Date.parse(treatment.bolusStartedAt);
+    for (const time of [
+      start,
+      end,
+      end + 1,
+      extendedStart,
+      extendedEnd,
+      bolusStartedAt,
+    ]) {
       if (Number.isFinite(time) && time >= startTime && time <= endTime)
         times.add(time);
     }
@@ -114,7 +249,9 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
     return {
       ...point,
       manualBolus: totalInsulin(events.filter(isManualBolus)),
-      extendedNowBolus: totalInsulin(events.filter(isExtendedNowBolus)),
+      extendedNowBolus: totalInsulin(
+        nowBoluses.filter((bolus) => bolus.markerTime === point.chartTime),
+      ),
       autoCorrectionBolus: totalInsulin(events.filter(isAutomaticBolus)),
     };
   });

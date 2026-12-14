@@ -1,12 +1,9 @@
 import { GLUCOSE_NULL_PLACEHOLDER } from '../config/glucose.js';
 import { INSULIN_BOLUS_LABEL, INSULIN_UNIT } from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
+import { formatInsulinUnits } from '../lib/insulinFormatters.js';
 import Icon from './Icon.jsx';
 
-const UNITS_FORMATTER = new Intl.NumberFormat(undefined, {
-  maximumFractionDigits: 1,
-  minimumFractionDigits: 1,
-});
 // Today's counts are whole; averages per day keep one decimal.
 const COUNT_FORMATTER = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 1,
@@ -18,7 +15,7 @@ const COPY = Object.freeze({
   basal: 'Basal',
   bolus: 'Bolus',
   share: (units, percent) =>
-    `${UNITS_FORMATTER.format(units)} ${INSULIN_UNIT} · ${percent}%`,
+    `${formatInsulinUnits(units)} ${INSULIN_UNIT} · ${percent}%`,
   manualBoluses: INSULIN_BOLUS_LABEL.manual.other,
   automaticBoluses: INSULIN_BOLUS_LABEL.automatic.other,
   carbs: 'Bolus Carbs',
@@ -78,7 +75,7 @@ export default function PumpSummary({ insulin, carbs, perDay = false }) {
       <div className="today-range">
         <p className="today-range-value">
           {insulin
-            ? UNITS_FORMATTER.format(insulin.total)
+            ? formatInsulinUnits(insulin.total)
             : GLUCOSE_NULL_PLACEHOLDER}
           {insulin && <small className="metric-unit">{INSULIN_UNIT}</small>}{' '}
           <small className="today-detail">{COPY.insulin(perDay)}</small>

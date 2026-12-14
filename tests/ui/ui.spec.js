@@ -333,3 +333,126 @@ for (const target of PAGES) {
     }
   });
 }
+
+test('active extended bolus shows start markers and estimated tooltip details', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: VIEWPORT_HEIGHT });
+  await mockSignedIn(page);
+  await page.goto('/');
+
+  const chart = page.locator('.chart-panel-glucose');
+  await chart.waitFor();
+  await expect(chart).toHaveAttribute(
+    'aria-label',
+    /Extended Bolus in progress: started .+; 2 u delivered now; estimated/,
+  );
+  await expect(chart.locator('svg rect[fill="var(--basal)"]')).not.toHaveCount(
+    0,
+  );
+  const basalChart = page.locator('.chart-panel-basal');
+  await expect(
+    basalChart.locator('svg rect[fill="var(--basal)"]'),
+  ).not.toHaveCount(0);
+  const extendedBar = basalChart
+    .locator('svg rect[fill="var(--basal)"]')
+    .first();
+  const extendedStartX = (await extendedBar.boundingBox()).x;
+  const dropletCenters = await basalChart
+    .locator('svg.lucide-droplet')
+    .evaluateAll((icons) =>
+      icons.map((icon) => {
+        const { left, width } = icon.getBoundingClientRect();
+        return left + width / 2;
+      }),
+    );
+  const mealIconCenters = await chart
+    .locator('svg.lucide-utensils')
+    .evaluateAll((icons) =>
+      icons.map((icon) => {
+        const { left, width } = icon.getBoundingClientRect();
+        return left + width / 2;
+      }),
+    );
+  expect(
+    dropletCenters.some((center) =>
+      mealIconCenters.some(
+        (mealCenter) =>
+          Math.abs(center - mealCenter) < 1 && center < extendedStartX,
+      ),
+    ),
+  ).toBe(true);
+  const bounds = await chart.boundingBox();
+  await page.mouse.move(
+    bounds.x + bounds.width * 0.88,
+    bounds.y + bounds.height * 0.5,
+  );
+
+  const tooltip = chart.locator('.chart-tooltip');
+  await expect(tooltip).toContainText(
+    /Extended Bolus · 5 u over 3 hr\(.+ – .+\)/,
+  );
+  await expect(tooltip).toContainText('Upfront: 2 u delivered');
+  await expect(tooltip).toContainText(/Extended: ~.+ of 3 u delivered/);
+  await expect(tooltip).not.toContainText('(estimated)');
+  await expect(tooltip).not.toContainText('Extended Bolus (Now)');
+  await expect(tooltip).not.toContainText('Extended Bolus (Later)');
+  const extendedSummary = tooltip
+    .locator(':scope > div')
+    .filter({ hasText: 'Extended Bolus · 5 u over 3 hr' });
+  await expect(extendedSummary.locator('small').nth(0)).toHaveText(
+    'Extended Bolus · 5 u over 3 hr',
+  );
+  await expect(extendedSummary.locator('small').nth(1)).toHaveText(
+    /\(.+ – .+\)/,
+  );
+
+  const tooltipLayering = await tooltip.evaluate((element) => {
+    const tooltipWrapper = element.closest('.recharts-tooltip-wrapper');
+    const basalSurface = document.querySelector(
+      '.chart-panel-basal .recharts-surface',
+    );
+    const tooltipBounds = tooltipWrapper.getBoundingClientRect();
+    const basalBounds = basalSurface.getBoundingClientRect();
+    const left = Math.max(tooltipBounds.left, basalBounds.left);
+    const right = Math.min(tooltipBounds.right, basalBounds.right);
+    const top = Math.max(tooltipBounds.top, basalBounds.top);
+    const bottom = Math.min(tooltipBounds.bottom, basalBounds.bottom);
+    const overlaps = left < right && top < bottom;
+    if (!overlaps) {
+      return {
+        overlaps,
+        zIndex: getComputedStyle(tooltipWrapper).zIndex,
+      };
+    }
+
+    const x = (left + right) / 2;
+    const y = (top + bottom) / 2;
+    const previousPointerEvents = tooltipWrapper.style.pointerEvents;
+    tooltipWrapper.style.pointerEvents = 'auto';
+    const topElement = document.elementFromPoint(x, y);
+    tooltipWrapper.style.pointerEvents = previousPointerEvents;
+
+    return {
+      overlaps,
+      zIndex: getComputedStyle(tooltipWrapper).zIndex,
+      tooltipIsTop:
+        topElement?.closest('.recharts-tooltip-wrapper') === tooltipWrapper,
+    };
+  });
+  expect(tooltipLayering.zIndex).toBe('1');
+  if (tooltipLayering.overlaps) expect(tooltipLayering.tooltipIsTop).toBe(true);
+
+  const upfrontMarker = basalChart.locator('svg.lucide-droplet').last();
+  const markerBounds = await upfrontMarker.boundingBox();
+  await page.mouse.move(
+    markerBounds.x + markerBounds.width / 2,
+    markerBounds.y + markerBounds.height / 2,
+  );
+  const upfrontTooltip = basalChart.locator('.chart-tooltip');
+  await expect(upfrontTooltip).toContainText(
+    /Extended Bolus · 5 u over 3 hr\(.+ – .+\)/,
+  );
+  await expect(upfrontTooltip).toContainText('Upfront: 2 u delivered');
+  await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);
+});

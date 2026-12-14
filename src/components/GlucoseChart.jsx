@@ -21,6 +21,7 @@ import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_DIA_HOURS_FALLBACK,
   INSULIN_EXTENDED_DOSE_STEP_MINUTES,
+  INSULIN_UNIT,
   TEMP_BASAL,
 } from '../config/insulin';
 import { calculateIOB, spreadDose } from '../lib/calculateIOB.js';
@@ -29,10 +30,17 @@ import {
   getProfileHistory,
   profileStoreAt,
 } from '../lib/nightscoutProfile.js';
+import {
+  formatInsulinRate,
+  formatInsulinUnits,
+} from '../lib/insulinFormatters.js';
 import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
+  extendedBolusDeliveredAt,
   extendedBoluses,
+  extendedNowBoluses,
   isExtendedBolusPart,
+  isExtendedNowBolus,
   mergeTreatments,
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
@@ -65,6 +73,16 @@ function describeChart(data, rangeHours, rises = []) {
         )
         .join(''),
     );
+}
+
+function describeExtendedBolus(bolus, time) {
+  const started = formatClockTime(new Date(bolus.bolusStart ?? bolus.start));
+  const now =
+    bolus.now === null
+      ? ''
+      : `; ${formatInsulinUnits(bolus.now)} ${INSULIN_UNIT} delivered now`;
+  const duration = formatSpanMinutes((bolus.end - bolus.start) / 60000);
+  return `. Extended Bolus in progress: started ${started}${now}; estimated ${formatInsulinUnits(extendedBolusDeliveredAt(bolus, time))} of ${formatInsulinUnits(bolus.insulin)} ${INSULIN_UNIT} delivered later; duration ${duration}; expected end ${formatClockTime(new Date(bolus.end))}`;
 }
 
 // What a meal's rise reached, as a heading and its value, such as "Peak" and
@@ -143,6 +161,35 @@ function MealRises({ rises }) {
   );
 }
 
+function ExtendedBolusMark({ boluses, currentTime, startTime }) {
+  const xScale = useXAxisScale();
+  const plot = usePlotArea();
+  if (!xScale || !plot || !boluses.length) return null;
+
+  const height = GLUCOSE_CHART.bolusMarker.barHeight;
+  const y = plot.y + plot.height;
+
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      {boluses.map((bolus) => {
+        const startX = xScale(Math.max(bolus.start, startTime));
+        const endX = xScale(Math.min(bolus.end, currentTime));
+        return (
+          <rect
+            key={bolus.start}
+            x={startX}
+            y={y}
+            width={Math.max(endX - startX, 0)}
+            height={height}
+            rx={height / 2}
+            fill="var(--basal)"
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 function glucosePointColor(value) {
   if (value < GLUCOSE_TARGET.low) return 'var(--danger)';
   if (value > GLUCOSE_TARGET.high) return 'var(--warning)';
@@ -211,13 +258,25 @@ function periodTimes(period) {
 // Delivered units, and the requested units when it was stopped early
 function extendedAmount({ insulin, requested }) {
   return requested === null
-    ? `${insulin.toFixed(2)} u`
-    : `${insulin.toFixed(2)} of ${requested.toFixed(2)} u (Cancelled)`;
+    ? `${formatInsulinUnits(insulin)} u`
+    : `${formatInsulinUnits(insulin)} of ${formatInsulinUnits(requested)} u (Cancelled)`;
+}
+
+function extendedBolusHeading(bolus) {
+  const requested = bolus.active
+    ? bolus.insulin
+    : (bolus.requested ?? bolus.insulin);
+  const total = (bolus.now ?? 0) + requested;
+  const duration =
+    bolus.start === null
+      ? ''
+      : ` over ${formatSpanMinutes((bolus.end - bolus.start) / 60000)}`;
+  return `Extended Bolus: ${formatInsulinUnits(total)} ${INSULIN_UNIT}${duration}`;
 }
 
 function tempBasalRate(rate, period) {
   const percent = tempBasalPercent(period);
-  return `${rate.toFixed(1)} u/hr${percent ? ` (${percent})` : ''}`;
+  return `${formatInsulinRate(rate)} u/hr${percent ? ` (${percent})` : ''}`;
 }
 
 function ChartTooltip({ active, payload, rises = [] }) {
@@ -228,6 +287,17 @@ function ChartTooltip({ active, payload, rises = [] }) {
   const time = reading.timestamp
     ? formatClockTime(reading.timestamp)
     : reading.time;
+  const extendedBolus = reading.extendedBolus;
+  const extendedRequested = extendedBolus
+    ? extendedBolus.active
+      ? extendedBolus.insulin
+      : (extendedBolus.requested ?? extendedBolus.insulin)
+    : null;
+  const extendedDelivered = extendedBolus
+    ? extendedBolus.active
+      ? extendedBolusDeliveredAt(extendedBolus, reading.chartTime)
+      : extendedBolus.insulin
+    : null;
 
   return (
     <div className="tooltip chart-tooltip">
@@ -263,14 +333,15 @@ function ChartTooltip({ active, payload, rises = [] }) {
           ) : (
             <small>
               Basal{reading.suspended && ' Suspended'}:{' '}
-              {reading.basalRate.toFixed(1)} u/hr
+              {formatInsulinRate(reading.basalRate)} u/hr
             </small>
           ))}
       </div>
       <div>
         {reading.manualBolus !== null && reading.manualBolus !== undefined && (
           <small>
-            {INSULIN_BOLUS_LABEL.manual.one}: {reading.manualBolus.toFixed(2)} u
+            {INSULIN_BOLUS_LABEL.manual.one}:{' '}
+            {formatInsulinUnits(reading.manualBolus)} {INSULIN_UNIT}
           </small>
         )}
       </div>
@@ -281,10 +352,11 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         </div>
       )}
-      {reading.extendedNowBolus != null && (
+      {reading.extendedNowBolus != null && !extendedBolus && (
         <div>
           <small>
-            Extended Bolus (Now): {reading.extendedNowBolus.toFixed(2)} u
+            Upfront: {formatInsulinUnits(reading.extendedNowBolus)}{' '}
+            {INSULIN_UNIT} delivered
           </small>
         </div>
       )}
@@ -293,24 +365,44 @@ function ChartTooltip({ active, payload, rises = [] }) {
           reading.autoCorrectionBolus !== undefined && (
             <small>
               {INSULIN_BOLUS_LABEL.automatic.one}:{' '}
-              {reading.autoCorrectionBolus.toFixed(2)} u
+              {formatInsulinUnits(reading.autoCorrectionBolus)} {INSULIN_UNIT}
             </small>
           )}
       </div>
-      {reading.extendedBolus && (
+      {extendedBolus && (
         <div>
-          <small>
-            Extended Bolus (Later): {extendedAmount(reading.extendedBolus)}
-          </small>
-          {reading.extendedBolus.start !== null && (
+          <small>{extendedBolusHeading(extendedBolus)}</small>
+          {extendedBolus.start !== null && (
             <>
               <br />
-              <small>Start/Stop: {periodTimes(reading.extendedBolus)}</small>
+              <small>
+                ({formatClockTime(new Date(extendedBolus.start))} –{' '}
+                {formatClockTime(new Date(extendedBolus.end))})
+              </small>
             </>
           )}
+          {extendedBolus.now !== null && (
+            <>
+              <br />
+              <small>
+                Upfront: {formatInsulinUnits(extendedBolus.now)} {INSULIN_UNIT}{' '}
+                delivered
+              </small>
+            </>
+          )}
+          <br />
+          <small>
+            Extended: {extendedBolus.active && '~'}
+            {formatInsulinUnits(extendedDelivered)} of{' '}
+            {formatInsulinUnits(extendedRequested)} {INSULIN_UNIT} delivered
+          </small>
         </div>
       )}
-      {reading.iob != null && <small>IOB: {reading.iob.toFixed(2)} u</small>}
+      {reading.iob != null && (
+        <small>
+          IOB: {formatInsulinUnits(reading.iob)} {INSULIN_UNIT}
+        </small>
+      )}
     </div>
   );
 }
@@ -355,17 +447,25 @@ export default function GlucoseChart({
   const extendedPeriods = extendedBoluses(treatmentData).filter(
     (b) => b.start !== null,
   );
+  const extendedNow = extendedNowBoluses(treatmentData);
   const boluses = treatmentData
     .filter(
       (t) =>
         t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
         t.insulin &&
-        !(isExtendedBolusPart(t) && t.extendedStart),
+        !(isExtendedBolusPart(t) && t.extendedStart) &&
+        !isExtendedNowBolus(t),
     )
     .map((t) => ({
       insulin: Number(t.insulin),
       timestamp: new Date(t.created_at).getTime(),
     }))
+    .concat(
+      extendedNow.map((bolus) => ({
+        insulin: bolus.insulin,
+        timestamp: bolus.timestamp,
+      })),
+    )
     .concat(
       extendedPeriods.flatMap((b) =>
         spreadDose(b, INSULIN_EXTENDED_DOSE_STEP_MINUTES),
@@ -422,6 +522,15 @@ export default function GlucoseChart({
   const visibleExtendedPeriods = extendedPeriods.filter(
     (period) => period.end > startTime && period.start < endTime.getTime(),
   );
+  const activeExtendedPeriods = visibleExtendedPeriods.filter(
+    (period) =>
+      period.active &&
+      period.start <= endTime.getTime() &&
+      endTime.getTime() <= period.end,
+  );
+  const extendedChartDescription = activeExtendedPeriods
+    .map((period) => describeExtendedBolus(period, endTime.getTime()))
+    .join('');
   // The labelled time axis sits under whichever panel is at the bottom.
   const timeAxis = (
     <XAxis
@@ -448,7 +557,7 @@ export default function GlucoseChart({
       <div
         className="chart-panel-glucose"
         role="img"
-        aria-label={describeChart(data, rangeHours, rises)}>
+        aria-label={`${describeChart(data, rangeHours, rises)}${extendedChartDescription}`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartPoints}
@@ -515,9 +624,18 @@ export default function GlucoseChart({
               }}
             />
 
-            <Tooltip content={<ChartTooltip rises={rises} />} />
+            {/* This tooltip can overlap the basal panel, which renders afterward. */}
+            <Tooltip
+              content={<ChartTooltip rises={rises} />}
+              wrapperStyle={{ zIndex: 1 }}
+            />
 
             <MealRises rises={rises} />
+            <ExtendedBolusMark
+              boluses={activeExtendedPeriods}
+              currentTime={endTime.getTime()}
+              startTime={startTime}
+            />
 
             {/* Glucose Area */}
             <Area
@@ -562,9 +680,10 @@ export default function GlucoseChart({
                 ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${periodTimes(period)}.`,
             )
             .join('')}${visibleExtendedPeriods
-            .map(
-              (period) =>
-                ` Extended Bolus (Later) ${extendedAmount(period)}: ${periodTimes(period)}.`,
+            .map((period) =>
+              period.active
+                ? describeExtendedBolus(period, endTime.getTime())
+                : ` Extended Bolus (Later) ${extendedAmount(period)}: ${periodTimes(period)}.`,
             )
             .join('')}`}>
           <ResponsiveContainer width="100%" height="100%">
@@ -613,7 +732,10 @@ export default function GlucoseChart({
                   const extendedEnd =
                     extendedBolus?.start === null &&
                     extendedBolus.end === props.payload.chartTime;
-                  const userBolus = manualBolus > 0 || extendedNowBolus > 0;
+                  const extendedStart =
+                    extendedBolus?.start === props.payload.chartTime;
+                  const userBolus =
+                    manualBolus > 0 || extendedNowBolus > 0 || extendedStart;
                   if (!userBolus && !autoCorrectionBolus && !extendedEnd)
                     return null;
 

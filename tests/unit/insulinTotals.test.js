@@ -76,6 +76,36 @@ test('insulinTotals counts an extended bolus once', () => {
   assert.equal(totals.manualBoluses, 1);
 });
 
+test('insulinTotals counts only the elapsed share of an active extended bolus', () => {
+  const start = end - 3 * 60 * MINUTE_MS;
+  const active = {
+    ...bolus(start, 0, INSULIN_EXTENDED_BOLUS_NOTE),
+    bolusStartedAt: new Date(start - MINUTE_MS).toISOString(),
+    extendedActive: true,
+    extendedBolusId: 'bolus-12-00',
+    extendedEnd: new Date(start + 180 * MINUTE_MS).toISOString(),
+    extendedNowAt: new Date(start + 1).toISOString(),
+    extendedNowDelivered: 6.119,
+    extendedRequested: 3,
+    extendedStart: new Date(start).toISOString(),
+  };
+  assert.equal(
+    insulinTotals([], [active], start, start + 60 * MINUTE_MS).bolus,
+    7.119,
+  );
+  const completed = {
+    ...active,
+    created_at: new Date(start + 180 * MINUTE_MS).toISOString(),
+    extendedActive: false,
+    insulin: 2.5,
+  };
+  assert.equal(
+    insulinTotals([], [active, completed], start, start + 180 * MINUTE_MS)
+      .bolus,
+    8.619,
+  );
+});
+
 test('insulinTotals carries a rate over short gaps only', () => {
   const start = end - 60 * MINUTE_MS;
   // A 3-minute gap carries the rate on; a 20-minute gap is missing data.

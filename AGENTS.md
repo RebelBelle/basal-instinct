@@ -63,7 +63,7 @@ docker compose logs -f tconnectsync
 **tconnectsync patches.** The Compose project mounts patched files from `tconnectsync-patches/` (see its README). Patches affect new uploads only; after `docker compose pull`, check they still match upstream before restarting.
 
 - `process_basal.py` uploads `tempRate` and `profileBasalRate` with each Temp Basal entry, so the app shows the exact Temp Rate % instead of a `~` estimate.
-- `process_bolus.py` adds `extendedStart` to the extended part of an extended bolus, and `extendedRequested` when it was stopped early. `backfill_extended_start.py` adds both to older entries.
+- `event_class.py` routes `LidBolexActivated` to the bolus processor. `process_bolus.py` keeps the delivered Now amount, bolus request time, and meal carbs on the active extended-bolus record, alongside the planned Later amount and expected end. It skips the paired same-time standard-bolus entry; the completed record carries the Now metadata and carbs with the final Later delivery. The app marks the meal and bolus at request time, estimates only Later delivery while active, and counts the delivered Now amount. `backfill_extended_start.py` adds start and early-stop data to older entries.
 
 **Glucose history.** With the CGM paired to the pump, tconnectsync can upload readings as `sgv` entries (off by default). Preview a backfill from the date of your first pump upload, then run it again without `--pretend`:
 

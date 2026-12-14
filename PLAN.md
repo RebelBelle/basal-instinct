@@ -179,6 +179,18 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Which field tells a Control-IQ basal stop from a manual one.
 - Whether tconnectsync uploads Sleep and Exercise activity.
 
+## 16. Extended bolus in progress
+
+**Problem:** while an extended bolus is delivering, the chart tooltip doesn't show how much has been delivered or when delivery is expected to end; the extended part only appears after it finishes.
+
+**Confirmed:** the request events provide the bolus start, split, carbs, and duration; `LidBolusCompleted` provides the delivered Now amount; `LidBolexActivated` provides the Later amount and its delivery start.
+
+**Data and limits:** Nightscout can lose the paired Now entry when it shares a timestamp with the active extended record, so the extended record carries the Now amount, request time, and Later delivery details together. The completed record shares the bolus ID; the app prefers it over the active record, including for early stops. Delivered-so-far for Later is estimated from the planned amount and elapsed time.
+
+**Done when:** the bolus start and Later delivery interval are aligned to their respective pump events; the tooltip shows the Now amount, estimated Later progress, duration, and expected end; the completed record preserves the Now amount and supersedes the active Later state with the final delivered amount and end time.
+
+**Built locally:** tconnectsync carries the delivered Now amount and request time with the active Later delivery; the charts show both portions, duration, and expected end, while insulin summaries count delivered Now insulin and only the elapsed Later share while active.
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -186,7 +198,6 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
-- Show an extended bolus while it's still delivering: tconnectsync uploads the extended part only when it finishes. The pump's `LidBolexActivated` event could feed a planned bar in the patched `process_bolus.py`, but tconnectsync's add-only sync would need an update step.
 - Mark pump settings changes on the glucose chart, with what changed.
 - Show pump targets on the Settings page. tconnectsync uploads 80–200 mg/dL as `target_low` and `target_high`, which doesn't look like the pump's Target BG, so check what it sends before showing them.
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.

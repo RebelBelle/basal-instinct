@@ -70,6 +70,7 @@ export async function mockSignedOut(page) {
 // Signed in: Dexcom connected with a day of readings, plus Nightscout with
 // 10 days of history so Steady Days and the summary periods have data.
 export async function mockSignedIn(page) {
+  const extendedStart = Date.now() - 90 * 60 * 1000;
   // Registered first: Playwright tries the last matching route first
   await page.route('**/api/nightscout/**', (route) =>
     json(route, { records: [], thresholds: {} }),
@@ -109,7 +110,21 @@ export async function mockSignedIn(page) {
         ).toISOString(),
         insulin: 3,
         carbs: 40,
-      })),
+      })).concat({
+        bolusStartedAt: new Date(extendedStart - 2 * 60 * 1000).toISOString(),
+        eventType: INSULIN_BOLUS_EVENT_TYPE,
+        created_at: new Date(extendedStart).toISOString(),
+        extendedNowAt: new Date(extendedStart).toISOString(),
+        extendedNowDelivered: 2,
+        insulin: 0,
+        carbs: 40,
+        notes: 'Extended Bolus',
+        extendedActive: true,
+        extendedBolusId: 'active-fixture',
+        extendedEnd: new Date(extendedStart + 180 * 60 * 1000).toISOString(),
+        extendedRequested: 3,
+        extendedStart: new Date(extendedStart).toISOString(),
+      }),
     }),
   );
   // Hourly basal at 1 u/hr. Registered after boluses so it matches first.

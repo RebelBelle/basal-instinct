@@ -8,20 +8,44 @@ import { isExtendedBolusPart } from './mergeTreatments.js';
 
 const MINUTE_MS = 60_000;
 
-// Manual boluses with carbs, oldest first, as { time, carbs } with time in ms.
+// Manual meals from boluses, oldest first, as { time, carbs } with time in ms.
 export function meals(treatments) {
-  return treatments
-    .filter(
-      (t) =>
-        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
-        t.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE &&
-        !isExtendedBolusPart(t) &&
-        Number(t.carbs) > 0,
+  const mealsByBolusId = new Map();
+  const list = [];
+  for (const treatment of treatments) {
+    const activeExtended =
+      treatment.extendedActive === true && isExtendedBolusPart(treatment);
+    if (
+      treatment.eventType !== INSULIN_BOLUS_EVENT_TYPE ||
+      treatment.notes === INSULIN_AUTOMATIC_BOLUS_NOTE ||
+      (isExtendedBolusPart(treatment) &&
+        !activeExtended &&
+        !(Number(treatment.carbs) > 0)) ||
+      !(Number(treatment.carbs) > 0)
     )
-    .map((t) => ({
-      time: new Date(t.created_at).getTime(),
-      carbs: Number(t.carbs),
-    }))
+      continue;
+
+    const meal = {
+      time: new Date(
+        treatment.bolusStartedAt ??
+          (activeExtended ? treatment.extendedStart : treatment.created_at),
+      ).getTime(),
+      carbs: Number(treatment.carbs),
+      activeExtended,
+    };
+    if (!treatment.extendedBolusId) {
+      list.push(meal);
+      continue;
+    }
+
+    const existing = mealsByBolusId.get(treatment.extendedBolusId);
+    if (!existing || activeExtended) {
+      mealsByBolusId.set(treatment.extendedBolusId, meal);
+    }
+  }
+
+  return [...list, ...mealsByBolusId.values()]
+    .map(({ time, carbs }) => ({ time, carbs }))
     .sort((a, b) => a.time - b.time);
 }
 

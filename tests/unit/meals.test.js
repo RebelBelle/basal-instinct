@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../../src/config/insulin.js';
 import {
   averageDailyCarbs,
@@ -47,6 +48,31 @@ test('meals keep manual boluses with carbs only', () => {
     bolus(at(14), { notes: INSULIN_AUTOMATIC_BOLUS_NOTE }),
   ]);
   assert.deepEqual(list, [{ time: at(12).getTime(), carbs: 40 }]);
+});
+
+test('active extended bolus keeps its meal at delivery start without duplicates', () => {
+  const extendedStart = at(12, 10);
+  const activeExtended = {
+    ...bolus(extendedStart, { notes: INSULIN_EXTENDED_BOLUS_NOTE }),
+    bolusStartedAt: at(12).toISOString(),
+    created_at: extendedStart.toISOString(),
+    extendedActive: true,
+    extendedBolusId: 'extended-12',
+    extendedStart: extendedStart.toISOString(),
+    insulin: 0,
+  };
+  const upfront = {
+    ...bolus(at(12)),
+    extendedBolusId: 'extended-12',
+  };
+  const expected = [{ time: at(12).getTime(), carbs: 40 }];
+
+  assert.deepEqual(meals([activeExtended]), expected);
+  assert.deepEqual(meals([upfront, activeExtended]), expected);
+  assert.deepEqual(
+    meals([{ ...activeExtended, extendedActive: false }]),
+    expected,
+  );
 });
 
 test('a meal rise finds its peak and time to peak', () => {
