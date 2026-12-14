@@ -70,6 +70,11 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime part that most missed its consensus goal for time below or above range over 14 days (`detectTimeOfDayPatterns`).
 
+**To do:**
+
+- **Cause of part-of-day highs:** when the Part of day pattern flags time above range, add one line with the share of those highs that began within 3 hours of a carb bolus, for example "Mostly after meals: 93% of these highs came within 3 hours of a carb bolus." Note stacked meals (2+ carb boluses in that window) in the same line, or as their own pattern if the data supports it. Low basal can also make post-meal highs worse, so meal timing alone never clears basal: check between-meal drift for the same part of day with `detectBasalPattern`'s logic. Point to the carb ratio only when glucose stays flat between meals; if it also drifts up, point to basal too. Fixed templates, worded as a question for the care team, never a setting change. Section 13 later splits carb ratio from correction factor.
+- **Extended meal boluses:** assess whether repeated extended meal boluses have a distinct glucose rise or time-to-peak compared with other meals. Use completed, comparable examples with enough data to support a pattern; show the evidence and never suggest a dose or duration. If the events remain too rare, don't surface a pattern.
+
 Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out because the user's are steady; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 
 **Data and limits:** pump data reaches Nightscout about an hour late; carbs arrive only as a field on bolus records; Control-IQ adjusts basal on its own, so basal questions show up as drift and corrections, not as rates.
@@ -189,7 +194,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** the bolus start and Later delivery interval are aligned to their respective pump events; the tooltip shows the Now amount, estimated Later progress, duration, and expected end; the completed record preserves the Now amount and supersedes the active Later state with the final delivered amount and end time.
 
-**Built locally:** tconnectsync carries the delivered Now amount and request time with the active Later delivery; the charts show both portions, duration, and expected end, while insulin summaries count delivered Now insulin and only the elapsed Later share while active.
+**Built:** the local tconnectsync patch carries the delivered Now amount and request time with the active Later delivery; the charts show both portions, duration, and expected end, while insulin summaries count delivered Now insulin and only the elapsed Later share while active. Completed extended boluses are allocated over their delivery interval in insulin summaries.
 
 ## Later
 
