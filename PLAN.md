@@ -136,6 +136,8 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Decision:** a section on the homepage, not its own page.
 
+**Copy inspiration:** the playful onboarding saved in the Basal Instinct Inspo folder (2026-12-13): short, warm lines, one idea per screen.
+
 ## 13. Carb ratio or correction factor
 
 **Problem:** a pattern such as running high after meals can come from the carb ratio, the correction factor, carb counting or timing. The user wants to know which setting a pattern points to, so they know what to bring to their care team.
@@ -189,6 +191,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Show pump targets on the Settings page. tconnectsync uploads 80–200 mg/dL as `target_low` and `target_high`, which doesn't look like the pump's Target BG, so check what it sends before showing them.
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
+- Redesign Settings as a playful, setup-style flow: one question per step (glucose unit, target range) and fill-in-the-blank sentences ("You use a [pump] with a [CGM]"), instead of a plain list. Could also hold the unit and target-range choices above. References in the Inspo folder (2026-12-13).
 - Group summaries by measurement, like Glooko: separate sections for Glucose, Bolus Carbs and Insulin instead of one card with a Glucose face and an Insulin & Carbs face. Do it only when a third related data point (beyond Bolus Carbs and Insulin) gives a reason, or when the period switch moves up to control the whole page.
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.
 - Let the user type their own questions about their data in a small chat, answered by an LLM from computed facts only (section 9 rules). Sending data is opt-in, keys stay server-side, payloads carry aggregated facts instead of raw readings, and nothing is kept beyond the local session. Choose the provider then: the hosted Claude API, or a local model for privacy.
