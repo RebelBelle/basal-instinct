@@ -47,7 +47,7 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Problem:** a part of the day at 82% in range looked unfinished, with no hint of where the other 18% went or which hours the part covers.
 
-**Built:** each part shows its below, in range and above shares (`summarizeDayParts`) and its hours.
+**Built:** each part shows its below, in range and above shares (`summarizeDayParts`) and its hours. Historical periods average each complete day part with at least 70% sensor wear (`summarizeHistory`, `HistorySummary`), calculated by Basal Instinct from raw glucose readings; Dexcom, Nightscout and tconnectsync don't supply precomputed breakdown values.
 
 ## 7. Refresh Nightscout history incrementally
 

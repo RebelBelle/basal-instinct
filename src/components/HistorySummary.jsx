@@ -3,6 +3,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
+import DayStrip from './DayStrip.jsx';
 import Icon from './Icon.jsx';
 import RangeSplit from './RangeSplit.jsx';
 
@@ -84,6 +85,7 @@ export default function HistorySummary({ history }) {
             )}
           </div>
         )}
+        {history?.dayParts && <DayStrip dayParts={history.dayParts} />}
       </div>
       <dl className="today-stats">
         {stats.map((stat) => (

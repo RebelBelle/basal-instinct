@@ -353,6 +353,27 @@ for (const target of PAGES) {
   });
 }
 
+test('historical glucose summary shows its average day-part breakdown', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: VIEWPORT_HEIGHT });
+  await mockSignedIn(page);
+  await page.goto('/');
+
+  const summary = page.locator('.card-today');
+  await summary
+    .getByRole('group', { name: 'Summary Period' })
+    .getByRole('button', { name: '7d' })
+    .click();
+
+  const dayParts = summary.locator('.day-strip-parts');
+  await expect(dayParts).toHaveAttribute(
+    'aria-label',
+    'Time in Range by Part of Day',
+  );
+  await expect(dayParts.getByRole('listitem')).toHaveCount(4);
+});
+
 test('Steady Days celebrates a goal-hit day on load and hover', async ({
   page,
 }) => {

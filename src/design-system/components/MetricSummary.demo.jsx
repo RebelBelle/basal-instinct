@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'One summary card with one window at a time and two faces, switched at its bottom edge. Glucose: Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings. Insulin & Carbs: total insulin with its basal and bolus shares, beside the number of manual and automatic boluses and Bolus Carbs; Today shows totals so far and each period shows averages per day. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
+  'One summary card with one window at a time and two faces, switched at its bottom edge. Glucose: Today shows Time in Range with the hours spent below, in and above range and its part-of-day breakdown, beside the average, highest and lowest readings. Longer periods show average daily shares for each part of the day. Insulin & Carbs: total insulin with its basal and bolus shares, beside the number of manual and automatic boluses and Bolus Carbs; Today shows totals so far and each period shows averages per day. With live readings, a switch always offers every period from 7 to 90 days. A period shows a skeleton while history loads, and an empty state while Nightscout is not connected, cannot be reached, or does not go back far enough yet. A period shows numbers only once history covers all of it, and notes when sensor wear is too low to rely on them. Choose a state to preview it.';
 
 const today = new Date();
 const at = (hours, minutes) =>
@@ -77,6 +77,7 @@ const periodSummary = ({
   sensorWear,
   averageCarbs: DEMO_DAILY_CARBS,
   averageInsulin: DEMO_DAILY_INSULIN,
+  dayParts: dayParts([0.94, 0.61, 0.85, 0.58]),
   enoughData:
     daysCovered >= days && sensorWear >= GLUCOSE_HISTORY.minSensorWear,
 });

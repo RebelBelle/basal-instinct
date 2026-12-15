@@ -117,6 +117,69 @@ export function summarizeDayParts(allReadings, now = new Date()) {
   });
 }
 
+function summarizeHistoryDayParts(readings, start, end) {
+  const { minSensorWear, readingIntervalMinutes } = GLUCOSE_HISTORY;
+  const readingsByDay = new Map();
+  for (const reading of readings) {
+    const day = new Date(reading.timestamp);
+    day.setHours(0, 0, 0, 0);
+    const key = day.getTime();
+    if (!readingsByDay.has(key)) readingsByDay.set(key, []);
+    readingsByDay.get(key).push(reading);
+  }
+
+  const sharesByPart = new Map(GLUCOSE_DAY_PARTS.map(({ id }) => [id, []]));
+  const day = new Date(start);
+  day.setHours(0, 0, 0, 0);
+  for (; day.getTime() < end.getTime(); day.setDate(day.getDate() + 1)) {
+    const dayReadings = readingsByDay.get(day.getTime()) ?? [];
+    for (const part of GLUCOSE_DAY_PARTS) {
+      const partStart = new Date(day);
+      partStart.setHours(part.startHour, 0, 0, 0);
+      const partEnd = new Date(day);
+      partEnd.setHours(part.endHour, 0, 0, 0);
+      // Partial parts at either edge would make the daily averages uneven.
+      if (partStart < start || partEnd > end) continue;
+
+      const partReadings = dayReadings.filter(
+        ({ timestamp }) => timestamp >= partStart && timestamp < partEnd,
+      );
+      const expectedReadings =
+        (partEnd.getTime() - partStart.getTime()) /
+        (readingIntervalMinutes * MINUTE_MS);
+      if (partReadings.length / expectedReadings < minSensorWear) continue;
+
+      sharesByPart
+        .get(part.id)
+        .push(rangeShares(partReadings.map(({ value }) => value)));
+    }
+  }
+
+  return GLUCOSE_DAY_PARTS.map((part) => {
+    const dailyShares = sharesByPart.get(part.id);
+    if (!dailyShares.length)
+      return {
+        ...part,
+        below: null,
+        inRange: null,
+        above: null,
+        status: 'empty',
+      };
+
+    // Every qualifying day contributes equally, regardless of reading count.
+    const mean = (key) =>
+      dailyShares.reduce((sum, shares) => sum + shares[key], 0) /
+      dailyShares.length;
+    return {
+      ...part,
+      below: mean('below'),
+      inRange: mean('inRange'),
+      above: mean('above'),
+      status: 'available',
+    };
+  });
+}
+
 // Rolling summary of the last `days`, ending at `end`. Sensor wear compares
 // readings received with readings a sensor would send. `historyStart` is when
 // the user's history begins, if known; days covered count from it, so a
@@ -130,6 +193,7 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
     return time > start && time <= end.getTime();
   });
   if (!readings.length) return null;
+  const dayParts = summarizeHistoryDayParts(readings, new Date(start), end);
 
   const values = readings.map((reading) => reading.value);
   const average = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -151,6 +215,7 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
     days,
     daysCovered,
     readingCount: readings.length,
+    dayParts,
     ...rangeShares(values),
     average,
     gmi: glucoseManagementIndicator(average),

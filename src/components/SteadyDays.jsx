@@ -19,7 +19,7 @@ const COPY = Object.freeze({
     missed: 'below goal',
     empty: 'not enough readings',
   }),
-  dayLabel: (weekday, status) => `${weekday}, ${status}`,
+  dayLabel: (weekday, date, status) => `${weekday} ${date}, ${status}`,
   dayValue: (value) => `${value} in range`,
   dayEmpty: 'Not enough readings',
 
@@ -49,6 +49,8 @@ const COPY = Object.freeze({
 const CONFETTI_PARTICLES = Array.from({ length: 8 }, (_, index) => index);
 
 const percent = (share) => `${Math.round(share * 100)}%`;
+
+const shortDate = (date) => `${date.getMonth() + 1}/${date.getDate()}`;
 
 // Ordered by scope: multi-day streaks/totals first, then 1 day, then 0 days.
 function insight({ days, steadyCount, judgedCount, streak }) {
@@ -144,7 +146,6 @@ function SteadyDaysGhost({ onConnect }) {
 
 // Whole days at or above the time-in-range goal, as a row of day markers.
 // `onConnect` swaps in the ghost card when Nightscout is missing.
-
 export default function SteadyDays({ steadyDays, onConnect }) {
   const [replays, setReplays] = useState(0);
   const [confetti, setConfetti] = useState({ dayIndex: null, replay: 0 });
@@ -183,6 +184,7 @@ export default function SteadyDays({ steadyDays, onConnect }) {
       <ul className="steady-week" aria-label={COPY.week}>
         {days.map((day, index) => {
           const weekday = formatWeekday(day.date, { long: true });
+          const dateLabel = shortDate(day.date);
           return (
             <li
               className="steady-day"
@@ -191,7 +193,11 @@ export default function SteadyDays({ steadyDays, onConnect }) {
               style={{ '--day-index': index }}>
               <Tooltip
                 className="steady-tip"
-                label={COPY.dayLabel(weekday, COPY.dayStatus[day.status])}
+                label={COPY.dayLabel(
+                  weekday,
+                  dateLabel,
+                  COPY.dayStatus[day.status],
+                )}
                 content={
                   day.inRange === null
                     ? COPY.dayEmpty
@@ -204,7 +210,6 @@ export default function SteadyDays({ steadyDays, onConnect }) {
                       ? 'end'
                       : 'center'
                 }>
-
                 <span
                   className="steady-marker"
                   onPointerEnter={
@@ -232,9 +237,10 @@ export default function SteadyDays({ steadyDays, onConnect }) {
                   )}
                 </span>
               </Tooltip>
-              <span className="day-strip-label" aria-hidden="true">
-                {formatWeekday(day.date)}
-              </span>
+              <div className="day-strip-label" aria-hidden="true">
+                <div>{formatWeekday(day.date)}</div>
+                <div className="day-strip-date">{dateLabel}</div>
+              </div>
             </li>
           );
         })}
