@@ -37,6 +37,7 @@ const COPY = Object.freeze({
   spotted: (count) => `${count} Spotted for You`,
   // Sentence case: it reads as a statement, not a label
   why: 'Why we think this',
+  whySettingsPending: 'What changed',
   // "Detected from your recent readings, boluses and pump settings"
   note: (sources) => `Detected from your recent ${formatList(sources)}`,
   sources: Object.freeze({
@@ -119,10 +120,11 @@ const COPY = Object.freeze({
     `typical rise ${drift.toFixed(1)} ${GLUCOSE_TARGET.unit}`,
   basalBasis: (bolusFree, hours) =>
     `First ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
-  // "Nov 8 – 22", the days after the change that were compared
+  // Tag while collecting vs. once comparing
+  settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed Dec 13"
   settingsSince: (date) => `Since ${date}`,
-  settingsCheckingTitle: 'Checking your settings change',
-  settingsUnavailableTitle: 'Too little data to compare',
+  settingsCheckingTitle: 'Tracking your new settings',
+  settingsUnavailableTitle: 'Not enough data to compare',
   // "Whole days more in range", "Afternoons and evenings dip lower"
   settingsTitles: Object.freeze({
     better: (scope) => `${scope} more in range`,
@@ -138,16 +140,18 @@ const COPY = Object.freeze({
   settingsBelow: (after, before, since, goal) =>
     `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
-    `Results after ${needed} days of readings (${soFar} so far)`,
+    `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
-    'Each side needs a week of readings with good sensor wear',
+    'Needs a full week of readings with steady sensor wear on each side',
   settingsWhen: (after, before, days) =>
     `${after} vs ${before}, ${days} days each`,
   settingsWhenUneven: (after, before) => `${after} vs ${before}`,
   settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
   settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
-  // "Nov 2 – 8: carb ratio and correction factor changes made"
-  settingsChanged: (names, dates) => `${dates}: ${names} changes made`,
+
+  // Receipt line
+  settingsChanged: (names, dates) => `${capitalize(names)} updated ${dates}`,
+  // Example output: "Carb ratio updated Dec 13" or "Carb ratio and correction factor updated Nov 2 – 8"
 });
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -186,11 +190,15 @@ function describeSettings(fact) {
         status === 'collecting'
           ? COPY.settingsCheckingTitle
           : COPY.settingsUnavailableTitle,
-      tag: COPY.settingsSince(formatMonthDay(fact.window.end)),
+      tag:
+        status === 'collecting'
+          ? COPY.settingsCollectingTag(formatMonthDay(fact.window.end))
+          : COPY.settingsSince(formatMonthDay(fact.window.end)),
       text:
         status === 'collecting'
           ? COPY.settingsWaiting(values.daysNeeded, values.daysSoFar)
           : COPY.settingsUnavailable,
+      whyLabel: COPY.whySettingsPending,
       receipt: [changed],
     };
 
@@ -363,7 +371,7 @@ function PatternsRow({ facts }) {
 }
 
 function PatternItem({ fact, index }) {
-  const { icon, tone, title, tag, text, receipt } = describe(fact);
+  const { icon, tone, title, tag, text, receipt, whyLabel } = describe(fact);
   return (
     <li className="patterns-item">
       <span className="patterns-number">{COPY.number(index)}</span>
@@ -380,12 +388,12 @@ function PatternItem({ fact, index }) {
         <p className="patterns-detail">{text}</p>
         <details className="patterns-why">
           <summary>
-            {COPY.why}
+            {whyLabel ?? COPY.why}
             <Icon aria-hidden="true" name="ChevronDown" size={14} />
           </summary>
           <p className="patterns-receipt">
-            {receipt.map((line) => (
-              <span key={line}>{line}</span>
+            {receipt.map((line, index) => (
+              <span key={`${index}-${line}`}>{line}</span>
             ))}
           </p>
         </details>

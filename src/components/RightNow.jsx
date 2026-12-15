@@ -99,11 +99,17 @@ export default function RightNow({
         {isStale && <Icon aria-hidden="true" name="Clock" size={14} />}
         <span className="updated-lead">{lead}</span>
       </p>
-      {detail && <p className="card-now-stretch">{detail}</p>}
-      {updatedAt && <CardMeta updatedAt={updatedAt} ageMinutes={ageMinutes} />}
+      {(detail || updatedAt) && (
+        <div className="card-now-footer">
+          {detail && <p className="card-now-stretch">{detail}</p>}
+          {updatedAt && (
+            <CardMeta updatedAt={updatedAt} ageMinutes={ageMinutes} />
+          )}
+        </div>
+      )}
 
       {onReconnect && (
-        <div className="connection-notice" role="status">
+        <div className="connection-notice card-empty-state" role="status">
           <p>{COPY.notice}</p>
           <Button variant="secondary" onClick={onReconnect}>
             {COPY.reconnect}

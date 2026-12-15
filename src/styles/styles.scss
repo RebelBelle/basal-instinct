@@ -408,6 +408,13 @@ h4 {
   }
 }
 
+.card-empty-state {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: center;
+  text-align: center;
+}
+
 // `badge-reward` for wins and counts worth celebrating
 .badge {
   border-radius: var(--border-radius-full);
@@ -1910,22 +1917,30 @@ input:autofill {
   margin: 0;
 }
 
-.connection-notice {
+.card-now-footer {
   @include theme-flex(
-    $justify: null,
+    $justify: space-between,
+    $align: baseline,
     $wrap: wrap,
-    $gap: var(--space-sm) var(--space-base)
+    $gap: var(--space-xs) var(--space-base)
   );
 
+  .card-meta {
+    margin-inline-start: auto;
+  }
+}
+
+.connection-notice {
   background: var(--warning-soft);
   border-radius: var(--border-radius-sm);
   color: var(--ink);
   font-size: var(--font-size-sm);
   margin-top: var(--space-base);
-  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-base);
+  padding: var(--space-sm);
 
   p {
     margin: 0;
+    width: 100%;
   }
 }
 
@@ -2426,12 +2441,8 @@ input:autofill {
 
 // Summary empty state: spans both card columns, centred
 .summary-empty {
-  display: grid;
-  gap: var(--space-sm);
   grid-column: 1 / -1;
-  justify-items: center;
   padding: var(--space-lg) 0;
-  text-align: center;
 
   .button {
     margin-top: var(--space-sm);

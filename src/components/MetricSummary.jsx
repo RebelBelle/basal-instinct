@@ -126,7 +126,7 @@ function TodaySummary({ summary, dayParts }) {
 
 function HistoryEmptyState({ name, title, body, action }) {
   return (
-    <div className="summary-empty" role="status">
+    <div className="card-empty-state summary-empty" role="status">
       <EmptyStateIllustration name={name} />
       <h3 className="summary-empty-title">{title}</h3>
       <p className="summary-empty-body">{body}</p>
