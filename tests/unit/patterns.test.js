@@ -258,7 +258,7 @@ test('the patterns puts lows first and keeps its receipts', () => {
   assert.equal(patterns.today[1].window.start.getHours(), 14);
 });
 
-test('the worst daytime part over two weeks joins the patterns, nights left out', () => {
+test('a daytime part that misses its goal over two weeks joins the patterns, nights left out', () => {
   const now = at(14, 23, 30);
   // High every afternoon and every night, in range otherwise
   const twoWeeks = readings(at(1, 0), 14 * 24 * 60 - 60, (minute) => {
@@ -268,6 +268,29 @@ test('the worst daytime part over two weeks joins the patterns, nights left out'
   const { lately } = summarizePatterns(twoWeeks, [], { now });
   assert.equal(lately.length, 1);
   assert.equal(lately[0].kind, 'day-part');
-  assert.equal(lately[0].values.partId, 'afternoon');
+  assert.deepEqual(
+    lately[0].values.parts.map(({ partId }) => partId),
+    ['afternoon'],
+  );
   assert.equal(lately[0].values.direction, 'high');
+});
+
+test('daytime parts that miss the same goal share one pattern, in day order', () => {
+  const now = at(14, 23, 30);
+  // Evenings run higher than afternoons; mornings stay in range
+  const twoWeeks = readings(at(1, 0), 14 * 24 * 60 - 60, (minute) => {
+    const hour = Math.floor(minute / 60) % 24;
+    if (hour >= 17) return 12;
+    return hour >= 12 && hour < 15 ? 12 : 6.5;
+  });
+  const { lately } = summarizePatterns(twoWeeks, [], { now });
+  assert.equal(lately.length, 1);
+  assert.deepEqual(
+    lately[0].values.parts.map(({ partId }) => partId),
+    ['afternoon', 'evening'],
+  );
+  assert.equal(
+    lately[0].sampleSize,
+    lately[0].values.parts.reduce((sum, part) => sum + part.sampleSize, 0),
+  );
 });

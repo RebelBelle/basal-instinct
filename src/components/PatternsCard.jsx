@@ -86,8 +86,10 @@ const COPY = Object.freeze({
   rise: (time) => `Did you eat around ${time}?`,
   dayPartHighTitle: (parts) => `${capitalize(parts)} run high`,
   dayPartLowTitle: (parts) => `${capitalize(parts)} dip low`,
-  dayPart: (part, direction, percent, goal) =>
-    `${percent}% of ${part} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
+  // "39% of afternoon and 31% of evening time above 10.0 (goal: under 25%)"
+  dayPart: (shares, direction, goal) =>
+    `${shares} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
+  dayPartShare: (percent, part) => `${percent}% of ${part}`,
   basalLowTitle: 'Lows between meals',
   basalLow: (low, total) =>
     `Below ${LOW} in ${low} of ${total} stretches with no meal bolus`,
@@ -109,9 +111,10 @@ const COPY = Object.freeze({
     inRange: 'in range',
   }),
   bolusBasis: 'Boluses that started in range',
-  dayPartWhen: (from, to, days) => `${from}–${to}, last ${days} days`,
-  dayPartGlucose: (percent, direction, readings) =>
-    `${percent}% of ${readings} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
+  dayPartWhen: (hours, days) => `${hours}, last ${days} days`,
+  dayPartHours: (from, to) => `${from}–${to}`,
+  dayPartGlucose: (shares, direction) =>
+    `${shares} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
   dayPartBasis: (goal) => `Consensus goal under ${goal}%`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
@@ -306,30 +309,49 @@ function describe(fact) {
     };
   }
   if (fact.kind === 'day-part') {
-    const part = GLUCOSE_DAY_PARTS.find(({ id }) => id === values.partId);
-    const plural = GLUCOSE_DAY_PART_PLURALS[values.partId];
+    const parts = values.parts.map((share) => ({
+      ...share,
+      ...GLUCOSE_DAY_PARTS.find(({ id }) => id === share.partId),
+    }));
+    const plurals = formatList(
+      parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]),
+    );
     const low = values.direction === 'low';
     return {
-      icon: values.partId === 'evening' ? 'Moon' : 'Sun',
+      icon: parts.every(({ id }) => id === 'evening') ? 'Moon' : 'Sun',
       tone: low ? 'low' : 'high',
-      title: low ? COPY.dayPartLowTitle(plural) : COPY.dayPartHighTitle(plural),
+      title: low
+        ? COPY.dayPartLowTitle(plurals)
+        : COPY.dayPartHighTitle(plurals),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.dayPart(
-        part.label.toLowerCase(),
+        formatList(
+          parts.map(({ percent, label }) =>
+            COPY.dayPartShare(percent, label.toLowerCase()),
+          ),
+        ),
         values.direction,
-        values.percent,
         values.goalPercent,
       ),
       receipt: COPY.receipt(
         COPY.dayPartWhen(
-          formatHour(part.startHour),
-          formatHour(part.endHour % 24),
+          formatList(
+            parts.map(({ startHour, endHour }) =>
+              COPY.dayPartHours(
+                formatHour(startHour),
+                formatHour(endHour % 24),
+              ),
+            ),
+          ),
           fact.window.days,
         ),
         COPY.dayPartGlucose(
-          values.percent,
+          formatList(
+            parts.map(({ percent, sampleSize }) =>
+              COPY.dayPartShare(percent, COUNT_FORMATTER.format(sampleSize)),
+            ),
+          ),
           values.direction,
-          COUNT_FORMATTER.format(fact.sampleSize),
         ),
         COPY.dayPartBasis(values.goalPercent),
       ),

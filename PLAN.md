@@ -70,7 +70,7 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Possible forgotten meal bolus:** a quick rise with no manual bolus logged (`detectUnloggedRises`).
 - **After boluses:** whether today's manual boluses left glucose in range, high or low after 3 hours (`bolusOutcomes`).
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
-- **Part of day:** the daytime part that most missed its consensus goal for time below or above range over 14 days (`detectTimeOfDayPatterns`).
+- **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 
 **To do:**
 
