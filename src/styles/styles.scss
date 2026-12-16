@@ -2040,6 +2040,17 @@ input:autofill {
   }
 }
 
+// Dots on the plot's edges, like the latest reading or a hover at the top
+// rate, draw whole instead of cut off by the plot area or the chart.
+.recharts-surface {
+  overflow: visible;
+}
+
+.recharts-area-dots,
+.recharts-active-dot {
+  clip-path: none;
+}
+
 @media (width <= 760px) {
   .card-chart .chart-wrap {
     height: 230px;
