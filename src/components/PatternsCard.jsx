@@ -66,22 +66,22 @@ const COPY = Object.freeze({
       : total === 1
         ? 'Bolus'
         : 'Boluses',
-  // "your meal", "all 3 of your boluses", "2 of your 3 meals"
-  ofYour: (count, total, noun) => {
-    const lower = noun.toLowerCase();
-    if (total === 1) return `your ${lower}`;
-    if (count === total) return `all ${total} of your ${lower}`;
-    return `${count} of your ${total} ${lower}`;
-  },
+  // Only boluses given in range are counted, so the line says so:
+  // "2 of 3 meals given in range", "Your 10:36 AM bolus, given in range,"
+  bolusSubject: (count, total, noun, time) =>
+    total === 1
+      ? `Your ${time} ${noun.toLowerCase()}, given in range,`
+      : `${count} of ${total} ${noun.toLowerCase()} given in range`,
+  bolusVerb: (total) => (total === 1 ? 'was' : 'were'),
   wentLowTitle: (noun) => `Low after ${noun.toLowerCase()}`,
-  wentLow: (share) =>
-    `Below ${LOW} within ${WINDOW_HOURS} hours after ${share}`,
+  wentLow: (subject) =>
+    `${subject} went below ${LOW} within ${WINDOW_HOURS} hours`,
   stillHighTitle: (noun) => `${noun} stayed high`,
-  stillHigh: (share) =>
-    `${capitalize(share)} left you above ${HIGH} after ${WINDOW_HOURS} hours`,
+  stillHigh: (subject, verb) =>
+    `${subject} ${verb} above ${HIGH} ${WINDOW_HOURS} hours later`,
   inRangeTitle: (noun) => `${noun} landed in range`,
-  inRange: (share) =>
-    `${capitalize(share)} left you in range after ${WINDOW_HOURS} hours`,
+  inRange: (subject, verb) =>
+    `${subject} ${verb} still in range ${WINDOW_HOURS} hours later`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
   dayPartHighTitle: (parts) => `${capitalize(parts)} run high`,
@@ -272,18 +272,25 @@ function describe(fact) {
     };
   if (fact.kind === 'bolus-outcomes') {
     const noun = COPY.noun(fact.sampleSize, values.withCarbs);
-    const share = (count) => COPY.ofYour(count, fact.sampleSize, noun);
+    const share = (count) =>
+      COPY.bolusSubject(
+        count,
+        fact.sampleSize,
+        noun,
+        formatTime(values.times[0]),
+      );
+    const verb = COPY.bolusVerb(fact.sampleSize);
     const [title, text, state] = values.wentLow
       ? [COPY.wentLowTitle(noun), COPY.wentLow(share(values.wentLow)), 'low']
       : values.stillHigh > values.backInRange
         ? [
             COPY.stillHighTitle(noun),
-            COPY.stillHigh(share(values.stillHigh)),
+            COPY.stillHigh(share(values.stillHigh), verb),
             'high',
           ]
         : [
             COPY.inRangeTitle(noun),
-            COPY.inRange(share(values.backInRange)),
+            COPY.inRange(share(values.backInRange), verb),
             'in-range',
           ];
     return {
