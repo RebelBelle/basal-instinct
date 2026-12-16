@@ -45,7 +45,7 @@ import {
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
 import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
-import { INSULIN_BOLUS_LABEL } from '../config/insulin.js';
+import { INSULIN_BOLUS_LABEL, INSULIN_STOP } from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { mealAt, mealRises } from '../lib/meals.js';
 import Icon from '../components/Icon.jsx';
@@ -274,6 +274,27 @@ function extendedBolusHeading(bolus) {
   return `Extended Bolus: ${formatInsulinUnits(total)} ${INSULIN_UNIT}${duration}`;
 }
 
+// "Insulin Stopped: Pump Alarm (Occlusion)", its times, then any fills
+function insulinStopLines(stop) {
+  const cause = INSULIN_STOP.causes[stop.cause];
+  const title = [INSULIN_STOP.label, cause].filter(Boolean).join(': ');
+  const from = formatClockTime(new Date(stop.start));
+  return [
+    stop.alarm ? `${title} (${stop.alarm})` : title,
+    stop.end === null
+      ? `Since ${from}`
+      : `${from}–${formatClockTime(new Date(stop.end))}`,
+    ...stop.fills.map(({ kind, units }) =>
+      [
+        INSULIN_STOP.fills[kind],
+        units !== null && `${formatInsulinUnits(units)} ${INSULIN_UNIT}`,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ),
+  ];
+}
+
 function tempBasalRate(rate, period) {
   const percent = tempBasalPercent(period);
   return `${formatInsulinRate(rate)} u/hr${percent ? ` (${percent})` : ''}`;
@@ -321,7 +342,14 @@ function ChartTooltip({ active, payload, rises = [] }) {
       <div>
         {reading.basalRate !== null &&
           reading.basalRate !== undefined &&
-          (reading.tempBasal && !reading.suspended ? (
+          (reading.insulinStop ? (
+            insulinStopLines(reading.insulinStop).map((line, index) => (
+              <small key={line}>
+                {index > 0 && <br />}
+                {line}
+              </small>
+            ))
+          ) : reading.tempBasal ? (
             <>
               <small>
                 Temp Basal:{' '}
@@ -331,10 +359,7 @@ function ChartTooltip({ active, payload, rises = [] }) {
               <small>Start/Stop: {periodTimes(reading.tempBasal)}</small>
             </>
           ) : (
-            <small>
-              Basal{reading.suspended && ' Suspended'}:{' '}
-              {formatInsulinRate(reading.basalRate)} u/hr
-            </small>
+            <small>Basal: {formatInsulinRate(reading.basalRate)} u/hr</small>
           ))}
       </div>
       <div>
@@ -727,7 +752,10 @@ export default function GlucoseChart({
                     extendedNowBolus,
                     autoCorrectionBolus,
                     extendedBolus,
+                    insulinStop,
                   } = props.payload;
+                  const stopStart =
+                    insulinStop?.start === props.payload.chartTime;
                   // Without a start, an extended part shows where it finished.
                   const extendedEnd =
                     extendedBolus?.start === null &&
@@ -736,7 +764,12 @@ export default function GlucoseChart({
                     extendedBolus?.start === props.payload.chartTime;
                   const userBolus =
                     manualBolus > 0 || extendedNowBolus > 0 || extendedStart;
-                  if (!userBolus && !autoCorrectionBolus && !extendedEnd)
+                  if (
+                    !userBolus &&
+                    !autoCorrectionBolus &&
+                    !extendedEnd &&
+                    !stopStart
+                  )
                     return null;
 
                   const rows = [
@@ -751,6 +784,11 @@ export default function GlucoseChart({
                     extendedEnd && {
                       name: 'Hourglass',
                       color: 'var(--basal)',
+                    },
+                    stopStart && {
+                      name:
+                        insulinStop.cause === 'cartridge' ? 'Syringe' : 'Pause',
+                      color: 'var(--danger)',
                     },
                   ].filter(Boolean);
 

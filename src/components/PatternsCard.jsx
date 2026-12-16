@@ -66,28 +66,30 @@ const COPY = Object.freeze({
       : total === 1
         ? 'Bolus'
         : 'Boluses',
-  // "your meal", "all 3 of your boluses", "2 of your 3 meals"
-  ofYour: (count, total, noun) => {
-    const lower = noun.toLowerCase();
-    if (total === 1) return `your ${lower}`;
-    if (count === total) return `all ${total} of your ${lower}`;
-    return `${count} of your ${total} ${lower}`;
-  },
+  // Only boluses given in range are counted, so the line says so:
+  // "2 of 3 meals given in range", "Your 10:36 AM bolus, given in range,"
+  bolusSubject: (count, total, noun, time) =>
+    total === 1
+      ? `Your ${time} ${noun.toLowerCase()}, given in range,`
+      : `${count} of ${total} ${noun.toLowerCase()} given in range`,
+  bolusVerb: (total) => (total === 1 ? 'was' : 'were'),
   wentLowTitle: (noun) => `Low after ${noun.toLowerCase()}`,
-  wentLow: (share) =>
-    `Below ${LOW} within ${WINDOW_HOURS} hours after ${share}`,
+  wentLow: (subject) =>
+    `${subject} went below ${LOW} within ${WINDOW_HOURS} hours`,
   stillHighTitle: (noun) => `${noun} stayed high`,
-  stillHigh: (share) =>
-    `${capitalize(share)} left you above ${HIGH} after ${WINDOW_HOURS} hours`,
+  stillHigh: (subject, verb) =>
+    `${subject} ${verb} above ${HIGH} ${WINDOW_HOURS} hours later`,
   inRangeTitle: (noun) => `${noun} landed in range`,
-  inRange: (share) =>
-    `${capitalize(share)} left you in range after ${WINDOW_HOURS} hours`,
+  inRange: (subject, verb) =>
+    `${subject} ${verb} still in range ${WINDOW_HOURS} hours later`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
   dayPartHighTitle: (parts) => `${capitalize(parts)} run high`,
   dayPartLowTitle: (parts) => `${capitalize(parts)} dip low`,
-  dayPart: (part, direction, percent, goal) =>
-    `${percent}% of ${part} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
+  // "39% of afternoon and 31% of evening time above 10.0 (goal: under 25%)"
+  dayPart: (shares, direction, goal) =>
+    `${shares} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
+  dayPartShare: (percent, part) => `${percent}% of ${part}`,
   basalLowTitle: 'Lows between meals',
   basalLow: (low, total) =>
     `Below ${LOW} in ${low} of ${total} stretches with no meal bolus`,
@@ -109,9 +111,10 @@ const COPY = Object.freeze({
     inRange: 'in range',
   }),
   bolusBasis: 'Boluses that started in range',
-  dayPartWhen: (from, to, days) => `${from}–${to}, last ${days} days`,
-  dayPartGlucose: (percent, direction, readings) =>
-    `${percent}% of ${readings} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
+  dayPartWhen: (hours, days) => `${hours}, last ${days} days`,
+  dayPartHours: (from, to) => `${from}–${to}`,
+  dayPartGlucose: (shares, direction) =>
+    `${shares} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
   dayPartBasis: (goal) => `Consensus goal under ${goal}%`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
@@ -269,18 +272,25 @@ function describe(fact) {
     };
   if (fact.kind === 'bolus-outcomes') {
     const noun = COPY.noun(fact.sampleSize, values.withCarbs);
-    const share = (count) => COPY.ofYour(count, fact.sampleSize, noun);
+    const share = (count) =>
+      COPY.bolusSubject(
+        count,
+        fact.sampleSize,
+        noun,
+        formatTime(values.times[0]),
+      );
+    const verb = COPY.bolusVerb(fact.sampleSize);
     const [title, text, state] = values.wentLow
       ? [COPY.wentLowTitle(noun), COPY.wentLow(share(values.wentLow)), 'low']
       : values.stillHigh > values.backInRange
         ? [
             COPY.stillHighTitle(noun),
-            COPY.stillHigh(share(values.stillHigh)),
+            COPY.stillHigh(share(values.stillHigh), verb),
             'high',
           ]
         : [
             COPY.inRangeTitle(noun),
-            COPY.inRange(share(values.backInRange)),
+            COPY.inRange(share(values.backInRange), verb),
             'in-range',
           ];
     return {
@@ -306,30 +316,49 @@ function describe(fact) {
     };
   }
   if (fact.kind === 'day-part') {
-    const part = GLUCOSE_DAY_PARTS.find(({ id }) => id === values.partId);
-    const plural = GLUCOSE_DAY_PART_PLURALS[values.partId];
+    const parts = values.parts.map((share) => ({
+      ...share,
+      ...GLUCOSE_DAY_PARTS.find(({ id }) => id === share.partId),
+    }));
+    const plurals = formatList(
+      parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]),
+    );
     const low = values.direction === 'low';
     return {
-      icon: values.partId === 'evening' ? 'Moon' : 'Sun',
+      icon: parts.every(({ id }) => id === 'evening') ? 'Moon' : 'Sun',
       tone: low ? 'low' : 'high',
-      title: low ? COPY.dayPartLowTitle(plural) : COPY.dayPartHighTitle(plural),
+      title: low
+        ? COPY.dayPartLowTitle(plurals)
+        : COPY.dayPartHighTitle(plurals),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.dayPart(
-        part.label.toLowerCase(),
+        formatList(
+          parts.map(({ percent, label }) =>
+            COPY.dayPartShare(percent, label.toLowerCase()),
+          ),
+        ),
         values.direction,
-        values.percent,
         values.goalPercent,
       ),
       receipt: COPY.receipt(
         COPY.dayPartWhen(
-          formatHour(part.startHour),
-          formatHour(part.endHour % 24),
+          formatList(
+            parts.map(({ startHour, endHour }) =>
+              COPY.dayPartHours(
+                formatHour(startHour),
+                formatHour(endHour % 24),
+              ),
+            ),
+          ),
           fact.window.days,
         ),
         COPY.dayPartGlucose(
-          values.percent,
+          formatList(
+            parts.map(({ percent, sampleSize }) =>
+              COPY.dayPartShare(percent, COUNT_FORMATTER.format(sampleSize)),
+            ),
+          ),
           values.direction,
-          COUNT_FORMATTER.format(fact.sampleSize),
         ),
         COPY.dayPartBasis(values.goalPercent),
       ),

@@ -70,7 +70,7 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Possible forgotten meal bolus:** a quick rise with no manual bolus logged (`detectUnloggedRises`).
 - **After boluses:** whether today's manual boluses left glucose in range, high or low after 3 hours (`bolusOutcomes`).
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
-- **Part of day:** the daytime part that most missed its consensus goal for time below or above range over 14 days (`detectTimeOfDayPatterns`).
+- **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 
 **To do:**
 
@@ -177,7 +177,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board shows only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only, and basal suspension detection (`mergeTreatments.js`).
+**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
 **Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 

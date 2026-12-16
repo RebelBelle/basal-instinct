@@ -4,6 +4,7 @@ import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
+import { insulinStopAt, insulinStops } from './insulinStops.js';
 
 const isAutomaticBolus = (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE;
 // The extended part of an extended bolus; see INSULIN_EXTENDED_BOLUS_NOTE.
@@ -153,13 +154,7 @@ export function mergeTreatments(chartPoints, treatments) {
   const basals = treatments.filter(
     (t) => t.eventType === INSULIN_BASAL_EVENT_TYPE,
   );
-  const suspensions = treatments.filter(
-    (t) => t.eventType === 'Basal Suspension',
-  );
-  // Sort so each suspension ends at the earliest resume after it
-  const resumes = treatments
-    .filter((t) => t.eventType === 'Basal Resume')
-    .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  const stops = insulinStops(treatments);
 
   const autoCorrectionBolus = treatments.filter(isAutomaticBolus);
   const manualBolus = treatments.filter(isManualBolus);
@@ -182,16 +177,8 @@ export function mergeTreatments(chartPoints, treatments) {
       return pointTime >= start && pointTime <= end;
     });
 
-    const isSuspended = suspensions.some((s) => {
-      const start = new Date(s.created_at).getTime();
-      const nextResume = resumes.find(
-        (r) => new Date(r.created_at).getTime() > start,
-      );
-      const end = nextResume
-        ? new Date(nextResume.created_at).getTime()
-        : Infinity;
-      return pointTime >= start && pointTime < end;
-    });
+    const insulinStop = insulinStopAt(stops, pointTime);
+    const isSuspended = Boolean(insulinStop);
 
     return {
       ...point,
@@ -213,6 +200,7 @@ export function mergeTreatments(chartPoints, treatments) {
               : pointTime >= b.start && pointTime <= b.end),
         ) ?? null,
       suspended: isSuspended,
+      insulinStop,
     };
   });
 }

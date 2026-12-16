@@ -18,7 +18,8 @@ const BUTTONS = Object.freeze([
 const STEP = 0.8;
 
 // A row of list items that scrolls sideways when they don't fit. Edges fade
-// where more items wait, with a Previous or Next button over each such edge. Touch, trackpad and keyboard focus scroll the row itself.
+// where more items wait, with a Previous or Next button in a gutter beside
+// each edge. Touch, trackpad and keyboard focus scroll the row itself.
 // `className` goes on the list, which lays out the items.
 export default function Scroller({ className = '', children }) {
   const listRef = useRef(null);
@@ -55,7 +56,7 @@ export default function Scroller({ className = '', children }) {
   const overflows = !(edges.start && edges.end);
 
   return (
-    <div className="scroller">
+    <div className="scroller" data-overflows={overflows || undefined}>
       <ul
         className={`scroller-list ${className}`.trim()}
         data-start={edges.start || undefined}

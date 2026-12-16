@@ -1044,9 +1044,14 @@ input:autofill {
   grid-template-columns: minmax(0, 1fr);
   position: relative;
 
+  // Gutters hold the buttons, so they never cover an item's text
+  &[data-overflows] {
+    padding-inline: calc(var(--tap-target) + var(--space-sm));
+  }
+
   &-list {
-    --scroller-fade-end: var(--space-2xl);
-    --scroller-fade-start: var(--space-2xl);
+    --scroller-fade-end: var(--space-lg);
+    --scroller-fade-start: var(--space-lg);
 
     list-style: none;
     margin: 0;
@@ -1061,8 +1066,8 @@ input:autofill {
     overscroll-behavior-x: contain;
     padding: 0;
 
-    // Snapped items start clear of the Previous button
-    scroll-padding-inline: var(--space-2xl);
+    // Snapped items start clear of the faded edge
+    scroll-padding-inline: var(--space-lg);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
 
@@ -1075,7 +1080,7 @@ input:autofill {
     }
   }
 
-  // Over the faded edge; top, not transform, so the hover lift still works
+  // In the gutter; top, not transform, so the hover lift still works
   &-button {
     inline-size: var(--tap-target);
     justify-content: center;
@@ -2040,6 +2045,17 @@ input:autofill {
   }
 }
 
+// Dots on the plot's edges, like the latest reading or a hover at the top
+// rate, draw whole instead of cut off by the plot area or the chart.
+.recharts-surface {
+  overflow: visible;
+}
+
+.recharts-area-dots,
+.recharts-active-dot {
+  clip-path: none;
+}
+
 @media (width <= 760px) {
   .card-chart .chart-wrap {
     height: 230px;
@@ -2563,7 +2579,7 @@ input:autofill {
   }
 
   &[data-status='upcoming'] .day-strip-track {
-    background: var(--muted);
+    background: var(--gray-300);
   }
 
   &[data-status='upcoming'] .day-strip-value,
@@ -2727,8 +2743,13 @@ input:autofill {
 
 .patterns-list {
   display: grid;
-  gap: var(--space-xl);
-  grid-auto-columns: min(22rem, 85%);
+  gap: var(--space-lg);
+
+  // About 2.7 patterns across, so most of the next one peeks in
+  grid-auto-columns: min(
+    85%,
+    max(16rem, calc((100% - 2 * var(--space-lg)) / 2.7))
+  );
   grid-auto-flow: column;
   padding-top: var(--space-sm);
 }

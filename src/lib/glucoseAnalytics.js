@@ -362,7 +362,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 export function summarizePatterns(
   allReadings,
   boluses,
-  { now = new Date(), pumpSyncedAt = null } = {},
+  { now = new Date(), pumpSyncedAt = null, stops = [] } = {},
 ) {
   const dayStart = new Date(now);
   dayStart.setHours(0, 0, 0, 0);
@@ -411,15 +411,29 @@ export function summarizePatterns(
       values: { from: rise.from, to: rise.to },
     });
 
-  const basal = detectBasalPattern(allReadings, boluses, now, pumpSyncedAt);
+  const basal = detectBasalPattern(
+    allReadings,
+    boluses,
+    now,
+    pumpSyncedAt,
+    stops,
+  );
   const recentStart = new Date(dayStart);
   recentStart.setDate(recentStart.getDate() - (PATTERN_DAY_PARTS.days - 1));
-  const [dayPart] = detectTimeOfDayPatterns(
+  const missedParts = detectTimeOfDayPatterns(
     allReadings.filter(
       ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
     ),
     PATTERN_DAY_PARTS.days,
   ).filter(({ partId }) => !PATTERN_DAY_PARTS.skipParts.includes(partId));
+  // Every part that misses the same goal as the worst one, in day order
+  const dayParts = GLUCOSE_DAY_PARTS.flatMap(({ id }) =>
+    missedParts.filter(
+      ({ partId, direction }) =>
+        partId === id && direction === missedParts[0].direction,
+    ),
+  );
+  const dayPart = missedParts[0];
 
   return {
     today: facts
@@ -429,15 +443,19 @@ export function summarizePatterns(
           b.window.start.getTime() - a.window.start.getTime(),
       )
       .slice(0, PATTERNS_MAX_TODAY),
-    // The worst day part, then the basal check when it found lows or
-    // drifting up; steady stretches need no line.
+    // The day parts that miss a goal, then the basal check when it found
+    // lows or drifting up; steady stretches need no line.
     lately: [
       dayPart && {
-        id: `day-part-${dayPart.partId}-${dayPart.direction}`,
+        id: `day-part-${dayPart.direction}`,
         kind: 'day-part',
         window: { days: dayPart.window },
-        sampleSize: dayPart.sampleSize,
-        values: dayPart,
+        sampleSize: dayParts.reduce((sum, part) => sum + part.sampleSize, 0),
+        values: {
+          direction: dayPart.direction,
+          goalPercent: dayPart.goalPercent,
+          parts: dayParts,
+        },
       },
       ['low', 'high'].includes(basal?.direction) && {
         id: 'basal',

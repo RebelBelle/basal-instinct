@@ -267,9 +267,16 @@ function summarizeQuietWindows(windows) {
 // (see PATTERN_BASAL). Each quiet stretch is judged over its first
 // `windowHours`. Returns the counts and direction from summarizeQuietWindows,
 // or null with too few stretches or no pump sync.
-export function detectBasalPattern(readings, treatments, end, pumpSyncedAt) {
+export function detectBasalPattern(
+  readings,
+  treatments,
+  end,
+  pumpSyncedAt,
+  stops = [],
+) {
   if (!pumpSyncedAt) return null;
-  const { days, minWindows, windowHours } = PATTERN_BASAL;
+  const { afterStopHours, days, minWindows, windowHours } = PATTERN_BASAL;
+  const afterStopMs = afterStopHours * 60 * MINUTE_MS;
   const bolusFreeMs = PATTERN_QUIET.bolusFreeHours * 60 * MINUTE_MS;
   const windowMs = windowHours * 60 * MINUTE_MS;
   const overnight = GLUCOSE_DAY_PARTS.find(({ id }) => id === 'overnight');
@@ -314,7 +321,11 @@ export function detectBasalPattern(readings, treatments, end, pumpSyncedAt) {
         ({ start, end: riseEnd }) =>
           start.getTime() < to && riseEnd.getTime() > from,
       );
-      if (values && !hasRise)
+      const nearStop = stops.some(
+        ({ start, end: stopEnd }) =>
+          start < to && (stopEnd === null || stopEnd + afterStopMs > from),
+      );
+      if (values && !hasRise && !nearStop)
         windows.push(judgeQuietWindow(values, automaticTimes, from, to));
       // One window per stretch, then wait for the next quiet stretch.
       from = next === undefined ? Infinity : next + bolusFreeMs;
