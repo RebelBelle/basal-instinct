@@ -361,14 +361,10 @@ const inDayParts = (parts, date) =>
       date.getHours() >= startHour && date.getHours() < endHour,
   );
 
-// Where the high readings in `partIds` over the last `days` days came from
-// (see PATTERN_HIGH_CAUSE): `afterMeals` and `stacked` are shares of those
-// highs, `lead` is 'meals', 'between-meals' or 'mixed', and `between` the
-// quiet stretches in the same parts, summarized as by detectBasalPattern, or
-// null when too few. `ask` names what the numbers point to: 'carb-ratio' only
-// when glucose stays level between meals, 'basal' or 'carb-ratio-and-basal'
-// when it drifts up there too, or null. Returns null with too few highs or no
-// pump sync.
+// What lay behind the highs in `partIds` over the last `days` days (see
+// PATTERN_HIGH_CAUSE). `between` summarizes the quiet stretches in the same
+// parts, or is null when too few. `ask` is 'carb-ratio' only when they stay
+// level, 'basal' or 'carb-ratio-and-basal' when they drift up, else null.
 export function detectHighCause(
   readings,
   treatments,
@@ -391,11 +387,25 @@ export function detectHighCause(
   );
   if (highs.length < minHighs) return null;
 
+  // Each high reading counts by when its stretch above range began, so a
+  // high that starts after a meal and lasts past `mealHours` stays a meal's.
+  const gapMs = GLUCOSE_FRESHNESS.staleAfterMinutes * MINUTE_MS;
+  const highStart = new Map();
+  readings.reduce((start, reading, index) => {
+    if (glucoseStateFor(reading.value) !== GLUCOSE_STATES.high) return null;
+    const previous = readings[index - 1];
+    const joined =
+      start !== null &&
+      reading.timestamp.getTime() - previous.timestamp.getTime() <= gapMs;
+    const begin = joined ? start : reading.timestamp.getTime();
+    highStart.set(reading, begin);
+    return begin;
+  }, null);
   const mealMs = mealHours * 60 * MINUTE_MS;
   const mealTimes = meals(treatments).map(({ time }) => time);
-  const mealsBefore = highs.map(({ timestamp }) => {
-    const time = timestamp.getTime();
-    return mealTimes.filter((meal) => meal <= time && meal > time - mealMs)
+  const mealsBefore = highs.map((reading) => {
+    const start = highStart.get(reading);
+    return mealTimes.filter((meal) => meal <= start && meal > start - mealMs)
       .length;
   });
   const afterMeals =
@@ -440,12 +450,10 @@ export function detectHighCause(
   };
 }
 
-// Meals given as extended boluses against other meals over the last
-// PATTERN_EXTENDED_MEALS.days days: the typical rise, time to peak and carbs
-// of each group, and how the extended meals differ (`rise` and `peak` are
-// 'higher', 'lower', 'later', 'sooner' or null). Only completed meals whose
-// full rise window ended before the last pump sync count. Returns null with
-// too few meals in either group or no clear difference.
+// Typical rise, time to peak and carbs of meals given as extended boluses
+// against other meals (see PATTERN_EXTENDED_MEALS), with how the extended
+// ones differ: `rise` 'higher' or 'lower', `peak` 'later' or 'sooner', or
+// null. Null when either group is too small or nothing differs.
 export function detectExtendedMealPattern(
   readings,
   treatments,
@@ -465,22 +473,31 @@ export function detectExtendedMealPattern(
       .filter((t) => isExtendedBolusPart(t) && !t.extendedActive)
       .map((t) => t.extendedBolusId),
   );
+  // Comparable meals: started in range, full window before the last sync.
   const rises = mealRises(readings, treatments, {
     now: new Date(Math.min(end.getTime(), pumpSyncedAt.getTime())),
   }).filter(
     (meal) =>
       meal.time >= first.getTime() &&
       meal.peak &&
+      glucoseStateFor(meal.start.value) === GLUCOSE_STATES.inRange &&
       ['peak', 'no-clear-rise'].includes(meal.outcome) &&
       meal.windowEnd - meal.time === windowMs &&
       (!meal.extended || !meal.bolusId || completed.has(meal.bolusId)),
   );
-  const typical = (group) => ({
-    meals: group.length,
-    rise: median(group.map(({ rise }) => rise)),
-    minutesToPeak: median(group.map(({ minutesToPeak }) => minutesToPeak)),
-    carbs: median(group.map(({ carbs }) => carbs)),
-  });
+  // Time to peak only where there was a clear peak.
+  const typical = (group) => {
+    const peaks = group.filter(({ outcome }) => outcome === 'peak');
+    return {
+      meals: group.length,
+      rise: median(group.map(({ rise }) => rise)),
+      minutesToPeak:
+        peaks.length >= minMeals
+          ? median(peaks.map(({ minutesToPeak }) => minutesToPeak))
+          : null,
+      carbs: median(group.map(({ carbs }) => carbs)),
+    };
+  };
   const extendedMeals = rises.filter(({ extended }) => extended);
   const otherMeals = rises.filter(({ extended }) => !extended);
   if (extendedMeals.length < minMeals || otherMeals.length < minMeals)
@@ -489,7 +506,10 @@ export function detectExtendedMealPattern(
   const extended = typical(extendedMeals);
   const other = typical(otherMeals);
   const riseDifference = extended.rise - other.rise;
-  const peakDifference = extended.minutesToPeak - other.minutesToPeak;
+  const peakDifference =
+    extended.minutesToPeak === null || other.minutesToPeak === null
+      ? 0
+      : extended.minutesToPeak - other.minutesToPeak;
   const rise =
     Math.abs(riseDifference) < minRiseDifference
       ? null

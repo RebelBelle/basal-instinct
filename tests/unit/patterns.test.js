@@ -350,6 +350,18 @@ test('highs after meals with drift between them point to basal too', () => {
   assert.equal(lately[0].values.cause.ask, 'carb-ratio-and-basal');
 });
 
+test('a high that began after a meal counts for the meal however long it lasts', () => {
+  // High from 15:15 until 19:00, past the 3 hours after lunch
+  const longHighs = days((_, minute) =>
+    minute > 610 && minute < 840 ? 12 : 6.5,
+  );
+  const { lately } = summarizePatterns(longHighs, [...breakfasts, ...lunches], {
+    now: lateNight,
+    pumpSyncedAt: lateNight,
+  });
+  assert.equal(lately[0].values.cause.afterMeals, 1);
+});
+
 test('highs with no meal before them read as between meals', () => {
   const { lately } = summarizePatterns(highAfternoons(), breakfasts, {
     now: lateNight,
@@ -363,7 +375,7 @@ test('stacked meals before highs are noted', () => {
   const snacks = lunches.map((lunch) => ({
     ...lunch,
     created_at: new Date(
-      new Date(lunch.created_at).getTime() + 30 * MINUTE_MS,
+      new Date(lunch.created_at).getTime() - 30 * MINUTE_MS,
     ).toISOString(),
   }));
   const { lately } = summarizePatterns(

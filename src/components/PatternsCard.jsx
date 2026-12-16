@@ -139,7 +139,7 @@ const COPY = Object.freeze({
     `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
   // "Level between meals: could your carb ratio need a look?"
   causeAsk: (drifting, settings) =>
-    `${drifting ? 'Drifting up between meals' : 'Level between meals'}: could your ${settings} need a look?`,
+    `${drifting ? 'Rising between meals' : 'Level between meals'}: could your ${settings} need a look?`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedTitles: Object.freeze({
@@ -153,11 +153,11 @@ const COPY = Object.freeze({
   extended: (extended, other) =>
     `Typical rise ${extended} with an extended bolus, vs ${other} for other meals`,
   extendedRise: (rise, minutes) =>
-    `${rise.toFixed(1)} ${GLUCOSE_TARGET.unit} after ${formatSpanMinutes(minutes, { withMinutes: true })}`,
+    `${rise.toFixed(1)} ${GLUCOSE_TARGET.unit}${minutes === null ? '' : ` after ${formatSpanMinutes(minutes, { withMinutes: true })}`}`,
   extendedWhen: (days) => `Meals, last ${days} days`,
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
-  extendedBasis: `Completed meals with a full ${MEAL_WINDOW_HOURS}-hour window`,
+  extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,

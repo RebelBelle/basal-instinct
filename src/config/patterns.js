@@ -1,3 +1,5 @@
+import { GLUCOSE_HISTORY } from './glucose.js';
+
 // Glucose after a manual bolus that started in range: how long until glucose
 // should be back in range.
 export const PATTERN_BOLUS_WINDOW_MINUTES = 180;
@@ -77,11 +79,12 @@ export const PATTERN_HIGH_CAUSE = Object.freeze({
 });
 
 // Meals given as extended boluses compared with other meals over the last
-// `days` days. Only completed meals with a full rise window count, and each
-// group needs `minMeals`. A typical rise `minRiseDifference` mmol/L apart, or
-// a typical time to peak `minPeakDifferenceMinutes` apart, makes a pattern.
+// `days` days (all loaded history, since extended boluses are rare). Each
+// group needs `minMeals` that started in range and had a full rise window.
+// A typical rise `minRiseDifference` mmol/L apart, or a typical time to peak
+// `minPeakDifferenceMinutes` apart, makes a pattern.
 export const PATTERN_EXTENDED_MEALS = Object.freeze({
-  days: 30,
+  days: Math.max(...GLUCOSE_HISTORY.periods),
   minMeals: 5,
   minRiseDifference: 1,
   minPeakDifferenceMinutes: 30,
