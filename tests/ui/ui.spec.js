@@ -449,31 +449,28 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   const extendedBar = basalChart
     .locator('svg rect[fill="var(--basal)"]')
     .first();
-  const extendedStartX = (await extendedBar.boundingBox()).x;
-  const dropletCenters = await basalChart
-    .locator('svg.lucide-droplet')
-    .evaluateAll((icons) =>
-      icons.map((icon) => {
-        const { left, width } = icon.getBoundingClientRect();
+  const iconCenters = (scope, icon) =>
+    scope.locator(`svg.lucide-${icon}`).evaluateAll((icons) =>
+      icons.map((element) => {
+        const { left, width } = element.getBoundingClientRect();
         return left + width / 2;
       }),
     );
-  const mealIconCenters = await chart
-    .locator('svg.lucide-utensils')
-    .evaluateAll((icons) =>
-      icons.map((icon) => {
-        const { left, width } = icon.getBoundingClientRect();
-        return left + width / 2;
-      }),
-    );
-  expect(
-    dropletCenters.some((center) =>
-      mealIconCenters.some(
-        (mealCenter) =>
-          Math.abs(center - mealCenter) < 1 && center < extendedStartX,
-      ),
-    ),
-  ).toBe(true);
+  // Polled: the chart re-renders as history and treatments arrive, so one
+  // read can catch icons from different layouts.
+  await expect
+    .poll(async () => {
+      const extendedStartX = (await extendedBar.boundingBox()).x;
+      const dropletCenters = await iconCenters(basalChart, 'droplet');
+      const mealIconCenters = await iconCenters(chart, 'utensils');
+      return dropletCenters.some((center) =>
+        mealIconCenters.some(
+          (mealCenter) =>
+            Math.abs(center - mealCenter) < 1 && center < extendedStartX,
+        ),
+      );
+    })
+    .toBe(true);
   const bounds = await chart.boundingBox();
   await page.mouse.move(
     bounds.x + bounds.width * 0.88,
@@ -535,12 +532,9 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   expect(tooltipLayering.zIndex).toBe('1');
   if (tooltipLayering.overlaps) expect(tooltipLayering.tooltipIsTop).toBe(true);
 
-  const upfrontMarker = basalChart.locator('svg.lucide-droplet').last();
-  const markerBounds = await upfrontMarker.boundingBox();
-  await page.mouse.move(
-    markerBounds.x + markerBounds.width / 2,
-    markerBounds.y + markerBounds.height / 2,
-  );
+  // hover() re-finds the marker if a re-render replaced it; force skips the
+  // hit check, since the tooltip layer can sit over the marker.
+  await basalChart.locator('svg.lucide-droplet').last().hover({ force: true });
   const upfrontTooltip = basalChart.locator('.chart-tooltip');
   await expect(upfrontTooltip).toContainText(
     /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
