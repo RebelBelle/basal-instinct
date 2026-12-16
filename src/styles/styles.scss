@@ -2743,8 +2743,13 @@ input:autofill {
 
 .patterns-list {
   display: grid;
-  gap: var(--space-xl);
-  grid-auto-columns: min(22rem, 85%);
+  gap: var(--space-lg);
+
+  // About 2.7 patterns across, so most of the next one peeks in
+  grid-auto-columns: min(
+    85%,
+    max(16rem, calc((100% - 2 * var(--space-lg)) / 2.7))
+  );
   grid-auto-flow: column;
   padding-top: var(--space-sm);
 }
