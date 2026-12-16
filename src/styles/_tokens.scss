@@ -50,7 +50,8 @@ $neutrals: (
       color-mix(in oklch, black 10%, transparent)
     ),
   'muted': flip(oklch(52% 0.035 330)),
-  'gray-400': flip(oklch(80% 0.02 340)), // unused so far
+  // unused so far
+  'gray-400': flip(oklch(80% 0.02 340)),
   'gray-300': flip(oklch(92% 0.02 340)),
   'surface': light-dark(oklch(99.3% 0.006 20), oklch(23% 0.035 325)),
   'on-brand': oklch(100% 0 0),
