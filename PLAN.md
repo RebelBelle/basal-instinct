@@ -177,7 +177,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board shows only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only, and basal suspension detection (`mergeTreatments.js`).
+**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
 **Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 

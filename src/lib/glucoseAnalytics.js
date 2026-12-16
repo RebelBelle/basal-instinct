@@ -362,7 +362,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 export function summarizePatterns(
   allReadings,
   boluses,
-  { now = new Date(), pumpSyncedAt = null } = {},
+  { now = new Date(), pumpSyncedAt = null, stops = [] } = {},
 ) {
   const dayStart = new Date(now);
   dayStart.setHours(0, 0, 0, 0);
@@ -411,7 +411,13 @@ export function summarizePatterns(
       values: { from: rise.from, to: rise.to },
     });
 
-  const basal = detectBasalPattern(allReadings, boluses, now, pumpSyncedAt);
+  const basal = detectBasalPattern(
+    allReadings,
+    boluses,
+    now,
+    pumpSyncedAt,
+    stops,
+  );
   const recentStart = new Date(dayStart);
   recentStart.setDate(recentStart.getDate() - (PATTERN_DAY_PARTS.days - 1));
   const missedParts = detectTimeOfDayPatterns(

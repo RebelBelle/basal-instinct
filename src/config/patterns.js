@@ -33,12 +33,14 @@ export const PATTERN_QUIET = Object.freeze({
 // Basal check between meals: daytime stretches (from the end of the
 // overnight day part to midnight) over the last `days` days, each the first
 // `windowHours` after a quiet stretch begins. Stretches with a quick rise
-// and no bolus are left out, since an unlogged meal isn't basal. Fewer than
+// and no bolus are left out, since an unlogged meal isn't basal, and so are
+// stretches during an insulin stop or `afterStopHours` after it. Fewer than
 // `minWindows` stretches leaves the check out.
 export const PATTERN_BASAL = Object.freeze({
   days: 14,
   windowHours: 2,
   minWindows: 5,
+  afterStopHours: 3,
 });
 
 // Overnight basal check, read on quiet nights. Not shown on the Patterns

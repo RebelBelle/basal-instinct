@@ -14,6 +14,7 @@ import {
 import {
   INSULIN_BASAL_EVENT_TYPE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_STOP_EVENT_TYPES,
 } from './config/insulin.js';
 import {
   connectDexcomShare,
@@ -46,6 +47,7 @@ import {
   summarizeRightNow,
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
+import { insulinStops } from './lib/insulinStops.js';
 import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
 import {
   averageDailyInsulin,
@@ -351,6 +353,7 @@ function App() {
   const [historyReadings, setHistoryReadings] = useState(null);
   const [historyBoluses, setHistoryBoluses] = useState([]);
   const [historyBasals, setHistoryBasals] = useState([]);
+  const [historyStopEvents, setHistoryStopEvents] = useState([]);
   const [historyStart, setHistoryStart] = useState(null);
   const [profiles, setProfiles] = useState([]);
   const [historyError, setHistoryError] = useState(false);
@@ -528,6 +531,7 @@ function App() {
       setHistoryReadings(null);
       setHistoryBoluses([]);
       setHistoryBasals([]);
+      setHistoryStopEvents([]);
       setHistoryStart(null);
       setHistoryError(false);
       return undefined;
@@ -544,18 +548,27 @@ function App() {
         const full =
           startedAt - fullLoadedAt >= NIGHTSCOUT_HISTORY.fullReloadIntervalMs;
         const hours = full ? fullHours : NIGHTSCOUT_HISTORY.overlapHours;
-        const [{ records, hasEarlierReadings }, boluses, basals] =
-          await Promise.all([
-            getNightscoutReadings(hours),
-            getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
-            getNightscoutTreatments(hours, INSULIN_BASAL_EVENT_TYPE),
-          ]);
+        const [
+          { records, hasEarlierReadings },
+          boluses,
+          basals,
+          suspensions,
+          resumes,
+        ] = await Promise.all([
+          getNightscoutReadings(hours),
+          getNightscoutTreatments(hours, INSULIN_BOLUS_EVENT_TYPE),
+          getNightscoutTreatments(hours, INSULIN_BASAL_EVENT_TYPE),
+          getNightscoutTreatments(hours, INSULIN_STOP_EVENT_TYPES.suspension),
+          getNightscoutTreatments(hours, INSULIN_STOP_EVENT_TYPES.resume),
+        ]);
+        const stopEvents = [...suspensions, ...resumes];
         if (cancelled) return;
         if (full) {
           fullLoadedAt = startedAt;
           setHistoryReadings(records);
           setHistoryBoluses(boluses);
           setHistoryBasals(basals);
+          setHistoryStopEvents(stopEvents);
           // Earlier readings mean history reaches past every period.
           setHistoryStart(
             hasEarlierReadings ? new Date(0) : (records[0]?.timestamp ?? null),
@@ -580,6 +593,13 @@ function App() {
             mergeRecentRecords(held, basals, {
               keyOf: (basal) => basal.created_at,
               timeOf: (basal) => Date.parse(basal.created_at),
+              oldest,
+            }),
+          );
+          setHistoryStopEvents((held) =>
+            mergeRecentRecords(held, stopEvents, {
+              keyOf: (event) => `${event.eventType} ${event.created_at}`,
+              timeOf: (event) => Date.parse(event.created_at),
               oldest,
             }),
           );
@@ -837,9 +857,10 @@ function App() {
         ? summarizePatterns(mergedHistory, historyBoluses, {
             now,
             pumpSyncedAt,
+            stops: insulinStops(historyStopEvents),
           })
         : null,
-    [mergedHistory, historyBoluses, now, pumpSyncedAt],
+    [mergedHistory, historyBoluses, historyStopEvents, now, pumpSyncedAt],
   );
   const settingsOutcome = useMemo(
     () =>

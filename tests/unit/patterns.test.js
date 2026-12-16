@@ -221,6 +221,22 @@ test('lows between meals read as low', () => {
   assert.equal(pattern.direction, 'low');
 });
 
+test('stretches during or soon after an insulin stop are not read as basal', () => {
+  // Insulin stopped 11:30–12:00 on the first 7 days
+  const stops = Array.from({ length: 7 }, (_, index) => ({
+    start: at(index + 1, 11, 30).getTime(),
+    end: at(index + 1, 12).getTime(),
+  }));
+  const pattern = detectBasalPattern(
+    days(() => 6.5),
+    breakfasts,
+    lateNight,
+    lateNight,
+    stops,
+  );
+  assert.equal(pattern.windows, 21);
+});
+
 test('a quick rise with no bolus is not read as basal', () => {
   // A 4 mmol/L climb from 12:30 every day, like an unlogged snack
   const pattern = detectBasalPattern(
