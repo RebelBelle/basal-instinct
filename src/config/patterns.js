@@ -61,3 +61,28 @@ export const PATTERN_DAY_PARTS = Object.freeze({
 
 // The Patterns card shows at most this many lines about today.
 export const PATTERNS_MAX_TODAY = 3;
+
+// What lies behind part-of-day highs: the share of high readings that came
+// within `mealHours` of a carb bolus, over the same `days` as the day parts.
+// At least `mealShare` reads as mostly after meals, at most 1 - `mealShare`
+// as mostly between meals. Highs after `stackedMeals` or more carb boluses in
+// that time are noted once they make up `stackedShare`. Fewer than `minHighs`
+// high readings leaves the cause out.
+export const PATTERN_HIGH_CAUSE = Object.freeze({
+  mealHours: 3,
+  mealShare: 0.6,
+  stackedMeals: 2,
+  stackedShare: 0.2,
+  minHighs: 12,
+});
+
+// Meals given as extended boluses compared with other meals over the last
+// `days` days. Only completed meals with a full rise window count, and each
+// group needs `minMeals`. A typical rise `minRiseDifference` mmol/L apart, or
+// a typical time to peak `minPeakDifferenceMinutes` apart, makes a pattern.
+export const PATTERN_EXTENDED_MEALS = Object.freeze({
+  days: 30,
+  minMeals: 5,
+  minRiseDifference: 1,
+  minPeakDifferenceMinutes: 30,
+});

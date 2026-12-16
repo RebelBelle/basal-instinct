@@ -1,6 +1,8 @@
 import {
   PATTERN_BASAL,
   PATTERN_BOLUS_WINDOW_MINUTES,
+  PATTERN_EXTENDED_MEALS,
+  PATTERN_HIGH_CAUSE,
   PATTERN_OVERNIGHT,
   PATTERN_QUIET,
   PATTERN_UNLOGGED_RISE,
@@ -18,6 +20,9 @@ import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
+import { MEAL_RISE } from '../config/meals.js';
+import { mealRises, meals } from './meals.js';
+import { isExtendedBolusPart } from './mergeTreatments.js';
 
 // The period detectors take readings already limited to the period being
 // summarized; `days` names that window in the result.
@@ -263,19 +268,10 @@ function summarizeQuietWindows(windows) {
   };
 }
 
-// Daytime basal check between meals over the last PATTERN_BASAL.days days
-// (see PATTERN_BASAL). Each quiet stretch is judged over its first
-// `windowHours`. Returns the counts and direction from summarizeQuietWindows,
-// or null with too few stretches or no pump sync.
-export function detectBasalPattern(
-  readings,
-  treatments,
-  end,
-  pumpSyncedAt,
-  stops = [],
-) {
-  if (!pumpSyncedAt) return null;
-  const { afterStopHours, days, minWindows, windowHours } = PATTERN_BASAL;
+// Judged daytime quiet stretches over the last PATTERN_BASAL.days days (see
+// PATTERN_BASAL), each over its first `windowHours`, oldest first.
+function quietDaytimeWindows(readings, treatments, end, pumpSyncedAt, stops) {
+  const { afterStopHours, days, windowHours } = PATTERN_BASAL;
   const afterStopMs = afterStopHours * 60 * MINUTE_MS;
   const bolusFreeMs = PATTERN_QUIET.bolusFreeHours * 60 * MINUTE_MS;
   const windowMs = windowHours * 60 * MINUTE_MS;
@@ -331,8 +327,183 @@ export function detectBasalPattern(
       from = next === undefined ? Infinity : next + bolusFreeMs;
     }
   }
-  if (windows.length < minWindows) return null;
-  return { type: 'basal', days, ...summarizeQuietWindows(windows) };
+  return windows;
+}
+
+// Daytime basal check between meals. Returns the counts and direction from
+// summarizeQuietWindows, or null with too few stretches or no pump sync.
+export function detectBasalPattern(
+  readings,
+  treatments,
+  end,
+  pumpSyncedAt,
+  stops = [],
+) {
+  if (!pumpSyncedAt) return null;
+  const windows = quietDaytimeWindows(
+    readings,
+    treatments,
+    end,
+    pumpSyncedAt,
+    stops,
+  );
+  if (windows.length < PATTERN_BASAL.minWindows) return null;
+  return {
+    type: 'basal',
+    days: PATTERN_BASAL.days,
+    ...summarizeQuietWindows(windows),
+  };
+}
+
+const inDayParts = (parts, date) =>
+  parts.some(
+    ({ startHour, endHour }) =>
+      date.getHours() >= startHour && date.getHours() < endHour,
+  );
+
+// Where the high readings in `partIds` over the last `days` days came from
+// (see PATTERN_HIGH_CAUSE): `afterMeals` and `stacked` are shares of those
+// highs, `lead` is 'meals', 'between-meals' or 'mixed', and `between` the
+// quiet stretches in the same parts, summarized as by detectBasalPattern, or
+// null when too few. `ask` names what the numbers point to: 'carb-ratio' only
+// when glucose stays level between meals, 'basal' or 'carb-ratio-and-basal'
+// when it drifts up there too, or null. Returns null with too few highs or no
+// pump sync.
+export function detectHighCause(
+  readings,
+  treatments,
+  { partIds, days, end, pumpSyncedAt, stops = [] },
+) {
+  if (!pumpSyncedAt) return null;
+  const { mealHours, mealShare, minHighs, stackedMeals, stackedShare } =
+    PATTERN_HIGH_CAUSE;
+  const parts = GLUCOSE_DAY_PARTS.filter(({ id }) => partIds.includes(id));
+  const first = new Date(end);
+  first.setDate(first.getDate() - (days - 1));
+  first.setHours(0, 0, 0, 0);
+  const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
+  const highs = readings.filter(
+    ({ timestamp, value }) =>
+      timestamp >= first &&
+      timestamp.getTime() <= judgedUntil &&
+      inDayParts(parts, timestamp) &&
+      glucoseStateFor(value) === GLUCOSE_STATES.high,
+  );
+  if (highs.length < minHighs) return null;
+
+  const mealMs = mealHours * 60 * MINUTE_MS;
+  const mealTimes = meals(treatments).map(({ time }) => time);
+  const mealsBefore = highs.map(({ timestamp }) => {
+    const time = timestamp.getTime();
+    return mealTimes.filter((meal) => meal <= time && meal > time - mealMs)
+      .length;
+  });
+  const afterMeals =
+    mealsBefore.filter((count) => count > 0).length / highs.length;
+  const stacked =
+    mealsBefore.filter((count) => count >= stackedMeals).length / highs.length;
+  const lead =
+    afterMeals >= mealShare
+      ? 'meals'
+      : afterMeals <= 1 - mealShare
+        ? 'between-meals'
+        : 'mixed';
+
+  const windows = quietDaytimeWindows(
+    readings,
+    treatments,
+    end,
+    pumpSyncedAt,
+    stops,
+  ).filter(({ start }) => inDayParts(parts, start));
+  const between =
+    windows.length >= PATTERN_BASAL.minWindows
+      ? summarizeQuietWindows(windows)
+      : null;
+  const ask =
+    between?.direction === 'high'
+      ? lead === 'between-meals'
+        ? 'basal'
+        : 'carb-ratio-and-basal'
+      : between?.direction === 'steady' && lead === 'meals'
+        ? 'carb-ratio'
+        : null;
+
+  return {
+    type: 'high-cause',
+    highs: highs.length,
+    afterMeals,
+    stacked: stacked >= stackedShare ? stacked : null,
+    lead,
+    between,
+    ask,
+  };
+}
+
+// Meals given as extended boluses against other meals over the last
+// PATTERN_EXTENDED_MEALS.days days: the typical rise, time to peak and carbs
+// of each group, and how the extended meals differ (`rise` and `peak` are
+// 'higher', 'lower', 'later', 'sooner' or null). Only completed meals whose
+// full rise window ended before the last pump sync count. Returns null with
+// too few meals in either group or no clear difference.
+export function detectExtendedMealPattern(
+  readings,
+  treatments,
+  end,
+  pumpSyncedAt,
+) {
+  if (!pumpSyncedAt) return null;
+  const { days, minMeals, minPeakDifferenceMinutes, minRiseDifference } =
+    PATTERN_EXTENDED_MEALS;
+  const first = new Date(end);
+  first.setDate(first.getDate() - (days - 1));
+  first.setHours(0, 0, 0, 0);
+  const windowMs = MEAL_RISE.windowMinutes * MINUTE_MS;
+  // An extended bolus still delivering has no completed record yet.
+  const completed = new Set(
+    treatments
+      .filter((t) => isExtendedBolusPart(t) && !t.extendedActive)
+      .map((t) => t.extendedBolusId),
+  );
+  const rises = mealRises(readings, treatments, {
+    now: new Date(Math.min(end.getTime(), pumpSyncedAt.getTime())),
+  }).filter(
+    (meal) =>
+      meal.time >= first.getTime() &&
+      meal.peak &&
+      ['peak', 'no-clear-rise'].includes(meal.outcome) &&
+      meal.windowEnd - meal.time === windowMs &&
+      (!meal.extended || !meal.bolusId || completed.has(meal.bolusId)),
+  );
+  const typical = (group) => ({
+    meals: group.length,
+    rise: median(group.map(({ rise }) => rise)),
+    minutesToPeak: median(group.map(({ minutesToPeak }) => minutesToPeak)),
+    carbs: median(group.map(({ carbs }) => carbs)),
+  });
+  const extendedMeals = rises.filter(({ extended }) => extended);
+  const otherMeals = rises.filter(({ extended }) => !extended);
+  if (extendedMeals.length < minMeals || otherMeals.length < minMeals)
+    return null;
+
+  const extended = typical(extendedMeals);
+  const other = typical(otherMeals);
+  const riseDifference = extended.rise - other.rise;
+  const peakDifference = extended.minutesToPeak - other.minutesToPeak;
+  const rise =
+    Math.abs(riseDifference) < minRiseDifference
+      ? null
+      : riseDifference > 0
+        ? 'higher'
+        : 'lower';
+  const peak =
+    Math.abs(peakDifference) < minPeakDifferenceMinutes
+      ? null
+      : peakDifference > 0
+        ? 'later'
+        : 'sooner';
+  if (!rise && !peak) return null;
+  return { type: 'extended-meals', days, extended, other, rise, peak };
 }
 
 // The last PATTERN_OVERNIGHT.nights nights that ended by `end`, each read as

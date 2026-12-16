@@ -47,7 +47,9 @@ test('meals keep manual boluses with carbs only', () => {
     bolus(at(13), { carbs: 0 }),
     bolus(at(14), { notes: INSULIN_AUTOMATIC_BOLUS_NOTE }),
   ]);
-  assert.deepEqual(list, [{ time: at(12).getTime(), carbs: 40 }]);
+  assert.deepEqual(list, [
+    { time: at(12).getTime(), carbs: 40, extended: false, bolusId: null },
+  ]);
 });
 
 test('active extended bolus keeps its meal at delivery start without duplicates', () => {
@@ -65,7 +67,14 @@ test('active extended bolus keeps its meal at delivery start without duplicates'
     ...bolus(at(12)),
     extendedBolusId: 'extended-12',
   };
-  const expected = [{ time: at(12).getTime(), carbs: 40 }];
+  const expected = [
+    {
+      time: at(12).getTime(),
+      carbs: 40,
+      extended: true,
+      bolusId: 'extended-12',
+    },
+  ];
 
   assert.deepEqual(meals([activeExtended]), expected);
   assert.deepEqual(meals([upfront, activeExtended]), expected);

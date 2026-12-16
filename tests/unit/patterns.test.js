@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../../src/config/insulin.js';
 import {
   bolusOutcomes,
   detectBasalPattern,
+  detectExtendedMealPattern,
   detectOvernightPattern,
   detectUnloggedRises,
 } from '../../src/lib/detectPatterns.js';
@@ -308,5 +310,125 @@ test('daytime parts that miss the same goal share one pattern, in day order', ()
   assert.equal(
     lately[0].sampleSize,
     lately[0].values.parts.reduce((sum, part) => sum + part.sampleSize, 0),
+  );
+});
+
+// High from 15:15 until 17:00 (minutes 615–720 since 5:00), level otherwise;
+// `drift` adds a rise over the quiet window from 12:00 (minute 420).
+const highAfternoons = ({ drift = 0 } = {}) =>
+  days((_, minute) => {
+    if (minute > 610 && minute < 720) return 12;
+    if (minute >= 420 && minute < 540)
+      return 6.5 + ((minute - 420) / 120) * drift;
+    return minute >= 540 && minute < 610 ? 6.5 + drift : 6.5;
+  });
+const lunches = Array.from({ length: 14 }, (_, index) =>
+  bolus(at(index + 1, 15), { carbs: 50 }),
+);
+
+test('highs after meals with level stretches between point to the carb ratio', () => {
+  const { lately } = summarizePatterns(
+    highAfternoons(),
+    [...breakfasts, ...lunches],
+    { now: lateNight, pumpSyncedAt: lateNight },
+  );
+  const { cause } = lately[0].values;
+  assert.equal(lately[0].values.direction, 'high');
+  assert.equal(cause.lead, 'meals');
+  assert.equal(cause.afterMeals, 1);
+  assert.equal(cause.stacked, null);
+  assert.equal(cause.between.direction, 'steady');
+  assert.equal(cause.ask, 'carb-ratio');
+});
+
+test('highs after meals with drift between them point to basal too', () => {
+  const { lately } = summarizePatterns(
+    highAfternoons({ drift: 2 }),
+    [...breakfasts, ...lunches],
+    { now: lateNight, pumpSyncedAt: lateNight },
+  );
+  assert.equal(lately[0].values.cause.ask, 'carb-ratio-and-basal');
+});
+
+test('highs with no meal before them read as between meals', () => {
+  const { lately } = summarizePatterns(highAfternoons(), breakfasts, {
+    now: lateNight,
+    pumpSyncedAt: lateNight,
+  });
+  assert.equal(lately[0].values.cause.lead, 'between-meals');
+  assert.equal(lately[0].values.cause.ask, null);
+});
+
+test('stacked meals before highs are noted', () => {
+  const snacks = lunches.map((lunch) => ({
+    ...lunch,
+    created_at: new Date(
+      new Date(lunch.created_at).getTime() + 30 * MINUTE_MS,
+    ).toISOString(),
+  }));
+  const { lately } = summarizePatterns(
+    highAfternoons(),
+    [...breakfasts, ...lunches, ...snacks],
+    { now: lateNight, pumpSyncedAt: lateNight },
+  );
+  assert.ok(lately[0].values.cause.stacked > 0.2);
+});
+
+// A noon meal each day of November 1–12, extended boluses on even days:
+// those peak at 14:30, the rest at 13:00, both 5 mmol/L above 6.
+const mealDays = Array.from({ length: 12 }, (_, index) => index + 1);
+const mealReadings = mealDays.flatMap((day) => {
+  const peakMinute = day % 2 ? 60 : 150;
+  return readings(at(day, 11), 300, (minute) => {
+    const sinceMeal = minute - 60;
+    if (sinceMeal <= 0) return 6;
+    if (sinceMeal <= peakMinute) return 6 + (sinceMeal / peakMinute) * 5;
+    return Math.max(6, 11 - ((sinceMeal - peakMinute) / 60) * 2);
+  });
+});
+const mealBoluses = mealDays.map((day) => ({
+  ...bolus(at(day, 12), { carbs: 60 }),
+  notes: day % 2 ? '' : INSULIN_EXTENDED_BOLUS_NOTE,
+}));
+
+test('extended meals that peak later make a pattern', () => {
+  const pattern = detectExtendedMealPattern(
+    mealReadings,
+    mealBoluses,
+    at(14, 12),
+    at(14, 12),
+  );
+  assert.equal(pattern.extended.meals, 6);
+  assert.equal(pattern.other.meals, 6);
+  assert.equal(pattern.peak, 'later');
+  assert.equal(pattern.rise, null);
+  assert.equal(pattern.extended.minutesToPeak, 150);
+});
+
+test('too few extended meals make no pattern', () => {
+  assert.equal(
+    detectExtendedMealPattern(
+      mealReadings,
+      mealBoluses.filter(({ notes }, index) => notes === '' || index < 6),
+      at(14, 12),
+      at(14, 12),
+    ),
+    null,
+  );
+});
+
+test('extended meals like other meals make no pattern', () => {
+  assert.equal(
+    detectExtendedMealPattern(
+      mealDays.flatMap((day) =>
+        readings(at(day, 11), 300, (minute) =>
+          minute <= 60 ? 6 : minute <= 120 ? 6 + (minute - 60) / 12 : 11,
+        ),
+      ),
+      mealBoluses,
+      at(14, 12),
+      at(14, 12),
+    ),
+    null,
   );
 });

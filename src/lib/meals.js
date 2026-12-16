@@ -2,13 +2,16 @@ import { GLUCOSE_HISTORY } from '../config/glucose.js';
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
+  INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
 import { MEAL_RISE } from '../config/meals.js';
 import { isExtendedBolusPart } from './mergeTreatments.js';
 
 const MINUTE_MS = 60_000;
 
-// Manual meals from boluses, oldest first, as { time, carbs } with time in ms.
+// Manual meals from boluses, oldest first, as { time, carbs, extended } with
+// time in ms. `extended` marks a meal given as an extended bolus, and
+// `bolusId` links it to the pump bolus when known.
 export function meals(treatments) {
   const mealsByBolusId = new Map();
   const list = [];
@@ -31,6 +34,10 @@ export function meals(treatments) {
           (activeExtended ? treatment.extendedStart : treatment.created_at),
       ).getTime(),
       carbs: Number(treatment.carbs),
+      extended:
+        Boolean(treatment.extendedBolusId) ||
+        treatment.notes === INSULIN_EXTENDED_BOLUS_NOTE,
+      bolusId: treatment.extendedBolusId ?? null,
       activeExtended,
     };
     if (!treatment.extendedBolusId) {
@@ -45,7 +52,12 @@ export function meals(treatments) {
   }
 
   return [...list, ...mealsByBolusId.values()]
-    .map(({ time, carbs }) => ({ time, carbs }))
+    .map(({ time, carbs, extended, bolusId }) => ({
+      time,
+      carbs,
+      extended,
+      bolusId,
+    }))
     .sort((a, b) => a.time - b.time);
 }
 

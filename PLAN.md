@@ -71,11 +71,8 @@ Connections come first: every live source should be easy to set up and reliable 
 - **After boluses:** whether today's manual boluses left glucose in range, high or low after 3 hours (`bolusOutcomes`).
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
-
-**To do:**
-
-- **Cause of part-of-day highs:** when the Part of day pattern flags time above range, add one line with the share of those highs that began within 3 hours of a carb bolus, for example "Mostly after meals: 93% of these highs came within 3 hours of a carb bolus." Note stacked meals (2+ carb boluses in that window) in the same line, or as their own pattern if the data supports it. Low basal can also make post-meal highs worse, so meal timing alone never clears basal: check between-meal drift for the same part of day with `detectBasalPattern`'s logic. Point to the carb ratio only when glucose stays flat between meals; if it also drifts up, point to basal too. Fixed templates, worded as a question for the care team, never a setting change. Section 13 later splits carb ratio from correction factor.
-- **Extended meal boluses:** assess whether repeated extended meal boluses have a distinct glucose rise or time-to-peak compared with other meals. Use completed, comparable examples with enough data to support a pattern; show the evidence and never suggest a dose or duration. If the events remain too rare, don't surface a pattern.
+- **Cause of part-of-day highs:** when Part of day flags time above range, one line gives the share of those highs within 3 hours of a carb bolus, and the share after 2+ carb boluses once it reaches 20% (`detectHighCause`). Quiet stretches in the same parts, read as in `detectBasalPattern`, decide the question: carb ratio only when they stay level, basal too when they drift up, nothing when too few.
+- **Extended meal boluses:** typical rise and time to peak of completed extended-bolus meals against other meals over 30 days, shown only with 5+ of each and a clear difference (`detectExtendedMealPattern`). Real data on 2026-12-16 had 4 extended meals in 90 days, so it stays hidden for now.
 
 Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out because the user's are steady; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 

@@ -19,6 +19,8 @@ import {
 import {
   bolusOutcomes,
   detectBasalPattern,
+  detectExtendedMealPattern,
+  detectHighCause,
   detectTimeOfDayPatterns,
   detectUnloggedRises,
 } from './detectPatterns.js';
@@ -357,8 +359,9 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // pump data reaches Nightscout late, so nothing after it is judged. Today's
 // facts come lows first, then possible forgotten boluses, then the bolus
 // check; `lately` holds the day part that most missed its
-// goal over the last two weeks and the between-meals basal check when it
-// found lows or drifting up.
+// goal over the last two weeks, with what lay behind its highs, the
+// between-meals basal check when it found lows or drifting up, and how meals
+// given as extended boluses differ from other meals.
 export function summarizePatterns(
   allReadings,
   boluses,
@@ -434,6 +437,22 @@ export function summarizePatterns(
     ),
   );
   const dayPart = missedParts[0];
+  const highCause =
+    dayPart?.direction === 'high'
+      ? detectHighCause(allReadings, boluses, {
+          partIds: dayParts.map(({ partId }) => partId),
+          days: PATTERN_DAY_PARTS.days,
+          end: now,
+          pumpSyncedAt,
+          stops,
+        })
+      : null;
+  const extendedMeals = detectExtendedMealPattern(
+    allReadings,
+    boluses,
+    now,
+    pumpSyncedAt,
+  );
 
   return {
     today: facts
@@ -455,6 +474,7 @@ export function summarizePatterns(
           direction: dayPart.direction,
           goalPercent: dayPart.goalPercent,
           parts: dayParts,
+          cause: highCause,
         },
       },
       ['low', 'high'].includes(basal?.direction) && {
@@ -463,6 +483,13 @@ export function summarizePatterns(
         window: { days: basal.days },
         sampleSize: basal.windows,
         values: basal,
+      },
+      extendedMeals && {
+        id: 'extended-meals',
+        kind: 'extended-meals',
+        window: { days: extendedMeals.days },
+        sampleSize: extendedMeals.extended.meals + extendedMeals.other.meals,
+        values: extendedMeals,
       },
     ].filter(Boolean),
     pumpSyncedAt,

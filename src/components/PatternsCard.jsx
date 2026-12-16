@@ -9,8 +9,10 @@ import {
   PATTERNS_MAX_TODAY,
   PATTERN_BASAL,
   PATTERN_BOLUS_WINDOW_MINUTES,
+  PATTERN_HIGH_CAUSE,
   PATTERN_QUIET,
 } from '../config/patterns.js';
+import { MEAL_CARB_UNIT, MEAL_RISE } from '../config/meals.js';
 import {
   PUMP_SETTINGS_DIA,
   PUMP_SETTINGS_SCHEDULES,
@@ -19,6 +21,7 @@ import {
   formatHour,
   formatList,
   formatMonthDay,
+  formatSpanMinutes,
   formatTime,
   formatTimeList,
 } from '../lib/dateFormatters.js';
@@ -31,6 +34,15 @@ import Scroller from './Scroller.jsx';
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
 const HIGH = GLUCOSE_TARGET.high.toFixed(1);
 const WINDOW_HOURS = PATTERN_BOLUS_WINDOW_MINUTES / 60;
+const { mealHours: MEAL_HOURS, stackedMeals: STACKED_MEALS } =
+  PATTERN_HIGH_CAUSE;
+const MEAL_WINDOW_HOURS = MEAL_RISE.windowMinutes / 60;
+// Settings a high-cause question can point to
+const HIGH_CAUSE_SETTINGS = Object.freeze({
+  'carb-ratio': ['carbRatio'],
+  basal: ['basal'],
+  'carb-ratio-and-basal': ['carbRatio', 'basal'],
+});
 
 const COPY = Object.freeze({
   heading: 'Patterns',
@@ -116,6 +128,36 @@ const COPY = Object.freeze({
   dayPartGlucose: (shares, direction) =>
     `${shares} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
   dayPartBasis: (goal) => `Consensus goal under ${goal}%`,
+  // "Mostly after meals: 93% of these highs came within 3 hours of a carb
+  // bolus, 21% after 2 or more"
+  causeLeads: Object.freeze({
+    meals: 'Mostly after meals: ',
+    'between-meals': 'Mostly between meals: ',
+    mixed: '',
+  }),
+  cause: (lead, share, stacked) =>
+    `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
+  // "Level between meals: could your carb ratio need a look?"
+  causeAsk: (drifting, settings) =>
+    `${drifting ? 'Drifting up between meals' : 'Level between meals'}: could your ${settings} need a look?`,
+  causeBetween: (count, total, drifting) =>
+    `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
+  extendedTitles: Object.freeze({
+    later: 'Extended meals peak later',
+    sooner: 'Extended meals peak sooner',
+    higher: 'Extended meals rise higher',
+    lower: 'Extended meals rise less',
+  }),
+  // "Typical rise 3.2 mmol/L after 2 hr 10 min with an extended bolus, vs
+  // 4.5 mmol/L after 1 hr 15 min for other meals"
+  extended: (extended, other) =>
+    `Typical rise ${extended} with an extended bolus, vs ${other} for other meals`,
+  extendedRise: (rise, minutes) =>
+    `${rise.toFixed(1)} ${GLUCOSE_TARGET.unit} after ${formatSpanMinutes(minutes, { withMinutes: true })}`,
+  extendedWhen: (days) => `Meals, last ${days} days`,
+  extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
+    `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
+  extendedBasis: `Completed meals with a full ${MEAL_WINDOW_HOURS}-hour window`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
@@ -324,6 +366,8 @@ function describe(fact) {
       parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]),
     );
     const low = values.direction === 'low';
+    const { cause } = values;
+    const drifting = cause?.between?.direction === 'high';
     return {
       icon: parts.every(({ id }) => id === 'evening') ? 'Moon' : 'Sun',
       tone: low ? 'low' : 'high',
@@ -340,27 +384,76 @@ function describe(fact) {
         values.direction,
         values.goalPercent,
       ),
-      receipt: COPY.receipt(
-        COPY.dayPartWhen(
-          formatList(
-            parts.map(({ startHour, endHour }) =>
-              COPY.dayPartHours(
-                formatHour(startHour),
-                formatHour(endHour % 24),
+      more: cause
+        ? [
+            COPY.cause(
+              COPY.causeLeads[cause.lead],
+              percent(cause.afterMeals),
+              cause.stacked === null ? null : percent(cause.stacked),
+            ),
+            cause.ask &&
+              COPY.causeAsk(
+                drifting,
+                formatList(
+                  HIGH_CAUSE_SETTINGS[cause.ask].map((name) =>
+                    PUMP_SETTINGS_SCHEDULES[name].label.toLowerCase(),
+                  ),
+                ),
+              ),
+          ].filter(Boolean)
+        : [],
+      receipt: [
+        ...COPY.receipt(
+          COPY.dayPartWhen(
+            formatList(
+              parts.map(({ startHour, endHour }) =>
+                COPY.dayPartHours(
+                  formatHour(startHour),
+                  formatHour(endHour % 24),
+                ),
               ),
             ),
+            fact.window.days,
           ),
-          fact.window.days,
-        ),
-        COPY.dayPartGlucose(
-          formatList(
-            parts.map(({ percent, sampleSize }) =>
-              COPY.dayPartShare(percent, COUNT_FORMATTER.format(sampleSize)),
+          COPY.dayPartGlucose(
+            formatList(
+              parts.map(({ percent, sampleSize }) =>
+                COPY.dayPartShare(percent, COUNT_FORMATTER.format(sampleSize)),
+              ),
             ),
+            values.direction,
           ),
-          values.direction,
+          COPY.dayPartBasis(values.goalPercent),
         ),
-        COPY.dayPartBasis(values.goalPercent),
+        cause?.between &&
+          COPY.causeBetween(
+            drifting ? cause.between.high : cause.between.steady,
+            cause.between.windows,
+            drifting,
+          ),
+      ].filter(Boolean),
+    };
+  }
+  if (fact.kind === 'extended-meals') {
+    const { extended, other } = values;
+    return {
+      icon: 'Utensils',
+      tone: 'question',
+      title: COPY.extendedTitles[values.peak ?? values.rise],
+      tag: COPY.lastDays(values.days),
+      text: COPY.extended(
+        COPY.extendedRise(extended.rise, extended.minutesToPeak),
+        COPY.extendedRise(other.rise, other.minutesToPeak),
+      ),
+      receipt: COPY.receipt(
+        COPY.extendedWhen(values.days),
+        COPY.extendedCounts(
+          extended.meals,
+          other.meals,
+          Math.round(extended.carbs),
+          Math.round(other.carbs),
+        ),
+        COPY.extendedBasis,
       ),
     };
   }
@@ -400,7 +493,16 @@ function PatternsRow({ facts }) {
 }
 
 function PatternItem({ fact, index }) {
-  const { icon, tone, title, tag, text, receipt, whyLabel } = describe(fact);
+  const {
+    icon,
+    tone,
+    title,
+    tag,
+    text,
+    more = [],
+    receipt,
+    whyLabel,
+  } = describe(fact);
   return (
     <li className="patterns-item">
       <span className="patterns-number">{COPY.number(index)}</span>
@@ -415,6 +517,11 @@ function PatternItem({ fact, index }) {
           </span>
         </p>
         <p className="patterns-detail">{text}</p>
+        {more.map((line) => (
+          <p className="patterns-detail" key={line}>
+            {line}
+          </p>
+        ))}
         <details className="patterns-why">
           <summary>
             {whyLabel ?? COPY.why}
@@ -491,8 +598,12 @@ export default function PatternsCard({
   // Recurring patterns and settings that didn't help are questions for the
   // care team.
   const needsCareTeam =
-    Boolean(patterns?.lately.some(({ kind }) => kind === 'basal-check')) ||
-    ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
+    Boolean(
+      patterns?.lately.some(
+        ({ kind, values }) =>
+          kind === 'basal-check' || (kind === 'day-part' && values.cause?.ask),
+      ),
+    ) || ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
 
   return (
     <Card
