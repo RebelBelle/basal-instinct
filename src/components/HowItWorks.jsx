@@ -38,7 +38,7 @@ const HOW_STEPS = Object.freeze([
   {
     label: 'Patterns',
     title: 'Spot what keeps repeating',
-    body: `We sift through up to ${LONGEST_PERIOD} days of readings and tell you which part of your day keeps drifting high or low.`,
+    body: `Pinpoint hidden glucose patterns across up to ${LONGEST_PERIOD} days of data, so you know exactly when your readings drift high or low.`,
   },
 ]);
 
