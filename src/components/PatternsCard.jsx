@@ -177,13 +177,6 @@ const COPY = Object.freeze({
   bolusSetting: (count, total, noun, direction) =>
     `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
   bolusSettingWhen: (dates, count) => `${dates}, ${count} boluses`,
-  // Only boluses given on the setting's current value count.
-  bolusSettingBases: Object.freeze({
-    meal: (setting) =>
-      `Meal-only boluses on your current ${setting.toLowerCase()}, started in range, none within ${WINDOW_HOURS} hours of another`,
-    correction: (setting) =>
-      `Correction-only boluses on your current ${setting.toLowerCase()}, started above ${HIGH}, none within ${WINDOW_HOURS} hours of another`,
-  }),
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
@@ -233,19 +226,6 @@ function capitalize(text) {
 }
 
 const percent = (share) => Math.round(share * 100);
-
-// "1 below 3.9, 2 above 10.0 at 3 hours", leaving out zeros
-const bolusGlucose = (low, high, inRange) =>
-  COPY.bolusGlucose(
-    [
-      [low, COPY.bolusStates.low],
-      [high, COPY.bolusStates.high],
-      [inRange, COPY.bolusStates.inRange],
-    ]
-      .filter(([count]) => count > 0)
-      .map(([count, state]) => COPY.bolusCount(count, state))
-      .join(', '),
-  );
 
 // Words for a settings outcome, in the same shape as the other patterns: the
 // days compared, which part of the day moved, and the numbers behind it.
@@ -385,7 +365,16 @@ function describe(fact) {
       text,
       receipt: COPY.receipt(
         formatTimeList(values.times),
-        bolusGlucose(values.wentLow, values.stillHigh, values.backInRange),
+        COPY.bolusGlucose(
+          [
+            [values.wentLow, COPY.bolusStates.low],
+            [values.stillHigh, COPY.bolusStates.high],
+            [values.backInRange, COPY.bolusStates.inRange],
+          ]
+            .filter(([count]) => count > 0)
+            .map(([count, state]) => COPY.bolusCount(count, state))
+            .join(', '),
+        ),
         COPY.bolusBasis,
       ),
     };
@@ -504,14 +493,12 @@ function describe(fact) {
         direction,
       ),
       more: [COPY.careTeam(COPY.yourSetting(setting, hours))],
-      receipt: COPY.receipt(
+      receipt: [
         COPY.bolusSettingWhen(
           formatMonthDay(values.times[0], values.times.at(-1)),
           values.boluses,
         ),
-        bolusGlucose(values.low, values.high, values.inRange),
-        COPY.bolusSettingBases[group](setting),
-      ),
+      ],
     };
   }
   // Basal check between meals
