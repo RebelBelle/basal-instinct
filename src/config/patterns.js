@@ -98,7 +98,7 @@ export const PATTERN_EXTENDED_MEALS = Object.freeze({
 // setting when `lowShare` of them went low or `highShare` stayed high.
 export const PATTERN_BOLUS_SETTINGS = Object.freeze({
   days: 30,
-  minBoluses: 6,
+  minBoluses: 10,
   lowShare: 0.25,
   highShare: 0.5,
 });
