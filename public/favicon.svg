@@ -1,21 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34">
   <!--
-    Mirrors .icon-brand: the brand gradient (145deg, coral to violet),
-    the small border radius, and the Lucide Droplets glyph at 19px / 2.2 stroke.
-    SVG favicons cannot read CSS custom properties, so keep these colors in
-    sync with src/styles/_tokens.scss.
+    Mirrors .icon-brand: the brand gradient (135deg: coral, rose at 45%,
+    orchid), the brand radius, and the Lucide Droplets glyph at 19px / 2.2
+    stroke in on-brand white. SVG favicons cannot read CSS custom properties,
+    so keep these colors in sync with src/styles/_tokens.scss.
   -->
   <defs>
-    <linearGradient id="brand" x1="0.213" y1="0.09" x2="0.787" y2="0.91">
-      <stop offset="0" stop-color="oklch(65% 0.2 13deg)" />
-      <stop offset="1" stop-color="oklch(55% 0.22 307deg)" />
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="oklch(76% 0.12 22)" />
+      <stop offset="0.45" stop-color="oklch(53% 0.22 350)" />
+      <stop offset="1" stop-color="oklch(57% 0.21 305)" />
     </linearGradient>
   </defs>
   <rect width="34" height="34" rx="8" fill="url(#brand)" />
   <g
     transform="translate(7.5 7.5) scale(0.7917)"
     fill="none"
-    stroke="oklch(100% 0.035 307deg)"
+    stroke="oklch(100% 0 0)"
     stroke-width="2.2"
     stroke-linecap="round"
     stroke-linejoin="round">
