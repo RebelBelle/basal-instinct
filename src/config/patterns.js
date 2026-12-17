@@ -90,12 +90,7 @@ export const PATTERN_EXTENDED_MEALS = Object.freeze({
   minPeakDifferenceMinutes: 30,
 });
 
-// Which bolus setting the pump's split of each bolus points to, over the last
-// `days` days. Meal-only boluses that started in range test the carb ratio;
-// correction-only boluses that started high test the correction factor. Each
-// is judged PATTERN_BOLUS_WINDOW_MINUTES later, with no other manual bolus
-// that long before or after. A group needs `minBoluses`, and points to its
-// setting when `lowShare` of them went low or `highShare` stayed high.
+// Carb ratio and correction factor check, per time slot of each schedule.
 export const PATTERN_BOLUS_SETTINGS = Object.freeze({
   days: 30,
   minBoluses: 10,

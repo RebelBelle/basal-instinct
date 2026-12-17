@@ -550,6 +550,34 @@ test('corrections that land in range read as steady, ones that stay high point t
   assert.equal(line.values.direction, 'high');
 });
 
+test('corrections group by correction factor time slot and skip ones from before it changed', () => {
+  const withFactors = (eveningFactor) => ({
+    ...snapshot(),
+    schedules: {
+      ...snapshot().schedules,
+      correctionFactor: [
+        { seconds: 0, value: 2 },
+        { seconds: 15 * 3600, value: eveningFactor },
+      ],
+    },
+  });
+  const settings = { current: withFactors(3), changes: [] };
+  const correction = groupOf(
+    detect(eveningCorrections(10), { settings }),
+    'correction',
+  );
+  assert.deepEqual(correction.segment, { start: 15 * 3600, end: 0 });
+  assert.equal(correction.boluses, 10);
+
+  const changed = {
+    current: withFactors(3),
+    changes: [
+      { time: at(6, 0), before: withFactors(2.5), after: withFactors(3) },
+    ],
+  };
+  assert.equal(detect(eveningCorrections(10), { settings: changed }), null);
+});
+
 test('mixed and overridden boluses are left out', () => {
   assert.equal(
     detect([

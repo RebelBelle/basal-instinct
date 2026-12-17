@@ -157,7 +157,7 @@ const COPY = Object.freeze({
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
   extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
-  // "Meals 11 AM–5 PM often stay high"; no hours when one value covers the day
+  // "Meals 11 AM–5 PM often stay high"
   bolusSettingTitles: Object.freeze({
     meal: Object.freeze({
       high: (hours) => `Meals${hours} often stay high`,
@@ -486,7 +486,6 @@ function describe(fact) {
       title: COPY.bolusSettingTitles[group][direction](hours),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.careTeam(COPY.yourSetting(setting, hours)),
-      // When and Glucose, as in the other receipts
       receipt: [
         formatMonthDay(values.times[0], values.times.at(-1)),
         COPY.bolusSetting(

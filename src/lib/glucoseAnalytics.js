@@ -363,7 +363,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
 // given as extended boluses differ from other meals, and which bolus setting
-// meal or correction boluses point to (`settings` is settingsHistory's).
+// meal or correction boluses point to.
 export function summarizePatterns(
   allReadings,
   boluses,
@@ -460,7 +460,6 @@ export function summarizePatterns(
     pumpSyncedAt,
     settings,
   });
-  // One line per schedule segment its boluses point to; steady ones need none.
   const settingLines = (bolusSettings?.groups ?? [])
     .filter(({ direction }) => ['low', 'high'].includes(direction))
     .map((values) => ({

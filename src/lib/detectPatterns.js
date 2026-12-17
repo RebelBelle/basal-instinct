@@ -366,7 +366,7 @@ const inDayParts = (parts, date) =>
 // What lay behind the highs in `partIds` over the last `days` days (see
 // PATTERN_HIGH_CAUSE). `between` summarizes the quiet stretches in the same
 // parts, or is null when too few. `ask` is 'basal' when they drift up, else
-// null; which bolus setting meals point to is detectBolusSettings'.
+// null.
 export function detectHighCause(
   readings,
   treatments,
@@ -447,15 +447,12 @@ export function detectHighCause(
 
 const DAY_SECONDS = 24 * 60 * 60;
 
-// The pump settings snapshot in effect at `time`, from settingsHistory.
 const settingsAt = ({ current, changes }, time) =>
   changes.findLast((change) => change.time.getTime() <= time)?.after ??
   changes[0]?.before ??
   current;
 
-// The schedule segment covering `seconds` into the day, as { start, end }
-// seconds and its value; a segment before the first start wraps from the
-// day before.
+// Before the first start, the last segment wraps from the day before.
 function segmentAt(schedule, seconds) {
   const index = schedule.findLastIndex((entry) => entry.seconds <= seconds);
   const at = index === -1 ? schedule.length - 1 : index;
@@ -466,14 +463,8 @@ function segmentAt(schedule, seconds) {
   };
 }
 
-// Which bolus setting meal and correction boluses point to, from the pump's
-// split of each bolus (see PATTERN_BOLUS_SETTINGS), one group per segment of
-// the current carb ratio or correction factor schedule. A bolus counts only
-// when its segment had today's value then, so a setting already changed
-// isn't judged on boluses from before. Mixed, overridden and extended
-// boluses are left out, since their outcome doesn't test one setting as the
-// pump calculated it. Returns the groups with enough boluses, each with its
-// counts, bolus dates and `direction`: 'low', 'high' or 'steady'.
+// Mixed, overridden and extended boluses don't test one setting, so they're
+// left out. A bolus counts only if its time slot had today's value then.
 export function detectBolusSettings(
   readings,
   treatments,
@@ -543,7 +534,6 @@ export function detectBolusSettings(
       groups.set(key, {
         group: kind,
         setting,
-        // null when one value covers the whole day
         segment:
           schedule.length > 1
             ? { start: segment.start, end: segment.end % DAY_SECONDS }
