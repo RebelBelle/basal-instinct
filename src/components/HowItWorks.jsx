@@ -7,6 +7,8 @@ import {
   STEADY_DAYS,
 } from '../config/glucose.js';
 import Button from './Button.jsx';
+import Card, { CardHeader } from './Card.jsx';
+import { SAMPLE_BADGE } from './HeroSampleCard.jsx';
 import Icon from './Icon.jsx';
 import Tooltip from './Tooltip.jsx';
 
@@ -21,7 +23,6 @@ const HOW_COPY = Object.freeze({
   back: 'Previous',
   next: 'Next',
   getStarted: 'Get Started',
-  sampleBadge: 'Sample Data',
 });
 
 const HOW_STEPS = Object.freeze([
@@ -113,11 +114,10 @@ function SourcesScene() {
 function SteadyScene() {
   return (
     <FlowScene connector="one" icon="Trophy">
-      <div className="how-card">
-        <div className="how-card-header">
-          <strong>{SAMPLE_STEADY_COPY.title}</strong>
-          <span className="sample-badge">{HOW_COPY.sampleBadge}</span>
-        </div>
+      <Card className="how-card">
+        <CardHeader title={SAMPLE_STEADY_COPY.title} level="h4">
+          <span className="sample-badge">{SAMPLE_BADGE}</span>
+        </CardHeader>
         <p className="how-steady-count">
           <strong>{SAMPLE_STEADY_COPY.count}</strong> {SAMPLE_STEADY_COPY.label}
         </p>
@@ -134,11 +134,11 @@ function SteadyScene() {
             </span>
           ))}
         </div>
-        <span className="how-steady-streak">
+        <span className="badge badge-reward how-steady-streak">
           <Icon name="Flame" size={14} />
           {SAMPLE_STEADY_COPY.streak}
         </span>
-      </div>
+      </Card>
     </FlowScene>
   );
 }
@@ -152,11 +152,10 @@ function PatternScene() {
 
   return (
     <FlowScene connector="one" icon="Lightbulb">
-      <div className="how-card">
-        <div className="how-card-header">
-          <span>{SAMPLE_PATTERN.meta}</span>
-          <span className="sample-badge">{HOW_COPY.sampleBadge}</span>
-        </div>
+      <Card className="how-card">
+        <CardHeader title={SAMPLE_PATTERN.meta} level="h4">
+          <span className="sample-badge">{SAMPLE_BADGE}</span>
+        </CardHeader>
         <p className="how-pattern-headline">
           {SAMPLE_PATTERN.lead} <mark>{SAMPLE_PATTERN.mark}</mark>{' '}
           {SAMPLE_PATTERN.tail}
@@ -178,7 +177,7 @@ function PatternScene() {
             </span>
           ))}
         </div>
-      </div>
+      </Card>
     </FlowScene>
   );
 }
@@ -219,11 +218,9 @@ export default function HowItWorks({ onGetStarted }) {
       className="how-it-works"
       aria-labelledby="how-heading"
       data-direction={direction}>
-      <div className="how-intro">
-        <h2 id="how-heading">
-          {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
-        </h2>
-      </div>
+      <h2 id="how-heading">
+        {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
+      </h2>
 
       <div className="how-step" aria-live="polite">
         {/* Keyed, so the text plays its entrance on every change */}

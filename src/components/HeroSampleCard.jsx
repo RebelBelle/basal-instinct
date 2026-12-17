@@ -16,9 +16,12 @@ const SAMPLE = Object.freeze({
   scale: { min: 2, max: 12 },
 });
 
+// Marks made-up previews, here and in How It Works
+export const SAMPLE_BADGE = 'Sample Data';
+
 const SAMPLE_COPY = Object.freeze({
   now: 'Now',
-  badge: 'Sample Data',
+  badge: SAMPLE_BADGE,
 });
 
 const VIEW = Object.freeze({ width: 240, height: 64, pad: 6 });

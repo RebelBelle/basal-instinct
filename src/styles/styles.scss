@@ -262,11 +262,12 @@ h1 {
   letter-spacing: var(--heading-letter-spacing);
   margin: 0;
   text-wrap: balance;
+}
 
-  strong {
-    color: var(--primary);
-    font-weight: var(--font-weight-display);
-  }
+// A light heading's bold payoff, such as "it works."
+:is(h1, h2) strong {
+  color: var(--primary);
+  font-weight: var(--font-weight-display);
 }
 
 h2 {
@@ -3117,16 +3118,7 @@ input:autofill {
 
   h2 {
     font-weight: var(--font-weight-light);
-
-    strong {
-      color: var(--primary);
-      font-weight: var(--font-weight-display);
-    }
   }
-}
-
-.how-intro {
-  max-width: 40rem;
 }
 
 // Tall enough for every picture, so the controls below never jump
@@ -3165,7 +3157,7 @@ input:autofill {
   @include theme-flex($gap: var(--space-sm));
 }
 
-// Fixed width, so the dashes never resize with the button text
+// Fixed width, so the dashes look the same on every highlight
 .how-progress {
   display: grid;
   gap: var(--space-sm);
@@ -3293,26 +3285,15 @@ input:autofill {
   }
 }
 
-// White card on the left of the Steady Days and Patterns pictures
+// The card on the left of the Steady Days and Patterns pictures
 .how-card {
-  background: var(--surface);
-  border-radius: var(--border-radius-sm);
-  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
-  padding: var(--space-lg) var(--space-xl);
-}
+  padding-inline: clamp(var(--space-base), 4vw, var(--space-xl));
 
-.how-card-header {
-  @include theme-flex($justify: space-between);
-
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-
-  strong {
-    color: var(--ink);
-    font-size: var(--font-size-base);
+  .card-header {
+    margin-bottom: 0;
   }
 }
 
@@ -3340,16 +3321,6 @@ input:autofill {
   @include theme-flex($gap: var(--space-xs));
 
   align-self: flex-start;
-  background: var(--primary-soft);
-  border-radius: var(--border-radius-full);
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  padding: var(--space-xs) var(--space-sm);
-
-  svg {
-    color: var(--primary);
-  }
 }
 
 .how-pattern-headline {
@@ -3397,12 +3368,7 @@ input:autofill {
 
 @media (width <= 760px) {
   .how-visual {
-    min-height: 20rem;
-    padding: var(--space-xl) 0;
-  }
-
-  .how-card {
-    padding: var(--space-base);
+    padding-inline: 0;
   }
 
   .how-scene {
@@ -3416,10 +3382,6 @@ input:autofill {
   .how-source {
     font-size: var(--font-size-base);
     width: 100%;
-  }
-
-  .how-steady-week {
-    gap: var(--space-xs);
   }
 }
 
