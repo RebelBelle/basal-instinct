@@ -3101,14 +3101,7 @@ input:autofill {
   max-width: 40rem;
 }
 
-.how-subhead {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-light);
-  line-height: 1.5;
-  margin: var(--space-base) 0 0;
-}
-
-// Tall enough for every picture, so the text below never jumps
+// Tall enough for every picture, so the controls below never jump
 .how-visual {
   @include theme-flex;
 
@@ -3379,8 +3372,9 @@ input:autofill {
 }
 
 @media (width <= 760px) {
-  // Its own full row, the same on every highlight
+  // Its own full row above the buttons, the same on every highlight
   .how-progress {
+    order: -1;
     width: 100%;
   }
 
