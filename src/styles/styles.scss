@@ -26,6 +26,7 @@
 //  22. Patterns
 //  23. Medical Disclaimer
 //  24. Settings
+//  25. How It Works
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -1522,8 +1523,9 @@ input:autofill {
 // Shrinks with window height down to 420px; shorter windows scroll
 @media (width > 760px) {
   .page-fit {
+    // Fills the first screen, so How It Works starts below the fold
     .hero-layout {
-      min-height: 0;
+      min-height: var(--page-fit-height);
     }
 
     .hero-carousel-stage {
@@ -3068,4 +3070,433 @@ input:autofill {
 .settings-skeleton {
   display: grid;
   gap: var(--space-sm);
+}
+
+// ==========================================================================
+// == 25. How It Works
+// Home: a three-step walkthrough below the hero, with a picture per step
+// ==========================================================================
+
+.how-it-works {
+  // Wraps to one column once both minimum widths no longer fit
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xl) var(--space-2xl);
+  margin-top: var(--space-2xl);
+  padding-block: var(--space-2xl);
+
+  h2 {
+    font-weight: var(--font-weight-light);
+
+    strong {
+      color: var(--primary);
+      font-weight: var(--font-weight-display);
+    }
+  }
+}
+
+.how-copy {
+  display: flex;
+  flex: 1 1 26rem;
+  flex-direction: column;
+  gap: var(--space-2xl);
+  justify-content: space-between;
+  max-width: 30rem;
+}
+
+.how-subhead {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
+  line-height: 1.5;
+  margin: var(--space-base) 0 0;
+}
+
+.how-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+
+  p {
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .eyebrow {
+    color: var(--secondary);
+    margin: 0;
+  }
+}
+
+.how-controls {
+  @include theme-flex($justify: null, $gap: var(--space-base));
+
+  .button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+// Fixed width, so the dashes never resize with the button text
+.how-progress {
+  display: grid;
+  flex: none;
+  gap: var(--space-xs);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: calc(var(--size-control) * 3);
+}
+
+.how-progress-step {
+  @include theme-flex;
+
+  background: none;
+  border: 0;
+  cursor: pointer;
+  height: var(--tap-target);
+  padding: 0;
+  width: 100%;
+
+  &::before {
+    background: var(--gray-300);
+    border-radius: var(--border-radius-full);
+    content: '';
+    height: calc(var(--size-bar) * 0.75);
+    width: 100%;
+  }
+
+  &[data-reached]::before {
+    background: var(--secondary);
+  }
+}
+
+.how-back {
+  margin-left: auto;
+  padding: 0;
+  width: var(--size-control);
+}
+
+.how-visual {
+  @include theme-flex;
+
+  flex: 1.5 1 28rem;
+  min-height: 30rem;
+  padding: var(--space-2xl);
+}
+
+.how-scene {
+  position: relative;
+  width: 100%;
+}
+
+.how-scene-sources {
+  @include theme-flex($gap: var(--space-base));
+
+  max-width: 42rem;
+}
+
+.how-sources {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.how-source {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  background: var(--surface);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-lg);
+  padding: var(--space-base) var(--space-lg);
+}
+
+.how-source-dot {
+  background: var(--how-source-color);
+  border-radius: var(--border-radius-full);
+  box-shadow: 0 0 var(--space-sm) var(--how-source-color);
+  flex-shrink: 0;
+  height: var(--size-dot);
+  width: var(--size-dot);
+}
+
+.how-source-dot-glucose {
+  --how-source-color: var(--primary);
+}
+
+.how-source-dot-insulin {
+  --how-source-color: var(--basal);
+}
+
+.how-source-kind {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin-left: auto;
+}
+
+.how-connector {
+  fill: none;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: var(--gray-400);
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  stroke-width: 2;
+  width: 3.5rem;
+}
+
+// Floating icon tiles: role color behind a white, glowing icon
+.how-tile {
+  @include theme-flex;
+
+  animation: how-tile-float 4s var(--motion-ease-out) infinite;
+  background: var(--how-tile-color);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--shadow-lg);
+  color: var(--on-brand);
+  flex-shrink: 0;
+  height: calc(var(--size-control) * 1.75);
+  position: absolute;
+  width: calc(var(--size-control) * 1.75);
+
+  svg {
+    filter: drop-shadow(0 0 var(--space-xs) currentcolor);
+  }
+}
+
+.how-tile-brand {
+  background: var(--gradient-brand);
+  height: calc(var(--size-control) * 2.5);
+  position: static;
+  width: calc(var(--size-control) * 2.5);
+}
+
+.how-tile-glucose {
+  --how-tile-color: var(--primary);
+
+  left: -2.75rem;
+  rotate: -8deg;
+  top: -2.25rem;
+}
+
+.how-tile-trend {
+  --how-tile-color: var(--success);
+
+  animation-delay: -1.2s;
+  right: -3.25rem;
+  rotate: 7deg;
+  top: 30%;
+}
+
+.how-tile-fresh {
+  --how-tile-color: var(--basal);
+
+  animation-delay: -2.4s;
+  bottom: -2.5rem;
+  left: 25%;
+  rotate: 4deg;
+}
+
+.how-tile-day {
+  --how-tile-color: var(--warning);
+
+  right: -2.25rem;
+  rotate: 8deg;
+  top: -2.5rem;
+}
+
+.how-tile-meal {
+  --how-tile-color: var(--secondary);
+
+  animation-delay: -1.5s;
+  left: -4.5rem;
+  rotate: -9deg;
+  top: 35%;
+}
+
+.how-tile-night {
+  --how-tile-color: var(--basal-temp);
+
+  animation-delay: -2.8s;
+  bottom: -5rem;
+  right: 14%;
+  rotate: -5deg;
+}
+
+@keyframes how-tile-float {
+  50% {
+    translate: 0 calc(var(--space-sm) * -1);
+  }
+}
+
+.how-scene-now {
+  max-width: 27rem;
+
+  // The hero's preview card, placed in flow and scaled up
+  .hero-sample-card {
+    padding: var(--space-lg);
+    position: relative;
+    width: 100%;
+  }
+
+  .hero-sample-value {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+.how-scene-pattern {
+  max-width: 31rem;
+}
+
+.how-pattern {
+  background: var(--surface);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-lg);
+}
+
+.how-pattern-meta {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.how-pattern-headline {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: 1.3;
+  margin: 0;
+
+  mark {
+    background: var(--warning-soft);
+    border-radius: var(--border-radius-brand);
+    box-shadow: inset 0 -3px 0 var(--warning);
+    color: inherit;
+    padding: 0 var(--space-xs);
+  }
+}
+
+.how-pattern-parts {
+  display: grid;
+  gap: var(--space-xs);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.how-pattern-bar {
+  background: var(--success);
+  border-radius: var(--border-radius-full);
+  height: var(--size-bar);
+}
+
+.how-pattern-bar-high {
+  background: var(--warning);
+}
+
+.how-pattern-label {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.how-pattern-label-high {
+  color: var(--ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.how-privacy {
+  @include theme-flex(
+    $justify: null,
+    $align: flex-start,
+    $gap: var(--space-sm)
+  );
+
+  color: var(--muted);
+  flex-basis: 100%;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.icon-how-privacy {
+  @include theme-flex;
+
+  color: var(--secondary);
+  flex-shrink: 0;
+  height: 1.5em;
+}
+
+@media (width <= 760px) {
+  .how-controls {
+    flex-wrap: wrap;
+  }
+
+  // Its own full row, the same on every step
+  .how-progress {
+    width: 100%;
+  }
+
+  .how-visual {
+    flex-basis: 100%;
+    min-height: 0;
+    padding: var(--space-xl) var(--space-lg);
+  }
+
+  .how-scene-sources {
+    flex-direction: column;
+  }
+
+  .how-connector {
+    display: none;
+  }
+
+  .how-source {
+    font-size: var(--font-size-base);
+    width: 100%;
+  }
+
+  // Smaller tiles that stay inside the column
+  .how-tile:not(.how-tile-brand) {
+    height: var(--size-control);
+    width: var(--size-control);
+
+    svg {
+      height: var(--size-chip);
+      width: var(--size-chip);
+    }
+  }
+
+  // Side tiles would cover the card text at this width
+  .how-tile-trend,
+  .how-tile-meal {
+    display: none;
+  }
+
+  .how-tile-glucose {
+    left: calc(var(--space-base) * -1);
+  }
+
+  .how-tile-day {
+    right: calc(var(--space-base) * -1);
+  }
+
+  .how-tile-night {
+    bottom: calc(var(--space-xl) * -1);
+  }
+
+  .how-tile-glucose,
+  .how-tile-day {
+    top: calc(var(--space-xl) * -1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-tile {
+    animation: none;
+  }
 }
