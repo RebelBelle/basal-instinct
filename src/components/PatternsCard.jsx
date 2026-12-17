@@ -176,7 +176,6 @@ const COPY = Object.freeze({
   // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
   bolusSetting: (count, total, noun, direction) =>
     `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
-  bolusSettingWhen: (dates, count) => `${dates}, ${count} boluses`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
@@ -486,17 +485,15 @@ function describe(fact) {
       tone: direction,
       title: COPY.bolusSettingTitles[group][direction](hours),
       tag: COPY.lastDays(fact.window.days),
-      text: COPY.bolusSetting(
-        values[direction],
-        values.boluses,
-        COPY.bolusSettingNouns[group],
-        direction,
-      ),
-      more: [COPY.careTeam(COPY.yourSetting(setting, hours))],
+      text: COPY.careTeam(COPY.yourSetting(setting, hours)),
+      // When and Glucose, as in the other receipts
       receipt: [
-        COPY.bolusSettingWhen(
-          formatMonthDay(values.times[0], values.times.at(-1)),
+        formatMonthDay(values.times[0], values.times.at(-1)),
+        COPY.bolusSetting(
+          values[direction],
           values.boluses,
+          COPY.bolusSettingNouns[group],
+          direction,
         ),
       ],
     };
