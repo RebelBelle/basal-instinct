@@ -37,12 +37,6 @@ const WINDOW_HOURS = PATTERN_BOLUS_WINDOW_MINUTES / 60;
 const { mealHours: MEAL_HOURS, stackedMeals: STACKED_MEALS } =
   PATTERN_HIGH_CAUSE;
 const MEAL_WINDOW_HOURS = MEAL_RISE.windowMinutes / 60;
-// Settings a high-cause question can point to
-const HIGH_CAUSE_SETTINGS = Object.freeze({
-  'carb-ratio': ['carbRatio'],
-  basal: ['basal'],
-  'carb-ratio-and-basal': ['carbRatio', 'basal'],
-});
 
 const COPY = Object.freeze({
   heading: 'Patterns',
@@ -137,9 +131,9 @@ const COPY = Object.freeze({
   }),
   cause: (lead, share, stacked) =>
     `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
-  // "Level between meals: could your carb ratio need a look?"
-  causeAsk: (drifting, settings) =>
-    `${drifting ? 'Rising between meals' : 'Level between meals'}: could your ${settings} need a look?`,
+  // "Rising between meals: could your basal rate need a look?"
+  causeAsk: (setting) =>
+    `Rising between meals: could your ${setting} need a look?`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedTitles: Object.freeze({
@@ -158,6 +152,29 @@ const COPY = Object.freeze({
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
   extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
+  bolusSettingTitles: Object.freeze({
+    meal: Object.freeze({
+      high: 'Meals often stay high',
+      low: 'Meals often go low',
+    }),
+    correction: Object.freeze({
+      high: 'Corrections often stay high',
+      low: 'Corrections often go low',
+    }),
+  }),
+  bolusSettingNouns: Object.freeze({
+    meal: 'meal boluses given in range',
+    correction: 'correction boluses',
+  }),
+  // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
+  bolusSetting: (count, total, noun, direction) =>
+    `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
+  bolusSettingAsk: (setting) => `Could your ${setting} need a look?`,
+  bolusSettingWhen: (dates, count) => `${dates}, ${count} boluses`,
+  bolusSettingBases: Object.freeze({
+    meal: `Meal-only boluses started in range, none within ${WINDOW_HOURS} hours of another`,
+    correction: `Correction-only boluses started above ${HIGH}, none within ${WINDOW_HOURS} hours of another`,
+  }),
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
@@ -207,6 +224,19 @@ function capitalize(text) {
 }
 
 const percent = (share) => Math.round(share * 100);
+
+// "1 below 3.9, 2 above 10.0 at 3 hours", leaving out zeros
+const bolusGlucose = (low, high, inRange) =>
+  COPY.bolusGlucose(
+    [
+      [low, COPY.bolusStates.low],
+      [high, COPY.bolusStates.high],
+      [inRange, COPY.bolusStates.inRange],
+    ]
+      .filter(([count]) => count > 0)
+      .map(([count, state]) => COPY.bolusCount(count, state))
+      .join(', '),
+  );
 
 // Words for a settings outcome, in the same shape as the other patterns: the
 // days compared, which part of the day moved, and the numbers behind it.
@@ -343,16 +373,7 @@ function describe(fact) {
       text,
       receipt: COPY.receipt(
         formatTimeList(values.times),
-        COPY.bolusGlucose(
-          [
-            [values.wentLow, COPY.bolusStates.low],
-            [values.stillHigh, COPY.bolusStates.high],
-            [values.backInRange, COPY.bolusStates.inRange],
-          ]
-            .filter(([count]) => count > 0)
-            .map(([count, state]) => COPY.bolusCount(count, state))
-            .join(', '),
-        ),
+        bolusGlucose(values.wentLow, values.stillHigh, values.backInRange),
         COPY.bolusBasis,
       ),
     };
@@ -393,12 +414,7 @@ function describe(fact) {
             ),
             cause.ask &&
               COPY.causeAsk(
-                drifting,
-                formatList(
-                  HIGH_CAUSE_SETTINGS[cause.ask].map((name) =>
-                    PUMP_SETTINGS_SCHEDULES[name].label.toLowerCase(),
-                  ),
-                ),
+                PUMP_SETTINGS_SCHEDULES[cause.ask].label.toLowerCase(),
               ),
           ].filter(Boolean)
         : [],
@@ -454,6 +470,34 @@ function describe(fact) {
           Math.round(other.carbs),
         ),
         COPY.extendedBasis,
+      ),
+    };
+  }
+  if (fact.kind === 'bolus-setting') {
+    const { direction, group } = values;
+    return {
+      icon: group === 'meal' ? 'Utensils' : 'Syringe',
+      tone: direction,
+      title: COPY.bolusSettingTitles[group][direction],
+      tag: COPY.lastDays(fact.window.days),
+      text: COPY.bolusSetting(
+        values[direction],
+        values.boluses,
+        COPY.bolusSettingNouns[group],
+        direction,
+      ),
+      more: [
+        COPY.bolusSettingAsk(
+          PUMP_SETTINGS_SCHEDULES[values.setting].label.toLowerCase(),
+        ),
+      ],
+      receipt: COPY.receipt(
+        COPY.bolusSettingWhen(
+          formatMonthDay(values.times[0], values.times.at(-1)),
+          values.boluses,
+        ),
+        bolusGlucose(values.low, values.high, values.inRange),
+        COPY.bolusSettingBases[group],
       ),
     };
   }
@@ -601,7 +645,9 @@ export default function PatternsCard({
     Boolean(
       patterns?.lately.some(
         ({ kind, values }) =>
-          kind === 'basal-check' || (kind === 'day-part' && values.cause?.ask),
+          kind === 'basal-check' ||
+          kind === 'bolus-setting' ||
+          (kind === 'day-part' && values.cause?.ask),
       ),
     ) || ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
 

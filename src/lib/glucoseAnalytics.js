@@ -20,6 +20,7 @@ import {
   bolusOutcomes,
   detectBasalPattern,
   detectExtendedMealPattern,
+  detectBolusSettings,
   detectHighCause,
   detectTimeOfDayPatterns,
   detectUnloggedRises,
@@ -361,7 +362,8 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // check; `lately` holds the day part that most missed its
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
-// given as extended boluses differ from other meals.
+// given as extended boluses differ from other meals, and which bolus setting
+// meal or correction boluses point to.
 export function summarizePatterns(
   allReadings,
   boluses,
@@ -453,6 +455,27 @@ export function summarizePatterns(
     now,
     pumpSyncedAt,
   );
+  const bolusSettings = detectBolusSettings(
+    allReadings,
+    boluses,
+    now,
+    pumpSyncedAt,
+  );
+  // One line per setting its boluses point to; steady groups need none.
+  const settingLines = [
+    ['meal', 'carbRatio'],
+    ['correction', 'correctionFactor'],
+  ].flatMap(([group, setting]) => {
+    const values = bolusSettings?.[group];
+    if (!['low', 'high'].includes(values?.direction)) return [];
+    return {
+      id: `bolus-setting-${setting}`,
+      kind: 'bolus-setting',
+      window: { days: bolusSettings.days },
+      sampleSize: values.boluses,
+      values: { ...values, group, setting },
+    };
+  });
 
   return {
     today: facts
@@ -491,6 +514,7 @@ export function summarizePatterns(
         sampleSize: extendedMeals.extended.meals + extendedMeals.other.meals,
         values: extendedMeals,
       },
+      ...settingLines,
     ].filter(Boolean),
     pumpSyncedAt,
   };

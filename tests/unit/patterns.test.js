@@ -5,10 +5,12 @@ import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_EXTENDED_BOLUS_NOTE,
+  INSULIN_OVERRIDE_NOTES,
 } from '../../src/config/insulin.js';
 import {
   bolusOutcomes,
   detectBasalPattern,
+  detectBolusSettings,
   detectExtendedMealPattern,
   detectOvernightPattern,
   detectUnloggedRises,
@@ -326,7 +328,7 @@ const lunches = Array.from({ length: 14 }, (_, index) =>
   bolus(at(index + 1, 15), { carbs: 50 }),
 );
 
-test('highs after meals with level stretches between point to the carb ratio', () => {
+test('highs after meals with level stretches between ask nothing, which the bolus check answers', () => {
   const { lately } = summarizePatterns(
     highAfternoons(),
     [...breakfasts, ...lunches],
@@ -338,16 +340,16 @@ test('highs after meals with level stretches between point to the carb ratio', (
   assert.equal(cause.afterMeals, 1);
   assert.equal(cause.stacked, null);
   assert.equal(cause.between.direction, 'steady');
-  assert.equal(cause.ask, 'carb-ratio');
+  assert.equal(cause.ask, null);
 });
 
-test('highs after meals with drift between them point to basal too', () => {
+test('highs after meals with drift between them point to basal', () => {
   const { lately } = summarizePatterns(
     highAfternoons({ drift: 2 }),
     [...breakfasts, ...lunches],
     { now: lateNight, pumpSyncedAt: lateNight },
   );
-  assert.equal(lately[0].values.cause.ask, 'carb-ratio-and-basal');
+  assert.equal(lately[0].values.cause.ask, 'basal');
 });
 
 test('a high that began after a meal counts for the meal however long it lasts', () => {
@@ -441,6 +443,114 @@ test('extended meals like other meals make no pattern', () => {
       at(14, 12),
       at(14, 12),
     ),
+    null,
+  );
+});
+
+// A manual bolus with the pump's split into meal and correction insulin
+const splitBolus = (
+  time,
+  { carbs = 0, food = 0, correction = 0, notes = '' },
+) => ({
+  ...bolus(time, { carbs }),
+  foodBolus: food,
+  correctionBolus: correction,
+  notes,
+});
+// Meals at 12:00 (minute 420 since 5:00) on the first `count` days
+const noonMeals = (count, split = { carbs: 40, food: 4 }) =>
+  Array.from({ length: count }, (_, index) =>
+    splitBolus(at(index + 1, 12), split),
+  );
+// Corrections at 18:00 (minute 780), given while high
+const eveningCorrections = (count, split = { correction: 1.5 }) =>
+  Array.from({ length: count }, (_, index) =>
+    splitBolus(at(index + 1, 18), split),
+  );
+// Level at 6.5; high from 12:30 to 15:30 after the meal, and from 17:30
+// until `correctedAt` (minutes since 5:00) around the correction.
+const bolusDays = ({ correctedAt = 1000 } = {}) =>
+  days((_, minute) =>
+    (minute >= 450 && minute < 630) || (minute >= 750 && minute < correctedAt)
+      ? 12
+      : 6.5,
+  );
+
+test('meal-only boluses that stay high point to the carb ratio', () => {
+  const settings = detectBolusSettings(
+    bolusDays(),
+    noonMeals(10),
+    lateNight,
+    lateNight,
+  );
+  assert.equal(settings.meal.boluses, 10);
+  assert.equal(settings.meal.high, 10);
+  assert.equal(settings.meal.direction, 'high');
+  assert.equal(settings.correction, null);
+});
+
+test('corrections that land in range read as steady, ones that stay high point to the correction factor', () => {
+  const landed = detectBolusSettings(
+    bolusDays({ correctedAt: 840 }),
+    eveningCorrections(10),
+    lateNight,
+    lateNight,
+  );
+  assert.equal(landed.correction.direction, 'steady');
+  assert.equal(landed.correction.inRange, 10);
+
+  const { lately } = summarizePatterns(bolusDays(), eveningCorrections(10), {
+    now: lateNight,
+    pumpSyncedAt: lateNight,
+  });
+  const line = lately.find(({ kind }) => kind === 'bolus-setting');
+  assert.equal(line.values.setting, 'correctionFactor');
+  assert.equal(line.values.direction, 'high');
+});
+
+test('mixed and overridden boluses are left out', () => {
+  const settings = detectBolusSettings(
+    bolusDays(),
+    [
+      ...noonMeals(5),
+      ...noonMeals(10, { carbs: 40, food: 4, correction: 1 }).slice(5),
+      splitBolus(at(11, 12), {
+        carbs: 40,
+        food: 4,
+        notes: `Standard Bolus ${INSULIN_OVERRIDE_NOTES[0]}`,
+      }),
+    ],
+    lateNight,
+    lateNight,
+  );
+  assert.equal(settings, null);
+});
+
+test('a bolus with another manual bolus within 3 hours is left out', () => {
+  const snacks = Array.from({ length: 10 }, (_, index) =>
+    bolus(at(index + 1, 13), { carbs: 15 }),
+  );
+  assert.equal(
+    detectBolusSettings(
+      bolusDays(),
+      [...noonMeals(10), ...snacks],
+      lateNight,
+      lateNight,
+    ),
+    null,
+  );
+});
+
+test('boluses without the pump split or after the last sync are not judged', () => {
+  const plain = Array.from({ length: 10 }, (_, index) =>
+    bolus(at(index + 1, 12), { carbs: 40 }),
+  );
+  assert.equal(
+    detectBolusSettings(bolusDays(), plain, lateNight, lateNight),
+    null,
+  );
+  assert.equal(
+    detectBolusSettings(bolusDays(), noonMeals(10), lateNight, at(5, 0)),
     null,
   );
 });

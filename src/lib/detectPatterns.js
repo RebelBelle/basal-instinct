@@ -1,5 +1,6 @@
 import {
   PATTERN_BASAL,
+  PATTERN_BOLUS_SETTINGS,
   PATTERN_BOLUS_WINDOW_MINUTES,
   PATTERN_EXTENDED_MEALS,
   PATTERN_HIGH_CAUSE,
@@ -19,6 +20,7 @@ import {
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_EXTENDED_BOLUS_NOTE,
+  INSULIN_OVERRIDE_NOTES,
 } from '../config/insulin.js';
 import { MEAL_RISE } from '../config/meals.js';
 import { mealRises, meals } from './meals.js';
@@ -363,8 +365,8 @@ const inDayParts = (parts, date) =>
 
 // What lay behind the highs in `partIds` over the last `days` days (see
 // PATTERN_HIGH_CAUSE). `between` summarizes the quiet stretches in the same
-// parts, or is null when too few. `ask` is 'carb-ratio' only when they stay
-// level, 'basal' or 'carb-ratio-and-basal' when they drift up, else null.
+// parts, or is null when too few. `ask` is 'basal' when they drift up, else
+// null; which bolus setting meals point to is detectBolusSettings'.
 export function detectHighCause(
   readings,
   treatments,
@@ -430,14 +432,7 @@ export function detectHighCause(
     windows.length >= PATTERN_BASAL.minWindows
       ? summarizeQuietWindows(windows)
       : null;
-  const ask =
-    between?.direction === 'high'
-      ? lead === 'between-meals'
-        ? 'basal'
-        : 'carb-ratio-and-basal'
-      : between?.direction === 'steady' && lead === 'meals'
-        ? 'carb-ratio'
-        : null;
+  const ask = between?.direction === 'high' ? 'basal' : null;
 
   return {
     type: 'high-cause',
@@ -448,6 +443,97 @@ export function detectHighCause(
     between,
     ask,
   };
+}
+
+// Which bolus setting meal and correction boluses point to, from the pump's
+// split of each bolus (see PATTERN_BOLUS_SETTINGS). Mixed, overridden and
+// extended boluses are left out, since their outcome doesn't test one setting
+// as the pump calculated it. Each group is null when too small, else its
+// counts, bolus dates and `direction`: 'low', 'high' or 'steady'.
+export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
+  if (!pumpSyncedAt) return null;
+  const { days, highShare, lowShare, minBoluses } = PATTERN_BOLUS_SETTINGS;
+  const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS;
+  const first = new Date(end);
+  first.setDate(first.getDate() - (days - 1));
+  first.setHours(0, 0, 0, 0);
+  const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
+  const manualTimes = treatments.filter(isManualBolus).map(timeOf);
+
+  const kindOf = (bolus) => {
+    const food = Number(bolus.foodBolus);
+    const correction = Number(bolus.correctionBolus);
+    const carbs = Number(bolus.carbs) > 0;
+    if (carbs && food > 0 && correction === 0) return 'meal';
+    if (!carbs && food === 0 && correction > 0) return 'correction';
+    return null;
+  };
+  const outcomes = { meal: [], correction: [] };
+  for (const bolus of treatments) {
+    if (
+      !isManualBolus(bolus) ||
+      bolus.foodBolus === undefined ||
+      bolus.extendedBolusId ||
+      bolus.notes === INSULIN_EXTENDED_BOLUS_NOTE ||
+      INSULIN_OVERRIDE_NOTES.some((note) => bolus.notes?.includes(note))
+    )
+      continue;
+    const kind = kindOf(bolus);
+    const start = timeOf(bolus);
+    if (!kind || start < first.getTime() || start + windowMs > judgedUntil)
+      continue;
+    if (
+      manualTimes.some(
+        (time) =>
+          time !== start && time > start - windowMs && time <= start + windowMs,
+      )
+    )
+      continue;
+    const before = readingAt(readings, start);
+    const after = readingAt(readings, start + windowMs);
+    const startedAs =
+      kind === 'meal' ? GLUCOSE_STATES.inRange : GLUCOSE_STATES.high;
+    if (!before || !after || glucoseStateFor(before.value) !== startedAs)
+      continue;
+    const wentLow = readings.some(({ timestamp, value }) => {
+      const t = timestamp.getTime();
+      return t >= start && t <= start + windowMs && value < GLUCOSE_TARGET.low;
+    });
+    const state = glucoseStateFor(after.value);
+    outcomes[kind].push({
+      time: new Date(start),
+      outcome: wentLow
+        ? 'low'
+        : state === GLUCOSE_STATES.high
+          ? 'high'
+          : 'in-range',
+    });
+  }
+
+  const summarize = (group) => {
+    if (group.length < minBoluses) return null;
+    const count = (outcome) =>
+      group.filter((bolus) => bolus.outcome === outcome).length;
+    const low = count('low');
+    const high = count('high');
+    return {
+      boluses: group.length,
+      low,
+      high,
+      inRange: count('in-range'),
+      times: group.map(({ time }) => time).sort((a, b) => a - b),
+      direction:
+        low / group.length >= lowShare
+          ? 'low'
+          : high / group.length >= highShare
+            ? 'high'
+            : 'steady',
+    };
+  };
+  const meal = summarize(outcomes.meal);
+  const correction = summarize(outcomes.correction);
+  if (!meal && !correction) return null;
+  return { type: 'bolus-settings', days, meal, correction };
 }
 
 // Typical rise, time to peak and carbs of meals given as extended boluses
