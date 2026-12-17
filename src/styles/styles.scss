@@ -1729,20 +1729,28 @@ input:autofill {
   padding: 0;
 }
 
+// Numbered step circle, also used by How It Works
+.wizard-step-marker {
+  @include theme-flex($inline: true);
+
+  border: var(--border-hairline);
+  border-radius: var(--border-radius-full);
+  flex-shrink: 0;
+  height: var(--size-marker);
+  transition:
+    background var(--motion-duration-view) var(--motion-ease-out),
+    color var(--motion-duration-view) var(--motion-ease-out);
+  width: var(--size-marker);
+}
+
+.wizard-step-marker-current {
+  background: var(--gradient-brand);
+  border-color: transparent;
+  color: var(--on-brand);
+}
+
 .wizard-step {
   @include theme-flex($justify: null, $gap: var(--space-sm));
-
-  .wizard-step-marker {
-    @include theme-flex($inline: true);
-
-    border: var(--border-hairline);
-    border-radius: var(--border-radius-full);
-    height: var(--size-marker);
-    transition:
-      background var(--motion-duration-view) var(--motion-ease-out),
-      color var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--size-marker);
-  }
 
   // Connector line to the next step
   &:not(:last-child)::after {
@@ -1754,12 +1762,6 @@ input:autofill {
   &.wizard-step-current {
     color: var(--primary);
     font-weight: var(--font-weight-bold);
-
-    .wizard-step-marker {
-      background: var(--gradient-brand);
-      border-color: transparent;
-      color: var(--on-brand);
-    }
   }
 
   &.wizard-step-complete .wizard-step-marker {
@@ -3074,16 +3076,16 @@ input:autofill {
 
 // ==========================================================================
 // == 25. How It Works
-// Home: a three-step walkthrough below the hero, with a picture per step
+// Home: a centered walkthrough below the hero, one picture per highlight
 // ==========================================================================
 
+// One centered column, unlike the hero's split, with the picture as focus
 .how-it-works {
-  // Wraps to one column once both minimum widths no longer fit
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xl) var(--space-2xl);
+  @include theme-flex($direction: column, $gap: var(--space-xl));
+
   margin-top: var(--space-2xl);
   padding-block: var(--space-2xl);
+  text-align: center;
 
   h2 {
     font-weight: var(--font-weight-light);
@@ -3095,13 +3097,8 @@ input:autofill {
   }
 }
 
-.how-copy {
-  display: flex;
-  flex: 1 1 26rem;
-  flex-direction: column;
-  gap: var(--space-2xl);
-  justify-content: space-between;
-  max-width: 30rem;
+.how-intro {
+  max-width: 40rem;
 }
 
 .how-subhead {
@@ -3111,24 +3108,35 @@ input:autofill {
   margin: var(--space-base) 0 0;
 }
 
+// Tall enough for every picture, so the text below never jumps
+.how-visual {
+  @include theme-flex;
+
+  box-sizing: border-box;
+  min-height: 21rem;
+  padding: var(--space-2xl);
+  text-align: start;
+  width: 100%;
+}
+
 .how-step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-base);
+  @include theme-flex($direction: column, $gap: var(--space-sm));
+
+  max-width: 36rem;
+
+  h3 {
+    @include theme-flex($gap: var(--space-sm));
+  }
 
   p {
     line-height: 1.6;
     margin: 0;
-  }
-
-  .eyebrow {
-    color: var(--secondary);
-    margin: 0;
+    text-wrap: pretty;
   }
 }
 
 .how-controls {
-  @include theme-flex($justify: null, $gap: var(--space-base));
+  @include theme-flex($wrap: wrap, $gap: var(--space-base));
 
   .button {
     flex-shrink: 0;
@@ -3139,7 +3147,6 @@ input:autofill {
 // Fixed width, so the dashes never resize with the button text
 .how-progress {
   display: grid;
-  flex: none;
   gap: var(--space-xs);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
@@ -3172,17 +3179,8 @@ input:autofill {
 }
 
 .how-back {
-  margin-left: auto;
   padding: 0;
   width: var(--size-control);
-}
-
-.how-visual {
-  @include theme-flex;
-
-  flex: 1.5 1 28rem;
-  min-height: 30rem;
-  padding: var(--space-2xl);
 }
 
 .how-scene {
@@ -3274,38 +3272,38 @@ input:autofill {
   width: calc(var(--size-control) * 2.5);
 }
 
-.how-tile-glucose {
-  --how-tile-color: var(--primary);
+.how-tile-reward {
+  --how-tile-color: var(--reward);
 
-  left: -2.75rem;
+  left: -1rem;
   rotate: -8deg;
-  top: -2.25rem;
+  top: -2.5rem;
 }
 
-.how-tile-trend {
-  --how-tile-color: var(--success);
+.how-tile-star {
+  --how-tile-color: var(--secondary);
 
   animation-delay: -1.2s;
-  right: -3.25rem;
+  right: -1.5rem;
   rotate: 7deg;
-  top: 30%;
+  top: 0;
 }
 
-.how-tile-fresh {
-  --how-tile-color: var(--basal);
+.how-tile-sparkle {
+  --how-tile-color: var(--primary);
 
   animation-delay: -2.4s;
-  bottom: -2.5rem;
-  left: 25%;
+  bottom: -1.5rem;
+  left: -2rem;
   rotate: 4deg;
 }
 
 .how-tile-day {
   --how-tile-color: var(--warning);
 
-  right: -2.25rem;
+  left: 25%;
   rotate: 8deg;
-  top: -2.5rem;
+  top: -4.5rem;
 }
 
 .how-tile-meal {
@@ -3332,18 +3330,48 @@ input:autofill {
   }
 }
 
-.how-scene-now {
-  max-width: 27rem;
+// A playful take on Steady Days: the count over a row of day circles
+.how-scene-steady {
+  @include theme-flex($direction: column, $gap: var(--space-lg));
 
-  // The hero's preview card, placed in flow and scaled up
-  .hero-sample-card {
-    padding: var(--space-lg);
-    position: relative;
-    width: 100%;
+  max-width: 31rem;
+}
+
+.how-steady-count {
+  @include theme-flex($direction: column, $gap: var(--space-xs));
+
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: 1;
+  margin: 0;
+
+  span {
+    color: var(--success);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
   }
+}
 
-  .hero-sample-value {
-    font-size: var(--font-size-2xl);
+.how-steady-week {
+  @include theme-flex($gap: var(--space-sm));
+}
+
+.how-steady-day {
+  @include theme-flex;
+
+  border: calc(var(--border-width) * 2) dashed var(--gray-400);
+  border-radius: var(--border-radius-full);
+  box-sizing: border-box;
+  height: var(--size-control);
+  width: var(--size-control);
+
+  &[data-steady] {
+    background: var(--success);
+    border: 0;
+    box-shadow: var(--shadow-md);
+    color: var(--on-brand);
   }
 }
 
@@ -3361,7 +3389,9 @@ input:autofill {
   padding: var(--space-lg);
 }
 
-.how-pattern-meta {
+.how-pattern-header {
+  @include theme-flex($justify: space-between);
+
   color: var(--muted);
   font-size: var(--font-size-sm);
 }
@@ -3409,41 +3439,14 @@ input:autofill {
   font-weight: var(--font-weight-bold);
 }
 
-.how-privacy {
-  @include theme-flex(
-    $justify: null,
-    $align: flex-start,
-    $gap: var(--space-sm)
-  );
-
-  color: var(--muted);
-  flex-basis: 100%;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  margin: 0;
-}
-
-.icon-how-privacy {
-  @include theme-flex;
-
-  color: var(--secondary);
-  flex-shrink: 0;
-  height: 1.5em;
-}
-
 @media (width <= 760px) {
-  .how-controls {
-    flex-wrap: wrap;
-  }
-
-  // Its own full row, the same on every step
+  // Its own full row, the same on every highlight
   .how-progress {
     width: 100%;
   }
 
   .how-visual {
-    flex-basis: 100%;
-    min-height: 0;
+    min-height: 20rem;
     padding: var(--space-xl) var(--space-lg);
   }
 
@@ -3460,6 +3463,15 @@ input:autofill {
     width: 100%;
   }
 
+  .how-steady-week {
+    gap: var(--space-xs);
+  }
+
+  .how-steady-day {
+    height: var(--size-chip);
+    width: var(--size-chip);
+  }
+
   // Smaller tiles that stay inside the column
   .how-tile:not(.how-tile-brand) {
     height: var(--size-control);
@@ -3472,26 +3484,27 @@ input:autofill {
   }
 
   // Side tiles would cover the card text at this width
-  .how-tile-trend,
+  .how-tile-star,
   .how-tile-meal {
     display: none;
   }
 
-  .how-tile-glucose {
-    left: calc(var(--space-base) * -1);
+  .how-tile-reward {
+    left: 0;
+    top: calc(var(--space-lg) * -1);
   }
 
   .how-tile-day {
-    right: calc(var(--space-base) * -1);
+    top: calc(var(--space-2xl) * -1);
+  }
+
+  .how-tile-sparkle {
+    bottom: calc(var(--space-xl) * -1);
+    left: 0;
   }
 
   .how-tile-night {
     bottom: calc(var(--space-xl) * -1);
-  }
-
-  .how-tile-glucose,
-  .how-tile-day {
-    top: calc(var(--space-xl) * -1);
   }
 }
 

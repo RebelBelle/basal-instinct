@@ -49,7 +49,9 @@ function Stepper({ steps, currentId }) {
             key={step.id}
             className={`wizard-step wizard-step-${state}`}
             aria-current={state === 'current' ? 'step' : undefined}>
-            <span className="wizard-step-marker" aria-hidden="true">
+            <span
+              className={`wizard-step-marker${state === 'current' ? ' wizard-step-marker-current' : ''}`}
+              aria-hidden="true">
               {state === 'complete' ? (
                 <Icon name="Check" size={14} strokeWidth={3} />
               ) : (

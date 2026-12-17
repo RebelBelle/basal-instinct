@@ -3,40 +3,42 @@ import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_HISTORY,
   GLUCOSE_STATES,
+  GLUCOSE_TIME_IN_RANGE_GOAL,
+  STEADY_DAYS,
 } from '../config/glucose.js';
 import Button from './Button.jsx';
-import HeroSampleCard from './HeroSampleCard.jsx';
 import Icon from './Icon.jsx';
 import Tooltip from './Tooltip.jsx';
 
 const LONGEST_PERIOD = Math.max(...GLUCOSE_HISTORY.periods);
 const SHORTEST_PERIOD = Math.min(...GLUCOSE_HISTORY.periods);
+const RANGE_GOAL = `${Math.round(GLUCOSE_TIME_IN_RANGE_GOAL * 100)}%`;
 
 const HOW_COPY = Object.freeze({
   lead: 'Here’s how',
   payoff: 'it works.',
-  subhead: 'From your sensor to a calmer read of your day, in three steps.',
-  stepsLabel: 'Steps',
-  back: 'Previous Step',
+  subhead:
+    'From live readings to the patterns behind them, all in one calm place.',
+  stepsLabel: 'Highlights',
+  back: 'Previous',
   next: 'Next',
-  connect: 'Connect Dexcom',
-  privacy:
-    'Your sign-in is encrypted and stays on this computer. We keep no copy of your health data, and Nightscout access is read-only.',
+  getStarted: 'Get Started',
+  sampleBadge: 'Sample Data',
 });
 
 const HOW_STEPS = Object.freeze([
   {
-    label: 'Connect',
-    title: 'Bring the readings you already have',
-    body: 'Dexcom Share sends your live glucose. Add your Nightscout site to see insulin too.',
+    label: 'Glucose and Insulin',
+    title: 'See glucose and insulin side by side',
+    body: 'Dexcom Share brings in your live glucose. Use Nightscout? Your boluses and basal line up right beside it.',
   },
   {
-    label: 'See Right Now',
-    title: 'See right now at a glance',
-    body: 'Your reading, its trend and how fresh it is, all in one spot.',
+    label: 'Steady Days',
+    title: 'Celebrate your steady days',
+    body: `Count the days you spend ${RANGE_GOAL} or more in range, and watch your streaks grow.`,
   },
   {
-    label: 'Spot Patterns',
+    label: 'Patterns',
     title: 'Spot what keeps repeating',
     body: `Look back up to ${LONGEST_PERIOD} days by morning, afternoon and evening, with why we think so.`,
   },
@@ -47,9 +49,18 @@ const SOURCES = Object.freeze([
   { id: 'insulin', name: 'Nightscout', kind: 'Insulin' },
 ]);
 
+// Made-up week for the preview, not anyone's data: true marks a steady day.
+const SAMPLE_WEEK = Object.freeze([true, true, false, true, true, true, false]);
+const SAMPLE_STEADY = SAMPLE_WEEK.filter(Boolean).length;
+
+const SAMPLE_STEADY_COPY = Object.freeze({
+  count: `${SAMPLE_STEADY} of ${STEADY_DAYS.days}`,
+  label: 'Steady Days',
+});
+
 // Made-up summary for the preview, not anyone's data.
 const SAMPLE_PATTERN = Object.freeze({
-  meta: `Last ${SHORTEST_PERIOD} days · Sample Data`,
+  meta: `Last ${SHORTEST_PERIOD} days`,
   lead: 'You ran',
   mark: 'high after dinner',
   tail: `on 4 of ${SHORTEST_PERIOD} evenings.`,
@@ -59,9 +70,9 @@ const SAMPLE_PATTERN = Object.freeze({
 
 const TILES = Object.freeze([
   [
-    { id: 'glucose', icon: 'Droplet' },
-    { id: 'trend', icon: 'ArrowRight' },
-    { id: 'fresh', icon: 'Clock' },
+    { id: 'reward', icon: 'Trophy' },
+    { id: 'star', icon: 'Star' },
+    { id: 'sparkle', icon: 'Sparkles' },
   ],
   [
     { id: 'day', icon: 'Sun' },
@@ -100,10 +111,23 @@ function SourcesScene() {
   );
 }
 
-function RightNowScene() {
+function SteadyScene() {
   return (
-    <div className="how-scene how-scene-now">
-      <HeroSampleCard />
+    <div className="how-scene how-scene-steady">
+      <p className="how-steady-count">
+        {SAMPLE_STEADY_COPY.count}
+        <span>{SAMPLE_STEADY_COPY.label}</span>
+      </p>
+      <div className="how-steady-week">
+        {SAMPLE_WEEK.map((steady, index) => (
+          <span
+            key={index}
+            className="how-steady-day"
+            data-steady={steady || undefined}>
+            {steady && <Icon name="Check" size={20} strokeWidth={3} />}
+          </span>
+        ))}
+      </div>
       <Tiles tiles={TILES[0]} />
     </div>
   );
@@ -119,7 +143,10 @@ function PatternScene() {
   return (
     <div className="how-scene how-scene-pattern">
       <div className="how-pattern">
-        <span className="how-pattern-meta">{SAMPLE_PATTERN.meta}</span>
+        <div className="how-pattern-header">
+          <span>{SAMPLE_PATTERN.meta}</span>
+          <span className="sample-badge">{HOW_COPY.sampleBadge}</span>
+        </div>
         <p className="how-pattern-headline">
           {SAMPLE_PATTERN.lead} <mark>{SAMPLE_PATTERN.mark}</mark>{' '}
           {SAMPLE_PATTERN.tail}
@@ -147,80 +174,72 @@ function PatternScene() {
   );
 }
 
-const SCENES = [SourcesScene, RightNowScene, PatternScene];
+const SCENES = [SourcesScene, SteadyScene, PatternScene];
 
-export default function HowItWorks({ onConnect }) {
+export default function HowItWorks({ onGetStarted }) {
   const [step, setStep] = useState(0);
-  const lastStep = HOW_STEPS.length - 1;
-  const isLast = step === lastStep;
+  const isLast = step === HOW_STEPS.length - 1;
   const current = HOW_STEPS[step];
   const Scene = SCENES[step];
 
   return (
     <section className="how-it-works" aria-labelledby="how-heading">
-      <div className="how-copy">
-        <div>
-          <h2 id="how-heading">
-            {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
-          </h2>
-          <p className="how-subhead">{HOW_COPY.subhead}</p>
-        </div>
-
-        <div className="how-step" aria-live="polite">
-          <p className="eyebrow">
-            Step {step + 1} of {HOW_STEPS.length}
-          </p>
-          <h3>{current.title}</h3>
-          <p>{current.body}</p>
-        </div>
-
-        <div className="how-controls">
-          <ol className="how-progress" aria-label={HOW_COPY.stepsLabel}>
-            {HOW_STEPS.map((item, index) => (
-              <li key={item.label}>
-                <Tooltip>
-                  <button
-                    type="button"
-                    className="how-progress-step"
-                    aria-current={index === step ? 'step' : undefined}
-                    aria-label={`Step ${index + 1}: ${item.label}`}
-                    data-reached={index <= step || undefined}
-                    onClick={() => setStep(index)}
-                  />
-                </Tooltip>
-              </li>
-            ))}
-          </ol>
-          <Tooltip>
-            <Button
-              variant="secondary"
-              className="how-back"
-              aria-label={HOW_COPY.back}
-              disabled={step === 0}
-              onClick={() => setStep(step - 1)}>
-              <Icon name="ChevronLeft" size={18} />
-            </Button>
-          </Tooltip>
-          {/* One button, so focus stays put when Next becomes Connect Dexcom */}
-          <Button
-            variant="secondary"
-            onClick={isLast ? onConnect : () => setStep(step + 1)}>
-            {isLast ? HOW_COPY.connect : HOW_COPY.next}
-            <Icon name="ArrowRight" size={16} />
-          </Button>
-        </div>
+      <div className="how-intro">
+        <h2 id="how-heading">
+          {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
+        </h2>
+        <p className="how-subhead">{HOW_COPY.subhead}</p>
       </div>
 
       <div className="how-visual" aria-hidden="true">
         <Scene />
       </div>
 
-      <p className="how-privacy">
-        <span className="icon-how-privacy" aria-hidden="true">
-          <Icon name="Lock" size={14} />
-        </span>
-        {HOW_COPY.privacy}
-      </p>
+      <div className="how-step" aria-live="polite">
+        <h3>
+          <span className="wizard-step-marker wizard-step-marker-current">
+            {step + 1}
+          </span>
+          {current.title}
+        </h3>
+        <p>{current.body}</p>
+      </div>
+
+      <div className="how-controls">
+        <ol className="how-progress" aria-label={HOW_COPY.stepsLabel}>
+          {HOW_STEPS.map((item, index) => (
+            <li key={item.label}>
+              <Tooltip>
+                <button
+                  type="button"
+                  className="how-progress-step"
+                  aria-current={index === step ? 'step' : undefined}
+                  aria-label={item.label}
+                  data-reached={index <= step || undefined}
+                  onClick={() => setStep(index)}
+                />
+              </Tooltip>
+            </li>
+          ))}
+        </ol>
+        <Tooltip>
+          <Button
+            variant="secondary"
+            className="how-back"
+            aria-label={HOW_COPY.back}
+            disabled={step === 0}
+            onClick={() => setStep(step - 1)}>
+            <Icon name="ChevronLeft" size={18} />
+          </Button>
+        </Tooltip>
+        {/* One button, so focus stays put when Next becomes Get Started */}
+        <Button
+          variant="secondary"
+          onClick={isLast ? onGetStarted : () => setStep(step + 1)}>
+          {isLast ? HOW_COPY.getStarted : HOW_COPY.next}
+          <Icon name="ArrowRight" size={16} />
+        </Button>
+      </div>
     </section>
   );
 }

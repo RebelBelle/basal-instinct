@@ -285,7 +285,7 @@ function EmptyState({
         </div>
         <HeroVisual />
       </section>
-      {mode === 'home' && <HowItWorks onConnect={openWizardFromBelow} />}
+      {mode === 'home' && <HowItWorks onGetStarted={openWizardFromBelow} />}
     </main>
   );
 }
