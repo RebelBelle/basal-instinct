@@ -40,7 +40,7 @@ const HOW_STEPS = Object.freeze([
   {
     label: 'Patterns',
     title: 'Spot what keeps repeating',
-    body: `Look back up to ${LONGEST_PERIOD} days by morning, afternoon and evening, with why we think so.`,
+    body: `We sift through up to ${LONGEST_PERIOD} days of readings and tell you which part of your day keeps drifting high or low.`,
   },
 ]);
 
@@ -52,10 +52,18 @@ const SOURCES = Object.freeze([
 // Made-up week for the preview, not anyone's data: true marks a steady day.
 const SAMPLE_WEEK = Object.freeze([true, true, false, true, true, true, false]);
 const SAMPLE_STEADY = SAMPLE_WEEK.filter(Boolean).length;
+const SAMPLE_STREAK = SAMPLE_WEEK.reduce(
+  ({ run, best }, steady) => {
+    const next = steady ? run + 1 : 0;
+    return { run: next, best: Math.max(best, next) };
+  },
+  { run: 0, best: 0 },
+).best;
 
 const SAMPLE_STEADY_COPY = Object.freeze({
-  count: `${SAMPLE_STEADY} of ${STEADY_DAYS.days}`,
-  label: 'Steady Days',
+  count: SAMPLE_STEADY,
+  label: `of ${STEADY_DAYS.days} days steady`,
+  streak: `${SAMPLE_STREAK} in a row`,
 });
 
 // Made-up summary for the preview, not anyone's data.
@@ -71,7 +79,6 @@ const SAMPLE_PATTERN = Object.freeze({
 const TILES = Object.freeze([
   [
     { id: 'reward', icon: 'Trophy' },
-    { id: 'star', icon: 'Star' },
     { id: 'sparkle', icon: 'Sparkles' },
   ],
   [
@@ -84,7 +91,7 @@ const TILES = Object.freeze([
 function Tiles({ tiles }) {
   return tiles.map((tile) => (
     <span key={tile.id} className={`how-tile how-tile-${tile.id}`}>
-      <Icon name={tile.icon} size={34} />
+      <Icon name={tile.icon} size={24} />
     </span>
   ));
 }
@@ -115,8 +122,7 @@ function SteadyScene() {
   return (
     <div className="how-scene how-scene-steady">
       <p className="how-steady-count">
-        {SAMPLE_STEADY_COPY.count}
-        <span>{SAMPLE_STEADY_COPY.label}</span>
+        <strong>{SAMPLE_STEADY_COPY.count}</strong> {SAMPLE_STEADY_COPY.label}
       </p>
       <div className="how-steady-week">
         {SAMPLE_WEEK.map((steady, index) => (
@@ -124,10 +130,14 @@ function SteadyScene() {
             key={index}
             className="how-steady-day"
             data-steady={steady || undefined}>
-            {steady && <Icon name="Check" size={20} strokeWidth={3} />}
+            {steady && <Icon name="Check" size={16} strokeWidth={2.5} />}
           </span>
         ))}
       </div>
+      <span className="how-steady-streak">
+        <Icon name="Flame" size={14} />
+        {SAMPLE_STEADY_COPY.streak}
+      </span>
       <Tiles tiles={TILES[0]} />
     </div>
   );
