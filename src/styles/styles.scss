@@ -3184,14 +3184,10 @@ input:autofill {
 }
 
 .how-scene {
-  position: relative;
-  width: 100%;
-}
-
-.how-scene-sources {
   @include theme-flex($gap: var(--space-base));
 
   max-width: 42rem;
+  width: 100%;
 }
 
 .how-sources {
@@ -3246,76 +3242,18 @@ input:autofill {
   width: 3.5rem;
 }
 
-// Floating icon tiles: a soft tint of the role color, so they stand out
-// on the page without reading as solid blocks
+// The app tile each picture flows into
 .how-tile {
   @include theme-flex;
 
   animation: how-tile-float 4s var(--motion-ease-out) infinite;
-  background: color-mix(in oklch, var(--how-tile-color) 14%, var(--surface));
-  border: var(--border-width) solid
-    color-mix(in oklch, var(--how-tile-color) 25%, transparent);
-  border-radius: var(--border-radius-sm);
-  box-shadow: var(--shadow-md);
-  color: var(--how-tile-color);
-  flex-shrink: 0;
-  height: calc(var(--size-control) * 1.25);
-  position: absolute;
-  width: calc(var(--size-control) * 1.25);
-}
-
-.how-tile-brand {
   background: var(--gradient-brand);
-  border: 0;
   border-radius: var(--border-radius-base);
   box-shadow: var(--shadow-lg);
   color: var(--on-brand);
+  flex-shrink: 0;
   height: calc(var(--size-control) * 2.5);
-  position: static;
   width: calc(var(--size-control) * 2.5);
-}
-
-.how-tile-reward {
-  --how-tile-color: var(--secondary);
-
-  left: 0;
-  rotate: -8deg;
-  top: -3.5rem;
-}
-
-.how-tile-sparkle {
-  --how-tile-color: var(--primary);
-
-  animation-delay: -2s;
-  right: 0;
-  rotate: 6deg;
-  top: -1rem;
-}
-
-.how-tile-day {
-  --how-tile-color: var(--warning);
-
-  left: 25%;
-  rotate: 8deg;
-  top: -4.5rem;
-}
-
-.how-tile-meal {
-  --how-tile-color: var(--secondary);
-
-  animation-delay: -1.5s;
-  left: -4.5rem;
-  rotate: -9deg;
-  top: 35%;
-}
-
-.how-tile-night {
-  --how-tile-color: var(--basal-temp);
-
-  animation-delay: -2.8s;
-  bottom: -5rem;
-  right: 14%;
-  rotate: -5deg;
 }
 
 @keyframes how-tile-float {
@@ -3324,30 +3262,45 @@ input:autofill {
   }
 }
 
-// A quieter take on Steady Days: the count over a row of day circles
-.how-scene-steady {
-  @include theme-flex($direction: column, $gap: var(--space-lg));
+// White card on the left of the Steady Days and Patterns pictures
+.how-card {
+  background: var(--surface);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  padding: var(--space-lg);
+}
 
-  max-width: 26rem;
+.how-card-header {
+  @include theme-flex($justify: space-between);
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+
+  strong {
+    color: var(--ink);
+    font-size: var(--font-size-base);
+  }
 }
 
 .how-steady-count {
   color: var(--muted);
-  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-light);
   margin: 0;
 
   strong {
     color: var(--ink);
     font-family: var(--font-family-heading);
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-xl);
     font-weight: var(--font-weight-light);
     letter-spacing: var(--heading-letter-spacing);
   }
 }
 
 .how-steady-week {
-  @include theme-flex($gap: var(--space-sm));
+  @include theme-flex($justify: space-between, $gap: var(--space-xs));
 }
 
 .how-steady-day {
@@ -3369,6 +3322,7 @@ input:autofill {
 .how-steady-streak {
   @include theme-flex($gap: var(--space-xs));
 
+  align-self: flex-start;
   background: var(--primary-soft);
   border-radius: var(--border-radius-full);
   color: var(--ink);
@@ -3379,27 +3333,6 @@ input:autofill {
   svg {
     color: var(--primary);
   }
-}
-
-.how-scene-pattern {
-  max-width: 31rem;
-}
-
-.how-pattern {
-  background: var(--surface);
-  border-radius: var(--border-radius-base);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-base);
-  padding: var(--space-lg);
-}
-
-.how-pattern-header {
-  @include theme-flex($justify: space-between);
-
-  color: var(--muted);
-  font-size: var(--font-size-sm);
 }
 
 .how-pattern-headline {
@@ -3453,10 +3386,14 @@ input:autofill {
 
   .how-visual {
     min-height: 20rem;
-    padding: var(--space-xl) var(--space-lg);
+    padding: var(--space-xl) 0;
   }
 
-  .how-scene-sources {
+  .how-card {
+    padding: var(--space-base);
+  }
+
+  .how-scene {
     flex-direction: column;
   }
 
@@ -3474,27 +3411,13 @@ input:autofill {
   }
 
   .how-steady-day {
-    height: var(--size-chip);
-    width: var(--size-chip);
-  }
+    height: var(--size-marker);
+    width: var(--size-marker);
 
-  // Smaller tiles that stay inside the column
-  .how-tile:not(.how-tile-brand) {
-    height: var(--size-control);
-    width: var(--size-control);
-  }
-
-  // Side tiles would cover the card text at this width
-  .how-tile-meal {
-    display: none;
-  }
-
-  .how-tile-day {
-    top: calc(var(--space-2xl) * -1);
-  }
-
-  .how-tile-night {
-    bottom: calc(var(--space-xl) * -1);
+    svg {
+      height: var(--space-base);
+      width: var(--space-base);
+    }
   }
 }
 

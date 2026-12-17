@@ -61,6 +61,7 @@ const SAMPLE_STREAK = SAMPLE_WEEK.reduce(
 ).best;
 
 const SAMPLE_STEADY_COPY = Object.freeze({
+  title: 'Steady Days',
   count: SAMPLE_STEADY,
   label: `of ${STEADY_DAYS.days} days steady`,
   streak: `${SAMPLE_STREAK} in a row`,
@@ -76,70 +77,68 @@ const SAMPLE_PATTERN = Object.freeze({
   parts: ['morning', 'afternoon', 'evening'],
 });
 
-const TILES = Object.freeze([
-  [
-    { id: 'reward', icon: 'Trophy' },
-    { id: 'sparkle', icon: 'Sparkles' },
-  ],
-  [
-    { id: 'day', icon: 'Sun' },
-    { id: 'meal', icon: 'Utensils' },
-    { id: 'night', icon: 'Moon' },
-  ],
-]);
+// Dashed lines into the app tile, from two inputs or from one
+const CONNECTORS = Object.freeze({
+  two: 'M0 24 C28 24 28 48 56 48 M0 72 C28 72 28 48 56 48',
+  one: 'M0 48 H56',
+});
 
-function Tiles({ tiles }) {
-  return tiles.map((tile) => (
-    <span key={tile.id} className={`how-tile how-tile-${tile.id}`}>
-      <Icon name={tile.icon} size={24} />
-    </span>
-  ));
-}
-
-function SourcesScene() {
+// Every picture flows the same way: white cards, a dashed line, the app tile
+function FlowScene({ connector, icon, children }) {
   return (
-    <div className="how-scene how-scene-sources">
-      <div className="how-sources">
-        {SOURCES.map((source) => (
-          <span key={source.id} className="how-source">
-            <span className={`how-source-dot how-source-dot-${source.id}`} />
-            <strong>{source.name}</strong>
-            <span className="how-source-kind">{source.kind}</span>
-          </span>
-        ))}
-      </div>
+    <div className="how-scene">
+      <div className="how-sources">{children}</div>
       <svg className="how-connector" viewBox="0 0 56 96">
-        <path d="M0 24 C28 24 28 48 56 48 M0 72 C28 72 28 48 56 48" />
+        <path d={CONNECTORS[connector]} />
       </svg>
-      <span className="how-tile how-tile-brand">
-        <Icon name="Droplets" size={52} />
+      <span className="how-tile">
+        <Icon name={icon} size={52} />
       </span>
     </div>
   );
 }
 
+function SourcesScene() {
+  return (
+    <FlowScene connector="two" icon="Droplets">
+      {SOURCES.map((source) => (
+        <span key={source.id} className="how-source">
+          <span className={`how-source-dot how-source-dot-${source.id}`} />
+          <strong>{source.name}</strong>
+          <span className="how-source-kind">{source.kind}</span>
+        </span>
+      ))}
+    </FlowScene>
+  );
+}
+
 function SteadyScene() {
   return (
-    <div className="how-scene how-scene-steady">
-      <p className="how-steady-count">
-        <strong>{SAMPLE_STEADY_COPY.count}</strong> {SAMPLE_STEADY_COPY.label}
-      </p>
-      <div className="how-steady-week">
-        {SAMPLE_WEEK.map((steady, index) => (
-          <span
-            key={index}
-            className="how-steady-day"
-            data-steady={steady || undefined}>
-            {steady && <Icon name="Check" size={16} strokeWidth={2.5} />}
-          </span>
-        ))}
+    <FlowScene connector="one" icon="Trophy">
+      <div className="how-card">
+        <div className="how-card-header">
+          <strong>{SAMPLE_STEADY_COPY.title}</strong>
+          <span className="sample-badge">{HOW_COPY.sampleBadge}</span>
+        </div>
+        <p className="how-steady-count">
+          <strong>{SAMPLE_STEADY_COPY.count}</strong> {SAMPLE_STEADY_COPY.label}
+        </p>
+        <div className="how-steady-week">
+          {SAMPLE_WEEK.map((steady, index) => (
+            <span
+              key={index}
+              className="how-steady-day"
+              data-steady={steady || undefined}>
+              {steady && <Icon name="Check" size={16} strokeWidth={2.5} />}
+            </span>
+          ))}
+        </div>
+        <span className="how-steady-streak">
+          <Icon name="Flame" size={14} />
+          {SAMPLE_STEADY_COPY.streak}
+        </span>
       </div>
-      <span className="how-steady-streak">
-        <Icon name="Flame" size={14} />
-        {SAMPLE_STEADY_COPY.streak}
-      </span>
-      <Tiles tiles={TILES[0]} />
-    </div>
+    </FlowScene>
   );
 }
 
@@ -151,9 +150,9 @@ function PatternScene() {
   }));
 
   return (
-    <div className="how-scene how-scene-pattern">
-      <div className="how-pattern">
-        <div className="how-pattern-header">
+    <FlowScene connector="one" icon="Lightbulb">
+      <div className="how-card">
+        <div className="how-card-header">
           <span>{SAMPLE_PATTERN.meta}</span>
           <span className="sample-badge">{HOW_COPY.sampleBadge}</span>
         </div>
@@ -179,8 +178,7 @@ function PatternScene() {
           ))}
         </div>
       </div>
-      <Tiles tiles={TILES[1]} />
-    </div>
+    </FlowScene>
   );
 }
 
