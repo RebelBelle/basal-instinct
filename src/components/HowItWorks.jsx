@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_HISTORY,
@@ -123,11 +123,14 @@ function SteadyScene() {
         </p>
         <div className="how-steady-week">
           {SAMPLE_WEEK.map((steady, index) => (
+            // The dashboard's day marker, with its pop-in on steady days
             <span
               key={index}
-              className="how-steady-day"
-              data-steady={steady || undefined}>
-              {steady && <Icon name="Check" size={16} strokeWidth={2.5} />}
+              data-status={steady ? 'steady' : 'missed'}
+              style={{ '--day-index': index }}>
+              <span className="steady-marker">
+                {steady && <Icon name="Check" size={14} strokeWidth={3} />}
+              </span>
             </span>
           ))}
         </div>
@@ -184,6 +187,7 @@ const SCENES = [SourcesScene, SteadyScene, PatternScene];
 
 export default function HowItWorks({ onGetStarted }) {
   const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState('forward');
   const lastStep = HOW_STEPS.length - 1;
   const isLast = step === lastStep;
   const nextRef = useRef(null);
@@ -196,17 +200,25 @@ export default function HowItWorks({ onGetStarted }) {
     focusAfter.current = null;
   }, [step]);
 
+  function show(to) {
+    setDirection(to < step ? 'back' : 'forward');
+    setStep(to);
+  }
+
   function goWithArrow(to) {
     if (to === 0) focusAfter.current = nextRef;
     if (to === lastStep) focusAfter.current = getStartedRef;
-    setStep(to);
+    show(to);
   }
 
   const current = HOW_STEPS[step];
   const Scene = SCENES[step];
 
   return (
-    <section className="how-it-works" aria-labelledby="how-heading">
+    <section
+      className="how-it-works"
+      aria-labelledby="how-heading"
+      data-direction={direction}>
       <div className="how-intro">
         <h2 id="how-heading">
           {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
@@ -214,13 +226,16 @@ export default function HowItWorks({ onGetStarted }) {
       </div>
 
       <div className="how-step" aria-live="polite">
-        <h3>
-          <span className="wizard-step-marker wizard-step-marker-current">
-            {step + 1}
-          </span>
-          {current.title}
-        </h3>
-        <p>{current.body}</p>
+        {/* Keyed, so the text plays its entrance on every change */}
+        <Fragment key={step}>
+          <h3>
+            <span className="wizard-step-marker wizard-step-marker-current">
+              {step + 1}
+            </span>
+            {current.title}
+          </h3>
+          <p>{current.body}</p>
+        </Fragment>
       </div>
 
       <div className="how-visual" aria-hidden="true">
@@ -247,7 +262,7 @@ export default function HowItWorks({ onGetStarted }) {
                   aria-current={index === step ? 'step' : undefined}
                   aria-label={item.label}
                   data-reached={index <= step || undefined}
-                  onClick={() => setStep(index)}
+                  onClick={() => show(index)}
                 />
               </Tooltip>
             </li>

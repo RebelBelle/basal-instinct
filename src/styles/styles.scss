@@ -3104,9 +3104,16 @@ input:autofill {
 .how-it-works {
   @include theme-flex($direction: column, $gap: var(--space-xl));
 
+  // Where new text and pictures slide in from
+  --how-enter-x: var(--space-xl);
+
   margin-top: var(--space-2xl);
   padding-block: var(--space-2xl);
   text-align: center;
+
+  &[data-direction='back'] {
+    --how-enter-x: calc(var(--space-xl) * -1);
+  }
 
   h2 {
     font-weight: var(--font-weight-light);
@@ -3138,6 +3145,11 @@ input:autofill {
 
   max-width: 36rem;
 
+  > * {
+    animation: how-enter var(--motion-duration-scene) var(--motion-ease-out)
+      both;
+  }
+
   h3 {
     @include theme-flex($gap: var(--space-sm));
   }
@@ -3156,12 +3168,12 @@ input:autofill {
 // Fixed width, so the dashes never resize with the button text
 .how-progress {
   display: grid;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
   margin: 0;
   padding: 0;
-  width: calc(var(--size-control) * 3);
+  width: calc(var(--size-control) * 4);
 }
 
 .how-progress-step {
@@ -3174,22 +3186,29 @@ input:autofill {
   padding: 0;
   width: 100%;
 
+  // The orchid fill sweeps in from the left
   &::before {
-    background: var(--gray-300);
+    background-color: var(--gray-300);
+    background-image: linear-gradient(var(--secondary), var(--secondary));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
     border-radius: var(--border-radius-full);
     content: '';
     height: calc(var(--size-bar) * 0.75);
+    transition: background-size var(--motion-duration-scene)
+      var(--motion-ease-out);
     width: 100%;
   }
 
   &[data-reached]::before {
-    background: var(--secondary);
+    background-size: 100% 100%;
   }
 }
 
 .how-scene {
   @include theme-flex($gap: var(--space-base));
 
+  animation: how-enter var(--motion-duration-scene) var(--motion-ease-out) both;
   max-width: 42rem;
   width: 100%;
 }
@@ -3260,6 +3279,14 @@ input:autofill {
   width: calc(var(--size-control) * 2.5);
 }
 
+@keyframes how-enter {
+  from {
+    filter: blur(var(--space-xs));
+    opacity: 0;
+    translate: var(--how-enter-x) 0;
+  }
+}
+
 @keyframes how-tile-float {
   50% {
     translate: 0 calc(var(--space-sm) * -1);
@@ -3273,8 +3300,8 @@ input:autofill {
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: var(--space-base);
-  padding: var(--space-lg);
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
 }
 
 .how-card-header {
@@ -3305,22 +3332,8 @@ input:autofill {
 
 .how-steady-week {
   @include theme-flex($justify: space-between, $gap: var(--space-xs));
-}
 
-.how-steady-day {
-  @include theme-flex;
-
-  border: var(--border-hairline);
-  border-radius: var(--border-radius-full);
-  box-sizing: border-box;
-  height: calc(var(--size-control) * 0.75);
-  width: calc(var(--size-control) * 0.75);
-
-  &[data-steady] {
-    background: var(--success-soft);
-    border-color: transparent;
-    color: var(--success);
-  }
+  margin-block: var(--space-xs);
 }
 
 .how-steady-streak {
@@ -3358,7 +3371,7 @@ input:autofill {
 
 .how-pattern-parts {
   display: grid;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -3408,20 +3421,16 @@ input:autofill {
   .how-steady-week {
     gap: var(--space-xs);
   }
-
-  .how-steady-day {
-    height: var(--size-marker);
-    width: var(--size-marker);
-
-    svg {
-      height: var(--space-base);
-      width: var(--space-base);
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .how-tile {
+  .how-tile,
+  .how-scene,
+  .how-step > * {
     animation: none;
+  }
+
+  .how-progress-step::before {
+    transition: none;
   }
 }
