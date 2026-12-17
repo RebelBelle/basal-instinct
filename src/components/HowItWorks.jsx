@@ -17,8 +17,6 @@ const RANGE_GOAL = `${Math.round(GLUCOSE_TIME_IN_RANGE_GOAL * 100)}%`;
 const HOW_COPY = Object.freeze({
   lead: 'Here’s how',
   payoff: 'it works.',
-  subhead:
-    'From live readings to the patterns behind them, all in one calm place.',
   stepsLabel: 'Highlights',
   back: 'Previous',
   next: 'Next',
@@ -196,11 +194,6 @@ export default function HowItWorks({ onGetStarted }) {
         <h2 id="how-heading">
           {HOW_COPY.lead} <strong>{HOW_COPY.payoff}</strong>
         </h2>
-        <p className="how-subhead">{HOW_COPY.subhead}</p>
-      </div>
-
-      <div className="how-visual" aria-hidden="true">
-        <Scene />
       </div>
 
       <div className="how-step" aria-live="polite">
@@ -213,7 +206,21 @@ export default function HowItWorks({ onGetStarted }) {
         <p>{current.body}</p>
       </div>
 
+      <div className="how-visual" aria-hidden="true">
+        <Scene />
+      </div>
+
       <div className="how-controls">
+        <Tooltip>
+          <Button
+            variant="secondary"
+            className="how-back"
+            aria-label={HOW_COPY.back}
+            disabled={step === 0}
+            onClick={() => setStep(step - 1)}>
+            <Icon name="ChevronLeft" size={18} />
+          </Button>
+        </Tooltip>
         <ol className="how-progress" aria-label={HOW_COPY.stepsLabel}>
           {HOW_STEPS.map((item, index) => (
             <li key={item.label}>
@@ -230,16 +237,6 @@ export default function HowItWorks({ onGetStarted }) {
             </li>
           ))}
         </ol>
-        <Tooltip>
-          <Button
-            variant="secondary"
-            className="how-back"
-            aria-label={HOW_COPY.back}
-            disabled={step === 0}
-            onClick={() => setStep(step - 1)}>
-            <Icon name="ChevronLeft" size={18} />
-          </Button>
-        </Tooltip>
         {/* One button, so focus stays put when Next becomes Get Started */}
         <Button
           variant="secondary"
