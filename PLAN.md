@@ -138,6 +138,8 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** from the homepage, a visitor can learn what Basal Instinct shows and how it handles their data, without connecting.
 
+**Built:** a How It Works section on the homepage (`HowItWorks`). It doesn't cover data handling yet.
+
 **Decision:** a section on the homepage, not its own page.
 
 **Copy inspiration:** the playful onboarding saved in the Basal Instinct Inspo folder (2026-12-13): short, warm lines, one idea per screen.
@@ -146,7 +148,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** a pattern such as running high after meals can come from the carb ratio, the correction factor, carb counting or timing. The user wants to know which setting a pattern points to, so they know what to bring to their care team.
 
-**Data and limits:** tconnectsync uploads each bolus with total insulin, carbs and the glucose entered, but not the pump's split into meal and correction insulin, although the pump records it in the same bolus events. Over 30 days (Oct 25 – Nov 24) the user's data has 139 meal boluses, 29 manual boluses with no carbs, and 105 Control-IQ automatic boluses, which are also correction doses. Control-IQ adjusts basal at the same time, carb counts are estimates, and a meal bolus given while high mixes both settings.
+**Data and limits:** the pump splits each bolus into meal and correction insulin, and the patched tconnectsync now uploads that split (`foodBolus`, `correctionBolus`), backfilled for 90 days. The split is the pump's suggestion, so it doesn't match an Override bolus. Control-IQ adjusts basal at the same time, carb counts are estimates, and a meal bolus given while high mixes both settings.
 
 **Rules:** as in section 9. A pattern may say which setting it points to, never what to change it to.
 
@@ -154,9 +156,10 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Decisions:**
 
-- First patch tconnectsync to upload the pump's meal and correction insulin split, as it does for Temp Rate %.
-- If the patch can't work, meal boluses that started in range point to the carb ratio, and no-carb boluses while high point to the correction factor.
-- Control-IQ automatic boluses stay out of the test, because each is only part of a full correction.
+- Meal-only boluses that started in range test the carb ratio; correction-only boluses that started high test the correction factor. Mixed, Override, extended and Control-IQ boluses stay out.
+- Each setting gets its own pattern line, shown only when its boluses often end high or low. **Cause of part-of-day highs** keeps only its basal question.
+
+**Built (draft PR 8):** `detectBolusSettings` judges glucose 3 hours after each bolus over 30 days (`PATTERN_BOLUS_SETTINGS`).
 
 ## 14. Clearer receipts
 
