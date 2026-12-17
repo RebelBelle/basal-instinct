@@ -465,7 +465,7 @@ export function summarizePatterns(
     .map((values) => ({
       id: `bolus-setting-${values.setting}-${values.segment?.start ?? 'day'}`,
       kind: 'bolus-setting',
-      window: { days: bolusSettings.days },
+      window: { days: values.days },
       sampleSize: values.boluses,
       values,
     }));

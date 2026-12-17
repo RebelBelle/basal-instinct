@@ -578,6 +578,17 @@ test('corrections group by correction factor time slot and skip ones from before
   assert.equal(detect(eveningCorrections(10), { settings: changed }), null);
 });
 
+test('corrections look back 90 days, meals 30', () => {
+  const fiveWeeksOn = new Date(2026, 11, 19);
+  const result = detectBolusSettings(
+    bolusDays(),
+    [...noonMeals(10), ...eveningCorrections(10)],
+    { end: fiveWeeksOn, pumpSyncedAt: fiveWeeksOn, settings: pumpSettings },
+  );
+  assert.equal(groupOf(result, 'meal'), null);
+  assert.equal(groupOf(result, 'correction').days, 90);
+});
+
 test('mixed and overridden boluses are left out', () => {
   assert.equal(
     detect([

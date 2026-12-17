@@ -473,9 +473,11 @@ export function detectBolusSettings(
   if (!pumpSyncedAt || !settings?.current) return null;
   const { days, highShare, lowShare, minBoluses } = PATTERN_BOLUS_SETTINGS;
   const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS;
-  const first = new Date(end);
-  first.setDate(first.getDate() - (days - 1));
-  first.setHours(0, 0, 0, 0);
+  const firstOf = (kind) => {
+    const first = new Date(end);
+    first.setDate(first.getDate() - (days[kind] - 1));
+    return first.setHours(0, 0, 0, 0);
+  };
   const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
   const manualTimes = treatments.filter(isManualBolus).map(timeOf);
   const settingOf = { meal: 'carbRatio', correction: 'correctionFactor' };
@@ -500,7 +502,7 @@ export function detectBolusSettings(
       continue;
     const kind = kindOf(bolus);
     const start = timeOf(bolus);
-    if (!kind || start < first.getTime() || start + windowMs > judgedUntil)
+    if (!kind || start < firstOf(kind) || start + windowMs > judgedUntil)
       continue;
     const setting = settingOf[kind];
     const schedule = settings.current.schedules[setting];
@@ -534,6 +536,7 @@ export function detectBolusSettings(
       groups.set(key, {
         group: kind,
         setting,
+        days: days[kind],
         segment:
           schedule.length > 1
             ? { start: segment.start, end: segment.end % DAY_SECONDS }
@@ -578,7 +581,7 @@ export function detectBolusSettings(
         (a.segment?.start ?? 0) - (b.segment?.start ?? 0),
     );
   return summaries.length
-    ? { type: 'bolus-settings', days, groups: summaries }
+    ? { type: 'bolus-settings', groups: summaries }
     : null;
 }
 
