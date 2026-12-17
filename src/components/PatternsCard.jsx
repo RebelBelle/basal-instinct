@@ -59,7 +59,10 @@ const COPY = Object.freeze({
   // Only when there's no pattern at all, so the card isn't empty
   nothing: 'Nothing stands out right now',
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
-  careTeam: 'Worth raising with your care team',
+  // "Worth asking your care team about your carb ratio"
+  careTeam: (topic) => `Worth asking your care team about ${topic}`,
+  yourSetting: (setting) => `your ${setting.toLowerCase()}`,
+  thisChange: 'this change',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
   connectAction: 'Add Pump',
@@ -131,9 +134,9 @@ const COPY = Object.freeze({
   }),
   cause: (lead, share, stacked) =>
     `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
-  // "Rising between meals: could your basal rate need a look?"
+  // "Rising between meals: worth asking your care team about your basal rate"
   causeAsk: (setting) =>
-    `Rising between meals: could your ${setting} need a look?`,
+    `Rising between meals: worth asking your care team about your ${setting.toLowerCase()}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedTitles: Object.freeze({
@@ -169,7 +172,6 @@ const COPY = Object.freeze({
   // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
   bolusSetting: (count, total, noun, direction) =>
     `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
-  bolusSettingAsk: (setting) => `Could your ${setting} need a look?`,
   bolusSettingWhen: (dates, count) => `${dates}, ${count} boluses`,
   bolusSettingBases: Object.freeze({
     meal: `Meal-only boluses started in range, none within ${WINDOW_HOURS} hours of another`,
@@ -306,6 +308,9 @@ function describeSettings(fact) {
           verdict,
           since,
         ),
+    more: ['worse', 'more-lows'].includes(verdict)
+      ? [COPY.careTeam(COPY.thisChange)]
+      : [],
     receipt: COPY.receipt(
       before.days === after.days
         ? COPY.settingsWhen(afterDates, beforeDates, after.days)
@@ -413,9 +418,7 @@ function describe(fact) {
               cause.stacked === null ? null : percent(cause.stacked),
             ),
             cause.ask &&
-              COPY.causeAsk(
-                PUMP_SETTINGS_SCHEDULES[cause.ask].label.toLowerCase(),
-              ),
+              COPY.causeAsk(PUMP_SETTINGS_SCHEDULES[cause.ask].label),
           ].filter(Boolean)
         : [],
       receipt: [
@@ -487,8 +490,8 @@ function describe(fact) {
         direction,
       ),
       more: [
-        COPY.bolusSettingAsk(
-          PUMP_SETTINGS_SCHEDULES[values.setting].label.toLowerCase(),
+        COPY.careTeam(
+          COPY.yourSetting(PUMP_SETTINGS_SCHEDULES[values.setting].label),
         ),
       ],
       receipt: COPY.receipt(
@@ -511,6 +514,9 @@ function describe(fact) {
     text: low
       ? COPY.basalLow(values.low, values.windows)
       : COPY.basalHigh(values.high, values.windows),
+    more: [
+      COPY.careTeam(COPY.yourSetting(PUMP_SETTINGS_SCHEDULES.basal.label)),
+    ],
     receipt: COPY.receipt(
       COPY.basalWhen(values.days),
       [
@@ -639,17 +645,6 @@ export default function PatternsCard({
         ...patterns.lately,
       ]
     : [];
-  // Recurring patterns and settings that didn't help are questions for the
-  // care team.
-  const needsCareTeam =
-    Boolean(
-      patterns?.lately.some(
-        ({ kind, values }) =>
-          kind === 'basal-check' ||
-          kind === 'bolus-setting' ||
-          (kind === 'day-part' && values.cause?.ask),
-      ),
-    ) || ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
 
   return (
     <Card
@@ -691,17 +686,6 @@ export default function PatternsCard({
             <p className="patterns-quiet">{COPY.nothing}</p>
           )}
           {facts.length > 0 && <PatternsRow facts={facts} />}
-          {needsCareTeam && (
-            <p className="patterns-care">
-              <Icon
-                aria-hidden="true"
-                className="icon-insight"
-                name="Lightbulb"
-                size={14}
-              />
-              {COPY.careTeam}
-            </p>
-          )}
           <div className="patterns-footer">
             <p className="patterns-note">
               {COPY.note(

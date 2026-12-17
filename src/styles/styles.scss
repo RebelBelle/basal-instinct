@@ -2900,14 +2900,6 @@ input:autofill {
   }
 }
 
-.patterns-care {
-  @include theme-flex($justify: null, $gap: var(--space-sm));
-
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  margin: 0;
-}
-
 .patterns-skeleton {
   display: grid;
   gap: var(--space-xs);
