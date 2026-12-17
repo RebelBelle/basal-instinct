@@ -476,32 +476,74 @@ const bolusDays = ({ correctedAt = 1000 } = {}) =>
       : 6.5,
   );
 
-test('meal-only boluses that stay high point to the carb ratio', () => {
-  const settings = detectBolusSettings(
-    bolusDays(),
-    noonMeals(10),
-    lateNight,
-    lateNight,
+// Pump settings as settingsHistory gives them: carb ratios from midnight,
+// 11:00 and 17:00, one correction factor for the whole day.
+const snapshot = (noonRatio = 8) => ({
+  time: at(1, 0),
+  profileName: 'A',
+  dia: 5,
+  schedules: {
+    basal: [{ seconds: 0, value: 1 }],
+    carbRatio: [
+      { seconds: 0, value: 10 },
+      { seconds: 11 * 3600, value: noonRatio },
+      { seconds: 17 * 3600, value: 9 },
+    ],
+    correctionFactor: [{ seconds: 0, value: 2 }],
+  },
+});
+const pumpSettings = { current: snapshot(), changes: [] };
+const detect = (treatments, { settings = pumpSettings, ...options } = {}) =>
+  detectBolusSettings(options.readings ?? bolusDays(), treatments, {
+    end: lateNight,
+    pumpSyncedAt: options.pumpSyncedAt ?? lateNight,
+    settings,
+  });
+const groupOf = (result, group) =>
+  result?.groups.find((candidate) => candidate.group === group) ?? null;
+
+test('meal-only boluses that stay high point to the carb ratio segment they fell in', () => {
+  const meal = groupOf(detect(noonMeals(10)), 'meal');
+  assert.equal(meal.setting, 'carbRatio');
+  assert.deepEqual(meal.segment, { start: 11 * 3600, end: 17 * 3600 });
+  assert.equal(meal.boluses, 10);
+  assert.equal(meal.high, 10);
+  assert.equal(meal.direction, 'high');
+  assert.equal(groupOf(detect(noonMeals(10)), 'correction'), null);
+});
+
+test('boluses from before their segment last changed are left out', () => {
+  const changedAt = (day, noonRatio) => ({
+    current: snapshot(),
+    changes: [
+      { time: at(day, 0), before: snapshot(noonRatio), after: snapshot() },
+    ],
+  });
+  // The 11:00 ratio changed on day 6, so only 5 meals are on it.
+  assert.equal(detect(noonMeals(10), { settings: changedAt(6, 7) }), null);
+  // A change elsewhere in the day leaves the noon meals counted.
+  assert.equal(
+    groupOf(detect(noonMeals(10), { settings: changedAt(6, 8) }), 'meal')
+      .boluses,
+    10,
   );
-  assert.equal(settings.meal.boluses, 10);
-  assert.equal(settings.meal.high, 10);
-  assert.equal(settings.meal.direction, 'high');
-  assert.equal(settings.correction, null);
 });
 
 test('corrections that land in range read as steady, ones that stay high point to the correction factor', () => {
-  const landed = detectBolusSettings(
-    bolusDays({ correctedAt: 840 }),
-    eveningCorrections(10),
-    lateNight,
-    lateNight,
+  const landed = groupOf(
+    detect(eveningCorrections(10), {
+      readings: bolusDays({ correctedAt: 840 }),
+    }),
+    'correction',
   );
-  assert.equal(landed.correction.direction, 'steady');
-  assert.equal(landed.correction.inRange, 10);
+  assert.equal(landed.direction, 'steady');
+  assert.equal(landed.inRange, 10);
+  assert.equal(landed.segment, null);
 
   const { lately } = summarizePatterns(bolusDays(), eveningCorrections(10), {
     now: lateNight,
     pumpSyncedAt: lateNight,
+    settings: pumpSettings,
   });
   const line = lately.find(({ kind }) => kind === 'bolus-setting');
   assert.equal(line.values.setting, 'correctionFactor');
@@ -509,9 +551,8 @@ test('corrections that land in range read as steady, ones that stay high point t
 });
 
 test('mixed and overridden boluses are left out', () => {
-  const settings = detectBolusSettings(
-    bolusDays(),
-    [
+  assert.equal(
+    detect([
       ...noonMeals(5),
       ...noonMeals(10, { carbs: 40, food: 4, correction: 1 }).slice(5),
       splitBolus(at(11, 12), {
@@ -519,38 +560,23 @@ test('mixed and overridden boluses are left out', () => {
         food: 4,
         notes: `Standard Bolus ${INSULIN_OVERRIDE_NOTES[0]}`,
       }),
-    ],
-    lateNight,
-    lateNight,
+    ]),
+    null,
   );
-  assert.equal(settings, null);
 });
 
 test('a bolus with another manual bolus within 3 hours is left out', () => {
   const snacks = Array.from({ length: 10 }, (_, index) =>
     bolus(at(index + 1, 13), { carbs: 15 }),
   );
-  assert.equal(
-    detectBolusSettings(
-      bolusDays(),
-      [...noonMeals(10), ...snacks],
-      lateNight,
-      lateNight,
-    ),
-    null,
-  );
+  assert.equal(detect([...noonMeals(10), ...snacks]), null);
 });
 
-test('boluses without the pump split or after the last sync are not judged', () => {
+test('boluses without the pump split, pump settings or a sync are not judged', () => {
   const plain = Array.from({ length: 10 }, (_, index) =>
     bolus(at(index + 1, 12), { carbs: 40 }),
   );
-  assert.equal(
-    detectBolusSettings(bolusDays(), plain, lateNight, lateNight),
-    null,
-  );
-  assert.equal(
-    detectBolusSettings(bolusDays(), noonMeals(10), lateNight, at(5, 0)),
-    null,
-  );
+  assert.equal(detect(plain), null);
+  assert.equal(detect(noonMeals(10), { pumpSyncedAt: at(5, 0) }), null);
+  assert.equal(detect(noonMeals(10), { settings: null }), null);
 });

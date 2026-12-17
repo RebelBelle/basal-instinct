@@ -445,13 +445,41 @@ export function detectHighCause(
   };
 }
 
+const DAY_SECONDS = 24 * 60 * 60;
+
+// The pump settings snapshot in effect at `time`, from settingsHistory.
+const settingsAt = ({ current, changes }, time) =>
+  changes.findLast((change) => change.time.getTime() <= time)?.after ??
+  changes[0]?.before ??
+  current;
+
+// The schedule segment covering `seconds` into the day, as { start, end }
+// seconds and its value; a segment before the first start wraps from the
+// day before.
+function segmentAt(schedule, seconds) {
+  const index = schedule.findLastIndex((entry) => entry.seconds <= seconds);
+  const at = index === -1 ? schedule.length - 1 : index;
+  return {
+    start: schedule[at].seconds,
+    end: schedule[at + 1]?.seconds ?? schedule[0].seconds + DAY_SECONDS,
+    value: schedule[at].value,
+  };
+}
+
 // Which bolus setting meal and correction boluses point to, from the pump's
-// split of each bolus (see PATTERN_BOLUS_SETTINGS). Mixed, overridden and
-// extended boluses are left out, since their outcome doesn't test one setting
-// as the pump calculated it. Each group is null when too small, else its
+// split of each bolus (see PATTERN_BOLUS_SETTINGS), one group per segment of
+// the current carb ratio or correction factor schedule. A bolus counts only
+// when its segment had today's value then, so a setting already changed
+// isn't judged on boluses from before. Mixed, overridden and extended
+// boluses are left out, since their outcome doesn't test one setting as the
+// pump calculated it. Returns the groups with enough boluses, each with its
 // counts, bolus dates and `direction`: 'low', 'high' or 'steady'.
-export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
-  if (!pumpSyncedAt) return null;
+export function detectBolusSettings(
+  readings,
+  treatments,
+  { end, pumpSyncedAt, settings },
+) {
+  if (!pumpSyncedAt || !settings?.current) return null;
   const { days, highShare, lowShare, minBoluses } = PATTERN_BOLUS_SETTINGS;
   const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS;
   const first = new Date(end);
@@ -459,6 +487,7 @@ export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
   first.setHours(0, 0, 0, 0);
   const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
   const manualTimes = treatments.filter(isManualBolus).map(timeOf);
+  const settingOf = { meal: 'carbRatio', correction: 'correctionFactor' };
 
   const kindOf = (bolus) => {
     const food = Number(bolus.foodBolus);
@@ -468,7 +497,7 @@ export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
     if (!carbs && food === 0 && correction > 0) return 'correction';
     return null;
   };
-  const outcomes = { meal: [], correction: [] };
+  const groups = new Map();
   for (const bolus of treatments) {
     if (
       !isManualBolus(bolus) ||
@@ -482,6 +511,15 @@ export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
     const start = timeOf(bolus);
     if (!kind || start < first.getTime() || start + windowMs > judgedUntil)
       continue;
+    const setting = settingOf[kind];
+    const schedule = settings.current.schedules[setting];
+    const thenSchedule = settingsAt(settings, start).schedules[setting];
+    if (!schedule?.length || !thenSchedule?.length) continue;
+    const date = new Date(start);
+    const seconds =
+      date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
+    const segment = segmentAt(schedule, seconds);
+    if (segmentAt(thenSchedule, seconds).value !== segment.value) continue;
     if (
       manualTimes.some(
         (time) =>
@@ -500,8 +538,20 @@ export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
       return t >= start && t <= start + windowMs && value < GLUCOSE_TARGET.low;
     });
     const state = glucoseStateFor(after.value);
-    outcomes[kind].push({
-      time: new Date(start),
+    const key = `${kind}-${segment.start}`;
+    if (!groups.has(key))
+      groups.set(key, {
+        group: kind,
+        setting,
+        // null when one value covers the whole day
+        segment:
+          schedule.length > 1
+            ? { start: segment.start, end: segment.end % DAY_SECONDS }
+            : null,
+        outcomes: [],
+      });
+    groups.get(key).outcomes.push({
+      time: date,
       outcome: wentLow
         ? 'low'
         : state === GLUCOSE_STATES.high
@@ -510,30 +560,36 @@ export function detectBolusSettings(readings, treatments, end, pumpSyncedAt) {
     });
   }
 
-  const summarize = (group) => {
-    if (group.length < minBoluses) return null;
-    const count = (outcome) =>
-      group.filter((bolus) => bolus.outcome === outcome).length;
-    const low = count('low');
-    const high = count('high');
-    return {
-      boluses: group.length,
-      low,
-      high,
-      inRange: count('in-range'),
-      times: group.map(({ time }) => time).sort((a, b) => a - b),
-      direction:
-        low / group.length >= lowShare
-          ? 'low'
-          : high / group.length >= highShare
-            ? 'high'
-            : 'steady',
-    };
-  };
-  const meal = summarize(outcomes.meal);
-  const correction = summarize(outcomes.correction);
-  if (!meal && !correction) return null;
-  return { type: 'bolus-settings', days, meal, correction };
+  const summaries = [...groups.values()]
+    .filter(({ outcomes }) => outcomes.length >= minBoluses)
+    .map(({ outcomes, ...group }) => {
+      const count = (outcome) =>
+        outcomes.filter((bolus) => bolus.outcome === outcome).length;
+      const low = count('low');
+      const high = count('high');
+      return {
+        ...group,
+        boluses: outcomes.length,
+        low,
+        high,
+        inRange: count('in-range'),
+        times: outcomes.map(({ time }) => time).sort((a, b) => a - b),
+        direction:
+          low / outcomes.length >= lowShare
+            ? 'low'
+            : high / outcomes.length >= highShare
+              ? 'high'
+              : 'steady',
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.group.localeCompare(b.group) ||
+        (a.segment?.start ?? 0) - (b.segment?.start ?? 0),
+    );
+  return summaries.length
+    ? { type: 'bolus-settings', days, groups: summaries }
+    : null;
 }
 
 // Typical rise, time to peak and carbs of meals given as extended boluses

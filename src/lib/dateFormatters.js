@@ -23,6 +23,15 @@ export function formatHour(hour) {
   return HOUR_FORMATTER.format(new Date(2000, 0, 1, hour));
 }
 
+// A time of day given in seconds since midnight, such as "5 PM" or "5:30 PM".
+export function formatTimeOfDay(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return formatClockTime(new Date(2000, 0, 1, hours, minutes), {
+    showMinutes: minutes !== 0,
+  });
+}
+
 export function formatTime(date) {
   return formatClockTime(date);
 }

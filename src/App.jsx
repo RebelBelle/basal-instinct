@@ -860,6 +860,7 @@ function App() {
     () => latestTreatmentTime([...treatments, ...historyBoluses], now),
     [treatments, historyBoluses, now],
   );
+  const pumpSettings = useMemo(() => settingsHistory(profiles), [profiles]);
   const patterns = useMemo(
     () =>
       mergedHistory
@@ -867,19 +868,27 @@ function App() {
             now,
             pumpSyncedAt,
             stops: insulinStops(historyStopEvents),
+            settings: pumpSettings,
           })
         : null,
-    [mergedHistory, historyBoluses, historyStopEvents, now, pumpSyncedAt],
+    [
+      mergedHistory,
+      historyBoluses,
+      historyStopEvents,
+      now,
+      pumpSyncedAt,
+      pumpSettings,
+    ],
   );
   const settingsOutcome = useMemo(
     () =>
       mergedHistory
-        ? summarizeSettingsOutcome(settingsHistory(profiles), mergedHistory, {
+        ? summarizeSettingsOutcome(pumpSettings, mergedHistory, {
             now,
             historyStart,
           })
         : null,
-    [profiles, mergedHistory, now, historyStart],
+    [pumpSettings, mergedHistory, now, historyStart],
   );
   // Whole days before today: live history when Nightscout has it, otherwise
   // whatever readings the dashboard holds.

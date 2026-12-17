@@ -363,11 +363,11 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
 // given as extended boluses differ from other meals, and which bolus setting
-// meal or correction boluses point to.
+// meal or correction boluses point to (`settings` is settingsHistory's).
 export function summarizePatterns(
   allReadings,
   boluses,
-  { now = new Date(), pumpSyncedAt = null, stops = [] } = {},
+  { now = new Date(), pumpSyncedAt = null, stops = [], settings = null } = {},
 ) {
   const dayStart = new Date(now);
   dayStart.setHours(0, 0, 0, 0);
@@ -455,27 +455,21 @@ export function summarizePatterns(
     now,
     pumpSyncedAt,
   );
-  const bolusSettings = detectBolusSettings(
-    allReadings,
-    boluses,
-    now,
+  const bolusSettings = detectBolusSettings(allReadings, boluses, {
+    end: now,
     pumpSyncedAt,
-  );
-  // One line per setting its boluses point to; steady groups need none.
-  const settingLines = [
-    ['meal', 'carbRatio'],
-    ['correction', 'correctionFactor'],
-  ].flatMap(([group, setting]) => {
-    const values = bolusSettings?.[group];
-    if (!['low', 'high'].includes(values?.direction)) return [];
-    return {
-      id: `bolus-setting-${setting}`,
+    settings,
+  });
+  // One line per schedule segment its boluses point to; steady ones need none.
+  const settingLines = (bolusSettings?.groups ?? [])
+    .filter(({ direction }) => ['low', 'high'].includes(direction))
+    .map((values) => ({
+      id: `bolus-setting-${values.setting}-${values.segment?.start ?? 'day'}`,
       kind: 'bolus-setting',
       window: { days: bolusSettings.days },
       sampleSize: values.boluses,
-      values: { ...values, group, setting },
-    };
-  });
+      values,
+    }));
 
   return {
     today: facts

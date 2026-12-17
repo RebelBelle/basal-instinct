@@ -24,6 +24,7 @@ import {
   formatSpanMinutes,
   formatTime,
   formatTimeList,
+  formatTimeOfDay,
 } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
@@ -61,7 +62,8 @@ const COPY = Object.freeze({
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
   // "Worth asking your care team about your carb ratio"
   careTeam: (topic) => `Worth asking your care team about ${topic}`,
-  yourSetting: (setting) => `your ${setting.toLowerCase()}`,
+  // "your 11 AM–5 PM carb ratio"
+  yourSetting: (setting, hours = '') => `your${hours} ${setting.toLowerCase()}`,
   thisChange: 'this change',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
@@ -155,16 +157,18 @@ const COPY = Object.freeze({
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
   extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
+  // "Meals 11 AM–5 PM often stay high"; no hours when one value covers the day
   bolusSettingTitles: Object.freeze({
     meal: Object.freeze({
-      high: 'Meals often stay high',
-      low: 'Meals often go low',
+      high: (hours) => `Meals${hours} often stay high`,
+      low: (hours) => `Meals${hours} often go low`,
     }),
     correction: Object.freeze({
-      high: 'Corrections often stay high',
-      low: 'Corrections often go low',
+      high: (hours) => `Corrections${hours} often stay high`,
+      low: (hours) => `Corrections${hours} often go low`,
     }),
   }),
+  bolusSettingHours: (from, to) => ` ${from}–${to}`,
   bolusSettingNouns: Object.freeze({
     meal: 'meal boluses given in range',
     correction: 'correction boluses',
@@ -173,9 +177,12 @@ const COPY = Object.freeze({
   bolusSetting: (count, total, noun, direction) =>
     `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
   bolusSettingWhen: (dates, count) => `${dates}, ${count} boluses`,
+  // Only boluses given on the setting's current value count.
   bolusSettingBases: Object.freeze({
-    meal: `Meal-only boluses started in range, none within ${WINDOW_HOURS} hours of another`,
-    correction: `Correction-only boluses started above ${HIGH}, none within ${WINDOW_HOURS} hours of another`,
+    meal: (setting) =>
+      `Meal-only boluses on your current ${setting.toLowerCase()}, started in range, none within ${WINDOW_HOURS} hours of another`,
+    correction: (setting) =>
+      `Correction-only boluses on your current ${setting.toLowerCase()}, started above ${HIGH}, none within ${WINDOW_HOURS} hours of another`,
   }),
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
@@ -477,11 +484,18 @@ function describe(fact) {
     };
   }
   if (fact.kind === 'bolus-setting') {
-    const { direction, group } = values;
+    const { direction, group, segment } = values;
+    const setting = PUMP_SETTINGS_SCHEDULES[values.setting].label;
+    const hours = segment
+      ? COPY.bolusSettingHours(
+          formatTimeOfDay(segment.start),
+          formatTimeOfDay(segment.end),
+        )
+      : '';
     return {
       icon: group === 'meal' ? 'Utensils' : 'Syringe',
       tone: direction,
-      title: COPY.bolusSettingTitles[group][direction],
+      title: COPY.bolusSettingTitles[group][direction](hours),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.bolusSetting(
         values[direction],
@@ -489,18 +503,14 @@ function describe(fact) {
         COPY.bolusSettingNouns[group],
         direction,
       ),
-      more: [
-        COPY.careTeam(
-          COPY.yourSetting(PUMP_SETTINGS_SCHEDULES[values.setting].label),
-        ),
-      ],
+      more: [COPY.careTeam(COPY.yourSetting(setting, hours))],
       receipt: COPY.receipt(
         COPY.bolusSettingWhen(
           formatMonthDay(values.times[0], values.times.at(-1)),
           values.boluses,
         ),
         bolusGlucose(values.low, values.high, values.inRange),
-        COPY.bolusSettingBases[group],
+        COPY.bolusSettingBases[group](setting),
       ),
     };
   }
