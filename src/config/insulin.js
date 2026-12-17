@@ -12,6 +12,12 @@ export const INSULIN_AUTOMATIC_BOLUS_NOTE = 'Automatic Bolus';
 // in the same sync), and `extendedRequested` when it was stopped early; its
 // `created_at` is when delivery finished.
 export const INSULIN_EXTENDED_BOLUS_NOTE = 'Extended Bolus';
+// On these boluses `foodBolus` and `correctionBolus` hold the pump's
+// suggestion, not what was given.
+export const INSULIN_OVERRIDE_NOTES = Object.freeze([
+  '(Override)',
+  '(Declined Correction)',
+]);
 // IOB treats an extended part as small doses this many minutes apart.
 export const INSULIN_EXTENDED_DOSE_STEP_MINUTES = 5;
 

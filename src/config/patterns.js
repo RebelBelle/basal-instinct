@@ -1,5 +1,8 @@
 import { GLUCOSE_HISTORY } from './glucose.js';
 
+// All loaded history
+const GLUCOSE_HISTORY_DAYS = Math.max(...GLUCOSE_HISTORY.periods);
+
 // Glucose after a manual bolus that started in range: how long until glucose
 // should be back in range.
 export const PATTERN_BOLUS_WINDOW_MINUTES = 180;
@@ -84,8 +87,17 @@ export const PATTERN_HIGH_CAUSE = Object.freeze({
 // A typical rise `minRiseDifference` mmol/L apart, or a typical time to peak
 // `minPeakDifferenceMinutes` apart, makes a pattern.
 export const PATTERN_EXTENDED_MEALS = Object.freeze({
-  days: Math.max(...GLUCOSE_HISTORY.periods),
+  days: GLUCOSE_HISTORY_DAYS,
   minMeals: 5,
   minRiseDifference: 1,
   minPeakDifferenceMinutes: 30,
+});
+
+// Carb ratio and correction factor check, per time slot of each schedule.
+// Corrections are rarer, so they look back further.
+export const PATTERN_BOLUS_SETTINGS = Object.freeze({
+  days: Object.freeze({ meal: 30, correction: GLUCOSE_HISTORY_DAYS }),
+  minBoluses: 10,
+  lowShare: 0.25,
+  highShare: 0.5,
 });

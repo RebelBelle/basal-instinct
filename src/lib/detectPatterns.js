@@ -1,5 +1,6 @@
 import {
   PATTERN_BASAL,
+  PATTERN_BOLUS_SETTINGS,
   PATTERN_BOLUS_WINDOW_MINUTES,
   PATTERN_EXTENDED_MEALS,
   PATTERN_HIGH_CAUSE,
@@ -19,6 +20,7 @@ import {
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
   INSULIN_EXTENDED_BOLUS_NOTE,
+  INSULIN_OVERRIDE_NOTES,
 } from '../config/insulin.js';
 import { MEAL_RISE } from '../config/meals.js';
 import { mealRises, meals } from './meals.js';
@@ -363,8 +365,8 @@ const inDayParts = (parts, date) =>
 
 // What lay behind the highs in `partIds` over the last `days` days (see
 // PATTERN_HIGH_CAUSE). `between` summarizes the quiet stretches in the same
-// parts, or is null when too few. `ask` is 'carb-ratio' only when they stay
-// level, 'basal' or 'carb-ratio-and-basal' when they drift up, else null.
+// parts, or is null when too few. `ask` is 'basal' when they drift up, else
+// null.
 export function detectHighCause(
   readings,
   treatments,
@@ -430,14 +432,7 @@ export function detectHighCause(
     windows.length >= PATTERN_BASAL.minWindows
       ? summarizeQuietWindows(windows)
       : null;
-  const ask =
-    between?.direction === 'high'
-      ? lead === 'between-meals'
-        ? 'basal'
-        : 'carb-ratio-and-basal'
-      : between?.direction === 'steady' && lead === 'meals'
-        ? 'carb-ratio'
-        : null;
+  const ask = between?.direction === 'high' ? 'basal' : null;
 
   return {
     type: 'high-cause',
@@ -448,6 +443,146 @@ export function detectHighCause(
     between,
     ask,
   };
+}
+
+const DAY_SECONDS = 24 * 60 * 60;
+
+const settingsAt = ({ current, changes }, time) =>
+  changes.findLast((change) => change.time.getTime() <= time)?.after ??
+  changes[0]?.before ??
+  current;
+
+// Before the first start, the last segment wraps from the day before.
+function segmentAt(schedule, seconds) {
+  const index = schedule.findLastIndex((entry) => entry.seconds <= seconds);
+  const at = index === -1 ? schedule.length - 1 : index;
+  return {
+    start: schedule[at].seconds,
+    end: schedule[at + 1]?.seconds ?? schedule[0].seconds + DAY_SECONDS,
+    value: schedule[at].value,
+  };
+}
+
+// Mixed, overridden and extended boluses don't test one setting, so they're
+// left out. A bolus counts only if its time slot had today's value then.
+export function detectBolusSettings(
+  readings,
+  treatments,
+  { end, pumpSyncedAt, settings },
+) {
+  if (!pumpSyncedAt || !settings?.current) return null;
+  const { days, highShare, lowShare, minBoluses } = PATTERN_BOLUS_SETTINGS;
+  const windowMs = PATTERN_BOLUS_WINDOW_MINUTES * MINUTE_MS;
+  const firstOf = (kind) => {
+    const first = new Date(end);
+    first.setDate(first.getDate() - (days[kind] - 1));
+    return first.setHours(0, 0, 0, 0);
+  };
+  const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
+  const manualTimes = treatments.filter(isManualBolus).map(timeOf);
+  const settingOf = { meal: 'carbRatio', correction: 'correctionFactor' };
+
+  const kindOf = (bolus) => {
+    const food = Number(bolus.foodBolus);
+    const correction = Number(bolus.correctionBolus);
+    const carbs = Number(bolus.carbs) > 0;
+    if (carbs && food > 0 && correction === 0) return 'meal';
+    if (!carbs && food === 0 && correction > 0) return 'correction';
+    return null;
+  };
+  const groups = new Map();
+  for (const bolus of treatments) {
+    if (
+      !isManualBolus(bolus) ||
+      bolus.foodBolus === undefined ||
+      bolus.extendedBolusId ||
+      bolus.notes === INSULIN_EXTENDED_BOLUS_NOTE ||
+      INSULIN_OVERRIDE_NOTES.some((note) => bolus.notes?.includes(note))
+    )
+      continue;
+    const kind = kindOf(bolus);
+    const start = timeOf(bolus);
+    if (!kind || start < firstOf(kind) || start + windowMs > judgedUntil)
+      continue;
+    const setting = settingOf[kind];
+    const schedule = settings.current.schedules[setting];
+    const thenSchedule = settingsAt(settings, start).schedules[setting];
+    if (!schedule?.length || !thenSchedule?.length) continue;
+    const date = new Date(start);
+    const seconds =
+      date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
+    const segment = segmentAt(schedule, seconds);
+    if (segmentAt(thenSchedule, seconds).value !== segment.value) continue;
+    if (
+      manualTimes.some(
+        (time) =>
+          time !== start && time > start - windowMs && time <= start + windowMs,
+      )
+    )
+      continue;
+    const before = readingAt(readings, start);
+    const after = readingAt(readings, start + windowMs);
+    const startedAs =
+      kind === 'meal' ? GLUCOSE_STATES.inRange : GLUCOSE_STATES.high;
+    if (!before || !after || glucoseStateFor(before.value) !== startedAs)
+      continue;
+    const wentLow = readings.some(({ timestamp, value }) => {
+      const t = timestamp.getTime();
+      return t >= start && t <= start + windowMs && value < GLUCOSE_TARGET.low;
+    });
+    const state = glucoseStateFor(after.value);
+    const key = `${kind}-${segment.start}`;
+    if (!groups.has(key))
+      groups.set(key, {
+        group: kind,
+        setting,
+        days: days[kind],
+        segment:
+          schedule.length > 1
+            ? { start: segment.start, end: segment.end % DAY_SECONDS }
+            : null,
+        outcomes: [],
+      });
+    groups.get(key).outcomes.push({
+      time: date,
+      outcome: wentLow
+        ? 'low'
+        : state === GLUCOSE_STATES.high
+          ? 'high'
+          : 'in-range',
+    });
+  }
+
+  const summaries = [...groups.values()]
+    .filter(({ outcomes }) => outcomes.length >= minBoluses)
+    .map(({ outcomes, ...group }) => {
+      const count = (outcome) =>
+        outcomes.filter((bolus) => bolus.outcome === outcome).length;
+      const low = count('low');
+      const high = count('high');
+      return {
+        ...group,
+        boluses: outcomes.length,
+        low,
+        high,
+        inRange: count('in-range'),
+        times: outcomes.map(({ time }) => time).sort((a, b) => a - b),
+        direction:
+          low / outcomes.length >= lowShare
+            ? 'low'
+            : high / outcomes.length >= highShare
+              ? 'high'
+              : 'steady',
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.group.localeCompare(b.group) ||
+        (a.segment?.start ?? 0) - (b.segment?.start ?? 0),
+    );
+  return summaries.length
+    ? { type: 'bolus-settings', groups: summaries }
+    : null;
 }
 
 // Typical rise, time to peak and carbs of meals given as extended boluses

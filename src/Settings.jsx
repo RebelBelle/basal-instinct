@@ -7,7 +7,7 @@ import {
   PUMP_SETTINGS_DIA,
   PUMP_SETTINGS_SCHEDULES,
 } from './config/pumpSettings.js';
-import { formatCalendarDate, formatClockTime } from './lib/dateFormatters.js';
+import { formatCalendarDate, formatTimeOfDay } from './lib/dateFormatters.js';
 import { getProfileHistory } from './lib/nightscoutProfile.js';
 import { settingsHistory } from './lib/pumpSettings.js';
 import { ROUTES } from './lib/routes.js';
@@ -59,14 +59,6 @@ function scheduleRows(schedules, previousSchedules = null) {
       COLUMNS.map(({ name }) => [name, valueAt(schedules[name], seconds)]),
     ),
   }));
-}
-
-function timeOfDay(seconds) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  return formatClockTime(new Date(2000, 0, 1, hours, minutes), {
-    showMinutes: minutes !== 0,
-  });
 }
 
 function PumpSchedule({ current, previous, lastChange }) {
@@ -133,7 +125,7 @@ function PumpSchedule({ current, previous, lastChange }) {
             {rows.map((row) => {
               return (
                 <tr key={row.seconds}>
-                  <th scope="row">{timeOfDay(row.seconds)}</th>
+                  <th scope="row">{formatTimeOfDay(row.seconds)}</th>
                   {COLUMNS.map(({ name }) => {
                     const value = row.values[name];
                     const changed =

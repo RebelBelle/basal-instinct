@@ -24,6 +24,7 @@ import {
   formatSpanMinutes,
   formatTime,
   formatTimeList,
+  formatTimeOfDay,
 } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
@@ -37,12 +38,6 @@ const WINDOW_HOURS = PATTERN_BOLUS_WINDOW_MINUTES / 60;
 const { mealHours: MEAL_HOURS, stackedMeals: STACKED_MEALS } =
   PATTERN_HIGH_CAUSE;
 const MEAL_WINDOW_HOURS = MEAL_RISE.windowMinutes / 60;
-// Settings a high-cause question can point to
-const HIGH_CAUSE_SETTINGS = Object.freeze({
-  'carb-ratio': ['carbRatio'],
-  basal: ['basal'],
-  'carb-ratio-and-basal': ['carbRatio', 'basal'],
-});
 
 const COPY = Object.freeze({
   heading: 'Patterns',
@@ -65,7 +60,11 @@ const COPY = Object.freeze({
   // Only when there's no pattern at all, so the card isn't empty
   nothing: 'Nothing stands out right now',
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
-  careTeam: 'Worth raising with your care team',
+  // "Worth asking your care team about your carb ratio"
+  careTeam: (topic) => `Worth asking your care team about ${topic}`,
+  // "your 11 AM–5 PM carb ratio"
+  yourSetting: (setting, hours = '') => `your${hours} ${setting.toLowerCase()}`,
+  thisChange: 'this change',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
   connectAction: 'Add Pump',
@@ -137,9 +136,9 @@ const COPY = Object.freeze({
   }),
   cause: (lead, share, stacked) =>
     `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
-  // "Level between meals: could your carb ratio need a look?"
-  causeAsk: (drifting, settings) =>
-    `${drifting ? 'Rising between meals' : 'Level between meals'}: could your ${settings} need a look?`,
+  // "Rising between meals: worth asking your care team about your basal rate"
+  causeAsk: (setting) =>
+    `Rising between meals: worth asking your care team about your ${setting.toLowerCase()}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedTitles: Object.freeze({
@@ -158,6 +157,25 @@ const COPY = Object.freeze({
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
   extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
+  // "Meals 11 AM–5 PM often stay high"
+  bolusSettingTitles: Object.freeze({
+    meal: Object.freeze({
+      high: (hours) => `Meals${hours} often stay high`,
+      low: (hours) => `Meals${hours} often go low`,
+    }),
+    correction: Object.freeze({
+      high: (hours) => `Corrections${hours} often stay high`,
+      low: (hours) => `Corrections${hours} often go low`,
+    }),
+  }),
+  bolusSettingHours: (from, to) => ` ${from}–${to}`,
+  bolusSettingNouns: Object.freeze({
+    meal: 'meal boluses given in range',
+    correction: 'correction boluses',
+  }),
+  // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
+  bolusSetting: (count, total, noun, direction) =>
+    `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
   basalWhen: (days) => `Daytime, last ${days} days`,
   basalGlucose: (count, total, low) =>
     `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
@@ -276,6 +294,9 @@ function describeSettings(fact) {
           verdict,
           since,
         ),
+    more: ['worse', 'more-lows'].includes(verdict)
+      ? [COPY.careTeam(COPY.thisChange)]
+      : [],
     receipt: COPY.receipt(
       before.days === after.days
         ? COPY.settingsWhen(afterDates, beforeDates, after.days)
@@ -392,14 +413,7 @@ function describe(fact) {
               cause.stacked === null ? null : percent(cause.stacked),
             ),
             cause.ask &&
-              COPY.causeAsk(
-                drifting,
-                formatList(
-                  HIGH_CAUSE_SETTINGS[cause.ask].map((name) =>
-                    PUMP_SETTINGS_SCHEDULES[name].label.toLowerCase(),
-                  ),
-                ),
-              ),
+              COPY.causeAsk(PUMP_SETTINGS_SCHEDULES[cause.ask].label),
           ].filter(Boolean)
         : [],
       receipt: [
@@ -457,6 +471,32 @@ function describe(fact) {
       ),
     };
   }
+  if (fact.kind === 'bolus-setting') {
+    const { direction, group, segment } = values;
+    const setting = PUMP_SETTINGS_SCHEDULES[values.setting].label;
+    const hours = segment
+      ? COPY.bolusSettingHours(
+          formatTimeOfDay(segment.start),
+          formatTimeOfDay(segment.end),
+        )
+      : '';
+    return {
+      icon: group === 'meal' ? 'Utensils' : 'Syringe',
+      tone: direction,
+      title: COPY.bolusSettingTitles[group][direction](hours),
+      tag: COPY.lastDays(fact.window.days),
+      text: COPY.careTeam(COPY.yourSetting(setting, hours)),
+      receipt: [
+        formatMonthDay(values.times[0], values.times.at(-1)),
+        COPY.bolusSetting(
+          values[direction],
+          values.boluses,
+          COPY.bolusSettingNouns[group],
+          direction,
+        ),
+      ],
+    };
+  }
   // Basal check between meals
   const low = values.direction === 'low';
   return {
@@ -467,6 +507,9 @@ function describe(fact) {
     text: low
       ? COPY.basalLow(values.low, values.windows)
       : COPY.basalHigh(values.high, values.windows),
+    more: [
+      COPY.careTeam(COPY.yourSetting(PUMP_SETTINGS_SCHEDULES.basal.label)),
+    ],
     receipt: COPY.receipt(
       COPY.basalWhen(values.days),
       [
@@ -595,15 +638,6 @@ export default function PatternsCard({
         ...patterns.lately,
       ]
     : [];
-  // Recurring patterns and settings that didn't help are questions for the
-  // care team.
-  const needsCareTeam =
-    Boolean(
-      patterns?.lately.some(
-        ({ kind, values }) =>
-          kind === 'basal-check' || (kind === 'day-part' && values.cause?.ask),
-      ),
-    ) || ['worse', 'more-lows'].includes(settingsOutcome?.verdict);
 
   return (
     <Card
@@ -645,17 +679,6 @@ export default function PatternsCard({
             <p className="patterns-quiet">{COPY.nothing}</p>
           )}
           {facts.length > 0 && <PatternsRow facts={facts} />}
-          {needsCareTeam && (
-            <p className="patterns-care">
-              <Icon
-                aria-hidden="true"
-                className="icon-insight"
-                name="Lightbulb"
-                size={14}
-              />
-              {COPY.careTeam}
-            </p>
-          )}
           <div className="patterns-footer">
             <p className="patterns-note">
               {COPY.note(
