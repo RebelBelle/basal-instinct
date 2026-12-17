@@ -159,7 +159,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Meal-only boluses that started in range test the carb ratio; correction-only boluses that started high test the correction factor. Mixed, Override, extended and Control-IQ boluses stay out.
 - Each time slot of a setting gets its own pattern line, counting only boluses on its current value. It shows with at least 10 boluses, when half stayed high or a quarter went low; fewer is too noisy to call "often". **Cause of part-of-day highs** keeps only its basal question.
 
-**Built (draft PR 8):** `detectBolusSettings` judges glucose 3 hours after each bolus over 30 days for meals and 90 for corrections, which are rarer (`PATTERN_BOLUS_SETTINGS`).
+**Built:** a Patterns line per time slot of the carb ratio or correction factor (`detectBolusSettings`), judged 3 hours after each bolus over 30 days for meals and 90 for corrections, which are rarer. Its receipt shows the dates and the count behind it. Patterns that need the care team now name what to ask about, instead of a card footer line.
 
 ## 14. Clearer receipts
 
