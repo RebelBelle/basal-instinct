@@ -10,6 +10,7 @@ export const contracts = {
       primary: 'button-primary',
       secondary: 'button-secondary',
       text: 'button-text',
+      ghost: 'button-ghost',
     },
     optionalVariant: true,
     // Omit size for the default control height

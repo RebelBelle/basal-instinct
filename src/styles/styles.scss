@@ -26,6 +26,7 @@
 //  22. Patterns
 //  23. Medical Disclaimer
 //  24. Settings
+//  25. How It Works
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -261,11 +262,12 @@ h1 {
   letter-spacing: var(--heading-letter-spacing);
   margin: 0;
   text-wrap: balance;
+}
 
-  strong {
-    color: var(--primary);
-    font-weight: var(--font-weight-display);
-  }
+// A light heading's bold payoff, such as "it works."
+:is(h1, h2) strong {
+  color: var(--primary);
+  font-weight: var(--font-weight-display);
 }
 
 h2 {
@@ -342,6 +344,27 @@ h4 {
   &.button-secondary {
     background: var(--surface);
     border: var(--border-hairline);
+  }
+
+  // Icon only, no surface: arrows and other quiet controls
+  &.button-ghost {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--muted);
+    min-height: var(--tap-target);
+    padding: 0;
+    width: var(--tap-target);
+
+    &:hover:not(:disabled) {
+      color: var(--ink);
+      transform: none;
+    }
+
+    // Keeps its space, so the controls beside it never shift
+    &[data-hidden] {
+      visibility: hidden;
+    }
   }
 
   &:disabled {
@@ -1522,8 +1545,9 @@ input:autofill {
 // Shrinks with window height down to 420px; shorter windows scroll
 @media (width > 760px) {
   .page-fit {
+    // Fills the first screen, so How It Works starts below the fold
     .hero-layout {
-      min-height: 0;
+      min-height: var(--page-fit-height);
     }
 
     .hero-carousel-stage {
@@ -1727,20 +1751,28 @@ input:autofill {
   padding: 0;
 }
 
+// Numbered step circle, also used by How It Works
+.wizard-step-marker {
+  @include theme-flex($inline: true);
+
+  border: var(--border-hairline);
+  border-radius: var(--border-radius-full);
+  flex-shrink: 0;
+  height: var(--size-marker);
+  transition:
+    background var(--motion-duration-view) var(--motion-ease-out),
+    color var(--motion-duration-view) var(--motion-ease-out);
+  width: var(--size-marker);
+}
+
+.wizard-step-marker-current {
+  background: var(--gradient-brand);
+  border-color: transparent;
+  color: var(--on-brand);
+}
+
 .wizard-step {
   @include theme-flex($justify: null, $gap: var(--space-sm));
-
-  .wizard-step-marker {
-    @include theme-flex($inline: true);
-
-    border: var(--border-hairline);
-    border-radius: var(--border-radius-full);
-    height: var(--size-marker);
-    transition:
-      background var(--motion-duration-view) var(--motion-ease-out),
-      color var(--motion-duration-view) var(--motion-ease-out);
-    width: var(--size-marker);
-  }
 
   // Connector line to the next step
   &:not(:last-child)::after {
@@ -1752,12 +1784,6 @@ input:autofill {
   &.wizard-step-current {
     color: var(--primary);
     font-weight: var(--font-weight-bold);
-
-    .wizard-step-marker {
-      background: var(--gradient-brand);
-      border-color: transparent;
-      color: var(--on-brand);
-    }
   }
 
   &.wizard-step-complete .wizard-step-marker {
@@ -3068,4 +3094,305 @@ input:autofill {
 .settings-skeleton {
   display: grid;
   gap: var(--space-sm);
+}
+
+// ==========================================================================
+// == 25. How It Works
+// Home: a centered walkthrough below the hero, one picture per highlight
+// ==========================================================================
+
+// One centered column, unlike the hero's split, with the picture as focus
+.how-it-works {
+  @include theme-flex($direction: column, $gap: var(--space-xl));
+
+  // Where new text and pictures slide in from
+  --how-enter-x: var(--space-xl);
+
+  margin-top: var(--space-2xl);
+  padding-block: var(--space-2xl);
+  text-align: center;
+
+  &[data-direction='back'] {
+    --how-enter-x: calc(var(--space-xl) * -1);
+  }
+
+  h2 {
+    font-weight: var(--font-weight-light);
+  }
+}
+
+// Tall enough for every picture, so the controls below never jump
+.how-visual {
+  @include theme-flex;
+
+  box-sizing: border-box;
+  min-height: 18rem;
+  padding: var(--space-xl);
+  text-align: start;
+  width: 100%;
+}
+
+.how-step {
+  @include theme-flex($direction: column, $gap: var(--space-sm));
+
+  max-width: 36rem;
+
+  > * {
+    animation: how-enter var(--motion-duration-scene) var(--motion-ease-out)
+      both;
+  }
+
+  h3 {
+    @include theme-flex($gap: var(--space-sm));
+  }
+
+  p {
+    line-height: 1.6;
+    margin: 0;
+    text-wrap: pretty;
+  }
+}
+
+.how-controls {
+  @include theme-flex($gap: var(--space-sm));
+}
+
+// Fixed width, so the dashes look the same on every highlight
+.how-progress {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: calc(var(--size-control) * 4);
+}
+
+.how-progress-step {
+  @include theme-flex;
+
+  background: none;
+  border: 0;
+  cursor: pointer;
+  height: var(--tap-target);
+  padding: 0;
+  width: 100%;
+
+  // The orchid fill sweeps in from the left
+  &::before {
+    background-color: var(--gray-300);
+    background-image: linear-gradient(var(--secondary), var(--secondary));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    border-radius: var(--border-radius-full);
+    content: '';
+    height: calc(var(--size-bar) * 0.75);
+    transition: background-size var(--motion-duration-scene)
+      var(--motion-ease-out);
+    width: 100%;
+  }
+
+  &[data-reached]::before {
+    background-size: 100% 100%;
+  }
+}
+
+.how-scene {
+  @include theme-flex($gap: var(--space-base));
+
+  animation: how-enter var(--motion-duration-scene) var(--motion-ease-out) both;
+  max-width: 42rem;
+  width: 100%;
+}
+
+.how-sources {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-base);
+  min-width: 0;
+}
+
+.how-source {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  background: var(--surface);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-size-lg);
+  padding: var(--space-base) var(--space-lg);
+}
+
+.how-source-dot {
+  background: var(--how-source-color);
+  border-radius: var(--border-radius-full);
+  box-shadow: 0 0 var(--space-sm) var(--how-source-color);
+  flex-shrink: 0;
+  height: var(--size-dot);
+  width: var(--size-dot);
+}
+
+.how-source-dot-glucose {
+  --how-source-color: var(--primary);
+}
+
+.how-source-dot-insulin {
+  --how-source-color: var(--basal);
+}
+
+.how-source-kind {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin-left: auto;
+}
+
+.how-connector {
+  fill: none;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: var(--gray-400);
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+  stroke-width: 2;
+  width: 3.5rem;
+}
+
+// The app tile each picture flows into
+.how-tile {
+  @include theme-flex;
+
+  animation: how-tile-float 4s var(--motion-ease-out) infinite;
+  background: var(--gradient-brand);
+  border-radius: var(--border-radius-base);
+  box-shadow: var(--shadow-lg);
+  color: var(--on-brand);
+  flex-shrink: 0;
+  height: calc(var(--size-control) * 2.5);
+  width: calc(var(--size-control) * 2.5);
+}
+
+@keyframes how-enter {
+  from {
+    filter: blur(var(--space-xs));
+    opacity: 0;
+    translate: var(--how-enter-x) 0;
+  }
+}
+
+@keyframes how-tile-float {
+  50% {
+    translate: 0 calc(var(--space-sm) * -1);
+  }
+}
+
+// The card on the left of the Steady Days and Patterns pictures
+.how-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-inline: clamp(var(--space-base), 4vw, var(--space-xl));
+
+  .card-header {
+    margin-bottom: 0;
+  }
+}
+
+.how-steady-count {
+  color: var(--muted);
+  font-weight: var(--font-weight-light);
+  margin: 0;
+
+  strong {
+    color: var(--ink);
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--heading-letter-spacing);
+  }
+}
+
+.how-steady-week {
+  @include theme-flex($justify: space-between, $gap: var(--space-xs));
+
+  margin-block: var(--space-xs);
+}
+
+.how-steady-streak {
+  @include theme-flex($gap: var(--space-xs));
+
+  align-self: flex-start;
+}
+
+.how-pattern-headline {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--heading-letter-spacing);
+  line-height: 1.3;
+  margin: 0;
+
+  mark {
+    background: var(--warning-soft);
+    border-radius: var(--border-radius-brand);
+    box-shadow: inset 0 -3px 0 var(--warning);
+    color: inherit;
+    padding: 0 var(--space-xs);
+  }
+}
+
+.how-pattern-parts {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.how-pattern-bar {
+  background: var(--success);
+  border-radius: var(--border-radius-full);
+  height: var(--size-bar);
+}
+
+.how-pattern-bar-high {
+  background: var(--warning);
+}
+
+.how-pattern-label {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+}
+
+.how-pattern-label-high {
+  color: var(--ink);
+  font-weight: var(--font-weight-bold);
+}
+
+@media (width <= 760px) {
+  .how-visual {
+    padding-inline: 0;
+  }
+
+  .how-scene {
+    flex-direction: column;
+  }
+
+  .how-connector {
+    display: none;
+  }
+
+  .how-source {
+    font-size: var(--font-size-base);
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .how-tile,
+  .how-scene,
+  .how-step > * {
+    animation: none;
+  }
+
+  .how-progress-step::before {
+    transition: none;
+  }
 }

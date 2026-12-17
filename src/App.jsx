@@ -68,6 +68,7 @@ import Card, { CardHeader } from './components/Card.jsx';
 import DataImport from './components/DataImport.jsx';
 import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
+import HowItWorks from './components/HowItWorks.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 import PatternsCard from './components/PatternsCard.jsx';
@@ -232,6 +233,13 @@ function EmptyState({
     return () => clearTimeout(timer);
   }, [phase]);
 
+  // Scrolls back to the hero, where the wizard opens.
+  function openWizardFromBelow() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    if (phase === 'intro') setPhase('intro-out');
+  }
+
   function handleAnimationEnd(event) {
     if (event.animationName === HERO_ANIMATIONS.introLeave)
       finishSwap('intro-out');
@@ -277,6 +285,7 @@ function EmptyState({
         </div>
         <HeroVisual />
       </section>
+      {mode === 'home' && <HowItWorks onGetStarted={openWizardFromBelow} />}
     </main>
   );
 }
