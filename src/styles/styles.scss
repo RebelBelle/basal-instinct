@@ -345,6 +345,27 @@ h4 {
     border: var(--border-hairline);
   }
 
+  // Icon only, no surface: arrows and other quiet controls
+  &.button-ghost {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--muted);
+    min-height: var(--tap-target);
+    padding: 0;
+    width: var(--tap-target);
+
+    &:hover:not(:disabled) {
+      color: var(--ink);
+      transform: none;
+    }
+
+    // Keeps its space, so the controls beside it never shift
+    &[data-hidden] {
+      visibility: hidden;
+    }
+  }
+
   &:disabled {
     cursor: not-allowed;
     opacity: 0.55;
@@ -3106,8 +3127,8 @@ input:autofill {
   @include theme-flex;
 
   box-sizing: border-box;
-  min-height: 21rem;
-  padding: var(--space-2xl);
+  min-height: 18rem;
+  padding: var(--space-xl);
   text-align: start;
   width: 100%;
 }
@@ -3129,12 +3150,7 @@ input:autofill {
 }
 
 .how-controls {
-  @include theme-flex($wrap: wrap, $gap: var(--space-base));
-
-  .button {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
+  @include theme-flex($gap: var(--space-sm));
 }
 
 // Fixed width, so the dashes never resize with the button text
@@ -3169,11 +3185,6 @@ input:autofill {
   &[data-reached]::before {
     background: var(--secondary);
   }
-}
-
-.how-back {
-  padding: 0;
-  width: var(--size-control);
 }
 
 .how-scene {
@@ -3372,12 +3383,6 @@ input:autofill {
 }
 
 @media (width <= 760px) {
-  // Its own full row above the buttons, the same on every highlight
-  .how-progress {
-    order: -1;
-    width: 100%;
-  }
-
   .how-visual {
     min-height: 20rem;
     padding: var(--space-xl) 0;

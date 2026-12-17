@@ -12,7 +12,7 @@ Import: src/components/Button.jsx
 Triggers an action. Supply visible text or an accessible name.
 
 - Classification: elements / interactive / inline
-- Variants: primary, secondary, text
+- Variants: primary, secondary, text, ghost
 - Default variant: omitted (base style)
 - Sizes: sm (omit for default)
 - States: native or content-driven

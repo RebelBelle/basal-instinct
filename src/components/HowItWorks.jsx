@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   GLUCOSE_DAY_PARTS,
   GLUCOSE_HISTORY,
@@ -184,7 +184,24 @@ const SCENES = [SourcesScene, SteadyScene, PatternScene];
 
 export default function HowItWorks({ onGetStarted }) {
   const [step, setStep] = useState(0);
-  const isLast = step === HOW_STEPS.length - 1;
+  const lastStep = HOW_STEPS.length - 1;
+  const isLast = step === lastStep;
+  const nextRef = useRef(null);
+  const getStartedRef = useRef(null);
+  const focusAfter = useRef(null);
+
+  // An arrow hides at its end of the stepper, so focus moves on from it
+  useEffect(() => {
+    focusAfter.current?.current?.focus();
+    focusAfter.current = null;
+  }, [step]);
+
+  function goWithArrow(to) {
+    if (to === 0) focusAfter.current = nextRef;
+    if (to === lastStep) focusAfter.current = getStartedRef;
+    setStep(to);
+  }
+
   const current = HOW_STEPS[step];
   const Scene = SCENES[step];
 
@@ -213,12 +230,11 @@ export default function HowItWorks({ onGetStarted }) {
       <div className="how-controls">
         <Tooltip>
           <Button
-            variant="secondary"
-            className="how-back"
+            variant="ghost"
             aria-label={HOW_COPY.back}
-            disabled={step === 0}
-            onClick={() => setStep(step - 1)}>
-            <Icon name="ChevronLeft" size={18} />
+            data-hidden={step === 0 || undefined}
+            onClick={() => goWithArrow(step - 1)}>
+            <Icon name="ChevronLeft" size={20} />
           </Button>
         </Tooltip>
         <ol className="how-progress" aria-label={HOW_COPY.stepsLabel}>
@@ -237,14 +253,24 @@ export default function HowItWorks({ onGetStarted }) {
             </li>
           ))}
         </ol>
-        {/* One button, so focus stays put when Next becomes Get Started */}
-        <Button
-          variant="secondary"
-          onClick={isLast ? onGetStarted : () => setStep(step + 1)}>
-          {isLast ? HOW_COPY.getStarted : HOW_COPY.next}
+        <Tooltip>
+          <Button
+            ref={nextRef}
+            variant="ghost"
+            aria-label={HOW_COPY.next}
+            data-hidden={isLast || undefined}
+            onClick={() => goWithArrow(step + 1)}>
+            <Icon name="ChevronRight" size={20} />
+          </Button>
+        </Tooltip>
+      </div>
+
+      {isLast && (
+        <Button ref={getStartedRef} variant="primary" onClick={onGetStarted}>
+          {HOW_COPY.getStarted}
           <Icon name="ArrowRight" size={16} />
         </Button>
-      </div>
+      )}
     </section>
   );
 }
