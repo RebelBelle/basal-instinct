@@ -16,11 +16,18 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const end = new Date(2026, 10, 20, 20).getTime();
 
-const basal = (time, minutes, rate) => ({
-  created_at: new Date(time).toISOString(),
-  duration: minutes,
-  rate,
-});
+// The pump's records every 10 minutes from `from` to `to`, running at `rate`
+// u/hr, with its total since midnight.
+const pumpRecords = (from, to, rate = 1) => {
+  const records = [];
+  for (let time = from; time <= to; time += 10 * MINUTE_MS)
+    records.push({
+      created_at: new Date(time).toISOString(),
+      dailyTotalBasal:
+        ((time - new Date(time).setHours(0, 0, 0, 0)) / 3_600_000) * rate,
+    });
+  return records;
+};
 const bolus = (time, insulin, notes = 'Standard Bolus') => ({
   eventType: INSULIN_BOLUS_EVENT_TYPE,
   created_at: new Date(time).toISOString(),
@@ -31,16 +38,10 @@ const rounded = (totals) =>
   Object.fromEntries(
     Object.entries(totals).map(([key, units]) => [key, +units.toFixed(2)]),
   );
-// One 24-hour stretch at 1 u/hr, in 5-minute entries ending `stretchEnd`.
-const fullDay = (stretchEnd) =>
-  Array.from({ length: 288 }, (_, index) =>
-    basal(stretchEnd - DAY_MS + index * 5 * MINUTE_MS, 5, 1),
-  );
-
 test('insulinTotals splits basal and bolus and counts each bolus type', () => {
   const start = end - 2 * 60 * MINUTE_MS;
   const totals = insulinTotals(
-    [basal(start, 60, 1.2), basal(start + 60 * MINUTE_MS, 60, 0)],
+    pumpRecords(start, end, 0.6),
     [
       bolus(start + 10 * MINUTE_MS, 4),
       bolus(start + 20 * MINUTE_MS, 0.5, INSULIN_AUTOMATIC_BOLUS_NOTE),
@@ -150,29 +151,82 @@ test('completed extended bolus without a known start counts at completion', () =
   );
 });
 
-test('insulinTotals carries a rate over short gaps only', () => {
-  const start = end - 60 * MINUTE_MS;
-  // A 3-minute gap carries the rate on; a 20-minute gap is missing data.
+test('basal so far today is the pump’s own latest total', () => {
+  const midnight = new Date(end).setHours(0, 0, 0, 0);
+  const { basal } = insulinTotals(
+    pumpRecords(midnight - 5 * 60 * MINUTE_MS - 2 * MINUTE_MS, end),
+    [],
+    midnight,
+    end,
+  );
+  assert.equal(basal.toFixed(2), '19.97');
+});
+
+test('a gap in the day keeps its basal but not its coverage', () => {
+  const start = new Date(end).setHours(0, 0, 0, 0);
+  const gapStart = start + 4 * 60 * MINUTE_MS;
   const totals = insulinTotals(
     [
-      basal(start, 10, 6),
-      basal(start + 13 * MINUTE_MS, 7, 6),
-      basal(start + 40 * MINUTE_MS, 20, 6),
+      ...pumpRecords(start, gapStart),
+      ...pumpRecords(gapStart + 6 * 60 * MINUTE_MS, end),
     ],
     [],
     start,
     end,
   );
-  assert.equal(totals.basal.toFixed(2), '4.00');
-  assert.equal(totals.basalCoverage.toFixed(3), '0.667');
+  assert.equal(totals.basal.toFixed(2), '20.00');
+  assert.equal(totals.basalCoverage.toFixed(2), '0.70');
 });
 
-test('averageDailyInsulin skips stretches with too little basal data', () => {
-  const basals = [
-    ...fullDay(end),
-    // The stretch before has two hours of basal only: missing data.
-    basal(end - DAY_MS - 2 * 60 * MINUTE_MS, 120, 1),
-    ...fullDay(end - 2 * DAY_MS),
+test('a day missing before today adds nothing to today', () => {
+  const midnight = new Date(end).setHours(0, 0, 0, 0);
+  const { basal } = insulinTotals(
+    [
+      ...pumpRecords(
+        midnight - 40 * 60 * MINUTE_MS,
+        midnight - (2 * DAY_MS) / 2,
+      ),
+      ...pumpRecords(midnight + 9 * 60 * MINUTE_MS, end),
+    ],
+    [],
+    midnight,
+    end,
+  );
+  assert.equal(basal.toFixed(2), '20.00');
+});
+
+test('records that overlap after the pump clock is set back count once', () => {
+  const start = new Date(2026, 10, 1, 6).getTime();
+  const record = (minute, total) => ({
+    created_at: new Date(start + minute * MINUTE_MS).toISOString(),
+    dailyTotalBasal: total,
+  });
+  // 7:00 to 8:00 happened twice on the pump's clock
+  const totals = insulinTotals(
+    [
+      record(0, 6),
+      record(60, 7),
+      record(90, 7.5),
+      record(120, 8),
+      record(65, 8.1),
+      record(95, 8.6),
+      record(125, 9.1),
+    ],
+    [],
+    start,
+    start + 130 * MINUTE_MS,
+  );
+  assert.equal(totals.basal.toFixed(2), '3.10');
+});
+
+test('averageDailyInsulin skips stretches with too little pump data', () => {
+  const records = [
+    ...pumpRecords(end - DAY_MS, end),
+    // The stretch before has two hours of records only: missing data.
+    ...pumpRecords(end - DAY_MS - 2 * 60 * MINUTE_MS, end - DAY_MS - MINUTE_MS),
+    ...pumpRecords(end - 3 * DAY_MS, end - 2 * DAY_MS),
+    // Records without any bolus: the boluses are missing.
+    ...pumpRecords(end - 4 * DAY_MS, end - 3 * DAY_MS - MINUTE_MS),
   ];
   const boluses = [
     bolus(end - 60 * MINUTE_MS, 10),
@@ -180,20 +234,21 @@ test('averageDailyInsulin skips stretches with too little basal data', () => {
     bolus(end - 2 * DAY_MS - 60 * MINUTE_MS, 6, INSULIN_AUTOMATIC_BOLUS_NOTE),
   ];
   const averages = averageDailyInsulin(
-    dailyStretches(basals, boluses, end, 7),
+    dailyStretches(records, boluses, end, 7),
     [1, 7],
   );
+  // The 10 minutes between the last record of a day and midnight aren't recorded
   assert.deepEqual(rounded(averages.get(1)), {
-    basal: 24,
+    basal: 23.83,
     bolus: 10,
-    total: 34,
+    total: 33.83,
     manualBoluses: 1,
     automaticBoluses: 0,
   });
   assert.deepEqual(rounded(averages.get(7)), {
-    basal: 24,
+    basal: 23.83,
     bolus: 8,
-    total: 32,
+    total: 31.83,
     manualBoluses: 0.5,
     automaticBoluses: 0.5,
   });

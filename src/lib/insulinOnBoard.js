@@ -9,7 +9,7 @@ export function insulinOnBoardRecords(records, treatments) {
   return [
     ...records.map((record) => ({
       time: Date.parse(record.created_at),
-      units: record.units,
+      units: record.insulinOnBoard,
     })),
     ...treatments
       .filter((treatment) => Number.isFinite(treatment.insulinOnBoard))

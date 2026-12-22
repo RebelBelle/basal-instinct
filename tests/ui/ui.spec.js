@@ -561,7 +561,7 @@ test('Right Now leaves out insulin on board once pump data is stale', async ({
   page,
 }) => {
   await mockSignedIn(page);
-  await page.route('**/api/nightscout/insulin-on-board**', (route) =>
+  await page.route('**/api/nightscout/pump-status**', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -569,7 +569,7 @@ test('Right Now leaves out insulin on board once pump data is stale', async ({
         records: [
           {
             created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-            units: 5,
+            insulinOnBoard: 5,
           },
         ],
       }),

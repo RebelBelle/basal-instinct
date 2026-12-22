@@ -2,10 +2,7 @@
 // real Dexcom or Nightscout accounts. Readings are synthetic, not anyone's data.
 
 import { MMOL_L_PER_MG_DL } from '../../src/config/glucose.js';
-import {
-  INSULIN_BASAL_EVENT_TYPE,
-  INSULIN_BOLUS_EVENT_TYPE,
-} from '../../src/config/insulin.js';
+import { INSULIN_BOLUS_EVENT_TYPE } from '../../src/config/insulin.js';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -127,31 +124,19 @@ export async function mockSignedIn(page) {
       }),
     }),
   );
-  // Hourly basal at 1 u/hr. Registered after boluses so it matches first.
-  await page.route(
-    (url) =>
-      url.pathname === '/api/nightscout/treatments' &&
-      url.searchParams.get('eventType') === INSULIN_BASAL_EVENT_TYPE,
-    (route) =>
-      json(route, {
-        records: Array.from({ length: 10 * 24 }, (_, index) => ({
-          created_at: new Date(
-            Date.now() - (index + 1) * 60 * 60 * 1000,
-          ).toISOString(),
-          duration: 60,
-          rate: 1,
-        })),
-      }),
-  );
-  // The pump's own insulin on board every 10 minutes, the newest 30 minutes old
-  await page.route('**/api/nightscout/insulin-on-board**', (route) =>
+  // The pump's own records every 10 minutes, the newest 30 minutes old: insulin
+  // on board, and basal at 1 u/hr since midnight
+  await page.route('**/api/nightscout/pump-status**', (route) =>
     json(route, {
-      records: Array.from({ length: 24 * 6 }, (_, index) => ({
-        created_at: new Date(
-          Date.now() - (30 + index * 10) * 60 * 1000,
-        ).toISOString(),
-        units: Number((2.35 + (index % 12) * 0.2).toFixed(2)),
-      })),
+      records: Array.from({ length: 10 * 24 * 6 }, (_, index) => {
+        const time = new Date(Date.now() - (30 + index * 10) * 60 * 1000);
+        return {
+          created_at: time.toISOString(),
+          insulinOnBoard: Number((2.35 + (index % 12) * 0.2).toFixed(2)),
+          dailyTotalBasal:
+            (time - new Date(time).setHours(0, 0, 0, 0)) / 3_600_000,
+        };
+      }),
     }),
   );
   // Two pump profiles a week apart, so Settings shows a change

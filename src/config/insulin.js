@@ -51,11 +51,10 @@ export const INSULIN_BOLUS_LABEL = Object.freeze({
 // Unit of insulin amounts.
 export const INSULIN_UNIT = 'u';
 
-// Delivered basal comes from Temp Basal entries. A gap under `maxGapMs`
-// keeps the last rate; a longer one is missing data. A day counts toward an
-// average only when basal entries cover `minBasalCoverage` of it.
+// A longer gap between the pump's basal totals is missing data. A day counts
+// toward an average only when they cover `minBasalCoverage` of it.
 export const INSULIN_SUMMARY = Object.freeze({
-  maxGapMs: TEMP_BASAL.maxGapMs,
+  maxGapMs: INSULIN_ON_BOARD.maxZeroGapMinutes * 60_000,
   minBasalCoverage: 0.9,
 });
 

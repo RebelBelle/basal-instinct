@@ -9,8 +9,8 @@ import {
 const at = (hour, minute = 0) => new Date(2026, 11, 16, hour, minute);
 const records = insulinOnBoardRecords(
   [
-    { created_at: at(9, 10).toISOString(), units: 5.1 },
-    { created_at: at(9).toISOString(), units: 0.6 },
+    { created_at: at(9, 10).toISOString(), insulinOnBoard: 5.1 },
+    { created_at: at(9).toISOString(), insulinOnBoard: 0.6 },
   ],
   [
     { created_at: at(9, 7).toISOString(), insulin: 5, insulinOnBoard: 5.4 },

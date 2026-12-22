@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NIGHTSCOUT_HISTORY } from '../src/config/dataSources.js';
-import { INSULIN_BASAL_EVENT_TYPE } from '../src/config/insulin.js';
 import { errorBody, publicError } from './apiErrors.js';
 import { isCrossSite, isJsonRequest } from './sameOrigin.js';
 
@@ -223,25 +222,18 @@ export default function nightscoutApiPlugin(env) {
   }
 
   async function fetchTreatments(connection, hours = 24, eventType = '') {
-    const treatments = await fetchSince(
+    return fetchSince(
       connection,
       '/api/v1/treatments.json',
       'created_at',
       new Date(hoursAgo(hours)).toISOString(),
       eventType ? { 'find[eventType]': eventType } : {},
     );
-    // Basal entries are numerous: keep only the fields the summary reads.
-    return eventType === INSULIN_BASAL_EVENT_TYPE
-      ? treatments.map(({ created_at: createdAt, duration, rate }) => ({
-          created_at: createdAt,
-          duration,
-          rate,
-        }))
-      : treatments;
   }
 
-  // The pump's insulin on board, which Nightscout keeps with device statuses
-  async function fetchInsulinOnBoard(connection, hours) {
+  // The pump's own insulin on board and basal total since midnight, which
+  // Nightscout keeps with device statuses
+  async function fetchPumpStatus(connection, hours) {
     const statuses = await fetchSince(
       connection,
       '/api/v1/devicestatus.json',
@@ -252,7 +244,8 @@ export default function nightscoutApiPlugin(env) {
       .filter((status) => Number.isFinite(status.pump?.iob?.iob))
       .map((status) => ({
         created_at: status.created_at,
-        units: status.pump.iob.iob,
+        insulinOnBoard: status.pump.iob.iob,
+        dailyTotalBasal: status.pump.dailyTotalBasal,
       }));
   }
 
@@ -394,9 +387,9 @@ export default function nightscoutApiPlugin(env) {
         });
       }
 
-      if (url.pathname === '/api/nightscout/insulin-on-board') {
+      if (url.pathname === '/api/nightscout/pump-status') {
         return sendJson(response, 200, {
-          records: await fetchInsulinOnBoard(connection, requestedHours(url)),
+          records: await fetchPumpStatus(connection, requestedHours(url)),
         });
       }
 
