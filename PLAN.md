@@ -175,16 +175,16 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 15. Pump activity alongside glucose
 
-**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board shows only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
+**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board showed only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
+**Built:** insulin on board (`src/lib/insulinOnBoard.js`) on the Right Now card, as of the newest pump data and hidden once that is over 2 hours old, and in the chart tooltip. It counts basal above or below the profile rate, as the pump does. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
 **Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
-**Check first, in the local Nightscout data and tconnectsync:**
+**Confirmed in the pump data:**
 
-- Which field tells a Control-IQ basal stop from a manual one.
-- Whether tconnectsync uploads Sleep and Exercise activity.
+- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm, and the app doesn't mark it yet.
+- Sleep and Exercise activity already reach Nightscout, with start and duration.
 
 ## 16. Extended bolus in progress
 

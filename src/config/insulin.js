@@ -18,8 +18,18 @@ export const INSULIN_OVERRIDE_NOTES = Object.freeze([
   '(Override)',
   '(Declined Correction)',
 ]);
-// IOB treats an extended part as small doses this many minutes apart.
-export const INSULIN_EXTENDED_DOSE_STEP_MINUTES = 5;
+// Insulin on board treats basal and extended parts as small doses this many
+// minutes apart.
+export const INSULIN_DOSE_STEP_MINUTES = 5;
+
+export const INSULIN_ON_BOARD = Object.freeze({
+  label: 'Insulin on Board',
+  // When a dose works hardest. Fitted to the insulin on board a t:slim X2
+  // used in its own correction boluses.
+  peakMinutes: 65,
+  // Longest insulin duration a pump profile allows
+  maxDurationHours: 8,
+});
 
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the
 // Nightscout `reason` field of "Temp Basal" treatments.

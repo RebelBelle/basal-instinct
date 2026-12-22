@@ -18,19 +18,23 @@ import {
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
 import {
-  INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_DIA_HOURS_FALLBACK,
-  INSULIN_EXTENDED_DOSE_STEP_MINUTES,
+  INSULIN_ON_BOARD,
   INSULIN_UNIT,
   TEMP_BASAL,
 } from '../config/insulin';
-import { calculateIOB, spreadDose } from '../lib/calculateIOB.js';
+import {
+  insulinDoses,
+  insulinOnBoardAt,
+  pumpDataEnd,
+} from '../lib/insulinOnBoard.js';
 import {
   diaFromProfileStore,
   getProfileHistory,
   profileStoreAt,
 } from '../lib/nightscoutProfile.js';
 import {
+  formatInsulinOnBoard,
   formatInsulinRate,
   formatInsulinUnits,
 } from '../lib/insulinFormatters.js';
@@ -38,9 +42,6 @@ import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
   extendedBolusDeliveredAt,
   extendedBoluses,
-  extendedNowBoluses,
-  isExtendedBolusPart,
-  isExtendedNowBolus,
   mergeTreatments,
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
@@ -425,7 +426,8 @@ function ChartTooltip({ active, payload, rises = [] }) {
       )}
       {reading.iob != null && (
         <small>
-          IOB: {formatInsulinUnits(reading.iob)} {INSULIN_UNIT}
+          {INSULIN_ON_BOARD.label}: {formatInsulinOnBoard(reading.iob)}{' '}
+          {INSULIN_UNIT}
         </small>
       )}
     </div>
@@ -468,34 +470,11 @@ export default function GlucoseChart({
     INSULIN_DIA_HOURS_FALLBACK,
   );
 
-  // Extended parts with a known start count as they're delivered.
   const extendedPeriods = extendedBoluses(treatmentData).filter(
     (b) => b.start !== null,
   );
-  const extendedNow = extendedNowBoluses(treatmentData);
-  const boluses = treatmentData
-    .filter(
-      (t) =>
-        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
-        t.insulin &&
-        !(isExtendedBolusPart(t) && t.extendedStart) &&
-        !isExtendedNowBolus(t),
-    )
-    .map((t) => ({
-      insulin: Number(t.insulin),
-      timestamp: new Date(t.created_at).getTime(),
-    }))
-    .concat(
-      extendedNow.map((bolus) => ({
-        insulin: bolus.insulin,
-        timestamp: bolus.timestamp,
-      })),
-    )
-    .concat(
-      extendedPeriods.flatMap((b) =>
-        spreadDose(b, INSULIN_EXTENDED_DOSE_STEP_MINUTES),
-      ),
-    );
+  const doses = insulinDoses(treatmentData);
+  const pumpEnd = pumpDataEnd(treatmentData, endTime.getTime());
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
@@ -509,8 +488,9 @@ export default function GlucoseChart({
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
     iob:
-      treatmentData.length > 0
-        ? calculateIOB(reading.timestamp.getTime(), boluses, diaHours)
+      // After the last pump sync, newer doses would be missing
+      pumpEnd !== null && reading.timestamp.getTime() <= pumpEnd
+        ? insulinOnBoardAt(doses, reading.timestamp.getTime(), diaHours)
         : null,
   }));
   const treatmentPoints = treatmentChartPoints(
