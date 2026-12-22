@@ -82,6 +82,11 @@ Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM`
 - Nightscout replaces records with the same time and type, so re-uploading a day doesn't duplicate it.
 - The day's last Temp Basal entry comes back with a negative duration; set it to the minutes until the next entry.
 
+**Health check.** `npm run pump:check` reports whether Docker, Nightscout and the pump sync are working. It also runs when the dev server starts, after each build, and when a Claude Code session starts in this folder. It only reads: it never starts or restarts anything, and never fails a build. It skips itself where `.env.local` doesn't have `ENABLE_NIGHTSCOUT=true`, such as GitHub and cloud sessions.
+
+- When it prints `PUMP DATA PROBLEM`, tell the user before you continue. Don't start Docker or Nightscout yourself unless they ask.
+- It runs only while someone works on the code, so an outage during a break shows up at the next session.
+
 **Setup notes:**
 
 - `INSECURE_USE_HTTP=true` is required; without it Nightscout redirects to HTTPS, which this setup doesn't serve.
