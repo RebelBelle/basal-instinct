@@ -5,7 +5,7 @@ import {
 } from '../config/glucose.js';
 import { INSULIN_ON_BOARD, INSULIN_UNIT } from '../config/insulin.js';
 import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
-import { formatInsulinOnBoard } from '../lib/insulinFormatters.js';
+import { formatInsulinUnits } from '../lib/insulinFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
@@ -65,7 +65,7 @@ function InsulinOnBoard({ loading = false, units, asOf }) {
           <span className="today-stat-value">
             {units === null
               ? GLUCOSE_NULL_PLACEHOLDER
-              : formatInsulinOnBoard(units)}
+              : formatInsulinUnits(units)}
             {units !== null && (
               <small className="metric-unit">{INSULIN_UNIT}</small>
             )}

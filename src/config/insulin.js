@@ -1,5 +1,3 @@
-export const INSULIN_DIA_HOURS_FALLBACK = 5;
-
 // Nightscout event type of pump boluses, manual and automatic alike.
 export const INSULIN_BOLUS_EVENT_TYPE = 'Combo Bolus';
 // Nightscout event type of basal rates the pump ran, from tconnectsync.
@@ -18,17 +16,15 @@ export const INSULIN_OVERRIDE_NOTES = Object.freeze([
   '(Override)',
   '(Declined Correction)',
 ]);
-// Insulin on board treats basal and extended parts as small doses this many
-// minutes apart.
-export const INSULIN_DOSE_STEP_MINUTES = 5;
 
+// The pump's own insulin on board, uploaded by the patched tconnectsync.
 export const INSULIN_ON_BOARD = Object.freeze({
   label: 'Insulin on Board',
-  // When a dose works hardest. Fitted to the insulin on board a t:slim X2
-  // used in its own correction boluses.
-  peakMinutes: 65,
-  // Longest insulin duration a pump profile allows
-  maxDurationHours: 8,
+  // The pump records it about every 10 minutes, or every hour while it's zero
+  maxGapMinutes: 15,
+  maxZeroGapMinutes: 65,
+  // Covers the longest chart range
+  historyHours: 24,
 });
 
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the

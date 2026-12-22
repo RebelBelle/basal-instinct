@@ -17,24 +17,10 @@ import {
   YAxis,
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
+import { INSULIN_ON_BOARD, INSULIN_UNIT, TEMP_BASAL } from '../config/insulin';
+import { insulinOnBoardAt } from '../lib/insulinOnBoard.js';
+import { getProfileHistory } from '../lib/nightscoutProfile.js';
 import {
-  INSULIN_DIA_HOURS_FALLBACK,
-  INSULIN_ON_BOARD,
-  INSULIN_UNIT,
-  TEMP_BASAL,
-} from '../config/insulin';
-import {
-  insulinDoses,
-  insulinOnBoardAt,
-  pumpDataEnd,
-} from '../lib/insulinOnBoard.js';
-import {
-  diaFromProfileStore,
-  getProfileHistory,
-  profileStoreAt,
-} from '../lib/nightscoutProfile.js';
-import {
-  formatInsulinOnBoard,
   formatInsulinRate,
   formatInsulinUnits,
 } from '../lib/insulinFormatters.js';
@@ -424,9 +410,9 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         </div>
       )}
-      {reading.iob != null && (
+      {reading.insulinOnBoard != null && (
         <small>
-          {INSULIN_ON_BOARD.label}: {formatInsulinOnBoard(reading.iob)}{' '}
+          {INSULIN_ON_BOARD.label}: {formatInsulinUnits(reading.insulinOnBoard)}{' '}
           {INSULIN_UNIT}
         </small>
       )}
@@ -437,6 +423,8 @@ function ChartTooltip({ active, payload, rises = [] }) {
 export default function GlucoseChart({
   data,
   treatmentData = [],
+  // From insulinOnBoardRecords
+  insulinOnBoard = [],
   rangeHours = 24,
   // The basal panel needs a pump connection; without one it isn't drawn.
   showInsulin = false,
@@ -465,16 +453,9 @@ export default function GlucoseChart({
     };
   }, []);
 
-  const diaHours = diaFromProfileStore(
-    profileStoreAt(profiles, endTime.getTime()),
-    INSULIN_DIA_HOURS_FALLBACK,
-  );
-
   const extendedPeriods = extendedBoluses(treatmentData).filter(
     (b) => b.start !== null,
   );
-  const doses = insulinDoses(treatmentData);
-  const pumpEnd = pumpDataEnd(treatmentData, endTime.getTime());
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
@@ -487,11 +468,10 @@ export default function GlucoseChart({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
-    iob:
-      // After the last pump sync, newer doses would be missing
-      pumpEnd !== null && reading.timestamp.getTime() <= pumpEnd
-        ? insulinOnBoardAt(doses, reading.timestamp.getTime(), diaHours)
-        : null,
+    insulinOnBoard: insulinOnBoardAt(
+      insulinOnBoard,
+      reading.timestamp.getTime(),
+    ),
   }));
   const treatmentPoints = treatmentChartPoints(
     treatmentData,

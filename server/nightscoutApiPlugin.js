@@ -240,6 +240,22 @@ export default function nightscoutApiPlugin(env) {
       : treatments;
   }
 
+  // The pump's insulin on board, which Nightscout keeps with device statuses
+  async function fetchInsulinOnBoard(connection, hours) {
+    const statuses = await fetchSince(
+      connection,
+      '/api/v1/devicestatus.json',
+      'created_at',
+      new Date(hoursAgo(hours)).toISOString(),
+    );
+    return statuses
+      .filter((status) => Number.isFinite(status.pump?.iob?.iob))
+      .map((status) => ({
+        created_at: status.created_at,
+        units: status.pump.iob.iob,
+      }));
+  }
+
   function fetchProfile(connection) {
     // Profile history lets past treatments use the profile active at the time.
     return nightscoutGet(connection, '/api/v1/profile.json', { count: 100 });
@@ -375,6 +391,12 @@ export default function nightscoutApiPlugin(env) {
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
           records,
+        });
+      }
+
+      if (url.pathname === '/api/nightscout/insulin-on-board') {
+        return sendJson(response, 200, {
+          records: await fetchInsulinOnBoard(connection, requestedHours(url)),
         });
       }
 

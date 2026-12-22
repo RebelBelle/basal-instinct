@@ -92,3 +92,12 @@ export async function getNightscoutTreatments(hours = 24, eventType = '') {
   );
   return body.records || [];
 }
+
+// The pump's own insulin on board records, as { created_at, units }.
+export async function getNightscoutInsulinOnBoard(hours) {
+  const body = await responseBody(
+    await fetch(`/api/nightscout/insulin-on-board?hours=${hours}`),
+    'Could not load insulin on board.',
+  );
+  return body.records || [];
+}

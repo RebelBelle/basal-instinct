@@ -143,6 +143,17 @@ export async function mockSignedIn(page) {
         })),
       }),
   );
+  // The pump's own insulin on board every 10 minutes, the newest 30 minutes old
+  await page.route('**/api/nightscout/insulin-on-board**', (route) =>
+    json(route, {
+      records: Array.from({ length: 24 * 6 }, (_, index) => ({
+        created_at: new Date(
+          Date.now() - (30 + index * 10) * 60 * 1000,
+        ).toISOString(),
+        units: Number((2.35 + (index % 12) * 0.2).toFixed(2)),
+      })),
+    }),
+  );
   // Two pump profiles a week apart, so Settings shows a change
   await page.route('**/api/nightscout/profile', (route) =>
     json(route, { records: [7, 0].map(syntheticProfile) }),

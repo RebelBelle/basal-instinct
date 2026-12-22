@@ -14,7 +14,6 @@ import {
 import {
   INSULIN_BASAL_EVENT_TYPE,
   INSULIN_BOLUS_EVENT_TYPE,
-  INSULIN_DIA_HOURS_FALLBACK,
   INSULIN_ON_BOARD,
   INSULIN_STOP_EVENT_TYPES,
 } from './config/insulin.js';
@@ -27,6 +26,7 @@ import {
 import {
   connectNightscout,
   disconnectNightscout,
+  getNightscoutInsulinOnBoard,
   getNightscoutReadings,
   getNightscoutStatus,
   getNightscoutTreatments,
@@ -49,11 +49,7 @@ import {
   summarizeRightNow,
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
-import {
-  insulinDoses,
-  insulinOnBoardAt,
-  pumpDataEnd,
-} from './lib/insulinOnBoard.js';
+import { insulinOnBoardRecords } from './lib/insulinOnBoard.js';
 import { insulinStops } from './lib/insulinStops.js';
 import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
 import {
@@ -79,11 +75,7 @@ import HowItWorks from './components/HowItWorks.jsx';
 import Icon from './components/Icon.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 import PatternsCard from './components/PatternsCard.jsx';
-import {
-  diaFromProfileStore,
-  getProfileHistory,
-  profileStoreAt,
-} from './lib/nightscoutProfile.js';
+import { getProfileHistory } from './lib/nightscoutProfile.js';
 import {
   settingsHistory,
   summarizeSettingsOutcome,
@@ -364,7 +356,8 @@ function App() {
     error: '',
   });
   const [treatments, setTreatments] = useState([]);
-  const [treatmentsLoaded, setTreatmentsLoaded] = useState(false);
+  // null until the first load finishes
+  const [pumpInsulinOnBoard, setPumpInsulinOnBoard] = useState(null);
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
   // The basal panel collapses while Nightscout is disconnected or unreachable.
@@ -496,35 +489,39 @@ function App() {
   useEffect(() => {
     if (!pump.connected) {
       setTreatments([]);
-      setTreatmentsLoaded(false);
+      setPumpInsulinOnBoard(null);
       return undefined;
     }
     let cancelled = false;
     let timer;
     async function refreshTreatments() {
       try {
-        // Doses from before the chart starts can still be active in it
-        const records = await getNightscoutTreatments(
-          rangeHours + INSULIN_ON_BOARD.maxDurationHours,
-        );
+        // Fetch at least the stale window so short chart ranges can still
+        // tell whether pump data is merely an hour old or truly stale.
+        const [records, onBoard] = await Promise.all([
+          getNightscoutTreatments(
+            Math.max(rangeHours, CONNECTION_HEALTH.pumpStaleAfterMinutes / 60),
+          ),
+          getNightscoutInsulinOnBoard(INSULIN_ON_BOARD.historyHours),
+        ]);
         if (!cancelled) {
           setTreatments(records);
+          setPumpInsulinOnBoard(onBoard);
           setPumpError('');
         }
       } catch (error) {
         if (!cancelled) {
           console.error('Failed to load Nightscout treatments:', error);
           setTreatments([]);
+          setPumpInsulinOnBoard([]);
           setPumpError(CONNECTION_ERRORS.pumpUnreachable);
         }
       } finally {
-        if (!cancelled) {
-          setTreatmentsLoaded(true);
+        if (!cancelled)
           timer = setTimeout(
             refreshTreatments,
             GLUCOSE_FRESHNESS.refreshIntervalMs,
           );
-        }
       }
     }
     refreshTreatments();
@@ -776,26 +773,25 @@ function App() {
     now,
     staleAfterMinutes: CONNECTION_HEALTH.pumpStaleAfterMinutes,
   });
-  // As of the newest pump data, not now: newer doses may not have synced.
-  // Once that is stale, the units are left out.
-  const insulinOnBoard = useMemo(() => {
-    if (!pump.connected) return null;
-    if (!treatmentsLoaded) return { loading: true };
-    const time = pumpDataEnd(treatments, now.getTime());
-    if (time === null) return { asOf: null, units: null };
-    const isCurrent =
-      now.getTime() - time <= CONNECTION_HEALTH.pumpStaleAfterMinutes * 60_000;
-    const durationHours = diaFromProfileStore(
-      profileStoreAt(profiles, time),
-      INSULIN_DIA_HOURS_FALLBACK,
-    );
-    return {
-      asOf: new Date(time),
-      units: isCurrent
-        ? insulinOnBoardAt(insulinDoses(treatments), time, durationHours)
-        : null,
-    };
-  }, [pump.connected, treatmentsLoaded, treatments, profiles, now]);
+  const onBoardRecords = useMemo(
+    () => insulinOnBoardRecords(pumpInsulinOnBoard ?? [], treatments),
+    [pumpInsulinOnBoard, treatments],
+  );
+  // The newest value the pump recorded, left out once it is stale
+  const latestOnBoard = onBoardRecords.at(-1);
+  const insulinOnBoard = !pump.connected
+    ? null
+    : !pumpInsulinOnBoard
+      ? { loading: true }
+      : {
+          asOf: latestOnBoard ? new Date(latestOnBoard.time) : null,
+          units:
+            latestOnBoard &&
+            now.getTime() - latestOnBoard.time <=
+              CONNECTION_HEALTH.pumpStaleAfterMinutes * 60_000
+              ? latestOnBoard.units
+              : null,
+        };
   const isLoading = share.loading && !glucoseReadings;
   // Dexcom Share covers the last 24 hours; Nightscout fills in the rest.
   // History periods are offered whenever readings are live, so the card
@@ -1047,6 +1043,7 @@ function App() {
                   <GlucoseChart
                     data={chartData}
                     treatmentData={treatments}
+                    insulinOnBoard={onBoardRecords}
                     showInsulin={showInsulin}
                     rangeHours={rangeHours}
                     endTime={chartEnd}

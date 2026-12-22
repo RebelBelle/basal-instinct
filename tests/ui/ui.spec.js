@@ -13,7 +13,6 @@ import {
   VIEWPORT_HEIGHT,
   VIEWPORT_WIDTHS,
 } from './budgets.js';
-import { INSULIN_BOLUS_EVENT_TYPE } from '../../src/config/insulin.js';
 import { mockSignedIn, mockSignedOut } from './fixtures.js';
 import { THEME_STORAGE_KEY } from '../../src/lib/theme.js';
 
@@ -544,31 +543,33 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);
 });
 
-test('Right Now shows insulin on board as of the last pump data', async ({
+test('Right Now and the chart tooltip show the pump’s own insulin on board', async ({
   page,
 }) => {
   await mockSignedIn(page);
   await page.goto('/');
   const row = page.locator('.card-now-insulin');
-  await expect(row).toContainText('Insulin on Board');
-  await expect(row.locator('.today-stat-value')).toHaveText(/^\d+\.\du$/);
+  await expect(row.locator('.today-stat-value')).toHaveText('2.35u');
   await expect(row).toContainText('As of');
+  await page.locator('.chart-panel-glucose').hover();
+  await expect(page.locator('.chart-tooltip').first()).toContainText(
+    /Insulin on Board: \d/,
+  );
 });
 
 test('Right Now leaves out insulin on board once pump data is stale', async ({
   page,
 }) => {
   await mockSignedIn(page);
-  await page.route('**/api/nightscout/treatments**', (route) =>
+  await page.route('**/api/nightscout/insulin-on-board**', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         records: [
           {
-            eventType: INSULIN_BOLUS_EVENT_TYPE,
             created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-            insulin: 5,
+            units: 5,
           },
         ],
       }),
