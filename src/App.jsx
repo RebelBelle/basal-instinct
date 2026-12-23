@@ -72,6 +72,7 @@ import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
 import Icon from './components/Icon.jsx';
+import InsulinOnBoard from './components/InsulinOnBoard.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 import PatternsCard from './components/PatternsCard.jsx';
 import { getProfileHistory } from './lib/nightscoutProfile.js';
@@ -778,16 +779,18 @@ function App() {
   );
   // The newest value the pump recorded, left out once it is stale
   const latestOnBoard = onBoardRecords.at(-1);
+  const onBoardAge = latestOnBoard
+    ? Math.max(Math.floor((now - latestOnBoard.time) / 60_000), 0)
+    : null;
   const insulinOnBoard = !pump.connected
     ? null
     : !pumpInsulinOnBoard
       ? { loading: true }
       : {
-          asOf: latestOnBoard ? new Date(latestOnBoard.time) : null,
+          ageMinutes: onBoardAge,
           units:
-            latestOnBoard &&
-            now.getTime() - latestOnBoard.time <=
-              CONNECTION_HEALTH.pumpStaleAfterMinutes * 60_000
+            onBoardAge !== null &&
+            onBoardAge <= CONNECTION_HEALTH.pumpStaleAfterMinutes
               ? latestOnBoard.units
               : null,
         };
@@ -1000,7 +1003,6 @@ function App() {
                 ageMinutes={readingAgeMinutes}
                 isStale={readingIsStale}
                 details={rightNow}
-                insulinOnBoard={isLive ? insulinOnBoard : null}
                 onReconnect={
                   isLive && dexcomError
                     ? signInFailed
@@ -1071,6 +1073,9 @@ function App() {
                     </>
                   )}
                 </div>
+                {isLive && insulinOnBoard && (
+                  <InsulinOnBoard {...insulinOnBoard} />
+                )}
               </Card>
               <SteadyDays
                 steadyDays={steadyDays}

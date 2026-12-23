@@ -18,10 +18,18 @@ async function dockerState() {
   try {
     const { stdout } = await run(
       'docker',
-      ['ps', '--format', '{{.Label "com.docker.compose.service"}}'],
+      [
+        'ps',
+        '--format',
+        '{{.Label "com.docker.compose.service"}}\t{{.Status}}',
+      ],
       { timeout: TIMEOUT_MS },
     );
-    return { running: true, services: stdout.trim().split('\n') };
+    const services = stdout
+      .trim()
+      .split('\n')
+      .map((line) => line.split('\t'));
+    return { running: true, services: Object.fromEntries(services) };
   } catch (error) {
     return error.code === 'ENOENT' ? { missing: true } : { running: false };
   }
@@ -33,10 +41,15 @@ function formatAge(minutes) {
   return hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`;
 }
 
-const problem = (message) => ({ ok: false, message });
+// Docker words an uptime under 90 minutes in seconds, minutes or "About an hour".
+const justStarted = (status = '') => /second|minute|an hour/.test(status);
+
+const problem = (message) => ({ state: 'problem', message });
+const catchingUp = (message) => ({ state: 'catchingUp', message });
 
 /**
- * Returns `{ ok, message }`, or null when no pump is connected.
+ * Returns `{ state, message }`, or null when no pump is connected. Docker being
+ * off is normal: the hourly catch-up fills the gap once it runs again.
  */
 export async function checkPumpSync(
   env,
@@ -53,8 +66,8 @@ export async function checkPumpSync(
   const isLocal = LOCAL_HOSTS.includes(new URL(connection.siteUrl).hostname);
   const docker = isLocal ? await getDockerState() : { missing: true };
   if (docker.running === false)
-    return problem(
-      'Docker is not running, so Nightscout and the pump sync are stopped. Open Docker Desktop.',
+    return catchingUp(
+      'Docker is off, so pump data is not updating. Missed data fills in within about an hour of opening Docker Desktop.',
     );
 
   const url = new URL('/api/v1/treatments.json', connection.siteUrl);
@@ -90,28 +103,40 @@ export async function checkPumpSync(
     );
   }
 
-  if (docker.running && !docker.services.includes('tconnectsync'))
+  if (docker.running && !('tconnectsync' in docker.services))
     return problem(
       'Nightscout is running, but the pump sync (tconnectsync) is stopped.',
     );
-  if (!records.length)
-    return problem(
-      `Nightscout has no pump data from the last ${connectCheckDays} days.`,
-    );
-  const age = (now - Date.parse(records[0].created_at)) / MINUTE_MS;
-  return age > CONNECTION_HEALTH.pumpStaleAfterMinutes
-    ? problem(
-        `The newest pump data is ${formatAge(age)} old. The pump sync or the phone upload may have stopped.`,
+  const age = records.length
+    ? (now - Date.parse(records[0].created_at)) / MINUTE_MS
+    : Infinity;
+  if (age <= CONNECTION_HEALTH.pumpStaleAfterMinutes)
+    return {
+      state: 'ok',
+      message: `Newest is ${formatAge(Math.max(age, 0))} old.`,
+    };
+
+  const gap = records.length
+    ? `The newest pump data is ${formatAge(age)} old.`
+    : `Nightscout has no pump data from the last ${connectCheckDays} days.`;
+  return justStarted(docker.services?.tconnectsync)
+    ? catchingUp(
+        `${gap} Docker just started, so missed data is still filling in.`,
       )
-    : { ok: true, message: `Newest is ${formatAge(Math.max(age, 0))} old.` };
+    : problem(
+        `${gap} If this computer just woke up, give it an hour. Otherwise the pump sync or the phone upload may have stopped.`,
+      );
 }
 
 export async function reportPumpSync(env, log = console) {
   try {
     const result = await checkPumpSync(env);
     if (!result) return;
-    if (result.ok) log.info(`Pump data OK. ${result.message}`);
-    else log.warn(`\nPUMP DATA PROBLEM: ${result.message}\n`);
+    if (result.state === 'problem')
+      log.warn(`\nPUMP DATA PROBLEM: ${result.message}\n`);
+    else if (result.state === 'catchingUp')
+      log.info(`Pump data note: ${result.message}`);
+    else log.info(`Pump data OK. ${result.message}`);
   } catch (error) {
     log.warn(`Pump data check failed: ${error.message}`);
   }
