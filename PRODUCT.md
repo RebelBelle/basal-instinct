@@ -29,6 +29,31 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 
 The Temp Rate percentage is exact when the locally patched tconnectsync uploads the pump's `tempRate` and `profileBasalRate` (see [AGENTS.md](AGENTS.md#run-nightscout-locally)). Entries without those fields, such as data uploaded before the patch, fall back to an estimate from the delivered rate and the Nightscout profile active at the time, shown with a `~`.
 
+### Calculated Values
+
+**Rule:** show the value a source records, as it is. Use a formula only when no source records the value. Before adding one, check the raw pump events too, because tconnectsync doesn't upload every field.
+
+These formulas stay, because no source supplies the value:
+
+| Value                          | Formula                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| mmol/L                         | mg/dL × 0.0555, to one decimal                                                                    |
+| Average glucose                | Mean of the readings                                                                              |
+| GMI                            | 3.31 + 0.02392 × average glucose in mg/dL (Bergenstal et al., 2018)                               |
+| Time in range, below and above | Share of readings from 3.9 to 10.0 mmol/L, below 3.9 and above 10.0                               |
+| Part of day, over several days | Mean of each day's shares, for days with at least 70% sensor wear in that part                    |
+| Sensor wear                    | Readings received ÷ readings expected (one every 5 minutes)                                       |
+| Recent change                  | Latest reading − the reading about 15 minutes before it                                           |
+| Meal rise                      | Highest reading within 3 hours of the meal, or until the next meal − the reading nearest the meal |
+| Total insulin                  | Basal + boluses                                                                                   |
+| Insulin and carbs per day      | Totals of the 24-hour stretches with enough pump data ÷ the number of those stretches             |
+| Temp Rate %                    | `tempRate` ÷ `profileBasalRate`, both recorded by the pump                                        |
+| Patterns                       | Counts and shares of the readings and boluses above, with thresholds in `src/config/patterns.js`  |
+
+**Boluses sent from the phone:** the pump records no carb ratio or correction factor with these. Only boluses entered on the pump carry them. For a phone bolus, the app uses the setting from the last pump profile synced before it. That value can be wrong if you changed the setting and the change had not synced yet. This happened from September 28 to October 2, 2026: the sync was off, so the app still used the old carb ratio.
+
+**One exception:** the pump records how much of a running extended bolus it has delivered, about every 5 minutes. The app still estimates it as planned amount × time elapsed ÷ duration, because pump records can arrive an hour late.
+
 ## Plan
 
 The roadmap and the Later list are in [PLAN.md](PLAN.md).

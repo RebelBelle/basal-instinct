@@ -67,6 +67,9 @@ docker compose logs -f tconnectsync
 - `process_bolus.py` also uploads when each standard bolus was requested (`bolusStartedAt`; `created_at` is when it finished) and the `carbRatio` (g/u) and `correctionFactor` (mg/dL per u) the pump used. Boluses sent from the phone record neither setting, so the app looks those up in the synced profile. `process_device_status.py` uploads the pump's basal total since midnight (`pump.dailyTotalBasal`), which the insulin summary shows. `backfill_pump_values.py` adds all of these to older records.
 - `process_device_status.py` uploads the pump's own insulin on board, recorded about every 10 minutes, as Nightscout device statuses (`pump.iob.iob`). It needs `DEVICE_STATUS` in the tconnectsync `--features`. `process_bolus.py` adds `insulinOnBoard` to each standard bolus: the pump's value when it finished, that bolus included. The app shows these values as they are; without them it shows no insulin on board. `backfill_insulin_on_board.py` adds both to older days.
 - `event_class.py` routes `LidBolexActivated` to the bolus processor. `process_bolus.py` keeps the delivered Now amount, bolus request time, and meal carbs on the active extended-bolus record, alongside the planned Later amount and expected end. It skips the paired same-time standard-bolus entry; the completed record carries the Now metadata and carbs with the final Later delivery. The app marks the meal and bolus at request time, estimates only Later delivery while active, and counts the delivered Now amount. `backfill_extended_start.py` adds start and early-stop data to older entries.
+- `raw_event.py` and `process_cgm_reading.py` store real times when the pump clock is off (daylight saving, travel), using the UTC time Tandem sends beside each pump time. Nothing needs updating when clocks change.
+- `process_basal.py` also sends the last stored basal entry again, because its length was cut short when it was the newest.
+- `update_profiles.py` dates a changed profile by the pump's own edit record, so settings changes show the day they were made, not the day the sync noticed them.
 
 **Glucose history.** With the CGM paired to the pump, tconnectsync can upload readings as `sgv` entries (off by default). Preview a backfill from the date of your first pump upload, then run it again without `--pretend`:
 
@@ -80,7 +83,8 @@ Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM`
 
 - A longer range skips records older than the newest one already stored before its end date, so gaps inside it stay empty.
 - Nightscout replaces records with the same time and type, so re-uploading a day doesn't duplicate it.
-- The day's last Temp Basal entry comes back with a negative duration; set it to the minutes until the next entry.
+- The day's last Temp Basal entry comes back with a negative duration; set it to the minutes until the next entry. `catchup.py` does this for the days it backfills.
+- That day's Sleep record comes back as "Not Ended" with a wrong length. `repair_sleep.py`, which `catchup.py` runs every hour, gives it its real end.
 
 **Health check.** `npm run pump:check` reports whether Docker, Nightscout and the pump sync are working. It also runs when the dev server starts, after each build, and when a Claude Code session starts in this folder. It only reads: it never starts or restarts anything, and never fails a build. It skips itself where `.env.local` doesn't have `ENABLE_NIGHTSCOUT=true`, such as GitHub and cloud sessions.
 
