@@ -548,21 +548,21 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);
 });
 
-test('Right Now and the chart tooltip show the pump’s own insulin on board', async ({
+test('the chart card and its tooltip show the pump’s own insulin on board', async ({
   page,
 }) => {
   await mockSignedIn(page);
   await page.goto('/');
-  const row = page.locator('.card-now-insulin');
+  const row = page.locator('.card-chart-insulin');
   await expect(row.locator('.today-stat-value')).toHaveText('2.35u');
-  await expect(row).toContainText('As of');
+  await expect(row).toContainText(/\d+ mins? ago/);
   await page.locator('.chart-panel-glucose').hover();
   await expect(page.locator('.chart-tooltip').first()).toContainText(
     /Insulin on Board: \d/,
   );
 });
 
-test('Right Now leaves out insulin on board once pump data is stale', async ({
+test('the chart card leaves out insulin on board once pump data is stale', async ({
   page,
 }) => {
   await mockSignedIn(page);
@@ -573,7 +573,9 @@ test('Right Now leaves out insulin on board once pump data is stale', async ({
       body: JSON.stringify({
         records: [
           {
-            created_at: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
+            created_at: new Date(
+              Date.now() - 3.5 * 60 * 60 * 1000,
+            ).toISOString(),
             insulinOnBoard: 5,
           },
         ],
@@ -581,7 +583,7 @@ test('Right Now leaves out insulin on board once pump data is stale', async ({
     }),
   );
   await page.goto('/');
-  const row = page.locator('.card-now-insulin');
-  await expect(row).toContainText('No pump data since');
-  await expect(row.locator('.today-stat-value')).toHaveText('––');
+  const row = page.locator('.card-chart-insulin');
+  await expect(row).toContainText('No pump data for 3 hr');
+  await expect(row.locator('.today-stat-value')).toHaveCount(0);
 });

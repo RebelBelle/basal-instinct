@@ -3,9 +3,7 @@ import {
   GLUCOSE_RIGHT_NOW,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { INSULIN_ON_BOARD, INSULIN_UNIT } from '../config/insulin.js';
-import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
-import { formatInsulinUnits } from '../lib/insulinFormatters.js';
+import { formatSpanMinutes } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
@@ -23,10 +21,6 @@ const COPY = Object.freeze({
   // screen.
   notice: 'Lost connection to Dexcom, showing your last reading',
   reconnect: 'Reconnect',
-  insulinAsOf: (time) => `As of ${time}`,
-  insulinStale: (time) => `No pump data since ${time}`,
-  insulinNone: 'No recent pump data',
-  insulinLoading: 'Loading insulin on board',
 });
 
 // Signed, so a change reads as a direction: "+0.8", "-1.2", "0.0".
@@ -36,53 +30,12 @@ const CHANGE_FORMATTER = new Intl.NumberFormat(undefined, {
   signDisplay: 'exceptZero',
 });
 
-// `units` is null once the pump data is too old to trust.
-function InsulinOnBoard({ loading = false, units, asOf }) {
-  const time = asOf && formatClockTime(asOf);
-  const detail = !time
-    ? COPY.insulinNone
-    : units === null
-      ? COPY.insulinStale(time)
-      : COPY.insulinAsOf(time);
-  return (
-    <dl className="card-now-insulin" aria-busy={loading || undefined}>
-      <dt className="today-label">
-        <Icon
-          aria-hidden="true"
-          className="icon-metric"
-          name="Syringe"
-          size={18}
-        />
-        {INSULIN_ON_BOARD.label}
-      </dt>
-      {loading ? (
-        <dd>
-          <span className="visually-hidden">{COPY.insulinLoading}</span>
-          <span className="skeleton skeleton-label" aria-hidden="true" />
-        </dd>
-      ) : (
-        <dd>
-          <span className="today-stat-value">
-            {units === null
-              ? GLUCOSE_NULL_PLACEHOLDER
-              : formatInsulinUnits(units)}
-            {units !== null && (
-              <small className="metric-unit">{INSULIN_UNIT}</small>
-            )}
-          </span>
-          <small className="card-now-insulin-detail">{detail}</small>
-        </dd>
-      )}
-    </dl>
-  );
-}
-
 // The current reading, then where it is (its state and how long it has held
 // it) before where it is going (trend and recent change). The update age
 // closes the card, with the clock time in a tooltip. Once stale, duration,
 // trend and change hide because they describe a moment that has passed; the
 // state stays in words so it never rests on color alone. `onReconnect` shows
-// the connection notice. `insulinOnBoard` is null without a pump.
+// the connection notice.
 export default function RightNow({
   value,
   state,
@@ -91,7 +44,6 @@ export default function RightNow({
   ageMinutes,
   isStale,
   details,
-  insulinOnBoard,
   onReconnect,
 }) {
   const stateClass = state ? ` reading-block-${state.id}` : '';
@@ -155,8 +107,6 @@ export default function RightNow({
           )}
         </div>
       )}
-
-      {insulinOnBoard && <InsulinOnBoard {...insulinOnBoard} />}
 
       {onReconnect && (
         <div className="connection-notice card-empty-state" role="status">

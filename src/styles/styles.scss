@@ -1961,30 +1961,6 @@ input:autofill {
   }
 }
 
-.card-now-insulin {
-  @include theme-flex(
-    $justify: space-between,
-    $align: baseline,
-    $wrap: wrap,
-    $gap: var(--space-xs) var(--space-base)
-  );
-
-  border-top: var(--border-hairline);
-  margin: var(--space-base) 0 0;
-  padding-top: var(--space-base);
-
-  dd {
-    margin: 0 0 0 auto;
-    text-align: end;
-  }
-}
-
-.card-now-insulin-detail {
-  color: var(--muted);
-  display: block;
-  font-size: var(--font-size-sm);
-}
-
 .connection-notice {
   background: var(--warning-soft);
   border-radius: var(--border-radius-sm);
@@ -2036,6 +2012,35 @@ input:autofill {
 
     > :first-child {
       flex: 1;
+    }
+  }
+}
+
+// Kept together and centered like the legend, so the amount stays beside its
+// label at any width
+.card-chart-insulin {
+  @include theme-flex(
+    $align: baseline,
+    $wrap: wrap,
+    $gap: var(--space-xs) var(--space-sm)
+  );
+
+  border-top: var(--border-hairline);
+  margin: var(--space-base) 0 0;
+  padding-top: var(--space-base);
+
+  dd {
+    @include theme-flex(
+      $justify: null,
+      $align: baseline,
+      $gap: var(--space-sm)
+    );
+
+    margin: 0;
+
+    > small {
+      color: var(--muted);
+      font-size: var(--font-size-sm);
     }
   }
 }
@@ -2113,6 +2118,10 @@ input:autofill {
     &.chart-wrap-glucose-only {
       height: 185px;
     }
+  }
+
+  .card-chart-insulin {
+    justify-content: flex-start;
   }
 }
 
