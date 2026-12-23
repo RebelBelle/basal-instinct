@@ -2016,35 +2016,6 @@ input:autofill {
   }
 }
 
-// Kept together and centered like the legend, so the amount stays beside its
-// label at any width
-.card-chart-insulin {
-  @include theme-flex(
-    $align: baseline,
-    $wrap: wrap,
-    $gap: var(--space-xs) var(--space-sm)
-  );
-
-  border-top: var(--border-hairline);
-  margin: var(--space-base) 0 0;
-  padding-top: var(--space-base);
-
-  dd {
-    @include theme-flex(
-      $justify: null,
-      $align: baseline,
-      $gap: var(--space-sm)
-    );
-
-    margin: 0;
-
-    > small {
-      color: var(--muted);
-      font-size: var(--font-size-sm);
-    }
-  }
-}
-
 // The chart's hover bubble, on the shared .tooltip look
 .chart-tooltip {
   display: grid;
@@ -2118,10 +2089,6 @@ input:autofill {
     &.chart-wrap-glucose-only {
       height: 185px;
     }
-  }
-
-  .card-chart-insulin {
-    justify-content: flex-start;
   }
 }
 
