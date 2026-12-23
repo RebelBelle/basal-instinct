@@ -79,12 +79,13 @@ docker compose exec tconnectsync python3 -u main.py --pretend --features CGM --s
 
 Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM` to the tconnectsync `--features` in `docker-compose.yml` and run `docker compose up -d` so new readings keep arriving.
 
-**Sync gaps.** The hourly sync fetches only yesterday and today, as whole days in pump time, so days the Mac sleeps through never arrive. `catchup.py` in the Nightscout folder, run hourly by the `local.nightscout.catchup` LaunchAgent, backfills any of the last 14 days with under 90% basal coverage and logs to `catchup.log.local`. `python3 catchup.py --dry-run` lists those days; `launchctl bootout gui/$(id -u)/local.nightscout.catchup` turns it off. To backfill by hand, run one day per command (`--start-date` and `--end-date` the same day):
+**Sync gaps.** Docker or the Mac being off is normal. The normal sync fetches yesterday and today; `catchup.py` in the Nightscout folder, run hourly by the `local.nightscout.catchup` LaunchAgent, adds everything older that is missing within an hour of Docker running, for a gap of any length. It never starts Docker, adds only missing records and logs to `catchup.log.local`. By hand: `python3 catchup.py [--from YYYY-MM-DD] [--dry-run]`. `launchctl bootout gui/$(id -u)/local.nightscout.catchup` turns it off.
 
-- A longer range skips records older than the newest one already stored before its end date, so gaps inside it stay empty.
-- Nightscout replaces records with the same time and type, so re-uploading a day doesn't duplicate it.
-- The day's last Temp Basal entry comes back with a negative duration; set it to the minutes until the next entry. `catchup.py` does this for the days it backfills.
-- That day's Sleep record comes back as "Not Ended" with a wrong length. `repair_sleep.py`, which `catchup.py` runs every hour, gives it its real end.
+- Tandem still has all of this pump's data, back to October 13, 2025 (checked December 22, 2026).
+- Glucose comes from the pump, so stretches without a sensor session stay empty: September 7 to 12, October 13 to 20 and October 31 to November 1, 2026. Dexcom Share can't fill them, because it returns only the last 24 hours.
+- The last basal record before a gap keeps the length it was stored with, up to 5 minutes short.
+- If settings change more than once during a gap, only the final ones are stored. The pump's edit records (event 68) hold every segment's values after each edit, so the versions in between could be rebuilt.
+- Don't fill gaps with `main.py --start-date`: it skips records older than the newest one stored in its range and stores wrong lengths at the day's edge.
 
 **Health check.** `npm run pump:check` reports whether Docker, Nightscout and the pump sync are working. It also runs when the dev server starts, after each build, and when a Claude Code session starts in this folder. It only reads: it never starts or restarts anything, and never fails a build. It skips itself where `.env.local` doesn't have `ENABLE_NIGHTSCOUT=true`, such as GitHub and cloud sessions.
 
