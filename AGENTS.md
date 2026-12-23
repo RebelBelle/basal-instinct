@@ -84,8 +84,9 @@ Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM`
 
 **Health check.** `npm run pump:check` reports whether Docker, Nightscout and the pump sync are working. It also runs when the dev server starts, after each build, and when a Claude Code session starts in this folder. It only reads: it never starts or restarts anything, and never fails a build. It skips itself where `.env.local` doesn't have `ENABLE_NIGHTSCOUT=true`, such as GitHub and cloud sessions.
 
-- When it prints `PUMP DATA PROBLEM`, tell the user before you continue. Don't start Docker or Nightscout yourself unless they ask.
-- It runs only while someone works on the code, so an outage during a break shows up at the next session.
+- Docker being off is normal. The check then prints a `Pump data note`, not a problem, because `catchup.py` fills the gap within about an hour of Docker running again. Old data gets the same note while Docker has only just started.
+- When it prints `PUMP DATA PROBLEM`, something won't fix itself: tell the user before you continue. Don't start Docker or Nightscout yourself unless they ask.
+- It runs only while someone works on the code, so a problem during a break shows up at the next session.
 
 **Setup notes:**
 

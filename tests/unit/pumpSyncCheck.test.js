@@ -60,7 +60,11 @@ after(async () => {
   await rm(folder, { recursive: true });
 });
 
-const allRunning = { running: true, services: ['app', 'db', 'tconnectsync'] };
+const runningFor = (status) => ({
+  running: true,
+  services: { app: status, db: status, tconnectsync: status },
+});
+const allRunning = runningFor('Up 5 hours');
 
 async function check({ docker = allRunning, url = siteUrl, ...response }) {
   reply = response;
@@ -77,11 +81,32 @@ test('says nothing when no pump is connected', async () => {
 
 test('accepts the usual one-hour delay', async () => {
   const result = await check({ records: minutesAgo(60) });
-  assert.deepEqual(result, { ok: true, message: 'Newest is 60 minutes old.' });
+  assert.deepEqual(result, {
+    state: 'ok',
+    message: 'Newest is 60 minutes old.',
+  });
 });
 
 for (const [name, setup, expected] of [
-  ['Docker stopped', { docker: { running: false } }, /Docker is not running/],
+  ['Docker off', { docker: { running: false } }, /^Docker is off/],
+  ...['Up 20 seconds', 'Up 5 minutes', 'Up About an hour'].map((status) => [
+    `old data, ${status}`,
+    { docker: runningFor(status), records: minutesAgo(3 * 24 * 60) },
+    /3 days old.*still filling in/,
+  ]),
+  [
+    'no data, Docker just started',
+    { docker: runningFor('Up 5 minutes'), records: [] },
+    /last 30 days.*still filling in/,
+  ],
+])
+  test(`notes a gap that fills itself: ${name}`, async () => {
+    const result = await check(setup);
+    assert.equal(result.state, 'catchingUp');
+    assert.match(result.message, expected);
+  });
+
+for (const [name, setup, expected] of [
   [
     'Nightscout stopped',
     { url: 'http://127.0.0.1:1' },
@@ -97,7 +122,10 @@ for (const [name, setup, expected] of [
   [
     'sync container stopped',
     {
-      docker: { running: true, services: ['app', 'db'] },
+      docker: {
+        running: true,
+        services: { app: 'Up 5 hours', db: 'Up 5 hours' },
+      },
       records: minutesAgo(10),
     },
     /pump sync \(tconnectsync\) is stopped/,
@@ -107,6 +135,6 @@ for (const [name, setup, expected] of [
 ])
   test(`reports a problem: ${name}`, async () => {
     const result = await check(setup);
-    assert.equal(result.ok, false);
+    assert.equal(result.state, 'problem');
     assert.match(result.message, expected);
   });
