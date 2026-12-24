@@ -27,22 +27,47 @@
   }
 
   a {
-    align-content: center;
+    align-items: center;
     border-radius: var(--border-radius-sm);
-    color: var(--ink);
-    display: grid;
+    color: color-mix(in oklch, var(--ink) 75%, transparent);
+    display: flex;
     font-size: var(--font-size-sm);
+    justify-content: space-between;
     min-height: var(--tap-target);
-    padding-inline: var(--space-sm);
     text-decoration: none;
 
     &:hover,
     &[aria-current='page'] {
-      background: var(--ink-soft);
+      color: var(--ink);
+    }
+  }
+
+  // Hover and the current page: the label slides in and an arrow follows it
+  ul a {
+    transition:
+      background-color var(--motion-duration-view) var(--motion-ease-out),
+      color var(--motion-duration-view) var(--motion-ease-out),
+      padding var(--motion-duration-view) var(--motion-ease-out);
+
+    svg {
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateX(var(--space-sm));
+      transition:
+        opacity var(--motion-duration-view) var(--motion-ease-out),
+        transform var(--motion-duration-view) var(--motion-ease-out);
     }
 
+    &:hover,
+    &:focus-visible,
     &[aria-current='page'] {
-      font-weight: var(--font-weight-bold);
+      background: color-mix(in oklch, var(--ink) 5%, transparent);
+      padding-inline: var(--space-base) var(--space-sm);
+
+      svg {
+        opacity: 1;
+        transform: none;
+      }
     }
   }
 
@@ -406,6 +431,15 @@
     a {
       white-space: nowrap;
     }
+
+    // No room to slide in a scrolling row
+    ul a {
+      padding-inline: var(--space-sm);
+
+      svg {
+        display: none;
+      }
+    }
   }
 
   .demo-grid-3 {
@@ -414,6 +448,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .design-system-sidebar ul a,
+  .design-system-sidebar ul a svg {
+    transition: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

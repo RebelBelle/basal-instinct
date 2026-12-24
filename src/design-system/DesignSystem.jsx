@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import Icon from '../components/Icon.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -76,6 +77,11 @@ export default function DesignSystem() {
                       <li key={id}>
                         <a href={`#${id}`} aria-current={current(id)}>
                           {name}
+                          <Icon
+                            aria-hidden="true"
+                            name="ArrowRight"
+                            size={14}
+                          />
                         </a>
                       </li>
                     ))}
