@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronRight, Upload } from 'lucide-react';
 import Button from '../../components/Button.jsx';
+import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Button';
 export const description =
@@ -23,9 +24,11 @@ export default function ButtonDemo() {
       <Button variant="text" size="sm">
         Text Small
       </Button>
-      <Button variant="ghost" aria-label="Next">
-        <ChevronRight aria-hidden="true" size={20} />
-      </Button>
+      <Tooltip>
+        <Button variant="ghost" aria-label="Next">
+          <ChevronRight aria-hidden="true" size={20} />
+        </Button>
+      </Tooltip>
     </div>
   );
 }

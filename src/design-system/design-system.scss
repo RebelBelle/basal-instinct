@@ -463,8 +463,14 @@
     }
   }
 
+  // No frame on phones, so demos get the same width as in the app
+  .design-system-stage {
+    background: none;
+    border: 0;
+  }
+
   .design-system-tabpanel {
-    padding: var(--space-base);
+    padding: 0;
   }
 
   .design-system-code {

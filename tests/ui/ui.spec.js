@@ -1,10 +1,12 @@
 // Automated UI checks: the mechanical findings the design audits kept
 // raising (sideways scroll, contrast, focus, tap targets, image weight) run
 // on every `npm run check`, so audits can stick to judgment calls.
+import { readdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {
   AXE_TAGS,
+  DEMO_VIEWPORT_WIDTHS,
   IMAGES,
   MAX_TAB_STOPS,
   OVERFLOW_TOLERANCE_PX,
@@ -74,6 +76,19 @@ const PAGES = [
     path: '/design-system',
     ready: '.design-system-layout',
   },
+  // Every demo page, so a new demo is checked without editing this list
+  ...readdirSync(
+    new URL('../../src/design-system/components/', import.meta.url),
+  )
+    .filter((file) => file.endsWith('.demo.jsx'))
+    .map((file) => file.replace('.demo.jsx', ''))
+    .map((demo) => ({
+      name: `Design System ${demo}`,
+      mock: mockSignedOut,
+      path: `/design-system#${demo.toLowerCase()}`,
+      ready: '.design-system-component',
+      widths: DEMO_VIEWPORT_WIDTHS,
+    })),
 ];
 
 async function openPage(page, { mock, path, ready }, width, theme) {
@@ -216,7 +231,9 @@ function describeFocus() {
       rect.height > 0 &&
       getComputedStyle(element).visibility !== 'hidden' &&
       parseFloat(getComputedStyle(element).opacity) > 0,
-    indicated: focused !== resting,
+    // An open menu's trigger keeps its ring while it is open, focused or not
+    indicated:
+      focused !== resting || element.getAttribute('aria-expanded') === 'true',
   };
 }
 
@@ -273,45 +290,66 @@ function imageReport(maxOversize) {
   return { bytes, oversized };
 }
 
+// Overflow, text collisions, and axe, for whatever the page shows now
+async function checkLayoutAndAxe(page, state) {
+  await test.step(`No sideways overflow${state}`, async () => {
+    expect
+      .soft(await page.evaluate(findOverflow, OVERFLOW_TOLERANCE_PX))
+      .toEqual([]);
+  });
+
+  await test.step(`No cut-off or overlapping text${state}`, async () => {
+    expect
+      .soft(await page.evaluate(findTextCollisions, TEXT_TOLERANCE_PX))
+      .toEqual([]);
+  });
+
+  await test.step(`No axe violations (WCAG 2.2 AA)${state}`, async () => {
+    // Secondary text in --muted is lighter than 4.5:1 by design, so
+    // it skips the contrast rule; all other text is still checked.
+    await page.evaluate(markMutedText);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags([...AXE_TAGS])
+      .analyze();
+    const mutedContrast = (violation, node) =>
+      violation.id === 'color-contrast' &&
+      node.html.includes('data-muted-text');
+    const summary = violations.flatMap((violation) =>
+      violation.nodes
+        .filter((node) => !mutedContrast(violation, node))
+        .map((node) => {
+          const detail = [...node.any, ...node.all][0]?.message ?? '';
+          return `${violation.id}: ${node.target.join(' ')} — ${detail}`;
+        }),
+    );
+    expect.soft(summary, state).toEqual([]);
+  });
+}
+
 for (const target of PAGES) {
   test.describe(target.name, () => {
     for (const theme of THEMES) {
-      for (const width of VIEWPORT_WIDTHS) {
+      for (const width of target.widths ?? VIEWPORT_WIDTHS) {
         test(`${theme} at ${width}px`, async ({ page }) => {
           await openPage(page, target, width, theme);
+          await checkLayoutAndAxe(page, '');
 
-          await test.step('No sideways overflow', async () => {
-            expect
-              .soft(await page.evaluate(findOverflow, OVERFLOW_TOLERANCE_PX))
-              .toEqual([]);
-          });
-
-          await test.step('No cut-off or overlapping text', async () => {
-            expect
-              .soft(await page.evaluate(findTextCollisions, TEXT_TOLERANCE_PX))
-              .toEqual([]);
-          });
-
-          await test.step('No axe violations (WCAG 2.2 AA)', async () => {
-            // Secondary text in --muted is lighter than 4.5:1 by design, so
-            // it skips the contrast rule; all other text is still checked.
-            await page.evaluate(markMutedText);
-            const { violations } = await new AxeBuilder({ page })
-              .withTags([...AXE_TAGS])
-              .analyze();
-            const mutedContrast = (violation, node) =>
-              violation.id === 'color-contrast' &&
-              node.html.includes('data-muted-text');
-            const summary = violations.flatMap((violation) =>
-              violation.nodes
-                .filter((node) => !mutedContrast(violation, node))
-                .map((node) => {
-                  const detail = [...node.any, ...node.all][0]?.message ?? '';
-                  return `${violation.id}: ${node.target.join(' ')} — ${detail}`;
-                }),
-            );
-            expect.soft(summary).toEqual([]);
-          });
+          // A demo's state menu: check the states it doesn't open with
+          const menu = page.locator(
+            '.demo-stack > .input-group:first-child select',
+          );
+          if (await menu.count()) {
+            const initial = await menu.inputValue();
+            const states = await menu
+              .locator('option')
+              .evaluateAll((options) => options.map((option) => option.value));
+            for (const state of states.filter((value) => value !== initial)) {
+              await menu.selectOption(state);
+              await checkLayoutAndAxe(page, ` (${state})`);
+            }
+            await menu.selectOption(initial);
+            await menu.blur();
+          }
 
           await test.step('Every tab stop is visible and shows focus', async () => {
             const problems = [];
