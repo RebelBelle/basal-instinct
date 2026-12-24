@@ -163,16 +163,18 @@ function MealRises({ rises }) {
   );
 }
 
-// Change marks along the top of the glucose panel, moved down a row where
-// two would overlap.
-function ChangeMarks({ changes }) {
+// Change marks share the meal marks' row, and move up a row where they would
+// overlap a meal or each other.
+function ChangeMarks({ changes, rises }) {
   const xScale = useXAxisScale();
   const plot = usePlotArea();
   const [active] = useActiveTooltipDataPoints() ?? [];
   if (!xScale || !plot) return null;
 
   const size = GLUCOSE_CHART.mealMarker.iconSize;
-  const rowEnds = [];
+  // Left edges of the icons already in each row, meals first
+  const rows = [rises.map((meal) => xScale(meal.time) - size / 2)];
+  const bottom = plot.y + plot.height - size;
 
   return (
     <g pointerEvents="none" aria-hidden="true">
@@ -180,9 +182,11 @@ function ChangeMarks({ changes }) {
         const x = xScale(change.time) - size / 2;
         // The scale has no size on the first render.
         if (!Number.isFinite(x)) return null;
-        const free = rowEnds.findIndex((end) => x >= end);
-        const row = free === -1 ? rowEnds.length : free;
-        rowEnds[row] = x + size;
+        const free = rows.findIndex((taken) =>
+          taken.every((other) => Math.abs(other - x) >= size),
+        );
+        const row = free === -1 ? rows.length : free;
+        rows[row] = [...(rows[row] ?? []), x];
         return (
           <Icon
             key={`${change.kind}-${change.time}`}
@@ -192,7 +196,7 @@ function ChangeMarks({ changes }) {
               active?.changes?.includes(change) ? 'var(--ink)' : 'var(--muted)'
             }
             x={x}
-            y={plot.y + row * size}
+            y={bottom - row * size}
           />
         );
       })}
@@ -722,7 +726,7 @@ export default function GlucoseChart({
             />
 
             <MealRises rises={rises} />
-            <ChangeMarks changes={changes} />
+            <ChangeMarks changes={changes} rises={rises} />
             <ExtendedBolusMark
               boluses={activeExtendedPeriods}
               currentTime={endTime.getTime()}
