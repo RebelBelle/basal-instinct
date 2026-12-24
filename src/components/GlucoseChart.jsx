@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -40,13 +40,22 @@ import {
 } from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { mealAt, mealRises } from '../lib/meals.js';
+import { PUMP_CHANGE } from '../config/pumpChanges.js';
+import { addChanges, pumpChanges } from '../lib/pumpChanges.js';
+import { settingsHistory } from '../lib/pumpSettings.js';
 import Icon from '../components/Icon.jsx';
 
 // A text summary for screen readers, since the chart itself is an image.
-function describeChart(data, rangeHours, rises = []) {
+function describeChart(data, rangeHours, rises = [], changes = []) {
   const range = `Target range ${GLUCOSE_TARGET.low} to ${GLUCOSE_TARGET.high} ${GLUCOSE_TARGET.unit}`;
+  const changeText = changes
+    .map(
+      (change) =>
+        `. ${[`${PUMP_CHANGE.kinds[change.kind].label} at ${formatClockTime(new Date(change.time))}`, ...change.details].join(', ')}`,
+    )
+    .join('');
   if (!data.length)
-    return `No glucose readings in the last ${rangeHours} hours. ${range}.`;
+    return `No glucose readings in the last ${rangeHours} hours. ${range}${changeText}.`;
   const values = data.map((reading) => reading.value);
   const latest = data.at(-1);
   return [
@@ -63,7 +72,8 @@ function describeChart(data, rangeHours, rises = []) {
           (meal) =>
             `. Meal at ${formatClockTime(new Date(meal.time))}, ${meal.carbs} ${MEAL_CARB_UNIT} carbs${meal.peak ? `, ${peakLabel(meal).join(' ').toLowerCase()}` : ''}`,
         )
-        .join(''),
+        .join('')
+        .concat(changeText),
     );
 }
 
@@ -153,6 +163,43 @@ function MealRises({ rises }) {
   );
 }
 
+// Change marks along the top of the glucose panel, moved down a row where
+// two would overlap.
+function ChangeMarks({ changes }) {
+  const xScale = useXAxisScale();
+  const plot = usePlotArea();
+  const [active] = useActiveTooltipDataPoints() ?? [];
+  if (!xScale || !plot) return null;
+
+  const size = GLUCOSE_CHART.mealMarker.iconSize;
+  const rowEnds = [];
+
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      {changes.map((change) => {
+        const x = xScale(change.time) - size / 2;
+        // The scale has no size on the first render.
+        if (!Number.isFinite(x)) return null;
+        const free = rowEnds.findIndex((end) => x >= end);
+        const row = free === -1 ? rowEnds.length : free;
+        rowEnds[row] = x + size;
+        return (
+          <Icon
+            key={`${change.kind}-${change.time}`}
+            name={PUMP_CHANGE.kinds[change.kind].icon}
+            size={size}
+            color={
+              active?.changes?.includes(change) ? 'var(--ink)' : 'var(--muted)'
+            }
+            x={x}
+            y={plot.y + row * size}
+          />
+        );
+      })}
+    </g>
+  );
+}
+
 function ExtendedBolusMark({ boluses, currentTime, startTime }) {
   const xScale = useXAxisScale();
   const plot = usePlotArea();
@@ -189,17 +236,20 @@ function glucosePointColor(value) {
 }
 
 // The hover dot every series shares, filled with that series' color.
-function hoverDot(fill) {
-  const HoverDot = (props) => (
-    <circle
-      cx={props.cx}
-      cy={props.cy}
-      r={GLUCOSE_CHART.hoverDot.radius}
-      fill={typeof fill === 'function' ? fill(props) : fill}
-      stroke="var(--surface)"
-      strokeWidth={GLUCOSE_CHART.hoverDot.strokeWidth}
-    />
-  );
+function hoverDot(fill, shows = () => true) {
+  const HoverDot = (props) =>
+    shows(props) ? (
+      <circle
+        cx={props.cx}
+        cy={props.cy}
+        r={GLUCOSE_CHART.hoverDot.radius}
+        fill={typeof fill === 'function' ? fill(props) : fill}
+        stroke="var(--surface)"
+        strokeWidth={GLUCOSE_CHART.hoverDot.strokeWidth}
+      />
+    ) : (
+      <g />
+    );
   return HoverDot;
 }
 
@@ -304,6 +354,11 @@ function ChartTooltip({ active, payload, rises = [] }) {
   const time = reading.timestamp
     ? formatClockTime(reading.timestamp)
     : reading.time;
+  // A stop for a cartridge change already lists its fills.
+  const changes = (reading.changes ?? []).filter(
+    (change) =>
+      change.kind !== 'cartridge' || reading.insulinStop?.cause !== 'cartridge',
+  );
   const extendedBolus = reading.extendedBolus;
   const extendedRequested = extendedBolus
     ? extendedBolus.active
@@ -324,6 +379,18 @@ function ChartTooltip({ active, payload, rises = [] }) {
           {reading.value.toFixed(1)} <small>mmol/L</small>
         </strong>
       )}
+      {changes.map((change) => (
+        <small key={`${change.kind}-${change.time}`}>
+          {PUMP_CHANGE.kinds[change.kind].label}:{' '}
+          {formatClockTime(new Date(change.time))}
+          {change.details.map((line) => (
+            <Fragment key={line}>
+              <br />
+              {line}
+            </Fragment>
+          ))}
+        </small>
+      ))}
       {meal && (
         <small className="chart-tooltip-rise">
           {riseHeading}
@@ -484,7 +551,16 @@ export default function GlucoseChart({
       ...period,
       ongoing: period.end >= endTime.getTime() - TEMP_BASAL.maxGapMs,
     }));
-  const chartPoints = mergeTreatments(data, treatmentData).map((reading) => ({
+  const changes = pumpChanges(
+    treatmentData,
+    settingsHistory(profiles).changes,
+  ).filter(
+    (change) => change.time >= startTime && change.time <= endTime.getTime(),
+  );
+  const chartPoints = mergeTreatments(
+    addChanges(data, changes),
+    treatmentData,
+  ).map((reading) => ({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
@@ -506,7 +582,8 @@ export default function GlucoseChart({
   const rises = mealRises(data, treatmentData, { now: endTime }).filter(
     (meal) => meal.time >= startTime && meal.time <= endTime.getTime(),
   );
-  const lastIndex = Math.max(chartPoints.length - 1, 0);
+  // The newest reading, not a point added for a change
+  const lastIndex = chartPoints.findLastIndex((point) => point.value != null);
   const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
   const compact = chartWidth > 0 && chartWidth < GLUCOSE_CHART.compactBelow;
   const axisWidth = GLUCOSE_CHART.axisWidth[compact ? 'compact' : 'full'];
@@ -569,7 +646,7 @@ export default function GlucoseChart({
       <div
         className="chart-panel-glucose"
         role="img"
-        aria-label={`${describeChart(data, rangeHours, rises)}${extendedChartDescription}`}>
+        aria-label={`${describeChart(data, rangeHours, rises, changes)}${extendedChartDescription}`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartPoints}
@@ -640,9 +717,12 @@ export default function GlucoseChart({
             <Tooltip
               content={<ChartTooltip rises={rises} />}
               wrapperStyle={{ zIndex: 1 }}
+              // Keeps the tooltip on a change that has no reading
+              filterNull={false}
             />
 
             <MealRises rises={rises} />
+            <ChangeMarks changes={changes} />
             <ExtendedBolusMark
               boluses={activeExtendedPeriods}
               currentTime={endTime.getTime()}
@@ -657,27 +737,35 @@ export default function GlucoseChart({
               stroke="none"
               fill="none"
               isAnimationActive={true}
-              activeDot={hoverDot((props) =>
-                glucosePointColor(props.payload.value),
+              activeDot={hoverDot(
+                (props) => glucosePointColor(props.payload.value),
+                (props) => props.payload.value != null,
               )}
-              dot={(props) => (
-                <circle
-                  cx={props.cx}
-                  cy={props.cy}
-                  r={
-                    props.index === lastIndex
-                      ? GLUCOSE_CHART.hoverDot.radius
-                      : 2.6
-                  }
-                  fill={glucosePointColor(props.payload.value)}
-                  stroke={props.index === lastIndex ? 'var(--surface)' : 'none'}
-                  strokeWidth={
-                    props.index === lastIndex
-                      ? GLUCOSE_CHART.hoverDot.strokeWidth
-                      : 0
-                  }
-                />
-              )}
+              dot={(props) =>
+                props.payload.value == null ? (
+                  <g key={props.index} />
+                ) : (
+                  <circle
+                    key={props.index}
+                    cx={props.cx}
+                    cy={props.cy}
+                    r={
+                      props.index === lastIndex
+                        ? GLUCOSE_CHART.hoverDot.radius
+                        : 2.6
+                    }
+                    fill={glucosePointColor(props.payload.value)}
+                    stroke={
+                      props.index === lastIndex ? 'var(--surface)' : 'none'
+                    }
+                    strokeWidth={
+                      props.index === lastIndex
+                        ? GLUCOSE_CHART.hoverDot.strokeWidth
+                        : 0
+                    }
+                  />
+                )
+              }
             />
           </AreaChart>
         </ResponsiveContainer>

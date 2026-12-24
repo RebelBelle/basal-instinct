@@ -8,19 +8,18 @@ import {
 const MINUTE_MS = 60_000;
 const timeOf = (treatment) => Date.parse(treatment.created_at);
 
-function fillKind(treatment) {
-  if (treatment.eventType === TYPES.cartridge) return 'cartridge';
-  if (treatment.eventType === TYPES.cannula) return 'cannula';
-  if (
-    treatment.eventType === TYPES.note &&
-    String(treatment.reason).startsWith(TYPES.tubingReason)
-  )
-    return 'tubing';
-  return null;
+export function fillKind(treatment) {
+  if (treatment.eventType !== TYPES.fill) return null;
+  const reason = String(treatment.reason);
+  return (
+    Object.entries(TYPES.fillReasons).find(([, start]) =>
+      reason.startsWith(start),
+    )?.[0] ?? null
+  );
 }
 
 // Units from tconnectsync's reason text, such as "Cartridge Filled (180u filled)"
-function fillUnits(reason) {
+export function fillUnits(reason) {
   const units = Number(/\(([\d.]+)u/.exec(reason ?? '')?.[1]);
   return Number.isFinite(units) ? units : null;
 }
