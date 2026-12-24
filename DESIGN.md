@@ -21,8 +21,7 @@ Name tokens here in backticks, such as `--primary`, so the check can find them.
 The `sync-tokens` skill reads this section. Values flow one way: code, then the design system, then the canvas.
 
 - **Token sources:** [`src/styles/_tokens.scss`](src/styles/_tokens.scss), [`src/styles/_mixins.scss`](src/styles/_mixins.scss)
-- **Design system:** https://claude.ai/artifact/PB4Bmh3z1dhvjk1VdMgN3e
-- **Canvas:** https://claude.ai/artifact/A4uGzgjPsnnCN6PZyNuA66
+- **Design system and canvas:** links are in the git-ignored `design-links.local`
 
 The canvas's System page is a current-state snapshot of what the repo has built: `sync-tokens` keeps it in step with the code. Its Explorations page holds ideas, with proposed tokens kept in `proposed-tokens.css` until they are added to `_tokens.scss`.
 

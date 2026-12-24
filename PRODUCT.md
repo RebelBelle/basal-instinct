@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Basal Instinct is initially for its creator, a person with Type 1 diabetes who wants to understand their blood sugar throughout the day without navigating a dense clinical interface. It may later support other people with diabetes who want the same calm, legible overview.
+Basal Instinct is for people with Type 1 diabetes who want to understand their blood sugar throughout the day without navigating a dense clinical interface.
 
 The primary job is to check the current glucose state quickly, understand the recent direction and daily context, and eventually receive useful, carefully framed insights from connected health data and LLM agents.
 
@@ -22,10 +22,10 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 
 Setup for each source is in [AGENTS.md](AGENTS.md#dexcom-and-nightscout-setup).
 
-- **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental, unofficial and unsupported.
+- **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. Accounts outside the US use the outside-US Share environment. Still experimental, unofficial and unsupported.
   - **Freshness.** The dashboard refreshes once per minute and marks old readings stale.
   - **Sign-in.** Credentials go to the local server and stay in an encrypted, git-ignored session file, never in browser storage. A failed sign-in isn't retried automatically.
-- **Nightscout (insulin pump data and glucose history).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, extended-bolus delivery bars, marks for cartridge, infusion site, sensor and pump settings changes, and in the tooltip: insulin on board, "Auto Suspend" when the pump does that, and Sleep or Exercise Activity, which the basal panel also shows as bars. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu.
+- **Nightscout (insulin pump data and glucose history).** A Tandem t:slim pump can sync basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, extended-bolus delivery bars, marks for cartridge, infusion site, sensor and pump settings changes, and in the tooltip: insulin on board, "Auto Suspend" when the pump does that, and Sleep or Exercise Activity, which the basal panel also shows as bars. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu.
   - **History, not now.** When the CGM sensor is paired with the pump, tconnectsync also uploads its glucose readings, so Nightscout is the source for glucose older than 24 hours. Dexcom Share stays the source for the current reading and the last 24 hours. Share cannot look further back, and Nightscout readings arrive in pump batches that are usually about an hour old and can lag by several hours, so neither can do the other's job.
   - **Urgent low comes from Nightscout.** The current reading shows Urgent Low below the user's Nightscout urgent-low threshold (`BG_LOW`). Dexcom Share sends no thresholds, so without Nightscout every reading below range is Low; the app never picks its own urgent-low number.
   - **Nightscout is the store.** Basal Instinct keeps no copy of health data. It reads history from Nightscout on demand and holds it in memory only. How long history lasts is up to the user's Nightscout site. Users bring their own Nightscout site and a read-only token; Basal Instinct never creates Nightscout accounts.
@@ -47,7 +47,7 @@ The locally patched tconnectsync uploads these pump values, which the standard v
 - **Real event times:** stored times are right even when the pump clock is off (daylight saving, travel).
 - **Settings changes:** dated by when they were made on the pump, not when the sync noticed them.
 
-**Boluses sent from the phone:** the app uses the setting from the last pump profile synced before the bolus. That value can be wrong if the setting changed and the change had not synced yet. This happened from September 28 to October 2, 2026: the sync was off, so the app still used the old carb ratio.
+**Boluses sent from the phone:** the app uses the setting from the last pump profile synced before the bolus. That value can be wrong if the setting changed and the change had not synced yet.
 
 ### Extended Boluses
 
@@ -83,13 +83,13 @@ These formulas stay, because no source supplies the value:
 ## Historical Data and Backfilling
 
 - **Gaps fill themselves.** Docker or the Mac being off is normal. Everything missed, for a gap of any length, arrives within about an hour of Docker running again.
-- **How far back:** Tandem still has all of this pump's data, back to October 13, 2025 (checked December 22, 2026).
+- **How far back:** as far as Tandem still holds the pump's data.
 - **Older records:** a newly added pump value reaches past days only through a backfill.
 
 ## Data Limitations and Provenance
 
 - **Delay:** pump data usually arrives about an hour late, so the newest boluses and basal can be missing.
-- **No sensor, no glucose history:** past glucose comes from the pump, so stretches without a sensor session stay empty: September 7 to 12, October 13 to 20 and October 31 to November 1, 2026. Dexcom Share can't fill them, because it returns only the last 24 hours.
+- **No sensor, no glucose history:** past glucose comes from the pump, so stretches without a sensor session stay empty. Dexcom Share can't fill them, because it returns only the last 24 hours.
 - **Settings during a gap:** if settings change more than once, only the final ones are stored. The pump's edit records hold every version, so the ones in between could be rebuilt.
 - **Normal gap or real problem:** a gap while Docker is off or has just started is normal. Data that stays old while everything runs means the sync or the phone upload has stopped ([health check](AGENTS.md#health-check)).
 

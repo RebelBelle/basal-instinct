@@ -72,9 +72,9 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 - **Cause of part-of-day highs:** when Part of day flags time above range, one line gives the share of those highs that began within 3 hours of a carb bolus, and the share that began after 2+ carb boluses once it reaches 20% (`detectHighCause`). Quiet stretches in the same parts, read as in `detectBasalPattern`, decide the question: carb ratio only when they stay level, basal too when they drift up, nothing when too few.
-- **Extended meal boluses:** typical rise and time to peak of completed extended-bolus meals against other meals that started in range, over all 90 loaded days, shown only with 5+ of each and a clear difference (`detectExtendedMealPattern`). Real data on 2026-12-16 had 4 extended meals in 90 days, so it stays hidden for now.
+- **Extended meal boluses:** typical rise and time to peak of completed extended-bolus meals against other meals that started in range, over all 90 loaded days, shown only with 5+ of each and a clear difference (`detectExtendedMealPattern`).
 
-Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out because the user's are steady; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
+Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out for now; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 
 **Data and limits:** pump data reaches Nightscout about an hour late; carbs arrive only as a field on bolus records; Control-IQ adjusts basal on its own, so basal questions show up as drift and corrections, not as rates.
 
@@ -106,7 +106,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Decisions:**
 
-- tconnectsync uploads one profile doc per pump settings change, not per sync. The user confirmed the local docs (2026-08-22, 10-02, 11-02, 11-04, 11-08) match their pump changes.
+- tconnectsync uploads one profile doc per pump settings change, not per sync.
 - Changes closer together than the minimum comparison window are grouped into one change and compared before the first and after the last, so they aren't judged one at a time. A side with too few days or too little sensor wear shows no numbers.
 - Once tconnectsync has uploaded a profile, profiles from anywhere else (such as Nightscout's own `Default` placeholder) are ignored, so the first pump profile is the baseline, not a change.
 - Current settings and the outcome of a change live apart. Current settings, with the date they last changed, are on a Settings page reached from the Account Menu, which later also holds display preferences. The outcome is a pattern in the Patterns card that appears only after a change, waits until the after side has enough data, and leaves after a set time.
@@ -122,13 +122,13 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** the user can't see when meals happened alongside glucose, or whether bolusing earlier tends to soften the rise after eating.
 
-**Data and limits:** checked 2026-11-28 over 30 days: carbs exist only as a field on `Combo Bolus` records from tconnectsync (138 of 262 carry carbs), with no separate meal entries, so a meal's time equals its bolus time and a pre-bolus gap can't be measured directly. The glucose chart already shows boluses but not carbs.
+**Data and limits:** carbs exist only as a field on `Combo Bolus` records from tconnectsync, with no separate meal entries, so a meal's time equals its bolus time and a pre-bolus gap can't be measured directly. The glucose chart already shows boluses but not carbs.
 
 **Rules:** as in section 9. Timing ideas stay gentle; never dose amounts.
 
 **Done when:** meals are visible alongside glucose and the rise after each meal (peak and time to peak) is known.
 
-**Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise (19 of 58 meals over 14 days, mostly bolused while glucose was falling), and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
+**Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise, and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
 
 **Decision:** bolus timing is left out. It can't be measured, and CGM lag is about as long as a typical pre-bolus, so an estimate would be noise.
 
@@ -163,7 +163,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 14. Clearer receipts
 
-**Problem:** "Why we think this" receipts hold the right proof but are dense, and each pattern words them differently. Lines have no labels, ranges are written differently ("5 PM–12 AM" next to "Nov 8 – 22"), and some lines repeat the detail line above them.
+**Problem:** "Why we think this" receipts hold the right proof but are dense, and each pattern words them differently. Lines have no labels, ranges are written differently ("5 PM–12 AM" next to "May 3 – 17"), and some lines repeat the detail line above them.
 
 **Data and limits:** every receipt is three lines (When, Glucose, Basis) built in `PatternsCard.jsx`. Date ranges come from `Intl` `formatRange`, which spaces the dash, and time ranges are joined by hand.
 
