@@ -2,10 +2,11 @@
   align-items: start;
   display: grid;
   gap: var(--space-2xl);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
 }
 
 .design-system-sidebar {
+  font-size: var(--font-size-sm);
   position: sticky;
   top: calc(var(--space-2xl) + var(--space-xl));
 
@@ -15,42 +16,43 @@
   }
 
   nav {
-    gap: var(--space-xl);
+    gap: var(--space-lg);
   }
 
   ul {
     display: grid;
-    gap: var(--space-xs);
     list-style: none;
-    margin: var(--space-base) 0 0;
+    margin: var(--space-xs) 0 0;
     padding: 0;
-
-    a {
-      border-radius: var(--border-radius-sm);
-      color: var(--ink);
-      padding: var(--space-base);
-
-      // Same selected look as the segmented switches. The translucent
-      // primary-soft fails contrast where it sits over the page wash.
-      &:hover,
-      &[aria-current='page'] {
-        background: var(--primary-soft);
-        color: var(--primary);
-      }
-    }
   }
 
   a {
-    display: block;
+    align-content: center;
+    border-radius: var(--border-radius-sm);
+    color: var(--ink);
+    display: grid;
+    font-size: var(--font-size-sm);
+    min-height: var(--tap-target);
+    padding-inline: var(--space-sm);
     text-decoration: none;
-  }
-
-  h2 a {
-    color: inherit;
 
     &:hover,
     &[aria-current='page'] {
-      color: var(--primary);
+      background: var(--ink-soft);
+    }
+
+    &[aria-current='page'] {
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  h2 {
+    color: var(--ink);
+    font-size: var(--font-size-sm);
+    margin: 0;
+
+    a {
+      font-weight: var(--font-weight-bold);
     }
   }
 }
@@ -82,8 +84,11 @@
 }
 
 .design-system-description {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
+  line-height: 1.5;
   margin: 0;
-  max-width: 65ch;
+  max-width: 34em;
 }
 
 .design-system-tablist {
@@ -390,29 +395,16 @@
       scrollbar-width: none;
     }
 
-    .design-system-nav-group {
+    .design-system-nav-group,
+    ul {
       display: flex;
       flex-shrink: 0;
       gap: var(--space-xs);
+      margin: 0;
     }
 
-    .eyebrow,
     a {
-      align-items: center;
-      display: flex;
-      margin: 0;
-      min-height: var(--tap-target);
       white-space: nowrap;
-    }
-
-    ul {
-      display: flex;
-      margin: 0;
-
-      a {
-        background: var(--primary-soft);
-        padding: 0 var(--space-base);
-      }
     }
   }
 
