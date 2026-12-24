@@ -18,6 +18,15 @@ const isManualBolus = (t) =>
   !isAutomaticBolus(t) &&
   t.notes !== INSULIN_EXTENDED_BOLUS_NOTE;
 
+// When a bolus began, in ms: when it was requested, or when it finished without
+// that. An extended bolus keeps its own times (see extendedNowBoluses).
+export const bolusTime = (t) =>
+  Date.parse(
+    t.notes === INSULIN_EXTENDED_BOLUS_NOTE
+      ? t.created_at
+      : (t.bolusStartedAt ?? t.created_at),
+  );
+
 // The upfront dose can be stored on the extended treatment when Nightscout
 // cannot keep two treatments with the same timestamp.
 export function extendedNowBoluses(treatments) {
@@ -162,11 +171,8 @@ export function mergeTreatments(chartPoints, treatments) {
   const extended = extendedBoluses(treatments);
 
   const isNear = (time, pointTime) => Math.abs(time - pointTime) < 3 * 60000;
-  const nearest = (
-    list,
-    pointTime,
-    getTime = (t) => Date.parse(t.created_at),
-  ) => list.find((t) => isNear(getTime(t), pointTime));
+  const nearest = (list, pointTime, getTime = bolusTime) =>
+    list.find((t) => isNear(getTime(t), pointTime));
 
   return chartPoints.map((point) => {
     const pointTime = point.timestamp.getTime();
@@ -231,9 +237,7 @@ export function treatmentChartPoints(treatments, startTime, endTime) {
     .sort((a, b) => a - b)
     .map((time) => ({ timestamp: new Date(time), chartTime: time }));
   return mergeTreatments(points, treatments).map((point) => {
-    const events = treatments.filter(
-      (t) => new Date(t.created_at).getTime() === point.chartTime,
-    );
+    const events = treatments.filter((t) => bolusTime(t) === point.chartTime);
     return {
       ...point,
       manualBolus: totalInsulin(events.filter(isManualBolus)),

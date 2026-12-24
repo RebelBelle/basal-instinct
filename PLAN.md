@@ -24,8 +24,8 @@ Connections come first: every live source should be easy to set up and reliable 
 
 **Decisions:**
 
-- Average carbs per day divides a period's carbs by its 24-hour stretches that hold at least one bolus record. A stretch with no bolus record at all is missing pump data, not a day without carbs, so it is left out.
-- Delivered basal comes from tconnectsync's Temp Basal entries, which cover every rate the pump ran (profile, Control-IQ, Temp Rate and suspended), about 99% of a normal day. A gap under 6 minutes carries the rate on; a longer gap is missing data. Average insulin per day counts only the 24-hour stretches that Temp Basal entries cover for at least 90% (`INSULIN_SUMMARY`): on 2026-12-03 Nightscout is missing 25 hours of pump records (about 3,800 pump events never uploaded), so the 24-hour stretches around it hold boluses but little basal, and counting them would show less basal than the pump delivered.
+- Averages per day, for insulin and carbs alike, count only 24-hour stretches with enough pump data: the pump's records cover at least 90% of it (`INSULIN_SUMMARY`) and it holds at least one bolus. A stretch without any bolus is missing pump data, not a day without insulin or carbs.
+- Basal is the pump's own total since midnight, never rate x time. The patched tconnectsync uploads it about every 10 minutes (`pump.dailyTotalBasal`). Without the patch, the app shows no basal total.
 - Screens say Automatic Bolus, not a brand name such as Control-IQ, so the app reads the same for any automated pump (Tandem, Medtronic, Omnipod). Manual Bolus is its pair.
 - Insulin and Bolus Carbs share the summary card as its Insulin & Carbs face (layout B3 on the Claude Design canvas), so the card keeps one height at every period. The face toggle sits at the bottom edge, apart from the period switch, so the two don't read as one control. When the period switch moves up to control the whole page, revisit the faces (see Later).
 
@@ -157,7 +157,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 **Decisions:**
 
 - Meal-only boluses that started in range test the carb ratio; correction-only boluses that started high test the correction factor. Mixed, Override, extended and Control-IQ boluses stay out.
-- Each time slot of a setting gets its own pattern line, counting only boluses on its current value. It shows with at least 10 boluses, when half stayed high or a quarter went low; fewer is too noisy to call "often". **Cause of part-of-day highs** keeps only its basal question.
+- Each time slot of a setting gets its own pattern line, counting only boluses on its current value: the carb ratio or correction factor the pump recorded with the bolus. Boluses sent from the phone record neither, so those use the settings synced at the time. It shows with at least 10 boluses, when half stayed high or a quarter went low; fewer is too noisy to call "often". **Cause of part-of-day highs** keeps only its basal question.
 
 **Built:** a Patterns line per time slot of the carb ratio or correction factor (`detectBolusSettings`), judged 3 hours after each bolus over 30 days for meals and 90 for corrections, which are rarer. Its receipt shows the dates and the count behind it. Patterns that need the care team now name what to ask about, instead of a card footer line.
 
@@ -175,16 +175,18 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 15. Pump activity alongside glucose
 
-**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board shows only in the chart tooltip, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
+**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board in the chart tooltip was only an estimate, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** insulin on board (`src/lib/calculateIOB.js`), shown in the chart tooltip only. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
+**Built:** the pump's own insulin on board in the chart tooltip, uploaded by the patched tconnectsync. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
-**Done when:** the user can see insulin on board now, whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
+**Done when:** the user can see whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
-**Check first, in the local Nightscout data and tconnectsync:**
+**Decision:** insulin on board shows only in the chart tooltip, as the pump's recorded value and never an estimate. A separate current value was tried and removed.
 
-- Which field tells a Control-IQ basal stop from a manual one.
-- Whether tconnectsync uploads Sleep and Exercise activity.
+**Confirmed in the pump data:**
+
+- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm, and the app doesn't mark it yet.
+- Sleep and Exercise activity already reach Nightscout, with start and duration.
 
 ## 16. Extended bolus in progress
 

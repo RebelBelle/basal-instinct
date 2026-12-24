@@ -20,7 +20,7 @@ export async function getProfileHistory() {
 }
 
 /**
- * Profile store (basal schedule, DIA, timezone) in effect at `time`, given
+ * Profile store (basal schedule, timezone) in effect at `time`, given
  * newest-first profile docs. Times before the first doc use the oldest one.
  * tconnectsync dates a doc when it syncs, so a switch may appear a few
  * minutes after it happened on the pump.
@@ -30,11 +30,6 @@ export function profileStoreAt(profiles, time) {
     profiles.find((candidate) => startDateOf(candidate) <= time) ??
     profiles.at(-1);
   return record?.store?.[record?.defaultProfile] ?? null;
-}
-
-export function diaFromProfileStore(profileStore, fallbackHours) {
-  const dia = Number(profileStore?.dia);
-  return Number.isFinite(dia) && dia > 0 ? dia : fallbackHours;
 }
 
 function secondsIntoDay(time, timeZone) {

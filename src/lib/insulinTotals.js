@@ -14,30 +14,37 @@ const DAY_MS = 24 * HOUR_MS;
 
 const timeOf = (record) => Date.parse(record.created_at);
 
-// Temp Basal entries as { start, end, rate } in ms, oldest first.
-function basalSegments(tempBasals) {
-  const sorted = tempBasals
-    .filter((t) => Number.isFinite(timeOf(t)))
-    .sort((a, b) => timeOf(a) - timeOf(b));
-  return sorted.map((entry, index) => {
-    const start = timeOf(entry);
-    let end = start + (Number(entry.duration) || 0) * 60_000;
-    const next = sorted[index + 1] && timeOf(sorted[index + 1]);
-    if (next > end && next - end < INSULIN_SUMMARY.maxGapMs) end = next;
-    return { start, end, rate: Number(entry.rate) || 0 };
+// The basal units added by each pump record, oldest first, as { start, end,
+// units } in ms. The pump's total restarts at midnight. When its clock is set
+// back, records overlap, so only a new high for the day adds units.
+function basalSteps(pumpStatus) {
+  const records = pumpStatus
+    .filter((record) => Number.isFinite(record.dailyTotalBasal))
+    .map((record) => ({ time: timeOf(record), total: record.dailyTotalBasal }))
+    .sort((a, b) => a.time - b.time);
+  let high = 0;
+  return records.map(({ time, total }, index) => {
+    const midnight = new Date(time).setHours(0, 0, 0, 0);
+    const previous = records[index - 1]?.time ?? -Infinity;
+    if (previous < midnight) high = 0;
+    const units = Math.max(0, total - high);
+    high = Math.max(high, total);
+    return { start: Math.max(previous, midnight), end: time, units };
   });
 }
 
 // Insulin delivered in (`start`, `end`], with bolus counts. An extended
 // bolus counts once though Nightscout stores two parts.
-function insulinBetween(segments, boluses, start, end) {
+function insulinBetween(steps, boluses, start, end) {
   let basal = 0;
   let covered = 0;
-  for (const segment of segments) {
-    const overlap = Math.min(segment.end, end) - Math.max(segment.start, start);
-    if (overlap <= 0) continue;
-    covered += overlap;
-    basal += (segment.rate * overlap) / HOUR_MS;
+  for (const step of steps) {
+    if (step.end <= start || step.start >= end) continue;
+    const known = step.end - step.start <= INSULIN_SUMMARY.maxGapMs;
+    // Units from a long gap that began before `start` can't be split
+    if (step.end <= end && (known || step.start >= start)) basal += step.units;
+    if (!known) continue;
+    covered += Math.min(step.end, end) - Math.max(step.start, start);
   }
   let bolus = 0;
   let manualBoluses = 0;
@@ -115,27 +122,32 @@ function insulinBetween(segments, boluses, start, end) {
   };
 }
 
-export function insulinTotals(tempBasals, boluses, start, end) {
-  return insulinBetween(basalSegments(tempBasals), boluses, start, end);
+export function insulinTotals(pumpStatus, boluses, start, end) {
+  return insulinBetween(basalSteps(pumpStatus), boluses, start, end);
 }
 
 // The `days` 24-hour stretches before `end`, newest first, each with its
-// insulin totals. `counted` stretches have enough basal data to average.
-export function dailyStretches(tempBasals, boluses, end, days) {
-  const segments = basalSegments(tempBasals);
+// insulin totals. `counted` stretches have enough basal data to average, and
+// at least one bolus: with none, the boluses are missing, not zero.
+export function dailyStretches(pumpStatus, boluses, end, days) {
+  const steps = basalSteps(pumpStatus);
+  const bolusTimes = boluses.map(timeOf);
   return Array.from({ length: days }, (_, index) => {
     const stretchEnd = end - index * DAY_MS;
     const stretch = insulinBetween(
-      segments,
+      steps,
       boluses,
       stretchEnd - DAY_MS,
       stretchEnd,
     );
+    const start = stretchEnd - DAY_MS;
     return {
       ...stretch,
-      start: stretchEnd - DAY_MS,
+      start,
       end: stretchEnd,
-      counted: stretch.basalCoverage >= INSULIN_SUMMARY.minBasalCoverage,
+      counted:
+        stretch.basalCoverage >= INSULIN_SUMMARY.minBasalCoverage &&
+        bolusTimes.some((time) => time > start && time <= stretchEnd),
     };
   });
 }

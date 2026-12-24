@@ -1,5 +1,3 @@
-export const INSULIN_DIA_HOURS_FALLBACK = 5;
-
 // Nightscout event type of pump boluses, manual and automatic alike.
 export const INSULIN_BOLUS_EVENT_TYPE = 'Combo Bolus';
 // Nightscout event type of basal rates the pump ran, from tconnectsync.
@@ -18,8 +16,16 @@ export const INSULIN_OVERRIDE_NOTES = Object.freeze([
   '(Override)',
   '(Declined Correction)',
 ]);
-// IOB treats an extended part as small doses this many minutes apart.
-export const INSULIN_EXTENDED_DOSE_STEP_MINUTES = 5;
+
+// The pump's own insulin on board, uploaded by the patched tconnectsync.
+export const INSULIN_ON_BOARD = Object.freeze({
+  label: 'Insulin on Board',
+  // The pump records it about every 10 minutes, or every hour while it's zero
+  maxGapMinutes: 15,
+  maxZeroGapMinutes: 65,
+  // Covers the longest chart range
+  historyHours: 24,
+});
 
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the
 // Nightscout `reason` field of "Temp Basal" treatments.
@@ -45,11 +51,10 @@ export const INSULIN_BOLUS_LABEL = Object.freeze({
 // Unit of insulin amounts.
 export const INSULIN_UNIT = 'u';
 
-// Delivered basal comes from Temp Basal entries. A gap under `maxGapMs`
-// keeps the last rate; a longer one is missing data. A day counts toward an
-// average only when basal entries cover `minBasalCoverage` of it.
+// A longer gap between the pump's basal totals is missing data. A day counts
+// toward an average only when they cover `minBasalCoverage` of it.
 export const INSULIN_SUMMARY = Object.freeze({
-  maxGapMs: TEMP_BASAL.maxGapMs,
+  maxGapMs: INSULIN_ON_BOARD.maxZeroGapMinutes * 60_000,
   minBasalCoverage: 0.9,
 });
 

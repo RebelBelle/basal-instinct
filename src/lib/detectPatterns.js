@@ -16,6 +16,7 @@ import {
   GLUCOSE_TARGET,
   GLUCOSE_TIME_OUT_OF_RANGE_GOALS,
   glucoseStateFor,
+  mgDlToMmolL,
 } from '../config/glucose.js';
 import {
   INSULIN_AUTOMATIC_BOLUS_NOTE,
@@ -24,7 +25,7 @@ import {
 } from '../config/insulin.js';
 import { MEAL_RISE } from '../config/meals.js';
 import { mealRises, meals } from './meals.js';
-import { isExtendedBolusPart } from './mergeTreatments.js';
+import { bolusTime, isExtendedBolusPart } from './mergeTreatments.js';
 
 // The period detectors take readings already limited to the period being
 // summarized; `days` names that window in the result.
@@ -66,7 +67,6 @@ export function detectTimeOfDayPatterns(readings, days) {
 
 const MINUTE_MS = 60_000;
 
-const timeOf = (treatment) => new Date(treatment.created_at).getTime();
 const isManualBolus = (treatment) =>
   Number(treatment.insulin) > 0 &&
   treatment.notes !== INSULIN_AUTOMATIC_BOLUS_NOTE;
@@ -94,7 +94,7 @@ export function bolusOutcomes(readings, treatments) {
   return treatments
     .filter((t) => isManualBolus(t) && t.notes !== INSULIN_EXTENDED_BOLUS_NOTE)
     .map((bolus) => {
-      const start = timeOf(bolus);
+      const start = bolusTime(bolus);
       return {
         bolus,
         start,
@@ -138,7 +138,7 @@ export function detectUnloggedRises(readings, treatments, pumpSyncedAt) {
     windowMinutes,
   } = PATTERN_UNLOGGED_RISE;
   const gapMs = GLUCOSE_FRESHNESS.staleAfterMinutes * MINUTE_MS;
-  const bolusTimes = treatments.filter(isManualBolus).map(timeOf);
+  const bolusTimes = treatments.filter(isManualBolus).map(bolusTime);
   const rises = [];
 
   for (let index = 0; index < readings.length; index += 1) {
@@ -280,9 +280,9 @@ function quietDaytimeWindows(readings, treatments, end, pumpSyncedAt, stops) {
   const overnight = GLUCOSE_DAY_PARTS.find(({ id }) => id === 'overnight');
   const manualTimes = treatments
     .filter(isManualBolus)
-    .map(timeOf)
+    .map(bolusTime)
     .sort((a, b) => a - b);
-  const automaticTimes = treatments.filter(isAutomaticBolus).map(timeOf);
+  const automaticTimes = treatments.filter(isAutomaticBolus).map(bolusTime);
   const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
 
   const first = new Date(end);
@@ -464,7 +464,9 @@ function segmentAt(schedule, seconds) {
 }
 
 // Mixed, overridden and extended boluses don't test one setting, so they're
-// left out. A bolus counts only if its time slot had today's value then.
+// left out. A bolus counts only if it used today's value for its time slot: the
+// value the pump recorded with it, or, for boluses from the phone, which carry
+// none, the setting synced at the time.
 export function detectBolusSettings(
   readings,
   treatments,
@@ -479,8 +481,14 @@ export function detectBolusSettings(
     return first.setHours(0, 0, 0, 0);
   };
   const judgedUntil = Math.min(end.getTime(), pumpSyncedAt.getTime());
-  const manualTimes = treatments.filter(isManualBolus).map(timeOf);
+  const manualTimes = treatments.filter(isManualBolus).map(bolusTime);
   const settingOf = { meal: 'carbRatio', correction: 'correctionFactor' };
+
+  const recordedValue = {
+    meal: ({ carbRatio }) => carbRatio,
+    correction: ({ correctionFactor }) =>
+      correctionFactor && mgDlToMmolL(correctionFactor),
+  };
 
   const kindOf = (bolus) => {
     const food = Number(bolus.foodBolus);
@@ -501,18 +509,21 @@ export function detectBolusSettings(
     )
       continue;
     const kind = kindOf(bolus);
-    const start = timeOf(bolus);
+    const start = bolusTime(bolus);
     if (!kind || start < firstOf(kind) || start + windowMs > judgedUntil)
       continue;
     const setting = settingOf[kind];
     const schedule = settings.current.schedules[setting];
-    const thenSchedule = settingsAt(settings, start).schedules[setting];
-    if (!schedule?.length || !thenSchedule?.length) continue;
+    if (!schedule?.length) continue;
     const date = new Date(start);
     const seconds =
       date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
     const segment = segmentAt(schedule, seconds);
-    if (segmentAt(thenSchedule, seconds).value !== segment.value) continue;
+    const thenSchedule = settingsAt(settings, start).schedules[setting];
+    const valueUsed =
+      recordedValue[kind](bolus) ??
+      (thenSchedule?.length ? segmentAt(thenSchedule, seconds).value : null);
+    if (valueUsed !== segment.value) continue;
     if (
       manualTimes.some(
         (time) =>
@@ -676,8 +687,8 @@ export function detectOvernightPattern(
   const { minNights, nights } = PATTERN_OVERNIGHT;
   const bolusFreeMs = PATTERN_QUIET.bolusFreeHours * 60 * MINUTE_MS;
   const overnight = GLUCOSE_DAY_PARTS.find(({ id }) => id === 'overnight');
-  const manualTimes = treatments.filter(isManualBolus).map(timeOf);
-  const automaticTimes = treatments.filter(isAutomaticBolus).map(timeOf);
+  const manualTimes = treatments.filter(isManualBolus).map(bolusTime);
+  const automaticTimes = treatments.filter(isAutomaticBolus).map(bolusTime);
 
   const quiet = [];
   // Calendar nights, newest first, until `nights` of them have ended. Nights

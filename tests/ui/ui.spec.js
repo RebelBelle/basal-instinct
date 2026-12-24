@@ -532,13 +532,29 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   expect(tooltipLayering.zIndex).toBe('1');
   if (tooltipLayering.overlaps) expect(tooltipLayering.tooltipIsTop).toBe(true);
 
-  // hover() re-finds the marker if a re-render replaced it; force skips the
-  // hit check, since the tooltip layer can sit over the marker.
-  await basalChart.locator('svg.lucide-droplet').last().hover({ force: true });
+  // Hovers by position: a re-render replaces the marker, which can happen in
+  // the middle of a hover on the element itself.
   const upfrontTooltip = basalChart.locator('.chart-tooltip');
-  await expect(upfrontTooltip).toContainText(
-    /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
-  );
+  await expect(async () => {
+    const markerX = (await iconCenters(basalChart, 'droplet')).at(-1);
+    const { y, height } = await basalChart.boundingBox();
+    await page.mouse.move(markerX, y + height / 2);
+    await expect(upfrontTooltip).toContainText(
+      /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
+      { timeout: 1000 },
+    );
+  }).toPass();
   await expect(upfrontTooltip).toContainText('Upfront: 2 u delivered');
   await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);
+});
+
+test('the chart tooltip shows the pump’s own insulin on board', async ({
+  page,
+}) => {
+  await mockSignedIn(page);
+  await page.goto('/');
+  await page.locator('.chart-panel-glucose').hover();
+  await expect(page.locator('.chart-tooltip').first()).toContainText(
+    /Insulin on Board: \d/,
+  );
 });

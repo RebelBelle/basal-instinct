@@ -529,6 +529,27 @@ test('boluses from before their segment last changed are left out', () => {
   );
 });
 
+test('the settings the pump recorded with a bolus decide whether it counts', () => {
+  const recorded = (boluses, fields) =>
+    boluses.map((item) => ({ ...item, ...fields }));
+  const olderRatio = {
+    current: snapshot(),
+    changes: [{ time: at(20, 0), before: snapshot(7), after: snapshot() }],
+  };
+  // Synced late: the pump already used today's ratio.
+  const meals = recorded(noonMeals(10), { carbRatio: 8 });
+  assert.equal(
+    groupOf(detect(meals, { settings: olderRatio }), 'meal').boluses,
+    10,
+  );
+  assert.equal(detect(recorded(noonMeals(10), { carbRatio: 7 })), null);
+  // 36 mg/dL is 2.0 mmol/L
+  const factor = (correctionFactor) =>
+    detect(recorded(eveningCorrections(10), { correctionFactor }));
+  assert.equal(groupOf(factor(36), 'correction').boluses, 10);
+  assert.equal(factor(45), null);
+});
+
 test('corrections that land in range read as steady, ones that stay high point to the correction factor', () => {
   const landed = groupOf(
     detect(eveningCorrections(10), {

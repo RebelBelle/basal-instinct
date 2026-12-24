@@ -157,6 +157,11 @@ Dividers and control edges use `--border-hairline`. Keyboard focus uses the `foc
 - Use the shared `Card` component for raised, self-contained surfaces rather than recreating padding, radius, background, or shadow.
 - Name card variants family-first with `card-*`, such as `card-chart`. Avoid nesting cards unless the inner surface is a genuinely separate concept.
 
+### Account and Connections
+
+- Sign-in and first connection live in onboarding or empty states.
+- Account status, connection management, sign out, and disconnect live in the Account Menu, never in content, charts, or page footers.
+
 ### Data Visualization
 
 - Derive the current reading's state from the shared glucose target configuration.
@@ -165,11 +170,13 @@ Dividers and control edges use `--border-hairline`. Keyboard focus uses the `foc
 
 ### Empty and Loading States
 
-Keep navigation and locally known content visible. Use restrained, brand-tinted skeletons only over data-dependent regions, reserve the final layout, respect reduced motion, and never show sample or empty content while a request is pending.
+Keep navigation and locally known content visible. Use restrained, brand-tinted skeletons only over data-dependent regions, reserve the final layout, respect reduced motion, and never show sample content, zeros or empty content while a request is pending.
 
 ## UI Copy
 
-- Title case for short labels, sentence case for descriptive copy, following [the UI copy rules](AGENTS.md#ui-copy). This applies to design-system examples too.
+- Title case for short labels, such as `Time in Range` and `Username or Email`. Sentence case for descriptive copy. This applies to design-system examples too.
+- Action buttons read Verb Object (`Connect Dexcom`, `Save Changes`), never `Submit` or `OK`. Value selectors, tabs, and icon-only buttons are exempt.
+- Keep menus action-oriented, and put privacy and data-handling details in onboarding or help.
 - No trailing period on short sentences.
 - Related status lines share one format; only the lead changes.
 - Similar labels share one pattern: an icon followed by sentence-style text.

@@ -17,19 +17,9 @@ import {
   YAxis,
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
-import {
-  INSULIN_BOLUS_EVENT_TYPE,
-  INSULIN_DIA_HOURS_FALLBACK,
-  INSULIN_EXTENDED_DOSE_STEP_MINUTES,
-  INSULIN_UNIT,
-  TEMP_BASAL,
-} from '../config/insulin';
-import { calculateIOB, spreadDose } from '../lib/calculateIOB.js';
-import {
-  diaFromProfileStore,
-  getProfileHistory,
-  profileStoreAt,
-} from '../lib/nightscoutProfile.js';
+import { INSULIN_ON_BOARD, INSULIN_UNIT, TEMP_BASAL } from '../config/insulin';
+import { insulinOnBoardAt } from '../lib/insulinOnBoard.js';
+import { getProfileHistory } from '../lib/nightscoutProfile.js';
 import {
   formatInsulinRate,
   formatInsulinUnits,
@@ -38,9 +28,6 @@ import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
 import {
   extendedBolusDeliveredAt,
   extendedBoluses,
-  extendedNowBoluses,
-  isExtendedBolusPart,
-  isExtendedNowBolus,
   mergeTreatments,
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
@@ -423,9 +410,10 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         </div>
       )}
-      {reading.iob != null && (
+      {reading.insulinOnBoard != null && (
         <small>
-          IOB: {formatInsulinUnits(reading.iob)} {INSULIN_UNIT}
+          {INSULIN_ON_BOARD.label}: {formatInsulinUnits(reading.insulinOnBoard)}{' '}
+          {INSULIN_UNIT}
         </small>
       )}
     </div>
@@ -435,6 +423,8 @@ function ChartTooltip({ active, payload, rises = [] }) {
 export default function GlucoseChart({
   data,
   treatmentData = [],
+  // From insulinOnBoardRecords
+  insulinOnBoard = [],
   rangeHours = 24,
   // The basal panel needs a pump connection; without one it isn't drawn.
   showInsulin = false,
@@ -463,39 +453,9 @@ export default function GlucoseChart({
     };
   }, []);
 
-  const diaHours = diaFromProfileStore(
-    profileStoreAt(profiles, endTime.getTime()),
-    INSULIN_DIA_HOURS_FALLBACK,
-  );
-
-  // Extended parts with a known start count as they're delivered.
   const extendedPeriods = extendedBoluses(treatmentData).filter(
     (b) => b.start !== null,
   );
-  const extendedNow = extendedNowBoluses(treatmentData);
-  const boluses = treatmentData
-    .filter(
-      (t) =>
-        t.eventType === INSULIN_BOLUS_EVENT_TYPE &&
-        t.insulin &&
-        !(isExtendedBolusPart(t) && t.extendedStart) &&
-        !isExtendedNowBolus(t),
-    )
-    .map((t) => ({
-      insulin: Number(t.insulin),
-      timestamp: new Date(t.created_at).getTime(),
-    }))
-    .concat(
-      extendedNow.map((bolus) => ({
-        insulin: bolus.insulin,
-        timestamp: bolus.timestamp,
-      })),
-    )
-    .concat(
-      extendedPeriods.flatMap((b) =>
-        spreadDose(b, INSULIN_EXTENDED_DOSE_STEP_MINUTES),
-      ),
-    );
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
@@ -508,10 +468,10 @@ export default function GlucoseChart({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
-    iob:
-      treatmentData.length > 0
-        ? calculateIOB(reading.timestamp.getTime(), boluses, diaHours)
-        : null,
+    insulinOnBoard: insulinOnBoardAt(
+      insulinOnBoard,
+      reading.timestamp.getTime(),
+    ),
   }));
   const treatmentPoints = treatmentChartPoints(
     treatmentData,

@@ -157,35 +157,34 @@ test('totalCarbs sums meal carbs inside the window only', () => {
   assert.equal(totalCarbs([], at(0).getTime(), at(23).getTime()), 0);
 });
 
-test('averageDailyCarbs skips stretches with too little basal data', () => {
+test('averageDailyCarbs skips stretches with too little pump data', () => {
   const end = at(20).getTime();
   const DAY_MS = 24 * 60 * MINUTE_MS;
-  const fullDay = (stretchEnd) =>
-    Array.from({ length: 288 }, (_, index) => ({
-      created_at: new Date(
-        stretchEnd - DAY_MS + index * 5 * MINUTE_MS,
-      ).toISOString(),
-      duration: 5,
-      rate: 1,
-    }));
+  const pumpRecords = (from, to) => {
+    const records = [];
+    for (let time = from; time <= to; time += 10 * MINUTE_MS)
+      records.push({
+        created_at: new Date(time).toISOString(),
+        dailyTotalBasal:
+          (time - new Date(time).setHours(0, 0, 0, 0)) / 3_600_000,
+      });
+    return records;
+  };
   const treatments = [
     bolus(at(12), { carbs: 60 }),
-    // Inside a sync gap: this stretch has two hours of basal only.
+    // Inside a sync gap: this stretch has two hours of records only.
     bolus(new Date(end - DAY_MS - 60 * MINUTE_MS), { carbs: 90 }),
     bolus(new Date(end - 2 * DAY_MS - 60 * MINUTE_MS), { carbs: 40 }),
   ];
-  const basals = [
-    ...fullDay(end),
-    {
-      created_at: new Date(end - DAY_MS - 2 * 60 * MINUTE_MS).toISOString(),
-      duration: 120,
-      rate: 1,
-    },
-    ...fullDay(end - 2 * DAY_MS),
-    ...fullDay(end - 3 * DAY_MS),
+  const records = [
+    ...pumpRecords(end - DAY_MS, end),
+    ...pumpRecords(end - DAY_MS - 2 * 60 * MINUTE_MS, end - DAY_MS - MINUTE_MS),
+    ...pumpRecords(end - 3 * DAY_MS, end - 2 * DAY_MS),
+    // Records without any bolus: the boluses are missing.
+    ...pumpRecords(end - 4 * DAY_MS, end - 3 * DAY_MS - MINUTE_MS),
   ];
-  const stretches = dailyStretches(basals, treatments, end, 7);
-  assert.equal(averageDailyCarbs(treatments, stretches, 7), 100 / 3);
+  const stretches = dailyStretches(records, treatments, end, 7);
+  assert.equal(averageDailyCarbs(treatments, stretches, 7), 50);
   assert.equal(averageDailyCarbs(treatments, stretches, 1), 60);
   assert.equal(averageDailyCarbs([], dailyStretches([], [], end, 7), 7), null);
 });

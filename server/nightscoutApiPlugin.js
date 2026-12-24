@@ -1,16 +1,18 @@
 import crypto from 'node:crypto';
-import { readFile, rename, writeFile } from 'node:fs/promises';
+import { rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NIGHTSCOUT_HISTORY } from '../src/config/dataSources.js';
-import { INSULIN_BASAL_EVENT_TYPE } from '../src/config/insulin.js';
 import { errorBody, publicError } from './apiErrors.js';
 import { isCrossSite, isJsonRequest } from './sameOrigin.js';
+import {
+  nightscoutSessionFile,
+  nightscoutStorageKey,
+  readNightscoutConnection,
+} from './nightscoutConnection.js';
 
 export default function nightscoutApiPlugin(env) {
   const sessionSecret = env.BASAL_INSTINCT_SESSION_SECRET;
-  const sessionFile =
-    env.NIGHTSCOUT_SESSION_FILE ||
-    path.resolve(process.cwd(), '.nightscout-session.local');
+  const sessionFile = nightscoutSessionFile(env);
   const sessionCookie = 'basal_instinct_nightscout_session';
 
   // An error that belongs to one connection field (`siteUrl` or `token`), so
@@ -38,12 +40,8 @@ export default function nightscoutApiPlugin(env) {
     );
   }
 
-  function storageKey() {
-    return crypto
-      .createHash('sha256')
-      .update(`basal-instinct:nightscout:${sessionSecret}`)
-      .digest();
-  }
+  const storageKey = () => nightscoutStorageKey(env);
+  const readConnection = () => readNightscoutConnection(env);
 
   function signedSessionId(sessionId) {
     const signature = crypto
@@ -68,30 +66,6 @@ export default function nightscoutApiPlugin(env) {
       crypto.timingSafeEqual(supplied, expected)
       ? sessionId
       : '';
-  }
-
-  async function readConnection() {
-    try {
-      const envelope = JSON.parse(await readFile(sessionFile, 'utf8'));
-      const decipher = crypto.createDecipheriv(
-        'aes-256-gcm',
-        storageKey(),
-        Buffer.from(envelope.iv, 'base64url'),
-      );
-      decipher.setAuthTag(Buffer.from(envelope.tag, 'base64url'));
-      const plaintext = Buffer.concat([
-        decipher.update(Buffer.from(envelope.data, 'base64url')),
-        decipher.final(),
-      ]);
-      return JSON.parse(plaintext.toString('utf8'));
-    } catch (error) {
-      if (error.code === 'ENOENT') return null;
-      throw publicError(
-        'The stored Nightscout connection could not be opened. Remove the local session file and reconnect.',
-        {},
-        { cause: error },
-      );
-    }
   }
 
   async function writeConnection(connection) {
@@ -223,21 +197,31 @@ export default function nightscoutApiPlugin(env) {
   }
 
   async function fetchTreatments(connection, hours = 24, eventType = '') {
-    const treatments = await fetchSince(
+    return fetchSince(
       connection,
       '/api/v1/treatments.json',
       'created_at',
       new Date(hoursAgo(hours)).toISOString(),
       eventType ? { 'find[eventType]': eventType } : {},
     );
-    // Basal entries are numerous: keep only the fields the summary reads.
-    return eventType === INSULIN_BASAL_EVENT_TYPE
-      ? treatments.map(({ created_at: createdAt, duration, rate }) => ({
-          created_at: createdAt,
-          duration,
-          rate,
-        }))
-      : treatments;
+  }
+
+  // The pump's own insulin on board and basal total since midnight, which
+  // Nightscout keeps with device statuses
+  async function fetchPumpStatus(connection, hours) {
+    const statuses = await fetchSince(
+      connection,
+      '/api/v1/devicestatus.json',
+      'created_at',
+      new Date(hoursAgo(hours)).toISOString(),
+    );
+    return statuses
+      .filter((status) => Number.isFinite(status.pump?.iob?.iob))
+      .map((status) => ({
+        created_at: status.created_at,
+        insulinOnBoard: status.pump.iob.iob,
+        dailyTotalBasal: status.pump.dailyTotalBasal,
+      }));
   }
 
   function fetchProfile(connection) {
@@ -375,6 +359,12 @@ export default function nightscoutApiPlugin(env) {
         return sendJson(response, 200, {
           siteUrl: connection.siteUrl,
           records,
+        });
+      }
+
+      if (url.pathname === '/api/nightscout/pump-status') {
+        return sendJson(response, 200, {
+          records: await fetchPumpStatus(connection, requestedHours(url)),
         });
       }
 

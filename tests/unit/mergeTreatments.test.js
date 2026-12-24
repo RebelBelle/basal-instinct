@@ -48,6 +48,23 @@ test('upfront insulin keeps its delivery time separate from the bolus marker', (
   assert.equal(now.markerTime, start - 2 * MINUTE_MS);
 });
 
+test('a standard bolus shows when it was requested, not when it finished', () => {
+  const bolus = {
+    bolusStartedAt: new Date(start).toISOString(),
+    created_at: new Date(start + 3 * MINUTE_MS).toISOString(),
+    eventType: INSULIN_BOLUS_EVENT_TYPE,
+    insulin: 4,
+    notes: 'Standard Bolus',
+  };
+  const points = treatmentChartPoints([bolus], start, expectedEnd);
+  assert.deepEqual(
+    points
+      .filter((point) => point.manualBolus !== null)
+      .map(({ chartTime }) => chartTime),
+    [start],
+  );
+});
+
 test('upfront marker falls back to the delivery start when request time is absent', () => {
   const [now] = extendedNowBoluses([
     { ...activeBolus, bolusStartedAt: undefined },

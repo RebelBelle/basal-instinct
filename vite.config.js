@@ -306,7 +306,9 @@ export default defineConfig(async ({ mode }) => {
   if (env.ENABLE_NIGHTSCOUT === 'true') {
     const { default: nightscoutApiPlugin } =
       await import('./server/nightscoutApiPlugin.js');
-    plugins.push(nightscoutApiPlugin(env));
+    const { default: pumpSyncCheckPlugin } =
+      await import('./server/pumpSyncCheck.js');
+    plugins.push(nightscoutApiPlugin(env), pumpSyncCheckPlugin(env));
   }
   return {
     plugins,

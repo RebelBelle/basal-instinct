@@ -2,7 +2,7 @@
 # Design-system agent reference
 
 Local AINDF-inspired proof of concept; not a full conformance claim.
-Read the Components section of AGENTS.md for scope and limitations.
+Read the Design System Implementation section of AGENTS.md for scope and limitations.
 Visual values remain authoritative in src/styles/_tokens.scss.
 
 ## Button
