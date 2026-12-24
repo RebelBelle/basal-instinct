@@ -6,7 +6,6 @@
 }
 
 .design-system-sidebar {
-  font-size: var(--font-size-sm);
   position: sticky;
   top: calc(var(--space-2xl) + var(--space-xl));
 
@@ -31,7 +30,7 @@
     border-radius: var(--border-radius-sm);
     color: color-mix(in oklch, var(--ink) 75%, transparent);
     display: flex;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     justify-content: space-between;
     min-height: var(--tap-target);
     text-decoration: none;
@@ -71,31 +70,12 @@
     }
   }
 
-  h2 {
-    color: var(--ink);
-    font-size: var(--font-size-sm);
+  // Group labels, not links
+  .eyebrow {
+    color: var(--secondary);
     margin: 0;
-
-    a {
-      font-weight: var(--font-weight-bold);
-    }
+    text-transform: uppercase;
   }
-}
-
-.design-system-sections,
-.design-system-section {
-  display: grid;
-  gap: var(--space-2xl);
-}
-
-.design-system-section {
-  scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
-}
-
-.design-system-list {
-  display: grid;
-  gap: var(--space-2xl);
-  margin-top: 0;
 }
 
 .design-system-component {
@@ -106,14 +86,6 @@
 
 .design-system-demo-tabs {
   display: grid;
-}
-
-.design-system-description {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-light);
-  line-height: 1.5;
-  margin: 0;
-  max-width: 34em;
 }
 
 .design-system-tablist {
@@ -386,6 +358,10 @@
   }
 }
 
+.typography-demo-compact {
+  font-size: var(--font-size-md);
+}
+
 .typography-demo-supporting {
   color: var(--muted);
   font-size: var(--font-size-sm);
@@ -408,6 +384,11 @@
   // One row for every group, its label leading its links
   .design-system-sidebar {
     position: static;
+
+    .eyebrow {
+      align-self: center;
+      white-space: nowrap;
+    }
 
     // Bleeds to the screen edges so the row scrolls past the page gutter
     nav {

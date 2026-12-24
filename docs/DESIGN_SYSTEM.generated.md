@@ -110,6 +110,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --font-size-2xl
 - --font-size-base
 - --font-size-lg
+- --font-size-md
 - --font-size-root
 - --font-size-sm
 - --font-size-xl

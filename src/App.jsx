@@ -264,7 +264,7 @@ function EmptyState({
             <HeadingText heading={copy.heading} />
           </h1>
           {copy.subhead && !wizardOpen && (
-            <p className="hero-subhead">{copy.subhead}</p>
+            <p className="lead hero-subhead">{copy.subhead}</p>
           )}
           <DataImport
             empty

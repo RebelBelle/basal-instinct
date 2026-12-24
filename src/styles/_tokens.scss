@@ -141,6 +141,9 @@ $color-groups: (
   --font-size-root: 1rem;
   --type-ratio: 1.28;
   --font-size-sm: calc(var(--font-size-root) / var(--type-ratio));
+
+  // Half a step under base, for dense lists that sm makes too small
+  --font-size-md: calc(var(--font-size-root) / sqrt(var(--type-ratio)));
   --font-size-base: var(--font-size-root);
   --font-size-lg: calc(var(--font-size-root) * var(--type-ratio));
   --font-size-xl: calc(var(--font-size-root) * pow(var(--type-ratio), 4));

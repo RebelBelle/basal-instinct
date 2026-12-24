@@ -242,7 +242,7 @@ footer {
 
 // ==========================================================================
 // == 3. Typography
-// Headings and the eyebrow above them
+// Headings, the eyebrow above them and the lead paragraph below
 // ==========================================================================
 
 .eyebrow {
@@ -251,6 +251,15 @@ footer {
   font-weight: var(--font-weight-bold);
   letter-spacing: 0.04em;
   margin: 0 0 var(--space-sm);
+}
+
+.lead {
+  color: var(--muted);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-light);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 34em;
 }
 
 // The home hero is the one bigger h1 (see .hero-copy)
@@ -1380,12 +1389,7 @@ input:autofill {
 }
 
 .hero-subhead {
-  color: var(--muted);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-light);
-  line-height: 1.5;
-  margin: var(--space-lg) 0 0;
-  max-width: 34em;
+  margin-top: var(--space-lg);
 }
 
 // One reassurance line under Connect Dexcom

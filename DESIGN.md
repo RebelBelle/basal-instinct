@@ -103,13 +103,14 @@ Depth comes from tonal layering, a soft shadow, and a hairline edge on cards.
 
 ## Typography
 
-One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
+One type ratio drives every size. Use the six roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
 
 Two faces split the work. `--font-family-heading` (Outfit) sets headings and headline numbers, where its thin and heavy weights sit far apart. `--font-family-body` (Figtree) sets everything else, including units and details next to a headline number, because its tall lowercase stays readable at `--font-size-sm`.
 
-Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs under a heavy heading, the greeting, and the thin lead-in of the hero heading.
+Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs (the shared `.lead` class) under a heavy heading, the greeting, and the thin lead-in of the hero heading.
 
 - `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
+- `--font-size-md`: dense lists such as the design-system navigation, half a step under base.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.
 - `--font-size-lg`: prominent supporting text and metric values.
 - `--font-size-xl`: page headings.

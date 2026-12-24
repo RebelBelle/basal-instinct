@@ -35,6 +35,14 @@ const TYPE_SPECIMENS = Object.freeze([
     ),
   },
   {
+    id: 'compact-text',
+    label: 'Compact Text',
+    tokens: '--font-size-md · --font-weight-base',
+    sample: (
+      <p className="typography-demo-compact">Navigation and dense lists</p>
+    ),
+  },
+  {
     id: 'supporting-text',
     label: 'Supporting Text',
     tokens: '--font-size-sm · --muted',
@@ -58,6 +66,8 @@ const TYPE_SPECIMENS = Object.freeze([
 
 export const name = 'Typography';
 export const section = 'foundations';
+export const description =
+  'One type ratio and two typefaces: Outfit for headings, Figtree for everything else.';
 
 export default function TypographyDemo() {
   return (
