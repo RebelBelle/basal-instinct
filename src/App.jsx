@@ -14,6 +14,7 @@ import {
 import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_ON_BOARD,
+  PUMP_ACTIVITY,
   INSULIN_STOP_EVENT_TYPES,
 } from './config/insulin.js';
 import {
@@ -356,6 +357,7 @@ function App() {
   });
   const [treatments, setTreatments] = useState([]);
   const [pumpInsulinOnBoard, setPumpInsulinOnBoard] = useState([]);
+  const [pumpActivities, setPumpActivities] = useState([]);
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
   // The basal panel collapses while Nightscout is disconnected or unreachable.
@@ -496,15 +498,22 @@ function App() {
       try {
         // Fetch at least the stale window so short chart ranges can still
         // tell whether pump data is merely an hour old or truly stale.
-        const [records, onBoard] = await Promise.all([
+        const [records, onBoard, ...activities] = await Promise.all([
           getNightscoutTreatments(
             Math.max(rangeHours, CONNECTION_HEALTH.pumpStaleAfterMinutes / 60),
           ),
           getNightscoutPumpStatus(INSULIN_ON_BOARD.historyHours),
+          ...Object.keys(PUMP_ACTIVITY.labels).map((eventType) =>
+            getNightscoutTreatments(
+              rangeHours + PUMP_ACTIVITY.lookbackHours,
+              eventType,
+            ),
+          ),
         ]);
         if (!cancelled) {
           setTreatments(records);
           setPumpInsulinOnBoard(onBoard);
+          setPumpActivities(activities.flat());
           setPumpError('');
         }
       } catch (error) {
@@ -512,6 +521,7 @@ function App() {
           console.error('Failed to load Nightscout treatments:', error);
           setTreatments([]);
           setPumpInsulinOnBoard([]);
+          setPumpActivities([]);
           setPumpError(CONNECTION_ERRORS.pumpUnreachable);
         }
       } finally {
@@ -1026,6 +1036,7 @@ function App() {
                     data={chartData}
                     treatmentData={treatments}
                     insulinOnBoard={onBoardRecords}
+                    activities={pumpActivities}
                     showInsulin={showInsulin}
                     rangeHours={rangeHours}
                     endTime={chartEnd}

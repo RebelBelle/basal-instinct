@@ -27,6 +27,16 @@ export const INSULIN_ON_BOARD = Object.freeze({
   historyHours: 24,
 });
 
+// Pump activity modes, by the event type tconnectsync uploads.
+export const PUMP_ACTIVITY = Object.freeze({
+  labels: Object.freeze({
+    Sleep: 'Sleep Activity',
+    Exercise: 'Exercise Activity',
+  }),
+  // Fetched further back than the chart, for a mode that began before it.
+  lookbackHours: 24,
+});
+
 // Basal the pump set to 0 by itself, which it records as a basal entry rather
 // than a suspension.
 export const AUTOMATIC_PAUSE = Object.freeze({

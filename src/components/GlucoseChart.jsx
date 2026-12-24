@@ -25,6 +25,7 @@ import {
   formatInsulinUnits,
 } from '../lib/insulinFormatters.js';
 import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
+import { activityAt, activityPeriods } from '../lib/pumpActivity.js';
 import {
   extendedBolusDeliveredAt,
   extendedBoluses,
@@ -369,6 +370,11 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         )}
       </div>
+      {reading.activity && (
+        <small>
+          {reading.activity.label}: {periodTimes(reading.activity)}
+        </small>
+      )}
       {reading.carbs != null && (
         <div>
           <small>
@@ -437,6 +443,7 @@ export default function GlucoseChart({
   treatmentData = [],
   // From insulinOnBoardRecords
   insulinOnBoard = [],
+  activities = [],
   rangeHours = 24,
   // The basal panel needs a pump connection; without one it isn't drawn.
   showInsulin = false,
@@ -470,6 +477,7 @@ export default function GlucoseChart({
   );
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
+  const periods = activityPeriods(activities);
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
     .filter((period) => period.end >= startTime && period.start <= endTime)
     .map((period) => ({
@@ -480,6 +488,7 @@ export default function GlucoseChart({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
+    activity: activityAt(periods, reading.timestamp.getTime()),
     insulinOnBoard: insulinOnBoardAt(
       insulinOnBoard,
       reading.timestamp.getTime(),
@@ -492,6 +501,7 @@ export default function GlucoseChart({
   ).map((point) => ({
     ...point,
     tempBasal: tempBasalAt(tempBasals, point.chartTime),
+    activity: activityAt(periods, point.chartTime),
   }));
   const rises = mealRises(data, treatmentData, { now: endTime }).filter(
     (meal) => meal.time >= startTime && meal.time <= endTime.getTime(),
