@@ -3,7 +3,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'Pairs a visible label with a text, password, or select control, with an optional icon in the field. Password fields can be shown or hidden. Choose a state to preview all three variants.';
+  'A labeled text, password, or select field with hint and error states.';
 
 const STATES = {
   default: 'Default',

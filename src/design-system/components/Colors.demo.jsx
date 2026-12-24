@@ -132,7 +132,7 @@ export default function ColorsDemo() {
           className="color-demo-group"
           aria-labelledby={group.id}
           key={group.id}>
-          <h4 id={group.id}>{group.name}</h4>
+          <h3 id={group.id}>{group.name}</h3>
           <ul className="reference-grid reference-grid-colors">
             {group.colors.map(({ token, label, oklch, hex, soft }) => (
               <li className="reference-grid-item" key={token}>

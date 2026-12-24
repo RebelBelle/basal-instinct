@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -41,6 +41,18 @@ export default function DesignSystem() {
         }))
         .filter((section) => section.demos.length > 0);
   const current = (id) => (id === selectedDemoId ? 'page' : undefined);
+  // A single demo is its own page title; a group keeps its heading above them
+  const Title = selectedSection ? 'h3' : 'h2';
+  const navRef = useRef(null);
+
+  // Keep the current link visible in the phone row, without scrolling the page
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav.querySelector('[aria-current]');
+    if (link)
+      nav.scrollLeft =
+        link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+  }, [selectedDemoId]);
 
   return (
     <div className="app-shell">
@@ -49,7 +61,7 @@ export default function DesignSystem() {
       <main className="main">
         <div className="design-system-layout">
           <aside className="design-system-sidebar">
-            <nav aria-label="Design System Sections">
+            <nav aria-label="Design System Sections" ref={navRef}>
               {sections.map((section) => (
                 <div className="design-system-nav-group" key={section.id}>
                   <h2 className="eyebrow">
@@ -79,8 +91,8 @@ export default function DesignSystem() {
                 className="card design-system-section"
                 id={section.id}
                 key={section.id}
-                aria-labelledby={`${section.id}-heading`}>
-                <h2 id={`${section.id}-heading`}>{section.label}</h2>
+                aria-label={section.label}>
+                {selectedSection && <h2>{section.label}</h2>}
                 <div className="design-system-list">
                   {section.demos.map(
                     ({ Demo, id, name, description, source }) => (
@@ -88,10 +100,12 @@ export default function DesignSystem() {
                         className="design-system-component"
                         id={id}
                         key={id}>
-                        <h3>{name}</h3>
+                        <Title>{name}</Title>
                         {section.tabs ? (
                           <>
-                            <h4>{description}</h4>
+                            <p className="design-system-description">
+                              {description}
+                            </p>
                             <DemoTabs
                               Demo={Demo}
                               id={id}

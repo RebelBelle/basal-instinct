@@ -5,7 +5,7 @@ import { contracts } from '../contracts/components.js';
 
 export const name = 'Dropdown';
 export const description =
-  'Choose a state to preview the menu. The default example includes selected and disabled options.';
+  'A menu of options, including selected and disabled ones.';
 
 const OPTION_DEFINITIONS = [
   { id: 'today', label: 'Today' },

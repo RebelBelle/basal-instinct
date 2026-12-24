@@ -4,7 +4,7 @@ import Dialog from '../../components/Dialog.jsx';
 
 export const name = 'Dialog';
 export const description =
-  'A modal dialog. The confirm variant phrases its title as a question and answers it with equal-width No and Yes buttons. Choose Open Dialog to preview it; Yes simulates a short action, and nothing is changed.';
+  'A modal confirmation: the title asks a question, answered with equal-width No and Yes buttons.';
 
 export default function DialogDemo() {
   const [open, setOpen] = useState(false);

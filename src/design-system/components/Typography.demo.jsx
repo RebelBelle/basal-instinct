@@ -2,7 +2,7 @@ const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'heading-1',
     label: 'Heading 1',
-    tokens: '--font-size-2xl · --font-weight-bold',
+    tokens: '--font-size-xl · --font-weight-light',
     sample: <h1>Glucose at a Glance</h1>,
   },
   {
@@ -26,21 +26,11 @@ const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'paragraph',
     label: 'Paragraph',
-    tokens: '--font-size-root · --font-weight-base',
+    tokens: '--font-size-base · --font-weight-base',
     sample: (
       <p>
         Patterns become easier to understand when the day is presented with
         calm, meaningful context.
-      </p>
-    ),
-  },
-  {
-    id: 'interface-text',
-    label: 'Interface Text',
-    tokens: '--font-size-base · --font-weight-base',
-    sample: (
-      <p className="typography-demo-interface">
-        Current glucose and daily summaries
       </p>
     ),
   },

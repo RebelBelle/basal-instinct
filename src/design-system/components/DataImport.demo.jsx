@@ -3,7 +3,7 @@ import DataImport from '../../components/DataImport.jsx';
 export const name = 'Data Import';
 export const section = 'site';
 export const description =
-  'Starts the connection wizard from the home screen. Choose Connect Dexcom to open it; this example does not submit anything.';
+  'The home screen button that opens the connection wizard.';
 
 const SHARE_STATUS = { configured: true, loading: false, error: '' };
 

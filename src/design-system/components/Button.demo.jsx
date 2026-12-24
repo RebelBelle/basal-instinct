@@ -3,7 +3,7 @@ import Button from '../../components/Button.jsx';
 
 export const name = 'Button';
 export const description =
-  'Triggers primary, secondary, text or ghost (icon-only) actions, in the default or sm size, while preserving native button attributes and a safe button-type default.';
+  'Primary, secondary, text, and icon-only (ghost) actions, in default and small sizes.';
 
 export default function ButtonDemo() {
   return (

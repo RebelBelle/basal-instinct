@@ -81,34 +81,24 @@
   display: grid;
 }
 
+.design-system-description {
+  margin: 0;
+  max-width: 65ch;
+}
+
 .design-system-tablist {
-  background: transparent;
-  display: inline-flex;
   justify-self: start;
-
-  button {
-    background: transparent;
-    border: 0;
-    border-top: 2px solid transparent;
-    cursor: pointer;
-    font-weight: var(--font-weight-bold);
-    padding: var(--space-base) var(--space-lg);
-
-    &:hover {
-      color: var(--ink);
-    }
-
-    &.active {
-      background: var(--surface);
-      border-top-color: var(--primary);
-      color: var(--primary);
-    }
-  }
 }
 
 .design-system-tabpanel {
-  background: var(--surface);
-  padding: var(--space-xl);
+  padding-top: var(--space-lg);
+}
+
+// The state picker above a preview
+:is(.card-demo, .input-demo, .dropdown-demo) > .input-group:first-child {
+  justify-self: start;
+  max-width: 18rem;
+  width: 100%;
 }
 
 .design-system-code {
@@ -229,6 +219,29 @@
   }
 }
 
+.token-demo-space {
+  background: var(--primary);
+  border-radius: var(--border-radius-full);
+  height: var(--size-bar);
+  width: var(--token-demo-value);
+}
+
+.token-demo-radius,
+.token-demo-shadow {
+  height: var(--size-control);
+  width: 100%;
+}
+
+.token-demo-radius {
+  background: var(--primary-soft);
+  border-radius: var(--token-demo-value);
+}
+
+.token-demo-shadow {
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--token-demo-value);
+}
+
 .color-demo-groups {
   display: grid;
   gap: var(--space-xl);
@@ -237,6 +250,22 @@
 .color-demo-group {
   display: grid;
   gap: var(--space-base);
+}
+
+.reference-grid-tokens .reference-grid-item {
+  align-content: space-between;
+  gap: var(--space-base);
+  padding: var(--space-base);
+
+  code {
+    color: var(--muted);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+  }
+}
+
+.reference-grid-colors {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 
 .reference-grid-colors .reference-grid-item {
@@ -327,10 +356,6 @@
   }
 }
 
-.typography-demo-interface {
-  font-size: var(--font-size-base);
-}
-
 .typography-demo-supporting {
   color: var(--muted);
   font-size: var(--font-size-sm);
@@ -343,47 +368,52 @@
 @media (width <= 760px) {
   .design-system-layout {
     gap: var(--space-xl);
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .color-demo-swatches {
     aspect-ratio: 1;
   }
 
-  // Each group is a label over one row of chips
+  // One row for every group, its label leading its links
   .design-system-sidebar {
     position: static;
 
-    nav {
-      gap: var(--space-base);
-    }
-
-    .eyebrow {
-      margin: 0;
-    }
-
     // Bleeds to the screen edges so the row scrolls past the page gutter
-    ul {
+    nav {
       display: flex;
+      gap: var(--space-base);
       margin-inline: calc(50% - 50vw);
-      margin-top: var(--space-xs);
       overflow-x: auto;
       padding-inline: calc(50vw - 50%);
+      position: relative;
       scrollbar-width: none;
+    }
+
+    .design-system-nav-group {
+      display: flex;
+      flex-shrink: 0;
+      gap: var(--space-xs);
+    }
+
+    .eyebrow,
+    a {
+      align-items: center;
+      display: flex;
+      margin: 0;
+      min-height: var(--tap-target);
+      white-space: nowrap;
+    }
+
+    ul {
+      display: flex;
+      margin: 0;
 
       a {
-        align-items: center;
         background: var(--primary-soft);
-        display: flex;
-        min-height: var(--tap-target);
         padding: 0 var(--space-base);
-        white-space: nowrap;
       }
     }
-  }
-
-  .design-system-tabpanel {
-    padding: var(--space-base);
   }
 
   .demo-grid-3 {

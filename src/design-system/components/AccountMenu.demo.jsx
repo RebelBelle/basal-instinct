@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Account Menu';
 export const section = 'site';
 export const description =
-  "Opens the profile menu from the user's initial. Each connection shows its status with a disconnect button beside it, and Sign Out forgets every connection. Disconnecting and signing out ask for confirmation because reconnecting needs credentials. A dot on the initial flags a stale or failing connection. Choose a state to preview it; nothing is disconnected here.";
+  'Profile menu with each connection’s status, disconnect, and Sign Out. A dot on the initial flags a stale or failing connection.';
 
 const OK = { state: 'ok', label: 'Updated 2 min ago' };
 

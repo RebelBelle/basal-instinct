@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Connect Wizard';
 export const section = 'site';
 export const description =
-  'Guides first-time setup: Dexcom glucose first, then an optional Nightscout pump connection. Finishing or skipping the last step opens the dashboard. Choose a starting step to preview it; submitting simulates a successful connection.';
+  'First-time setup: connect Dexcom, then optionally a Nightscout pump. Submitting here only simulates a connection.';
 
 const STATES = {
   glucose: { label: 'Glucose Step', step: 'glucose' },

@@ -3,7 +3,7 @@ import { APP_ICON_NAMES } from '../../components/iconRegistry.js';
 
 export const name = 'Icon';
 export const description =
-  'Renders an approved Lucide icon by searchable name with consistent size, color, and passthrough SVG options.';
+  'Approved Lucide icons, rendered by name with consistent size and color.';
 
 export default function IconDemo() {
   return (

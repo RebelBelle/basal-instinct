@@ -4,7 +4,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Card';
 export const description =
-  'Groups related content on a shared surface. Choose a state to preview its content treatment.';
+  'A shared surface for related content, with loading, empty, and error states.';
 
 const STATES = {
   populated: {

@@ -6,7 +6,7 @@ const GlucoseChart = lazy(() => import('../../components/GlucoseChart.jsx'));
 export const name = 'Glucose Chart';
 export const section = 'site';
 export const description =
-  'Plots glucose readings against the target range. With a pump connected, basal insulin and bolus markers appear below. This example uses six hours of sample readings and no pump.';
+  'Glucose readings against the target range, shown here with six hours of sample data. A connected pump adds basal and bolus marks.';
 
 const RANGE_HOURS = 6;
 const READING_INTERVAL_MINUTES = 5;

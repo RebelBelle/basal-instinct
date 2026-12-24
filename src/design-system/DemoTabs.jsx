@@ -36,7 +36,7 @@ export default function DemoTabs({ Demo, id, name, source }) {
   return (
     <div className="design-system-demo-tabs">
       <div
-        className="design-system-tablist"
+        className="range-switch design-system-tablist"
         role="tablist"
         aria-label={`${name} Demo View`}>
         {TABS.map((tab) => {
