@@ -34,6 +34,8 @@ export const PUMP_ACTIVITY = Object.freeze({
     Exercise: 'Exercise Activity',
   }),
   icons: Object.freeze({ Sleep: 'Moon', Exercise: 'Running' }),
+  // Ends the `reason` of a mode the pump hasn't turned off yet.
+  runningSuffix: 'Not Ended',
   // Fetched further back than the chart, for a mode that began before it.
   lookbackHours: 24,
 });

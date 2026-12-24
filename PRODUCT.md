@@ -43,6 +43,7 @@ The locally patched tconnectsync uploads these pump values, which the standard v
 - **Carb ratio and correction factor:** the settings the pump used for that bolus. Boluses sent from the phone record neither.
 - **Basal total:** the pump's running total since midnight. Without it, the app shows no basal total.
 - **Insulin on board:** the pump's own value, about every 10 minutes (hourly while it is zero) when each standard bolus finished, that bolus included, and when an extended bolus starts its later part and finishes. The chart tooltip shows the last value recorded by the hovered time, and nothing once that value is over 15 minutes old (65 minutes at zero). It is never estimated.
+- **Scheduled sleep end:** while a scheduled sleep is running, when its schedule ends it. A manual sleep or exercise has no known end, so the app shows "Now".
 - **Real event times:** stored times are right even when the pump clock is off (daylight saving, travel).
 - **Settings changes:** dated by when they were made on the pump, not when the sync noticed them.
 

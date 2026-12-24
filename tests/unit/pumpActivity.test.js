@@ -15,3 +15,20 @@ test('a sleep record covers its duration, and other records are ignored', () => 
   assert.equal(activityAt(periods, at(23).getTime()).label, 'Sleep Activity');
   assert.equal(activityAt(periods, at(21).getTime()), null);
 });
+
+test('a running mode ends when scheduled, or is still on', () => {
+  const running = (eventType, extra) => ({
+    eventType,
+    created_at: at(23).toISOString(),
+    duration: 60,
+    reason: `${eventType} - Not Ended`,
+    ...extra,
+  });
+  const [sleep, exercise] = activityPeriods([
+    running('Sleep', { scheduledEnd: at(32).toISOString() }),
+    running('Exercise'),
+  ]);
+  assert.equal(sleep.end, at(32).getTime());
+  assert.equal(sleep.ongoing, undefined);
+  assert.equal(exercise.ongoing, true);
+});
