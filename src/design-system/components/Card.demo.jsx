@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Card, { CardHeader } from '../../components/Card.jsx';
+import CardEmptyState from '../../components/CardEmptyState.jsx';
 import Input from '../../components/Input.jsx';
 
 export const name = 'Card';
@@ -12,7 +13,7 @@ const STATES = {
     message: 'A flexible surface for grouping related content.',
   },
   loading: { label: 'Loading', message: 'Loading card content…' },
-  empty: { label: 'Empty', message: 'No content to display yet.' },
+  empty: { label: 'Empty', message: 'No readings yet' },
   error: {
     label: 'Error',
     message: 'Content could not be loaded. Please try again.',
@@ -50,13 +51,20 @@ export default function CardDemo() {
               <span className="skeleton" />
               <span className="skeleton" />
             </div>
+          ) : state === 'empty' ? (
+            <CardEmptyState
+              name="history-growing"
+              title={current.message}
+              body="It will appear here as your sensor sends readings."
+              action={{ label: 'Add Pump' }}
+            />
           ) : (
             <p className="card-demo-copy">{current.message}</p>
           )}
         </div>
       </Card>
       <span className="visually-hidden" role="status">
-        {current.message}
+        {state === 'empty' ? '' : current.message}
       </span>
     </div>
   );

@@ -447,6 +447,30 @@ h4 {
   text-align: center;
 }
 
+// Spans both columns where the card has two
+.empty-state {
+  grid-column: 1 / -1;
+  padding: var(--space-lg) 0;
+
+  .button {
+    margin-top: var(--space-sm);
+  }
+}
+
+.empty-state-title {
+  font-size: var(--font-size-lg);
+  margin: var(--space-sm) 0 0;
+  text-wrap: balance;
+}
+
+.empty-state-body {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+
 // `badge-reward` for wins and counts worth celebrating
 .badge {
   border-radius: var(--border-radius-full);
@@ -2497,30 +2521,6 @@ input:autofill {
   gap: var(--space-base);
   margin-top: var(--space-sm);
   padding-top: var(--space-base);
-}
-
-// Summary empty state: spans both card columns, centred
-.summary-empty {
-  grid-column: 1 / -1;
-  padding: var(--space-lg) 0;
-
-  .button {
-    margin-top: var(--space-sm);
-  }
-}
-
-.summary-empty-title {
-  font-size: var(--font-size-lg);
-  margin: var(--space-sm) 0 0;
-  text-wrap: balance;
-}
-
-.summary-empty-body {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-  margin: 0;
-  max-width: 36ch;
-  text-wrap: pretty;
 }
 
 // Illustration slot; the placeholder holds the size until artwork arrives

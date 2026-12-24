@@ -181,6 +181,18 @@
   @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
 }
 
+.demo-scroller {
+  display: grid;
+  gap: var(--space-base);
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+
+  // Room for the buttons' shadow inside the scrolling row
+  li {
+    padding-block: var(--space-sm);
+  }
+}
+
 // Every token or value name on the page
 .demo-groups code,
 .color-demo-details code,

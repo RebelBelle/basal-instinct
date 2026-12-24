@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import ThemeToggle from '../../components/ThemeToggle.jsx';
 
 export const name = 'Switch';
 export const description =
-  'Picks one of a few views, such as the hours on the chart or the period in the summary.';
+  'A pill picks one of a few views. The round toggle switches between light and dark.';
 
 const SWITCHES = [
   { label: 'Chart Hours', options: ['3h', '6h', '12h', '24h'] },
@@ -34,6 +35,7 @@ export default function SwitchDemo() {
       {SWITCHES.map((item) => (
         <Switch key={item.label} {...item} />
       ))}
+      <ThemeToggle />
     </div>
   );
 }

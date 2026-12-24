@@ -8,7 +8,6 @@ import {
   glucoseStateFor,
   GLUCOSE_FRESHNESS,
   GLUCOSE_HISTORY,
-  GLUCOSE_TARGET,
   TREND_STYLES,
 } from './config/glucose.js';
 import {
@@ -68,6 +67,7 @@ import { ROUTES, showPath } from './lib/routes.js';
 import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
 import Card, { CardHeader } from './components/Card.jsx';
+import ChartLegend from './components/ChartLegend.jsx';
 import DataImport from './components/DataImport.jsx';
 import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
@@ -1042,29 +1042,7 @@ function App() {
                     endTime={chartEnd}
                   />
                 </Suspense>
-                <div className="glucose-legend" aria-label="Chart Colors">
-                  <span>
-                    <i className="icon-legend success" /> In Range
-                  </span>
-                  <span>
-                    <i className="icon-legend warning" /> Above{' '}
-                    {GLUCOSE_TARGET.high.toFixed(1)}
-                  </span>
-                  <span>
-                    <i className="icon-legend danger" /> Below{' '}
-                    {GLUCOSE_TARGET.low.toFixed(1)}
-                  </span>
-                  {treatments.length > 0 && (
-                    <>
-                      <span>
-                        <i className="icon-legend basal" /> Basal
-                      </span>
-                      <span>
-                        <i className="icon-legend basal-temp" /> Temp Basal
-                      </span>
-                    </>
-                  )}
-                </div>
+                <ChartLegend basal={treatments.length > 0} />
               </Card>
               <SteadyDays
                 steadyDays={steadyDays}

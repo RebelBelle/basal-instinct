@@ -4,6 +4,7 @@ import {
   readStoredTheme,
   storeTheme,
   systemTheme,
+  watchAppliedTheme,
   watchSystemTheme,
 } from '../lib/theme.js';
 import Icon from './Icon.jsx';
@@ -13,22 +14,26 @@ import Tooltip from './Tooltip.jsx';
 // setting; after that it keeps the reader's own choice.
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(() => readStoredTheme() ?? systemTheme());
-  const [chosen, setChosen] = useState(() => readStoredTheme() !== null);
   const dark = theme === 'dark';
 
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (chosen) return undefined;
-    return watchSystemTheme(setTheme);
-  }, [chosen]);
+  useEffect(
+    () =>
+      watchSystemTheme((next) => {
+        if (readStoredTheme() === null) setTheme(next);
+      }),
+    [],
+  );
+
+  // Follows a change made by another toggle on the page
+  useEffect(() => watchAppliedTheme(setTheme), []);
 
   function toggle() {
     const next = dark ? 'light' : 'dark';
     storeTheme(next);
-    setChosen(true);
     setTheme(next);
   }
 
