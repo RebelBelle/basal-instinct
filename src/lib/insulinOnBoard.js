@@ -2,6 +2,8 @@ import { INSULIN_ON_BOARD } from '../config/insulin.js';
 
 const MINUTE_MS = 60_000;
 
+// Not displayed: kept for the insulin on board pattern in PLAN.md section 9
+
 // The pump's own insulin on board, oldest first, as { time, units }: its
 // regular records plus the value it saved when each bolus finished, that bolus
 // included.

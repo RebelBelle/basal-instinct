@@ -9,7 +9,7 @@ const toPercent = (rate, scheduled) => {
 };
 
 // Exact: the patched tconnectsync uploads the user-set Temp Rate and the
-// Personal Profile rate with each entry (see "Run Nightscout locally" in AGENTS.md).
+// Personal Profile rate with each entry (see "Pump Data Semantics" in PRODUCT.md).
 function exactPercent(entries) {
   const entry = entries.find(
     (candidate) =>

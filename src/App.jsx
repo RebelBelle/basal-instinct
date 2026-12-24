@@ -13,7 +13,6 @@ import {
 } from './config/glucose.js';
 import {
   INSULIN_BOLUS_EVENT_TYPE,
-  INSULIN_ON_BOARD,
   INSULIN_STOP_EVENT_TYPES,
 } from './config/insulin.js';
 import {
@@ -48,7 +47,6 @@ import {
   summarizeRightNow,
   summarizeSteadyDays,
 } from './lib/glucoseAnalytics.js';
-import { insulinOnBoardRecords } from './lib/insulinOnBoard.js';
 import { insulinStops } from './lib/insulinStops.js';
 import { averageDailyCarbs, totalCarbs } from './lib/meals.js';
 import {
@@ -72,7 +70,6 @@ import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
 import Icon from './components/Icon.jsx';
-import InsulinOnBoard from './components/InsulinOnBoard.jsx';
 import MetricSummary from './components/MetricSummary.jsx';
 import PatternsCard from './components/PatternsCard.jsx';
 import { getProfileHistory } from './lib/nightscoutProfile.js';
@@ -357,7 +354,6 @@ function App() {
   });
   const [treatments, setTreatments] = useState([]);
   // null until the first load finishes
-  const [pumpInsulinOnBoard, setPumpInsulinOnBoard] = useState(null);
   const [pump, setPump] = useState({ available: false, connected: false });
   const [pumpError, setPumpError] = useState('');
   // The basal panel collapses while Nightscout is disconnected or unreachable.
@@ -489,7 +485,6 @@ function App() {
   useEffect(() => {
     if (!pump.connected) {
       setTreatments([]);
-      setPumpInsulinOnBoard(null);
       return undefined;
     }
     let cancelled = false;
@@ -498,22 +493,17 @@ function App() {
       try {
         // Fetch at least the stale window so short chart ranges can still
         // tell whether pump data is merely an hour old or truly stale.
-        const [records, onBoard] = await Promise.all([
-          getNightscoutTreatments(
-            Math.max(rangeHours, CONNECTION_HEALTH.pumpStaleAfterMinutes / 60),
-          ),
-          getNightscoutPumpStatus(INSULIN_ON_BOARD.historyHours),
-        ]);
+        const records = await getNightscoutTreatments(
+          Math.max(rangeHours, CONNECTION_HEALTH.pumpStaleAfterMinutes / 60),
+        );
         if (!cancelled) {
           setTreatments(records);
-          setPumpInsulinOnBoard(onBoard);
           setPumpError('');
         }
       } catch (error) {
         if (!cancelled) {
           console.error('Failed to load Nightscout treatments:', error);
           setTreatments([]);
-          setPumpInsulinOnBoard([]);
           setPumpError(CONNECTION_ERRORS.pumpUnreachable);
         }
       } finally {
@@ -773,27 +763,6 @@ function App() {
     now,
     staleAfterMinutes: CONNECTION_HEALTH.pumpStaleAfterMinutes,
   });
-  const onBoardRecords = useMemo(
-    () => insulinOnBoardRecords(pumpInsulinOnBoard ?? [], treatments),
-    [pumpInsulinOnBoard, treatments],
-  );
-  // The newest value the pump recorded, left out once it is stale
-  const latestOnBoard = onBoardRecords.at(-1);
-  const onBoardAge = latestOnBoard
-    ? Math.max(Math.floor((now - latestOnBoard.time) / 60_000), 0)
-    : null;
-  const insulinOnBoard = !pump.connected
-    ? null
-    : !pumpInsulinOnBoard
-      ? { loading: true }
-      : {
-          ageMinutes: onBoardAge,
-          units:
-            onBoardAge !== null &&
-            onBoardAge <= CONNECTION_HEALTH.pumpStaleAfterMinutes
-              ? latestOnBoard.units
-              : null,
-        };
   const isLoading = share.loading && !glucoseReadings;
   // Dexcom Share covers the last 24 hours; Nightscout fills in the rest.
   // History periods are offered whenever readings are live, so the card
@@ -1044,7 +1013,6 @@ function App() {
                   <GlucoseChart
                     data={chartData}
                     treatmentData={treatments}
-                    insulinOnBoard={onBoardRecords}
                     showInsulin={showInsulin}
                     rangeHours={rangeHours}
                     endTime={chartEnd}
@@ -1073,9 +1041,6 @@ function App() {
                     </>
                   )}
                 </div>
-                {isLive && insulinOnBoard && (
-                  <InsulinOnBoard {...insulinOnBoard} />
-                )}
               </Card>
               <SteadyDays
                 steadyDays={steadyDays}
