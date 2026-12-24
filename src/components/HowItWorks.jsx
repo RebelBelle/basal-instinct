@@ -8,7 +8,6 @@ import {
 } from '../config/glucose.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
-import { SAMPLE_BADGE } from './HeroSampleCard.jsx';
 import Icon from './Icon.jsx';
 import Tooltip from './Tooltip.jsx';
 
@@ -115,9 +114,7 @@ function SteadyScene() {
   return (
     <FlowScene connector="one" icon="Trophy">
       <Card className="how-card">
-        <CardHeader title={SAMPLE_STEADY_COPY.title} level="h4">
-          <span className="sample-badge">{SAMPLE_BADGE}</span>
-        </CardHeader>
+        <CardHeader title={SAMPLE_STEADY_COPY.title} level="h4" />
         <p className="how-steady-count">
           <strong>{SAMPLE_STEADY_COPY.count}</strong> {SAMPLE_STEADY_COPY.label}
         </p>
@@ -153,9 +150,7 @@ function PatternScene() {
   return (
     <FlowScene connector="one" icon="Lightbulb">
       <Card className="how-card">
-        <CardHeader title={SAMPLE_PATTERN.meta} level="h4">
-          <span className="sample-badge">{SAMPLE_BADGE}</span>
-        </CardHeader>
+        <CardHeader title={SAMPLE_PATTERN.meta} level="h4" />
         <p className="how-pattern-headline">
           {SAMPLE_PATTERN.lead} <mark>{SAMPLE_PATTERN.mark}</mark>{' '}
           {SAMPLE_PATTERN.tail}

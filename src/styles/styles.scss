@@ -265,7 +265,9 @@ footer {
   font-weight: var(--font-weight-light);
   line-height: 1.5;
   margin: 0;
-  max-width: 45em;
+  max-width: 40em;
+  // No lone word on a last line
+  text-wrap: balance;
 }
 
 // The home hero is the one bigger h1 (see .hero-copy)
@@ -1662,20 +1664,10 @@ input:autofill {
   z-index: 0;
 }
 
-.hero-sample-header {
-  @include theme-flex($justify: space-between);
-
+.hero-sample-now {
   color: var(--muted);
   font-size: var(--font-size-sm);
-}
-
-.sample-badge {
-  background: var(--primary-soft);
-  border-radius: var(--border-radius-sm);
-  color: var(--ink);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  padding: var(--space-xs) var(--space-sm);
+  margin: 0;
 }
 
 .hero-sample-value {

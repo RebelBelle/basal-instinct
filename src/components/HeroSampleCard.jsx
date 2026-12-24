@@ -16,13 +16,7 @@ const SAMPLE = Object.freeze({
   scale: { min: 2, max: 12 },
 });
 
-// Marks made-up previews, here and in How It Works
-export const SAMPLE_BADGE = 'Sample Data';
-
-const SAMPLE_COPY = Object.freeze({
-  now: 'Now',
-  badge: SAMPLE_BADGE,
-});
+const SAMPLE_COPY = Object.freeze({ now: 'Now' });
 
 const VIEW = Object.freeze({ width: 240, height: 64, pad: 6 });
 
@@ -52,10 +46,7 @@ export default function HeroSampleCard() {
     <figure
       className="hero-sample-card reading-block reading-block-in-range"
       aria-hidden="true">
-      <div className="hero-sample-header">
-        <span className="hero-sample-now">{SAMPLE_COPY.now}</span>
-        <span className="sample-badge">{SAMPLE_COPY.badge}</span>
-      </div>
+      <p className="hero-sample-now">{SAMPLE_COPY.now}</p>
       <p className="hero-sample-value">
         {current.toFixed(1)}
         <span className="arrow-trend">

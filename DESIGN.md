@@ -38,7 +38,7 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 - **Bloom palette.** Warm white under blush, aqua, and lilac washes, deep plum ink (`--ink`), a berry-rose `--primary`, an orchid `--secondary`, and the coral-to-orchid `--gradient-brand` saved for brand moments.
 - **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
 - **Clear hierarchy.** Heavy headings, thin lead-ins and lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing.
-- **Honest labels.** Sample data is marked, late readings are flagged, and gaps in the data stay gaps.
+- **Honest labels.** Late readings are flagged, and gaps in the data stay gaps.
 
 ### Voice
 
