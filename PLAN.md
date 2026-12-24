@@ -202,6 +202,22 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Built:** the local tconnectsync patch carries the delivered Now amount and request time with the active Later delivery; the charts show both portions, duration, and expected end, while insulin summaries count delivered Now insulin and only the elapsed Later share while active. Completed extended boluses are allocated over their delivery interval in insulin summaries.
 
+## 17. Cartridge and sensor changes
+
+**Problem:** a bad infusion site can cause highs that look like a dosing problem, and a new sensor can be less accurate on its first day. The app shows no sensor changes, and a cartridge change appears only in the tooltip of the insulin stop it causes.
+
+**Data and limits:** sensor starts and stops reach Nightscout. The pump records cartridge fills, but Nightscout gets only tubing fills.
+
+**Done when:** the user can see on the glucose chart when a cartridge or sensor was changed.
+
+**Decisions:**
+
+- Start with a small marker on the chart for each change. Its design isn't decided.
+- A pattern about highs that follow a change can come later.
+- Each cartridge change is read from its tubing fill.
+
+**Built (PR 14):** marks on the glucose chart for cartridge, infusion site, sensor and pump settings changes, named in the tooltip. The insulin stop tooltip now labels tubing fills correctly.
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
@@ -209,7 +225,6 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Enable Clarity CSV import once live connections are solid.
 - Agents that support product development as well as personal reflection.
 - Larger touch targets for the range switches (chart hours and summary periods), on touch devices only: they are 32px tall, and 44px would be too big on desktop.
-- Mark pump settings changes on the glucose chart, with what changed.
 - Show pump targets on the Settings page. tconnectsync uploads 80–200 mg/dL as `target_low` and `target_high`, which doesn't look like the pump's Target BG, so check what it sends before showing them.
 - Let users choose mg/dL or mmol/L on the Settings page. The app shows mmol/L only today: readings and Nightscout values are converted with `mgDlToMmolL` in `src/config/glucose.js`, and `GLUCOSE_TARGET.unit` is fixed.
 - Let users set their own target range and time-in-range goal, defaulting to 3.9–10 mmol/L and 70%. Dexcom Share sends neither, Nightscout's thresholds default to a narrower 4.4 bottom, and the Tandem Target BG is a dosing target, not a range. Today both are fixed in `src/config/glucose.js`.
