@@ -27,6 +27,15 @@ export const INSULIN_ON_BOARD = Object.freeze({
   historyHours: 24,
 });
 
+// Basal the pump set to 0 by itself, which it records as a basal entry rather
+// than a suspension.
+export const AUTOMATIC_PAUSE = Object.freeze({
+  label: 'Auto Suspend',
+  reason: 'Algorithm',
+  // Missing uploads shorter than this don't split one pause into two.
+  maxGapMs: 6 * 60 * 1000,
+});
+
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the
 // Nightscout `reason` field of "Temp Basal" treatments.
 export const TEMP_BASAL = Object.freeze({
@@ -75,13 +84,14 @@ export const INSULIN_STOP_EVENT_TYPES = Object.freeze({
 // suspend reason names), or from fills during it. A plain stop has no label.
 // Alarms and fills count when they fall within `matchMinutes` of the stop.
 export const INSULIN_STOP = Object.freeze({
-  label: 'Insulin Stopped',
+  label: 'Insulin Stop',
   matchMinutes: 5,
   causes: Object.freeze({
+    manual: 'Manual',
     cartridge: 'Cartridge Change',
     alarm: 'Pump Alarm',
     fault: 'Pump Fault',
-    lowSuspend: 'Low Suspend',
+    lowSuspend: 'Low Glucose',
   }),
   reasons: Object.freeze({
     alarm: 'TerminatedByAlarm',

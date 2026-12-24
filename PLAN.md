@@ -177,7 +177,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board in the chart tooltip was only an estimate, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** the pump's own insulin on board in the chart tooltip, uploaded by the patched tconnectsync. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
+**Built:** the pump's own insulin on board in the chart tooltip, uploaded by the patched tconnectsync. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, the pump's own suspend for a low, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
 **Done when:** the user can see whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
@@ -185,7 +185,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Confirmed in the pump data:**
 
-- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm, and the app doesn't mark it yet.
+- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm. The chart tooltip says "Auto Suspend" with its start and end (no mark on the chart).
 - Sleep and Exercise activity already reach Nightscout, with start and duration.
 
 ## 16. Extended bolus in progress
