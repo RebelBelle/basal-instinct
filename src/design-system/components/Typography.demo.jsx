@@ -35,20 +35,18 @@ const TYPE_SPECIMENS = Object.freeze([
     ),
   },
   {
-    id: 'compact-text',
-    label: 'Compact Text',
-    tokens: '--font-size-md · --font-weight-base',
-    sample: (
-      <p className="typography-demo-compact">Navigation and dense lists</p>
-    ),
+    id: 'fine-print',
+    label: 'Fine Print',
+    tokens: '--font-size-sm · --font-weight-base',
+    sample: <p className="typography-demo-compact">Units and tight labels</p>,
   },
   {
     id: 'supporting-text',
     label: 'Supporting Text',
-    tokens: '--font-size-sm · --muted',
+    tokens: '--font-size-md · --muted',
     sample: (
       <p className="typography-demo-supporting">
-        Supporting detail, labels, and metadata
+        Descriptions, field labels, and switches
       </p>
     ),
   },

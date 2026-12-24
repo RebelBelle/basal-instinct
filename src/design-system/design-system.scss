@@ -226,6 +226,11 @@
   }
 }
 
+// A label with its info icon
+.demo-label {
+  @include theme-flex($justify: null, $gap: var(--space-sm), $inline: true);
+}
+
 // Every token or value name on the page
 .demo-groups code,
 .color-demo-details code,
@@ -271,7 +276,7 @@
 
 .design-system-tabpanel:has(.dropdown-container) {
   align-content: start;
-  min-height: 24rem;
+  min-height: 30rem;
 }
 
 // Wide enough for the open menu, with the trigger in its middle
@@ -308,7 +313,7 @@
 
 .reference-grid-icons {
   .reference-grid-item {
-    color: var(--primary);
+    color: var(--ink);
     gap: var(--space-sm);
     padding: var(--space-base);
     place-items: center;
@@ -448,12 +453,12 @@
 }
 
 .typography-demo-compact {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 .typography-demo-supporting {
   color: var(--muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
 
 .typography-demo-strong {

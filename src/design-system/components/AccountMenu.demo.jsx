@@ -75,6 +75,8 @@ export default function AccountMenuDemo() {
         ))}
       </Input>
       <AccountMenu
+        key={state}
+        defaultOpen
         firstName="Alex"
         dexcomHealth={current.dexcom}
         pump={{ available: true, connected: current.pump.connected }}

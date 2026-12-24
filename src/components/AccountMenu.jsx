@@ -41,6 +41,7 @@ export default function AccountMenu({
   onDisconnectDexcom,
   onDisconnectPump,
   onSignOut,
+  defaultOpen,
 }) {
   const [confirming, setConfirming] = useState(null);
   const confirmHandlers = {
@@ -85,6 +86,7 @@ export default function AccountMenu({
   return (
     <>
       <Dropdown
+        defaultOpen={defaultOpen}
         trigger={
           !firstName ? (
             <Icon name="UserRound" size={16} />

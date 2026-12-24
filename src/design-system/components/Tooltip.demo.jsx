@@ -34,7 +34,7 @@ export default function TooltipDemo() {
           Below the Button
         </Button>
       </Tooltip>
-      <span>
+      <span className="demo-label">
         Time in Range
         <InfoTip id="tooltip-demo-tip" label="About Time in Range">
           The share of readings inside your target range.
