@@ -19,9 +19,12 @@ export const INSULIN_OVERRIDE_NOTES = Object.freeze([
 
 // The pump's own insulin on board, uploaded by the patched tconnectsync.
 export const INSULIN_ON_BOARD = Object.freeze({
+  label: 'Insulin on Board',
   // The pump records it about every 10 minutes, or every hour while it's zero
   maxGapMinutes: 15,
   maxZeroGapMinutes: 65,
+  // Covers the longest chart range
+  historyHours: 24,
 });
 
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the

@@ -547,3 +547,14 @@ test('active extended bolus shows start markers and estimated tooltip details', 
   await expect(upfrontTooltip).toContainText('Upfront: 2 u delivered');
   await expect(upfrontTooltip).toContainText(/Extended: ~0 of 3 u delivered/);
 });
+
+test('the chart tooltip shows the pump’s own insulin on board', async ({
+  page,
+}) => {
+  await mockSignedIn(page);
+  await page.goto('/');
+  await page.locator('.chart-panel-glucose').hover();
+  await expect(page.locator('.chart-tooltip').first()).toContainText(
+    /Insulin on Board: \d/,
+  );
+});

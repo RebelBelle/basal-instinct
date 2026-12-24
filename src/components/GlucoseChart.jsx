@@ -17,7 +17,8 @@ import {
   YAxis,
 } from 'recharts';
 import { GLUCOSE_CHART, GLUCOSE_TARGET } from '../config/glucose.js';
-import { INSULIN_UNIT, TEMP_BASAL } from '../config/insulin';
+import { INSULIN_ON_BOARD, INSULIN_UNIT, TEMP_BASAL } from '../config/insulin';
+import { insulinOnBoardAt } from '../lib/insulinOnBoard.js';
 import { getProfileHistory } from '../lib/nightscoutProfile.js';
 import {
   formatInsulinRate,
@@ -409,6 +410,12 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         </div>
       )}
+      {reading.insulinOnBoard != null && (
+        <small>
+          {INSULIN_ON_BOARD.label}: {formatInsulinUnits(reading.insulinOnBoard)}{' '}
+          {INSULIN_UNIT}
+        </small>
+      )}
     </div>
   );
 }
@@ -416,6 +423,8 @@ function ChartTooltip({ active, payload, rises = [] }) {
 export default function GlucoseChart({
   data,
   treatmentData = [],
+  // From insulinOnBoardRecords
+  insulinOnBoard = [],
   rangeHours = 24,
   // The basal panel needs a pump connection; without one it isn't drawn.
   showInsulin = false,
@@ -459,6 +468,10 @@ export default function GlucoseChart({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
+    insulinOnBoard: insulinOnBoardAt(
+      insulinOnBoard,
+      reading.timestamp.getTime(),
+    ),
   }));
   const treatmentPoints = treatmentChartPoints(
     treatmentData,

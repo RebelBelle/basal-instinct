@@ -175,13 +175,13 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 15. Pump activity alongside glucose
 
-**Problem:** the user can't see what the pump is doing right now or why basal stopped: basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
+**Problem:** the user can't see what the pump is doing right now or why basal stopped: insulin on board in the chart tooltip was only an estimate, basal stops don't say who stopped them, and Sleep and Exercise activity don't show.
 
-**Built:** insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
+**Built:** the pump's own insulin on board in the chart tooltip, uploaded by the patched tconnectsync. Insulin stops (`insulinStops.js`) say why they happened in the chart tooltip (cartridge change with its fills, pump alarm with its name, pump fault, low suspend, or a plain stop), with a marker where each starts, and are left out of the Rising between meals check for 3 hours after.
 
 **Done when:** the user can see whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
-**Decision:** insulin on board isn't displayed. It was tried in the chart tooltip and under the chart, and wasn't useful enough. The pump's recorded values and their lookup (`insulinOnBoard.js`) stay for the pattern in section 9.
+**Decision:** insulin on board shows only in the chart tooltip, as the pump's recorded value and never an estimate. A separate current value was tried and removed.
 
 **Confirmed in the pump data:**
 
