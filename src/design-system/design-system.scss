@@ -423,6 +423,42 @@
   font-weight: var(--font-weight-bold);
 }
 
+// The page fills the window: the nav and each example scroll on their own,
+// under a heading and lead that stay put
+@media (width > 760px) and (height > 600px) {
+  .design-system-layout {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - var(--page-bar-height) - 2 * var(--space-xl));
+  }
+
+  .design-system-sidebar {
+    min-height: 0;
+    overflow-y: auto;
+    position: static;
+  }
+
+  .design-system-component {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    hr {
+      margin-block: 0;
+      width: 100%;
+    }
+  }
+
+  // Side room so the scroll area doesn't clip shadows and focus rings
+  .design-system-body {
+    flex: 1;
+    margin-inline: calc(-1 * var(--space-base));
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-xs) var(--space-base) var(--space-base);
+  }
+}
+
 @media (width <= 760px) {
   .design-system-layout {
     gap: var(--space-xl);

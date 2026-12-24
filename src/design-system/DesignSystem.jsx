@@ -33,13 +33,15 @@ export default function DesignSystem() {
   const { tabs } = SECTIONS.find((section) => section.id === selected.section);
   const navRef = useRef(null);
 
-  // Keep the current link visible in the phone row, without scrolling the page
+  // Keep the current link visible in the phone row and the scrolling sidebar
   useEffect(() => {
     const nav = navRef.current;
     const link = nav.querySelector('[aria-current]');
-    if (link)
-      nav.scrollLeft =
-        link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    if (!link) return;
+    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    const sidebar = nav.parentElement;
+    if (sidebar.scrollHeight > sidebar.clientHeight)
+      link.scrollIntoView({ block: 'nearest' });
   }, [id]);
 
   return (
@@ -78,11 +80,17 @@ export default function DesignSystem() {
             <h2>{name}</h2>
             <p className="lead">{description}</p>
             <hr />
-            {tabs ? (
-              <DemoTabs Demo={Demo} id={id} name={name} source={source} />
-            ) : (
-              <Demo />
-            )}
+            <div
+              aria-label={`${name} Example`}
+              className="design-system-body"
+              role="region"
+              tabIndex={0}>
+              {tabs ? (
+                <DemoTabs Demo={Demo} id={id} name={name} source={source} />
+              ) : (
+                <Demo />
+              )}
+            </div>
           </article>
         </div>
       </main>

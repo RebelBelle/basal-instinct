@@ -163,6 +163,29 @@ function findTextCollisions(tolerance) {
     return true;
   };
   const describe = (element) => `"${element.textContent.trim().slice(0, 30)}"`;
+  // The part of a text run that its scrolling or clipping parents leave showing
+  const visiblePart = (rect, element) => {
+    let { left, right, top, bottom } = rect;
+    for (let node = element; node; node = node.parentElement) {
+      if (node === document.body) break;
+      const style = getComputedStyle(node);
+      if (style.overflowX === 'visible' && style.overflowY === 'visible')
+        continue;
+      const box = node.getBoundingClientRect();
+      left = Math.max(left, box.left);
+      right = Math.min(right, box.right);
+      top = Math.max(top, box.top);
+      bottom = Math.min(bottom, box.bottom);
+    }
+    return {
+      left,
+      right,
+      top,
+      bottom,
+      width: right - left,
+      height: bottom - top,
+    };
+  };
   const problems = [];
   const runs = [];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -173,8 +196,10 @@ function findTextCollisions(tolerance) {
     if (!shown(element)) continue;
     const range = document.createRange();
     range.selectNodeContents(text);
-    for (const rect of range.getClientRects())
+    for (const full of range.getClientRects()) {
+      const rect = visiblePart(full, element);
       if (rect.width > 1 && rect.height > 1) runs.push({ element, rect });
+    }
     const style = getComputedStyle(element);
     if (
       style.textOverflow === 'ellipsis' &&
