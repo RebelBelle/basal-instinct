@@ -76,6 +76,9 @@ export const GLUCOSE_CHART = Object.freeze({
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's
   // top row.
   bolusMarker: Object.freeze({ iconSize: 16, barHeight: 4 }),
+  // Sleep and Exercise bars are thinner and lighter than delivery bars, so
+  // they read as background.
+  activityBar: Object.freeze({ height: 2, opacity: 0.5 }),
   // Meal icons sit on the glucose panel's bottom edge, above the bolus icons.
   mealMarker: Object.freeze({ iconSize: 16 }),
 });

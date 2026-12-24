@@ -591,7 +591,7 @@ export default function GlucoseChart({
   const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
   const compact = chartWidth > 0 && chartWidth < GLUCOSE_CHART.compactBelow;
   const axisWidth = GLUCOSE_CHART.axisWidth[compact ? 'compact' : 'full'];
-  const { bolusMarker } = GLUCOSE_CHART;
+  const { activityBar, bolusMarker } = GLUCOSE_CHART;
   const visibleActivities = periods.filter(
     (period) => period.end > startTime && period.start < endTime.getTime(),
   );
@@ -848,12 +848,13 @@ export default function GlucoseChart({
                             x={x + barStart}
                             y={
                               top +
-                              (bolusMarker.iconSize - bolusMarker.barHeight) / 2
+                              (bolusMarker.iconSize - activityBar.height) / 2
                             }
                             width={width - barStart}
-                            height={bolusMarker.barHeight}
-                            rx={bolusMarker.barHeight / 2}
+                            height={activityBar.height}
+                            rx={activityBar.height / 2}
                             fill="var(--secondary)"
+                            fillOpacity={activityBar.opacity}
                           />
                         )}
                       </g>
