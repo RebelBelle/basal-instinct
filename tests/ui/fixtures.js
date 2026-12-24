@@ -98,8 +98,17 @@ export async function mockSignedIn(page) {
   );
   // Manual boluses with carbs every 6 hours, so the Patterns card has
   // bolus checks to show
-  await page.route('**/api/nightscout/treatments**', (route) =>
-    json(route, {
+  // Filtered by event type, as the server does
+  const activity = (eventType, hoursAgo, duration) => ({
+    eventType,
+    created_at: new Date(Date.now() - hoursAgo * 60 * 60 * 1000).toISOString(),
+    duration,
+  });
+  await page.route('**/api/nightscout/treatments**', (route) => {
+    const eventType = new URL(route.request().url()).searchParams.get(
+      'eventType',
+    );
+    return json(route, {
       records: Array.from({ length: 4 * 10 }, (_, index) => ({
         eventType: INSULIN_BOLUS_EVENT_TYPE,
         created_at: new Date(
@@ -107,23 +116,26 @@ export async function mockSignedIn(page) {
         ).toISOString(),
         insulin: 3,
         carbs: 40,
-      })).concat({
-        bolusStartedAt: new Date(extendedStart - 2 * 60 * 1000).toISOString(),
-        eventType: INSULIN_BOLUS_EVENT_TYPE,
-        created_at: new Date(extendedStart).toISOString(),
-        extendedNowAt: new Date(extendedStart).toISOString(),
-        extendedNowDelivered: 2,
-        insulin: 0,
-        carbs: 40,
-        notes: 'Extended Bolus',
-        extendedActive: true,
-        extendedBolusId: 'active-fixture',
-        extendedEnd: new Date(extendedStart + 180 * 60 * 1000).toISOString(),
-        extendedRequested: 3,
-        extendedStart: new Date(extendedStart).toISOString(),
-      }),
-    }),
-  );
+      }))
+        .concat({
+          bolusStartedAt: new Date(extendedStart - 2 * 60 * 1000).toISOString(),
+          eventType: INSULIN_BOLUS_EVENT_TYPE,
+          created_at: new Date(extendedStart).toISOString(),
+          extendedNowAt: new Date(extendedStart).toISOString(),
+          extendedNowDelivered: 2,
+          insulin: 0,
+          carbs: 40,
+          notes: 'Extended Bolus',
+          extendedActive: true,
+          extendedBolusId: 'active-fixture',
+          extendedEnd: new Date(extendedStart + 180 * 60 * 1000).toISOString(),
+          extendedRequested: 3,
+          extendedStart: new Date(extendedStart).toISOString(),
+        })
+        .concat(activity('Sleep', 20, 8 * 60), activity('Exercise', 8, 60))
+        .filter((record) => !eventType || record.eventType === eventType),
+    });
+  });
   // The pump's own records every 10 minutes, the newest 30 minutes old: insulin
   // on board, and basal at 1 u/hr since midnight
   await page.route('**/api/nightscout/pump-status**', (route) =>

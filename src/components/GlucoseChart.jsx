@@ -25,6 +25,7 @@ import {
   formatInsulinUnits,
 } from '../lib/insulinFormatters.js';
 import { tempBasalAt, tempBasalPeriods } from '../lib/tempBasal.js';
+import { activityAt, activityPeriods } from '../lib/pumpActivity.js';
 import {
   extendedBolusDeliveredAt,
   extendedBoluses,
@@ -369,6 +370,11 @@ function ChartTooltip({ active, payload, rises = [] }) {
           </small>
         )}
       </div>
+      {reading.activity && (
+        <small>
+          {reading.activity.label}: {periodTimes(reading.activity)}
+        </small>
+      )}
       {reading.carbs != null && (
         <div>
           <small>
@@ -437,6 +443,7 @@ export default function GlucoseChart({
   treatmentData = [],
   // From insulinOnBoardRecords
   insulinOnBoard = [],
+  activities = [],
   rangeHours = 24,
   // The basal panel needs a pump connection; without one it isn't drawn.
   showInsulin = false,
@@ -470,6 +477,7 @@ export default function GlucoseChart({
   );
 
   const startTime = endTime.getTime() - rangeHours * 60 * 60 * 1000;
+  const periods = activityPeriods(activities);
   const tempBasals = tempBasalPeriods(treatmentData, profiles)
     .filter((period) => period.end >= startTime && period.start <= endTime)
     .map((period) => ({
@@ -480,6 +488,7 @@ export default function GlucoseChart({
     ...reading,
     chartTime: reading.timestamp.getTime(),
     tempBasal: tempBasalAt(tempBasals, reading.timestamp.getTime()),
+    activity: activityAt(periods, reading.timestamp.getTime()),
     insulinOnBoard: insulinOnBoardAt(
       insulinOnBoard,
       reading.timestamp.getTime(),
@@ -492,6 +501,7 @@ export default function GlucoseChart({
   ).map((point) => ({
     ...point,
     tempBasal: tempBasalAt(tempBasals, point.chartTime),
+    activity: activityAt(periods, point.chartTime),
   }));
   const rises = mealRises(data, treatmentData, { now: endTime }).filter(
     (meal) => meal.time >= startTime && meal.time <= endTime.getTime(),
@@ -500,11 +510,17 @@ export default function GlucoseChart({
   const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
   const compact = chartWidth > 0 && chartWidth < GLUCOSE_CHART.compactBelow;
   const axisWidth = GLUCOSE_CHART.axisWidth[compact ? 'compact' : 'full'];
+  const { bolusMarker } = GLUCOSE_CHART;
+  const visibleActivities = periods.filter(
+    (period) => period.end > startTime && period.start < endTime.getTime(),
+  );
+  // Sleep and Exercise get their own row, above the bolus icons.
+  const activityRow = visibleActivities.length ? bolusMarker.iconSize + 4 : 0;
   // Both panels share one plot area, so readings and basal line up in time.
   const glucoseMargin = { top: 10, right: 34, bottom: 0, left: 8 };
   const basalMargin = {
     ...glucoseMargin,
-    top: 0,
+    top: activityRow,
     left: glucoseMargin.left + axisWidth,
   };
   const labelValues = chartWidth
@@ -515,7 +531,6 @@ export default function GlucoseChart({
     0.1,
   );
   const zeroBasalMarkerHeight = maxBasal * 0.04;
-  const { bolusMarker } = GLUCOSE_CHART;
   const visibleExtendedPeriods = extendedPeriods.filter(
     (period) => period.end > startTime && period.start < endTime.getTime(),
   );
@@ -676,6 +691,8 @@ export default function GlucoseChart({
               (period) =>
                 ` Temp Basal${tempBasalPercent(period) ? ` ${tempBasalPercent(period)}` : ''}: ${periodTimes(period)}.`,
             )
+            .join('')}${visibleActivities
+            .map((period) => ` ${period.label}: ${periodTimes(period)}.`)
             .join('')}${visibleExtendedPeriods
             .map((period) =>
               period.active
@@ -712,6 +729,44 @@ export default function GlucoseChart({
                       fill="var(--basal)"
                     />
                   )}
+                />
+              ))}
+
+              {/* Sleep and Exercise, as a bar over the time each was on */}
+              {visibleActivities.map((period) => (
+                <ReferenceArea
+                  key={period.start}
+                  x1={Math.max(period.start, startTime)}
+                  x2={Math.min(period.end, endTime.getTime())}
+                  shape={({ x, y, width }) => {
+                    const top = y - activityRow;
+                    const barStart = bolusMarker.iconSize + 4;
+                    return (
+                      <g>
+                        <Icon
+                          aria-hidden="true"
+                          name={period.icon}
+                          size={bolusMarker.iconSize}
+                          color="var(--secondary)"
+                          x={x}
+                          y={top}
+                        />
+                        {width > barStart && (
+                          <rect
+                            x={x + barStart}
+                            y={
+                              top +
+                              (bolusMarker.iconSize - bolusMarker.barHeight) / 2
+                            }
+                            width={width - barStart}
+                            height={bolusMarker.barHeight}
+                            rx={bolusMarker.barHeight / 2}
+                            fill="var(--secondary)"
+                          />
+                        )}
+                      </g>
+                    );
+                  }}
                 />
               ))}
 
@@ -774,7 +829,7 @@ export default function GlucoseChart({
                           size={bolusMarker.iconSize}
                           color={color}
                           x={props.cx - bolusMarker.iconSize / 2}
-                          y={0}
+                          y={basalMargin.top}
                         />
                       ))}
                     </g>

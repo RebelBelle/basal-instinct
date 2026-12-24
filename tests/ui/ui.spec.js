@@ -558,3 +558,14 @@ test('the chart tooltip shows the pump’s own insulin on board', async ({
     /Insulin on Board: \d/,
   );
 });
+
+test('the basal chart shows when Sleep and Exercise were on', async ({
+  page,
+}) => {
+  await mockSignedIn(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: /24/ }).first().click();
+  const basal = page.locator('.chart-panel-basal');
+  await expect(basal.locator('svg.lucide-moon')).toHaveCount(1);
+  await expect(basal.locator('svg.lucide-running')).toHaveCount(1);
+});
