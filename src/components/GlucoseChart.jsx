@@ -229,6 +229,8 @@ function ExtendedBolusMark({ boluses, currentTime, startTime }) {
       {boluses.map((bolus) => {
         const startX = xScale(Math.max(bolus.start, startTime));
         const endX = xScale(Math.min(bolus.end, currentTime));
+        // The scale has no size on the first render
+        if (!Number.isFinite(endX - startX)) return null;
         return (
           <DurationBar
             key={bolus.start}
