@@ -204,13 +204,25 @@ function ChangeMarks({ changes, rises }) {
   );
 }
 
+// Every bar that shows how long something ran. `kind` picks its color.
+function DurationBar({ kind, x, y, width }) {
+  const height = GLUCOSE_CHART.bolusMarker.barHeight;
+  return (
+    <rect
+      className={`chart-bar chart-bar-${kind}`}
+      x={x}
+      y={y}
+      width={Math.max(width, height)}
+      height={height}
+      rx={height / 2}
+    />
+  );
+}
+
 function ExtendedBolusMark({ boluses, currentTime, startTime }) {
   const xScale = useXAxisScale();
   const plot = usePlotArea();
   if (!xScale || !plot || !boluses.length) return null;
-
-  const height = GLUCOSE_CHART.bolusMarker.barHeight;
-  const y = plot.y + plot.height;
 
   return (
     <g pointerEvents="none" aria-hidden="true">
@@ -218,14 +230,12 @@ function ExtendedBolusMark({ boluses, currentTime, startTime }) {
         const startX = xScale(Math.max(bolus.start, startTime));
         const endX = xScale(Math.min(bolus.end, currentTime));
         return (
-          <rect
+          <DurationBar
             key={bolus.start}
+            kind="extended"
             x={startX}
-            y={y}
-            width={Math.max(endX - startX, 0)}
-            height={height}
-            rx={height / 2}
-            fill="var(--basal)"
+            y={plot.y + plot.height}
+            width={endX - startX}
           />
         );
       })}
@@ -591,7 +601,7 @@ export default function GlucoseChart({
   const tickValues = axisTicks(startTime, endTime.getTime(), rangeHours);
   const compact = chartWidth > 0 && chartWidth < GLUCOSE_CHART.compactBelow;
   const axisWidth = GLUCOSE_CHART.axisWidth[compact ? 'compact' : 'full'];
-  const { activityBarOpacity, bolusMarker } = GLUCOSE_CHART;
+  const { bolusMarker } = GLUCOSE_CHART;
   const visibleActivities = periods.filter(
     (period) => period.end > startTime && period.start < endTime.getTime(),
   );
@@ -812,13 +822,11 @@ export default function GlucoseChart({
                   x1={Math.max(period.start, startTime)}
                   x2={Math.min(period.end, endTime.getTime())}
                   shape={({ x, y, width }) => (
-                    <rect
+                    <DurationBar
+                      kind="extended"
                       x={x}
                       y={y + (bolusMarker.iconSize - bolusMarker.barHeight) / 2}
-                      width={Math.max(width, bolusMarker.barHeight)}
-                      height={bolusMarker.barHeight}
-                      rx={bolusMarker.barHeight / 2}
-                      fill="var(--basal)"
+                      width={width}
                     />
                   )}
                 />
@@ -844,17 +852,14 @@ export default function GlucoseChart({
                           y={top}
                         />
                         {width > barStart && (
-                          <rect
+                          <DurationBar
+                            kind="activity"
                             x={x + barStart}
                             y={
                               top +
                               (bolusMarker.iconSize - bolusMarker.barHeight) / 2
                             }
                             width={width - barStart}
-                            height={bolusMarker.barHeight}
-                            rx={bolusMarker.barHeight / 2}
-                            fill="var(--secondary)"
-                            fillOpacity={activityBarOpacity}
                           />
                         )}
                       </g>
