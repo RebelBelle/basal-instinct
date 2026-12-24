@@ -5,6 +5,10 @@ export const styleInputs = [
     source: 'src/design-system/components/Colors.demo.jsx',
   },
   {
+    name: '--token-demo-value',
+    source: 'src/design-system/components/Spacing.demo.jsx',
+  },
+  {
     name: '--day-index',
     source: 'src/components/SteadyDays.jsx',
   },

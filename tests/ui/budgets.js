@@ -5,6 +5,9 @@
 export const VIEWPORT_WIDTHS = Object.freeze([320, 768, 1024, 1440]);
 export const VIEWPORT_HEIGHT = 900;
 
+// The single-demo design system pages only need the two extremes.
+export const DEMO_VIEWPORT_WIDTHS = Object.freeze([320, 1440]);
+
 // Checked at 2x so images are judged against a retina screen.
 export const DEVICE_SCALE_FACTOR = 2;
 

@@ -5,7 +5,14 @@ import { contracts } from '../contracts/components.js';
 
 export const name = 'Dropdown';
 export const description =
-  'Choose a state to preview the menu. The default example includes selected and disabled options.';
+  'Opens a menu of choices or actions, where some can be unavailable.';
+export const usage = `import Dropdown from './components/Dropdown.jsx';
+
+<Dropdown
+  trigger="Choose Range"
+  triggerClassName="button button-secondary"
+  options={[{ id: 'today', label: 'Today', onClick: showToday }]}
+/>`;
 
 const OPTION_DEFINITIONS = [
   { id: 'today', label: 'Today' },
@@ -20,7 +27,7 @@ export default function DropdownDemo() {
   );
 
   return (
-    <div className="dropdown-demo">
+    <div className="demo-stack">
       <Input
         label="Dropdown State"
         variant="select"

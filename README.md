@@ -42,7 +42,7 @@ A calm, one-page glucose dashboard for people with Type 1 diabetes. It shows con
 
 - **Now comes first.** On a phone, you see your current reading before the chart.
 - **Color never works alone.** Low, in range, and high each have their own color and a text label.
-- **Honest labels.** Sample data is marked and late readings are flagged. Missing data shows as a gap.
+- **Honest labels.** Late readings are flagged. Missing data shows as a gap.
 - **Warm voice.** Short, friendly sentences that stay calm on normal days.
 - **One token source.** Color, type, spacing, and motion live in [`_tokens.scss`](src/styles/_tokens.scss), for both light and dark mode.
 

@@ -3,7 +3,16 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'Pairs a visible label with a text, password, or select control, with an optional icon in the field. Password fields can be shown or hidden. Choose a state to preview all three variants.';
+  'Asks for one value, and says what to fix when it’s wrong.';
+export const usage = `import Input from './components/Input.jsx';
+
+<Input
+  icon="Link"
+  label="Nightscout URL"
+  variant="url"
+  hint="Such as http://localhost:1337"
+  error={error}
+/>`;
 
 const STATES = {
   default: 'Default',
@@ -19,7 +28,7 @@ export default function InputDemo() {
   };
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Input State"
         variant="select"
@@ -44,6 +53,22 @@ export default function InputDemo() {
           label="Password Input"
           variant="password"
           error={isError ? 'Enter a valid password' : undefined}
+          {...stateProps}
+        />
+        <Input
+          icon="KeyRound"
+          label="Token Input"
+          variant="secret"
+          tip="Masked like a password, but never saved as one."
+          error={isError ? 'Enter a valid token' : undefined}
+          {...stateProps}
+        />
+        <Input
+          icon="Link"
+          label="URL Input"
+          variant="url"
+          hint="Such as http://localhost:1337"
+          error={isError ? 'Enter a valid address' : undefined}
           {...stateProps}
         />
         <Input

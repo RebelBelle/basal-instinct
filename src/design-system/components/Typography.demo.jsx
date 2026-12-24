@@ -2,7 +2,7 @@ const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'heading-1',
     label: 'Heading 1',
-    tokens: '--font-size-2xl · --font-weight-bold',
+    tokens: '--font-size-xl · --font-weight-light',
     sample: <h1>Glucose at a Glance</h1>,
   },
   {
@@ -20,13 +20,13 @@ const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'eyebrow',
     label: 'Eyebrow',
-    tokens: '--font-size-sm · --font-weight-bold',
+    tokens: '--font-size-md · --font-weight-bold',
     sample: <p className="eyebrow">Updated two minutes ago</p>,
   },
   {
     id: 'paragraph',
     label: 'Paragraph',
-    tokens: '--font-size-root · --font-weight-base',
+    tokens: '--font-size-base · --font-weight-base',
     sample: (
       <p>
         Patterns become easier to understand when the day is presented with
@@ -35,22 +35,18 @@ const TYPE_SPECIMENS = Object.freeze([
     ),
   },
   {
-    id: 'interface-text',
-    label: 'Interface Text',
-    tokens: '--font-size-base · --font-weight-base',
-    sample: (
-      <p className="typography-demo-interface">
-        Current glucose and daily summaries
-      </p>
-    ),
+    id: 'fine-print',
+    label: 'Fine Print',
+    tokens: '--font-size-sm · --font-weight-base',
+    sample: <p className="typography-demo-compact">Units and tight labels</p>,
   },
   {
     id: 'supporting-text',
     label: 'Supporting Text',
-    tokens: '--font-size-sm · --muted',
+    tokens: '--font-size-md · --muted',
     sample: (
       <p className="typography-demo-supporting">
-        Supporting detail, labels, and metadata
+        Descriptions, field labels, and switches
       </p>
     ),
   },
@@ -68,10 +64,12 @@ const TYPE_SPECIMENS = Object.freeze([
 
 export const name = 'Typography';
 export const section = 'foundations';
+export const description =
+  'Outfit for headings and Figtree for everything else, on one scale.';
 
 export default function TypographyDemo() {
   return (
-    <div className="typography-demo-list">
+    <div className="demo-stack">
       {TYPE_SPECIMENS.map((specimen) => (
         <div className="typography-demo-row" key={specimen.id}>
           <div className="typography-demo-meta">

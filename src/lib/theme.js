@@ -51,6 +51,14 @@ function syncBrowserBar() {
   meta.content = `rgb(${red} ${green} ${blue})`;
 }
 
+// Calls back when the page's theme changes; returns a cleanup.
+export function watchAppliedTheme(onChange) {
+  const root = document.documentElement;
+  const observer = new MutationObserver(() => onChange(root.dataset.theme));
+  observer.observe(root, { attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}
+
 export function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   syncBrowserBar();

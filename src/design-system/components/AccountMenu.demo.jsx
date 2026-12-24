@@ -5,7 +5,17 @@ import Input from '../../components/Input.jsx';
 export const name = 'Account Menu';
 export const section = 'site';
 export const description =
-  "Opens the profile menu from the user's initial. Each connection shows its status with a disconnect button beside it, and Sign Out forgets every connection. Disconnecting and signing out ask for confirmation because reconnecting needs credentials. A dot on the initial flags a stale or failing connection. Choose a state to preview it; nothing is disconnected here.";
+  'Open your initial to check the connection, disconnect, or sign out.';
+export const usage = `import AccountMenu from './components/AccountMenu.jsx';
+
+<AccountMenu
+  firstName={firstName}
+  dexcomHealth={dexcomHealth}
+  pump={pump}
+  pumpHealth={pumpHealth}
+  onAddPump={addPump}
+  onSignOut={signOut}
+/>`;
 
 const OK = { state: 'ok', label: 'Updated 2 min ago' };
 
@@ -52,7 +62,7 @@ export default function AccountMenuDemo() {
   const current = STATES[state];
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Account Menu State"
         variant="select"
@@ -65,6 +75,8 @@ export default function AccountMenuDemo() {
         ))}
       </Input>
       <AccountMenu
+        key={state}
+        defaultOpen
         firstName="Alex"
         dexcomHealth={current.dexcom}
         pump={{ available: true, connected: current.pump.connected }}

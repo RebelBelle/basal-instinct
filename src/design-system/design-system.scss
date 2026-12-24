@@ -1,8 +1,10 @@
+@use '../styles/mixins' as *;
+
 .design-system-layout {
   align-items: start;
   display: grid;
   gap: var(--space-2xl);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  grid-template-columns: 11rem minmax(0, 1fr);
 }
 
 .design-system-sidebar {
@@ -15,129 +17,234 @@
   }
 
   nav {
-    gap: var(--space-xl);
+    gap: var(--space-lg);
   }
 
   ul {
     display: grid;
-    gap: var(--space-xs);
     list-style: none;
-    margin: var(--space-base) 0 0;
+    margin: var(--space-xs) 0 0;
     padding: 0;
+  }
 
-    a {
-      border-radius: var(--border-radius-sm);
+  a {
+    @include theme-flex($justify: space-between);
+
+    border-radius: var(--border-radius-sm);
+    color: color-mix(in oklch, var(--ink) 75%, transparent);
+    font-size: var(--font-size-md);
+    min-height: var(--tap-target);
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current='page'] {
       color: var(--ink);
-      padding: var(--space-base);
+    }
+  }
 
-      // Same selected look as the segmented switches. The translucent
-      // primary-soft fails contrast where it sits over the page wash.
-      &:hover,
-      &[aria-current='page'] {
-        background: var(--primary-soft);
-        color: var(--primary);
+  // Hover and the current page: the label slides in and an arrow follows it
+  ul a {
+    --nav-duration: calc(var(--motion-duration-view) * 1.75);
+
+    transition:
+      background-color var(--nav-duration) var(--motion-ease-out),
+      color var(--nav-duration) var(--motion-ease-out),
+      padding var(--nav-duration) var(--motion-ease-out);
+
+    svg {
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateX(var(--space-sm));
+      transition:
+        opacity var(--nav-duration) var(--motion-ease-out),
+        transform var(--nav-duration) var(--motion-ease-out);
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current='page'] {
+      background: color-mix(in oklch, var(--ink) 5%, transparent);
+      padding-inline: var(--space-base) var(--space-sm);
+
+      svg {
+        opacity: 1;
+        transform: none;
       }
     }
   }
 
-  a {
-    display: block;
-    text-decoration: none;
+  // Group labels, not links
+  .eyebrow {
+    margin: 0;
   }
-
-  h2 a {
-    color: inherit;
-
-    &:hover,
-    &[aria-current='page'] {
-      color: var(--primary);
-    }
-  }
-}
-
-.design-system-sections,
-.design-system-section {
-  display: grid;
-  gap: var(--space-2xl);
-}
-
-.design-system-section {
-  scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
-}
-
-.design-system-list {
-  display: grid;
-  gap: var(--space-2xl);
-  margin-top: 0;
 }
 
 .design-system-component {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-base);
   scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
 }
 
-.design-system-demo-tabs {
-  display: grid;
+.design-system-tablist {
+  // Above the hero visual's decorations, which reach past their frame
+  margin: 0 auto var(--space-base);
+  position: relative;
+  width: fit-content;
+  z-index: 2;
 }
 
-.design-system-tablist {
-  background: transparent;
-  display: inline-flex;
-  justify-self: start;
-
-  button {
-    background: transparent;
-    border: 0;
-    border-top: 2px solid transparent;
-    cursor: pointer;
-    font-weight: var(--font-weight-bold);
-    padding: var(--space-base) var(--space-lg);
-
-    &:hover {
-      color: var(--ink);
-    }
-
-    &.active {
-      background: var(--surface);
-      border-top-color: var(--primary);
-      color: var(--primary);
-    }
-  }
+// Preview and Code share one frame, so switching never moves the page
+.design-system-stage {
+  background: var(--surface);
+  border: var(--border-hairline);
+  border-radius: var(--border-radius-base);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .design-system-tabpanel {
-  background: var(--surface);
+  // A short demo sits in the middle; a tall one sets the frame's height
+  align-content: center;
+  border-radius: inherit;
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 12rem;
   padding: var(--space-xl);
+
+  > .button {
+    justify-self: center;
+  }
+  transition:
+    opacity var(--motion-duration-view) var(--motion-ease-out),
+    visibility var(--motion-duration-view);
+
+  &[data-active='false'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// A preview that is already made of cards needs no frame around it
+.design-system-stage:has(
+  .reference-grid,
+  [role='tabpanel']:first-child .card:not(.dialog, .how-card)
+) {
+  background: none;
+  border: 0;
+
+  [data-active] {
+    padding: 0;
+  }
 }
 
 .design-system-code {
+  align-content: start;
   background: var(--ink);
-  border-radius: var(--border-radius-base);
   color: var(--surface);
-  overflow: hidden;
+  padding: 0;
 
   pre {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     margin: 0;
     overflow: auto;
     padding: var(--space-lg);
   }
 }
 
-.card-demo {
-  display: grid;
-  gap: var(--space-lg);
+// Components that don't fill the frame sit in its middle
+.design-system-tabpanel {
+  .connect-wizard {
+    justify-self: center;
+    margin-bottom: 0;
+  }
 
-  h4 {
-    font-size: var(--font-size-lg);
-    letter-spacing: var(--heading-letter-spacing);
+  .import-area {
+    justify-content: center;
     margin: 0;
+    padding: 0;
   }
+}
 
-  [data-state='error'] .card-demo-copy {
-    color: var(--danger);
+// The state picker above a preview
+.demo-stack > .input-group:first-child {
+  justify-self: center;
+  max-width: 18rem;
+  width: 100%;
+}
+
+// The header demo sits inside a card, not at the top of the page
+.design-system-tabpanel .topbar {
+  padding-inline: 0;
+  position: static;
+}
+
+.demo-stack,
+.demo-groups,
+.demo-group {
+  display: grid;
+}
+
+.demo-stack {
+  gap: var(--space-lg);
+}
+
+.demo-groups {
+  gap: var(--space-xl);
+}
+
+.demo-group {
+  gap: var(--space-base);
+
+  > .button {
+    justify-self: start;
   }
+}
+
+.demo-row {
+  @include theme-flex($wrap: wrap, $gap: var(--space-base));
+}
+
+.demo-scroller {
+  display: grid;
+  gap: var(--space-base);
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+
+  // Room for the buttons' shadow inside the scrolling row
+  li {
+    padding-block: var(--space-sm);
+  }
+}
+
+.design-system-parts {
+  color: var(--muted);
+  font-size: var(--font-size-md);
+  margin: 0;
+
+  a {
+    color: var(--ink);
+    font-size: inherit;
+  }
+}
+
+// A label with its info icon
+.demo-label {
+  @include theme-flex($justify: null, $gap: var(--space-sm), $inline: true);
+}
+
+// Every token or value name on the page
+.demo-groups code,
+.color-demo-details code,
+.typography-demo-meta code {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+}
+
+[data-state='error'] .card-demo-copy {
+  color: var(--danger);
 }
 
 .card-demo-body {
@@ -170,32 +277,24 @@
   }
 }
 
-.button-demo-grid {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-base);
-}
-
 .design-system-tabpanel:has(.dropdown-container) {
-  min-height: 325px;
+  align-content: start;
+  min-height: 30rem;
 }
 
+// Wide enough for the open menu, with the trigger in its middle
 .design-system-tabpanel .dropdown-container {
+  display: flex;
+  justify-content: center;
   margin-inline: auto;
   max-width: 300px;
   width: 100%;
 }
 
-.input-demo {
-  display: grid;
-  gap: var(--space-lg);
-}
-
 .demo-grid-3 {
   display: grid;
   gap: var(--space-lg);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
 .reference-grid {
@@ -217,7 +316,7 @@
 
 .reference-grid-icons {
   .reference-grid-item {
-    color: var(--primary);
+    color: var(--ink);
     gap: var(--space-sm);
     padding: var(--space-base);
     place-items: center;
@@ -225,18 +324,62 @@
 
   span {
     color: var(--muted);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
   }
 }
 
-.color-demo-groups {
-  display: grid;
-  gap: var(--space-xl);
+.token-demo-space {
+  background: var(--primary);
+  border-radius: var(--border-radius-full);
+  height: var(--size-bar);
+  width: var(--token-demo-value);
 }
 
-.color-demo-group {
-  display: grid;
+.token-demo-radius,
+.token-demo-shadow {
+  height: var(--size-control);
+  width: 100%;
+}
+
+.token-demo-radius {
+  background: var(--primary-soft);
+  border-radius: var(--token-demo-value);
+}
+
+.token-demo-shadow {
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--token-demo-value);
+}
+
+.reference-grid-tokens .reference-grid-item {
+  align-content: space-between;
   gap: var(--space-base);
+  padding: var(--space-base);
+}
+
+.reference-grid-motion .reference-grid-item {
+  gap: var(--space-sm);
+  justify-items: center;
+  padding: var(--space-lg);
+}
+
+.motion-demo-tile {
+  background-color: var(--primary-soft);
+  border-radius: var(--border-radius-sm);
+  height: var(--size-control);
+  width: var(--size-control);
+}
+
+.motion-demo-tile.view-enter {
+  animation-duration: var(--motion-duration-scene);
+}
+
+.motion-demo-float {
+  animation: how-tile-float 3s ease-in-out infinite;
+}
+
+.reference-grid-colors {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 
 .reference-grid-colors .reference-grid-item {
@@ -269,13 +412,7 @@
   padding: var(--space-base);
 
   strong {
-    font-size: var(--font-size-sm);
-  }
-
-  code {
-    color: var(--muted);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
   }
 }
 
@@ -285,11 +422,6 @@
   gap: var(--space-xs);
   margin-top: var(--space-xs);
   padding-top: var(--space-sm);
-}
-
-.typography-demo-list {
-  display: grid;
-  gap: var(--space-lg);
 }
 
 .typography-demo-row {
@@ -305,19 +437,15 @@
 }
 
 .typography-demo-meta {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+  @include theme-flex(
+    $justify: null,
+    $align: baseline,
+    $wrap: wrap,
+    $gap: var(--space-sm)
+  );
 
-  strong,
-  code {
-    font-size: var(--font-size-sm);
-  }
-
-  code {
-    color: var(--muted);
-    font-family: inherit;
+  strong {
+    font-size: var(--font-size-md);
   }
 }
 
@@ -327,72 +455,120 @@
   }
 }
 
-.typography-demo-interface {
-  font-size: var(--font-size-base);
+.typography-demo-compact {
+  font-size: var(--font-size-sm);
 }
 
 .typography-demo-supporting {
   color: var(--muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
 
 .typography-demo-strong {
   font-weight: var(--font-weight-bold);
 }
 
+// The page fills the window: the nav and each example scroll on their own,
+// under a heading and lead that stay put
+@media (width > 760px) and (height > 600px) {
+  .design-system-layout {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100dvh - var(--page-bar-height) - 2 * var(--space-xl));
+  }
+
+  .design-system-sidebar {
+    min-height: 0;
+    overflow-y: auto;
+    position: static;
+  }
+
+  .design-system-component {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  // Side room so the scroll area doesn't clip shadows and focus rings
+  .design-system-body {
+    flex: 1;
+    margin-inline: calc(-1 * var(--space-base));
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-xs) var(--space-base) var(--space-base);
+  }
+}
+
 @media (width <= 760px) {
   .design-system-layout {
     gap: var(--space-xl);
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .color-demo-swatches {
     aspect-ratio: 1;
   }
 
-  // Each group is a label over one row of chips
+  // One row for every group, its label leading its links
   .design-system-sidebar {
     position: static;
 
-    nav {
-      gap: var(--space-base);
-    }
-
     .eyebrow {
-      margin: 0;
+      align-self: center;
+      white-space: nowrap;
     }
 
     // Bleeds to the screen edges so the row scrolls past the page gutter
-    ul {
+    nav {
       display: flex;
+      gap: var(--space-base);
       margin-inline: calc(50% - 50vw);
-      margin-top: var(--space-xs);
       overflow-x: auto;
       padding-inline: calc(50vw - 50%);
+      position: relative;
       scrollbar-width: none;
+    }
 
-      a {
-        align-items: center;
-        background: var(--primary-soft);
-        display: flex;
-        min-height: var(--tap-target);
-        padding: 0 var(--space-base);
-        white-space: nowrap;
+    .design-system-nav-group,
+    ul {
+      display: flex;
+      flex-shrink: 0;
+      gap: var(--space-xs);
+      margin: 0;
+    }
+
+    a {
+      white-space: nowrap;
+    }
+
+    // No room to slide in a scrolling row
+    ul a {
+      padding-inline: var(--space-sm);
+
+      svg {
+        display: none;
       }
     }
   }
 
-  .design-system-tabpanel {
-    padding: var(--space-base);
+  // No frame on phones, so demos get the same width as in the app
+  .design-system-stage {
+    background: none;
+    border: 0;
   }
 
-  .demo-grid-3 {
-    grid-template-columns: 1fr;
+  .design-system-tabpanel {
+    padding: 0;
+  }
+
+  .design-system-code {
+    padding: 0;
   }
 }
 
+// The global reduced-motion rule would only speed this loop up
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  .motion-demo-float {
+    animation: none;
   }
 }

@@ -18,11 +18,11 @@ const COPY = Object.freeze({
   updated: new Date(2026, 10, 22),
   updatedLabel: (date) => `Last updated ${date}`,
   intro:
-    'Basal Instinct is not a medical device. It doesn’t diagnose, treat, cure or prevent any condition. It shows glucose and pump data you already have, so you can look back and spot patterns.',
+    'Basal Instinct is not a medical device. It doesn’t diagnose, treat, cure, or prevent any condition. It shows glucose and pump data you already have, so you can look back and spot patterns.',
   sections: Object.freeze([
     {
       heading: 'Not for Treatment Decisions',
-      body: 'Never use Basal Instinct to decide on insulin doses, pump settings or other treatment. Rely on your CGM, meter, pump and their apps, authorized by your health regulator such as Health Canada or the FDA, and keep their alerts on. Basal Instinct has no alerts and won’t warn you about a low or high.',
+      body: 'Never use Basal Instinct to decide on insulin doses, pump settings, or other treatment. Rely on your CGM, meter, pump, and their apps, authorized by your health regulator such as Health Canada or the FDA, and keep their alerts on. Basal Instinct has no alerts and won’t warn you about a low or high.',
     },
     {
       heading: 'Ask Your Care Team',
@@ -30,11 +30,11 @@ const COPY = Object.freeze({
     },
     {
       heading: 'Data Can Be Late or Wrong',
-      body: 'Readings come through Dexcom Share, an unofficial connection, and pump data through your own Nightscout site. Either can be delayed, missing or incorrect. Patterns are worked out automatically and can be wrong, even when the data is right.',
+      body: 'Readings come through Dexcom Share, an unofficial connection, and pump data through your own Nightscout site. Either can be delayed, missing, or incorrect. Patterns are worked out automatically and can be wrong, even when the data is right.',
     },
     {
       heading: 'An Independent App',
-      body: 'Basal Instinct isn’t affiliated with or endorsed by Dexcom, Tandem Diabetes Care or the Nightscout project. Product names, such as Dexcom, Tandem, Control-IQ and Nightscout, belong to their owners.',
+      body: 'Basal Instinct isn’t affiliated with or endorsed by Dexcom, Tandem Diabetes Care, or the Nightscout project. Product names, such as Dexcom, Tandem, Control-IQ, and Nightscout, belong to their owners.',
     },
     {
       heading: 'In an Emergency',

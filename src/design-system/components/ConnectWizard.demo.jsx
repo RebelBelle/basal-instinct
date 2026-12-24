@@ -5,7 +5,16 @@ import Input from '../../components/Input.jsx';
 export const name = 'Connect Wizard';
 export const section = 'site';
 export const description =
-  'Guides first-time setup: Dexcom glucose first, then an optional Nightscout pump connection. Finishing or skipping the last step opens the dashboard. Choose a starting step to preview it; submitting simulates a successful connection.';
+  'Connects Dexcom, then an optional pump. This preview is simulated.';
+export const usage = `import ConnectWizard from './components/ConnectWizard.jsx';
+
+<ConnectWizard
+  initialStep="glucose"
+  pumpAvailable
+  onDexcomConnect={connectDexcom}
+  onPumpConnect={connectPump}
+  onFinish={close}
+/>`;
 
 const STATES = {
   glucose: { label: 'Glucose Step', step: 'glucose' },
@@ -20,7 +29,7 @@ export default function ConnectWizardDemo() {
   const current = STATES[state];
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Connect Wizard State"
         variant="select"

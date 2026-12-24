@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
+import Icon from '../components/Icon.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -25,22 +26,23 @@ export default function DesignSystem() {
   })).filter((section) => section.demos.length > 0);
   const hash = useSyncExternalStore(subscribeToHash, readHash);
 
-  // A component link shows that one demo; a group link shows the whole group.
-  // Anything else falls back to the first demo.
-  const selectedSection = sections.find((section) => section.id === hash);
-  const selectedDemoId =
-    selectedSection || demos.some((demo) => demo.id === hash)
-      ? hash
-      : sections[0].demos[0].id;
-  const visibleSections = selectedSection
-    ? [selectedSection]
-    : sections
-        .map((section) => ({
-          ...section,
-          demos: section.demos.filter((demo) => demo.id === selectedDemoId),
-        }))
-        .filter((section) => section.demos.length > 0);
-  const current = (id) => (id === selectedDemoId ? 'page' : undefined);
+  // Anything but a demo's link falls back to the first demo
+  const selected =
+    demos.find((demo) => demo.id === hash) ?? sections[0].demos[0];
+  const { Demo, id, name, description, usage, parts } = selected;
+  const { tabs } = SECTIONS.find((section) => section.id === selected.section);
+  const navRef = useRef(null);
+
+  // Keep the current link visible in the phone row and the scrolling sidebar
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav.querySelector('[aria-current]');
+    if (!link) return;
+    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    const sidebar = nav.parentElement;
+    if (sidebar.scrollHeight > sidebar.clientHeight)
+      link.scrollIntoView({ block: 'nearest' });
+  }, [id]);
 
   return (
     <div className="app-shell">
@@ -49,21 +51,22 @@ export default function DesignSystem() {
       <main className="main">
         <div className="design-system-layout">
           <aside className="design-system-sidebar">
-            <nav aria-label="Design System Sections">
+            <nav aria-label="Design System Sections" ref={navRef}>
               {sections.map((section) => (
                 <div className="design-system-nav-group" key={section.id}>
-                  <h2 className="eyebrow">
-                    <a
-                      href={`#${section.id}`}
-                      aria-current={current(section.id)}>
-                      {section.label}
-                    </a>
-                  </h2>
+                  <h2 className="eyebrow">{section.label}</h2>
                   <ul>
-                    {section.demos.map(({ id, name }) => (
-                      <li key={id}>
-                        <a href={`#${id}`} aria-current={current(id)}>
-                          {name}
+                    {section.demos.map((demo) => (
+                      <li key={demo.id}>
+                        <a
+                          href={`#${demo.id}`}
+                          aria-current={demo.id === id ? 'page' : undefined}>
+                          {demo.name}
+                          <Icon
+                            aria-hidden="true"
+                            name="ArrowRight"
+                            size={14}
+                          />
                         </a>
                       </li>
                     ))}
@@ -73,44 +76,33 @@ export default function DesignSystem() {
             </nav>
           </aside>
 
-          <div className="design-system-sections">
-            {visibleSections.map((section) => (
-              <section
-                className="card design-system-section"
-                id={section.id}
-                key={section.id}
-                aria-labelledby={`${section.id}-heading`}>
-                <h2 id={`${section.id}-heading`}>{section.label}</h2>
-                <div className="design-system-list">
-                  {section.demos.map(
-                    ({ Demo, id, name, description, source }) => (
-                      <article
-                        className="design-system-component"
-                        id={id}
-                        key={id}>
-                        <h3>{name}</h3>
-                        {section.tabs ? (
-                          <>
-                            <h4>{description}</h4>
-                            <DemoTabs
-                              Demo={Demo}
-                              id={id}
-                              name={name}
-                              source={source}
-                            />
-                          </>
-                        ) : (
-                          <div className="design-system-tabpanel">
-                            <Demo />
-                          </div>
-                        )}
-                      </article>
-                    ),
-                  )}
-                </div>
-              </section>
-            ))}
-          </div>
+          <article className="design-system-component" id={id} key={id}>
+            <h2>{name}</h2>
+            <p className="lead">{description}</p>
+            {parts.length > 0 && (
+              <p className="design-system-parts">
+                Built with{' '}
+                {parts.map((part, index) => (
+                  <Fragment key={part.id}>
+                    {index > 0 && ', '}
+                    <a href={`#${part.id}`}>{part.name}</a>
+                  </Fragment>
+                ))}
+              </p>
+            )}
+            <hr />
+            <div
+              aria-label={`${name} Example`}
+              className="design-system-body"
+              role="region"
+              tabIndex={0}>
+              {tabs ? (
+                <DemoTabs Demo={Demo} id={id} name={name} usage={usage} />
+              ) : (
+                <Demo />
+              )}
+            </div>
+          </article>
         </div>
       </main>
     </div>

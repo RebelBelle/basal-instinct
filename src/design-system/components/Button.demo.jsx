@@ -1,13 +1,19 @@
 import { ArrowRight, ChevronRight, Upload } from 'lucide-react';
 import Button from '../../components/Button.jsx';
+import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Button';
 export const description =
-  'Triggers primary, secondary, text or ghost (icon-only) actions, in the default or sm size, while preserving native button attributes and a safe button-type default.';
+  'Buttons that start an action, with text or an icon, in two sizes.';
+export const usage = `import Button from './components/Button.jsx';
+
+<Button variant="primary" size="sm" onClick={save}>
+  Save
+</Button>`;
 
 export default function ButtonDemo() {
   return (
-    <div className="button-demo-grid">
+    <div className="demo-row">
       <Button variant="primary">
         Primary <ArrowRight aria-hidden="true" size={16} />
       </Button>
@@ -23,9 +29,11 @@ export default function ButtonDemo() {
       <Button variant="text" size="sm">
         Text Small
       </Button>
-      <Button variant="ghost" aria-label="Next">
-        <ChevronRight aria-hidden="true" size={20} />
-      </Button>
+      <Tooltip>
+        <Button variant="ghost" aria-label="Next">
+          <ChevronRight aria-hidden="true" size={20} />
+        </Button>
+      </Tooltip>
     </div>
   );
 }

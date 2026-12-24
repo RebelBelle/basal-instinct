@@ -5,10 +5,9 @@ import {
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
 import { formatSpanMinutes, formatTime } from '../lib/dateFormatters.js';
-import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
-import EmptyStateIllustration from './EmptyStateIllustration.jsx';
+import CardEmptyState from './CardEmptyState.jsx';
 import HistorySummary from './HistorySummary.jsx';
 import PumpSummary from './PumpSummary.jsx';
 import Icon from './Icon.jsx';
@@ -124,21 +123,6 @@ function TodaySummary({ summary, dayParts }) {
   );
 }
 
-function HistoryEmptyState({ name, title, body, action }) {
-  return (
-    <div className="card-empty-state summary-empty" role="status">
-      <EmptyStateIllustration name={name} />
-      <h3 className="summary-empty-title">{title}</h3>
-      <p className="summary-empty-body">{body}</p>
-      {action && (
-        <Button variant="secondary" onClick={action.onClick}>
-          {action.label}
-        </Button>
-      )}
-    </div>
-  );
-}
-
 // The body for one history period: a skeleton while loading, a friendly
 // empty state when there is nothing honest to show yet, otherwise the numbers.
 function HistoryPeriod({ history, days, face, onConnectHistory }) {
@@ -153,7 +137,7 @@ function HistoryPeriod({ history, days, face, onConnectHistory }) {
     );
   if (history.state === 'not-connected')
     return (
-      <HistoryEmptyState
+      <CardEmptyState
         name="history-connect"
         title={COPY.connectTitle}
         body={COPY.connectBody}
@@ -167,7 +151,7 @@ function HistoryPeriod({ history, days, face, onConnectHistory }) {
     );
   if (history.state === 'error')
     return (
-      <HistoryEmptyState
+      <CardEmptyState
         name="history-unavailable"
         title={COPY.unavailableTitle}
         body={COPY.unavailableBody}
@@ -177,7 +161,7 @@ function HistoryPeriod({ history, days, face, onConnectHistory }) {
   const period = history.periods.find((item) => item.days === days);
   if (!period || period.status === 'empty')
     return (
-      <HistoryEmptyState
+      <CardEmptyState
         name="history-growing"
         title={COPY.emptyTitle(days)}
         body={COPY.emptyBody}
@@ -185,7 +169,7 @@ function HistoryPeriod({ history, days, face, onConnectHistory }) {
     );
   if (period.status === 'too-short')
     return (
-      <HistoryEmptyState
+      <CardEmptyState
         name="history-growing"
         title={COPY.growingTitle(days)}
         body={COPY.growingBody(days, days - period.summary.daysCovered)}

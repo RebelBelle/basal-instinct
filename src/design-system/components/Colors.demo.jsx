@@ -61,6 +61,8 @@ function ColorCodes({ oklch, hex }) {
 
 export const name = 'Colors';
 export const section = 'foundations';
+export const description =
+  'The app’s colors, read straight from the design tokens.';
 
 export default function ColorsDemo() {
   const containerRef = useRef(null);
@@ -126,13 +128,13 @@ export default function ColorsDemo() {
   });
 
   return (
-    <div className="color-demo-groups" ref={containerRef}>
+    <div className="demo-groups" ref={containerRef}>
       {groups.map((group) => (
         <section
-          className="color-demo-group"
+          className="demo-group"
           aria-labelledby={group.id}
           key={group.id}>
-          <h4 id={group.id}>{group.name}</h4>
+          <h3 id={group.id}>{group.name}</h3>
           <ul className="reference-grid reference-grid-colors">
             {group.colors.map(({ token, label, oklch, hex, soft }) => (
               <li className="reference-grid-item" key={token}>

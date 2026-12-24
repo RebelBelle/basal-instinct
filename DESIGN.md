@@ -38,7 +38,7 @@ Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays cris
 - **Bloom palette.** Warm white under blush, aqua, and lilac washes, deep plum ink (`--ink`), a berry-rose `--primary`, an orchid `--secondary`, and the coral-to-orchid `--gradient-brand` saved for brand moments.
 - **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
 - **Clear hierarchy.** Heavy headings, thin lead-ins and lead paragraphs, and quiet secondary text. Contrast in weight and color does the organizing.
-- **Honest labels.** Sample data is marked, late readings are flagged, and gaps in the data stay gaps.
+- **Honest labels.** Late readings are flagged, and gaps in the data stay gaps.
 
 ### Voice
 
@@ -103,13 +103,14 @@ Depth comes from tonal layering, a soft shadow, and a hairline edge on cards.
 
 ## Typography
 
-One type ratio drives every size. Use the five roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
+One type ratio drives every size. Use the six roles and choose the closest one instead of adding a size. Stylelint rejects raw `font-size` values.
 
-Two faces split the work. `--font-family-heading` (Outfit) sets headings and headline numbers, where its thin and heavy weights sit far apart. `--font-family-body` (Figtree) sets everything else, including units and details next to a headline number, because its tall lowercase stays readable at `--font-size-sm`.
+Two faces split the work. `--font-family-heading` (Outfit) sets headings and headline numbers, where its thin and heavy weights sit far apart. `--font-family-body` (Figtree) sets everything else, including units and details next to a headline number, because its tall lowercase stays readable at small sizes.
 
-Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs under a heavy heading, the greeting, and the thin lead-in of the hero heading.
+Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs (the shared `.lead` class) under a heavy heading, the greeting, and the thin lead-in of the hero heading.
 
-- `--font-size-sm`: metadata, units, legends, captions, and supporting text. The smallest interface size.
+- `--font-size-sm`: the smallest interface size, for card meta (timestamps, footer notes), hint and error text, stat details, and fixed spaces: badges, units, chart axes, day labels, and pattern numbers and tags.
+- `--font-size-md`: the normal interface text, such as eyebrows, field labels, switches, legends, and descriptions.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.
 - `--font-size-lg`: prominent supporting text and metric values.
 - `--font-size-xl`: page headings.

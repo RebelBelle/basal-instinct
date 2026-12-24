@@ -3,8 +3,16 @@ import Button from '../../components/Button.jsx';
 import Dialog from '../../components/Dialog.jsx';
 
 export const name = 'Dialog';
-export const description =
-  'A modal dialog. The confirm variant phrases its title as a question and answers it with equal-width No and Yes buttons. Choose Open Dialog to preview it; Yes simulates a short action, and nothing is changed.';
+export const description = 'Asks one question and waits for No or Yes.';
+export const usage = `import Dialog from './components/Dialog.jsx';
+
+<Dialog
+  open={open}
+  title="Disconnect Pump?"
+  onCancel={close}
+  onConfirm={disconnect}>
+  <p>This forgets your Nightscout details.</p>
+</Dialog>`;
 
 export default function DialogDemo() {
   const [open, setOpen] = useState(false);

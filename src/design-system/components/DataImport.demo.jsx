@@ -2,8 +2,14 @@ import DataImport from '../../components/DataImport.jsx';
 
 export const name = 'Data Import';
 export const section = 'site';
-export const description =
-  'Starts the connection wizard from the home screen. Choose Connect Dexcom to open it; this example does not submit anything.';
+export const description = 'Opens the connection wizard from the home screen.';
+export const usage = `import DataImport from './components/DataImport.jsx';
+
+<DataImport
+  share={share}
+  onImport={importReadings}
+  onShareConnect={connectDexcom}
+/>`;
 
 const SHARE_STATUS = { configured: true, loading: false, error: '' };
 

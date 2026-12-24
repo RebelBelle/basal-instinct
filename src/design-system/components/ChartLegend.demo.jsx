@@ -1,0 +1,29 @@
+import { useState } from 'react';
+import ChartLegend from '../../components/ChartLegend.jsx';
+import Input from '../../components/Input.jsx';
+
+export const name = 'Chart Legend';
+export const section = 'site';
+export const description =
+  'Explains the chart colors, and adds basal when a pump sends it.';
+export const usage = `import ChartLegend from './components/ChartLegend.jsx';
+
+<ChartLegend basal={hasPump} />`;
+
+export default function ChartLegendDemo() {
+  const [state, setState] = useState('sensor');
+
+  return (
+    <div className="demo-stack">
+      <Input
+        label="Legend State"
+        variant="select"
+        value={state}
+        onChange={(event) => setState(event.target.value)}>
+        <option value="sensor">Sensor Only</option>
+        <option value="pump">With Pump</option>
+      </Input>
+      <ChartLegend basal={state === 'pump'} />
+    </div>
+  );
+}

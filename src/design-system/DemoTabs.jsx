@@ -2,16 +2,10 @@ import { useRef, useState } from 'react';
 
 const TABS = Object.freeze([
   { id: 'preview', label: 'Preview' },
-  { id: 'code', label: 'Code' },
+  { id: 'usage', label: 'Usage' },
 ]);
 
-function exampleSource(source) {
-  return source
-    .replace(/^export const (description|name|section) = .*\n?/gm, '')
-    .trim();
-}
-
-export default function DemoTabs({ Demo, id, name, source }) {
+export default function DemoTabs({ Demo, id, name, usage }) {
   const [activeTab, setActiveTab] = useState('preview');
   const tabRefs = useRef({});
 
@@ -36,7 +30,7 @@ export default function DemoTabs({ Demo, id, name, source }) {
   return (
     <div className="design-system-demo-tabs">
       <div
-        className="design-system-tablist"
+        className="range-switch design-system-tablist"
         role="tablist"
         aria-label={`${name} Demo View`}>
         {TABS.map((tab) => {
@@ -64,24 +58,26 @@ export default function DemoTabs({ Demo, id, name, source }) {
         })}
       </div>
 
-      <div
-        aria-labelledby={`${id}-preview-tab`}
-        className="design-system-tabpanel"
-        hidden={activeTab !== 'preview'}
-        id={`${id}-preview-panel`}
-        role="tabpanel">
-        <Demo />
-      </div>
+      <div className="design-system-stage">
+        <div
+          aria-labelledby={`${id}-preview-tab`}
+          className="design-system-tabpanel"
+          data-active={activeTab === 'preview'}
+          id={`${id}-preview-panel`}
+          inert={activeTab !== 'preview'}
+          role="tabpanel">
+          <Demo />
+        </div>
 
-      <div
-        aria-labelledby={`${id}-code-tab`}
-        className="design-system-tabpanel"
-        hidden={activeTab !== 'code'}
-        id={`${id}-code-panel`}
-        role="tabpanel">
-        <div className="design-system-code">
-          <pre>
-            <code>{exampleSource(source)}</code>
+        <div
+          aria-labelledby={`${id}-usage-tab`}
+          className="design-system-tabpanel design-system-code"
+          data-active={activeTab === 'usage'}
+          id={`${id}-usage-panel`}
+          inert={activeTab !== 'usage'}
+          role="tabpanel">
+          <pre tabIndex={0}>
+            <code>{usage}</code>
           </pre>
         </div>
       </div>
