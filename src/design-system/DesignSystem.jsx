@@ -77,6 +77,7 @@ export default function DesignSystem() {
           <article className="design-system-component" id={id} key={id}>
             <h2>{name}</h2>
             <p className="lead">{description}</p>
+            <hr />
             {tabs ? (
               <DemoTabs Demo={Demo} id={id} name={name} source={source} />
             ) : (

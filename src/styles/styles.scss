@@ -89,6 +89,12 @@ a:active {
   width: 1px;
 }
 
+hr {
+  border: 0;
+  border-top: var(--border-hairline);
+  margin: var(--space-lg) 0;
+}
+
 @media (width <= 760px) {
   html,
   body {
@@ -259,7 +265,7 @@ footer {
   font-weight: var(--font-weight-light);
   line-height: 1.5;
   margin: 0;
-  max-width: 34em;
+  max-width: 45em;
 }
 
 // The home hero is the one bigger h1 (see .hero-copy)

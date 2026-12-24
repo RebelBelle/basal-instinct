@@ -87,8 +87,8 @@
 }
 
 .design-system-tablist {
-  justify-self: start;
-  margin-bottom: var(--space-base);
+  margin: 0 auto var(--space-base);
+  width: fit-content;
 }
 
 // Preview and Code share one frame, so switching never moves the page
