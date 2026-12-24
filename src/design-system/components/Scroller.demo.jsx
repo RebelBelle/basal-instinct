@@ -3,7 +3,14 @@ import Scroller from '../../components/Scroller.jsx';
 
 export const name = 'Scroller';
 export const description =
-  'A row that scrolls sideways when its items do not fit, with faded edges and Previous and Next buttons.';
+  'A sideways row with faded edges and Previous and Next buttons.';
+export const usage = `import Scroller from './components/Scroller.jsx';
+
+<Scroller className="patterns-list">
+  {items.map((item) => (
+    <li key={item.id}>{item.label}</li>
+  ))}
+</Scroller>`;
 
 const DAYS = [
   'Monday',

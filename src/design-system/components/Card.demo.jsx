@@ -5,7 +5,13 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Card';
 export const description =
-  'A shared surface for related content, with loading, empty, and error states.';
+  'A surface for related content, with loading, empty, and error states.';
+export const usage = `import Card, { CardHeader } from './components/Card.jsx';
+
+<Card as="article" aria-labelledby="context-heading">
+  <CardHeader id="context-heading" icon="ChartSpline" title="Daily Context" />
+  {children}
+</Card>`;
 
 const STATES = {
   populated: {

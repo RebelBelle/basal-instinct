@@ -6,6 +6,13 @@ import { contracts } from '../contracts/components.js';
 export const name = 'Dropdown';
 export const description =
   'A menu of options, including selected and disabled ones.';
+export const usage = `import Dropdown from './components/Dropdown.jsx';
+
+<Dropdown
+  trigger="Choose Range"
+  triggerClassName="button button-secondary"
+  options={[{ id: 'today', label: 'Today', onClick: showToday }]}
+/>`;
 
 const OPTION_DEFINITIONS = [
   { id: 'today', label: 'Today' },

@@ -4,7 +4,16 @@ import Dialog from '../../components/Dialog.jsx';
 
 export const name = 'Dialog';
 export const description =
-  'A modal confirmation: the title asks a question, answered with equal-width No and Yes buttons.';
+  'A modal question, answered with equal-width No and Yes buttons.';
+export const usage = `import Dialog from './components/Dialog.jsx';
+
+<Dialog
+  open={open}
+  title="Disconnect Pump?"
+  onCancel={close}
+  onConfirm={disconnect}>
+  <p>This forgets your Nightscout details.</p>
+</Dialog>`;
 
 export default function DialogDemo() {
   const [open, setOpen] = useState(false);

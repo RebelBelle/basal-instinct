@@ -6,7 +6,16 @@ import { GLUCOSE_STATES, TREND_STYLES } from '../../config/glucose.js';
 export const name = 'Right Now';
 export const section = 'site';
 export const description =
-  'The latest reading, how long it has been in that state, and where it is heading. Readings here are samples.';
+  'The latest reading, how long it has held, and where it is heading.';
+export const usage = `import RightNow from './components/RightNow.jsx';
+
+<RightNow
+  value={6.3}
+  state="inRange"
+  trend={trend}
+  updatedAt={updatedAt}
+  ageMinutes={2}
+/>`;
 
 const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60 * 1000);
 

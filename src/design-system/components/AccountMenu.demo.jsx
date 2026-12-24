@@ -5,7 +5,17 @@ import Input from '../../components/Input.jsx';
 export const name = 'Account Menu';
 export const section = 'site';
 export const description =
-  'Profile menu with each connection’s status, disconnect, and Sign Out. A dot on the initial flags a stale or failing connection.';
+  'Connection status, disconnect, and Sign Out, behind the profile initial.';
+export const usage = `import AccountMenu from './components/AccountMenu.jsx';
+
+<AccountMenu
+  firstName={firstName}
+  dexcomHealth={dexcomHealth}
+  pump={pump}
+  pumpHealth={pumpHealth}
+  onAddPump={addPump}
+  onSignOut={signOut}
+/>`;
 
 const OK = { state: 'ok', label: 'Updated 2 min ago' };
 

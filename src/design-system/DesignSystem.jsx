@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 import Icon from '../components/Icon.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
@@ -29,7 +29,7 @@ export default function DesignSystem() {
   // Anything but a demo's link falls back to the first demo
   const selected =
     demos.find((demo) => demo.id === hash) ?? sections[0].demos[0];
-  const { Demo, id, name, description, source } = selected;
+  const { Demo, id, name, description, usage, parts } = selected;
   const { tabs } = SECTIONS.find((section) => section.id === selected.section);
   const navRef = useRef(null);
 
@@ -79,6 +79,17 @@ export default function DesignSystem() {
           <article className="design-system-component" id={id} key={id}>
             <h2>{name}</h2>
             <p className="lead">{description}</p>
+            {parts.length > 0 && (
+              <p className="design-system-parts">
+                Built with{' '}
+                {parts.map((part, index) => (
+                  <Fragment key={part.id}>
+                    {index > 0 && ', '}
+                    <a href={`#${part.id}`}>{part.name}</a>
+                  </Fragment>
+                ))}
+              </p>
+            )}
             <hr />
             <div
               aria-label={`${name} Example`}
@@ -86,7 +97,7 @@ export default function DesignSystem() {
               role="region"
               tabIndex={0}>
               {tabs ? (
-                <DemoTabs Demo={Demo} id={id} name={name} source={source} />
+                <DemoTabs Demo={Demo} id={id} name={name} usage={usage} />
               ) : (
                 <Demo />
               )}

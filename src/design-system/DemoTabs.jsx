@@ -2,16 +2,10 @@ import { useRef, useState } from 'react';
 
 const TABS = Object.freeze([
   { id: 'preview', label: 'Preview' },
-  { id: 'code', label: 'Code' },
+  { id: 'usage', label: 'Usage' },
 ]);
 
-function exampleSource(source) {
-  return source
-    .replace(/^export const (description|name|section) =[\s\S]*?;\n/gm, '')
-    .trim();
-}
-
-export default function DemoTabs({ Demo, id, name, source }) {
+export default function DemoTabs({ Demo, id, name, usage }) {
   const [activeTab, setActiveTab] = useState('preview');
   const tabRefs = useRef({});
 
@@ -76,14 +70,14 @@ export default function DemoTabs({ Demo, id, name, source }) {
         </div>
 
         <div
-          aria-labelledby={`${id}-code-tab`}
+          aria-labelledby={`${id}-usage-tab`}
           className="design-system-tabpanel design-system-code"
-          data-active={activeTab === 'code'}
-          id={`${id}-code-panel`}
-          inert={activeTab !== 'code'}
+          data-active={activeTab === 'usage'}
+          id={`${id}-usage-panel`}
+          inert={activeTab !== 'usage'}
           role="tabpanel">
           <pre tabIndex={0}>
-            <code>{exampleSource(source)}</code>
+            <code>{usage}</code>
           </pre>
         </div>
       </div>

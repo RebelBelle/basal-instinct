@@ -11,7 +11,15 @@ const GlucoseChart = lazy(() => import('../../components/GlucoseChart.jsx'));
 export const name = 'Glucose Chart';
 export const section = 'site';
 export const description =
-  'Glucose readings against the target range, with six hours of sample data. A connected pump adds basal and bolus marks.';
+  'Readings against the target range, plus basal and boluses from a pump.';
+export const usage = `import GlucoseChart from './components/GlucoseChart.jsx';
+
+<GlucoseChart
+  data={readings}
+  treatmentData={treatments}
+  rangeHours={6}
+  showInsulin={hasPump}
+/>`;
 
 const RANGE_HOURS = 6;
 const READING_INTERVAL_MINUTES = 5;

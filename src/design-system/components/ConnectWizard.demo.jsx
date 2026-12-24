@@ -5,7 +5,16 @@ import Input from '../../components/Input.jsx';
 export const name = 'Connect Wizard';
 export const section = 'site';
 export const description =
-  'First-time setup: connect Dexcom, then optionally a Nightscout pump. Submitting here only simulates a connection.';
+  'First-time setup for Dexcom, then an optional pump. Simulated here.';
+export const usage = `import ConnectWizard from './components/ConnectWizard.jsx';
+
+<ConnectWizard
+  initialStep="glucose"
+  pumpAvailable
+  onDexcomConnect={connectDexcom}
+  onPumpConnect={connectPump}
+  onFinish={close}
+/>`;
 
 const STATES = {
   glucose: { label: 'Glucose Step', step: 'glucose' },

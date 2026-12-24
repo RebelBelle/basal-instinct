@@ -87,8 +87,11 @@
 }
 
 .design-system-tablist {
+  // Above the hero visual's decorations, which reach past their frame
   margin: 0 auto var(--space-base);
+  position: relative;
   width: fit-content;
+  z-index: 2;
 }
 
 // Preview and Code share one frame, so switching never moves the page
@@ -98,13 +101,21 @@
   border-radius: var(--border-radius-base);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 20rem;
 }
 
 .design-system-tabpanel {
+  // A short demo sits in the middle; a tall one sets the frame's height
+  align-content: center;
   border-radius: inherit;
+  display: grid;
   grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 12rem;
   padding: var(--space-xl);
+
+  > .button {
+    justify-self: center;
+  }
   transition:
     opacity var(--motion-duration-view) var(--motion-ease-out),
     visibility var(--motion-duration-view);
@@ -125,26 +136,37 @@
   }
 }
 
-// The code scrolls inside the preview's height
 .design-system-code {
+  align-content: start;
   background: var(--ink);
   color: var(--surface);
   padding: 0;
-  position: relative;
 
   pre {
     font-size: var(--font-size-sm);
-    inset: 0;
     margin: 0;
     overflow: auto;
     padding: var(--space-lg);
-    position: absolute;
+  }
+}
+
+// Components that don't fill the frame sit in its middle
+.design-system-tabpanel {
+  .connect-wizard {
+    justify-self: center;
+    margin-bottom: 0;
+  }
+
+  .import-area {
+    justify-content: center;
+    margin: 0;
+    padding: 0;
   }
 }
 
 // The state picker above a preview
 .demo-stack > .input-group:first-child {
-  justify-self: start;
+  justify-self: center;
   max-width: 18rem;
   width: 100%;
 }
@@ -178,7 +200,7 @@
 }
 
 .demo-row {
-  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
+  @include theme-flex($wrap: wrap, $gap: var(--space-base));
 }
 
 .demo-scroller {
@@ -190,6 +212,17 @@
   // Room for the buttons' shadow inside the scrolling row
   li {
     padding-block: var(--space-sm);
+  }
+}
+
+.design-system-parts {
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+
+  a {
+    color: var(--ink);
+    font-size: inherit;
   }
 }
 
@@ -237,10 +270,14 @@
 }
 
 .design-system-tabpanel:has(.dropdown-container) {
+  align-content: start;
   min-height: 24rem;
 }
 
+// Wide enough for the open menu, with the trigger in its middle
 .design-system-tabpanel .dropdown-container {
+  display: flex;
+  justify-content: center;
   margin-inline: auto;
   max-width: 300px;
   width: 100%;

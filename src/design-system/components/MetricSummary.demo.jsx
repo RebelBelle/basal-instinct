@@ -10,7 +10,16 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'Glucose, insulin, and carb totals for today or averages for longer periods. A period shows numbers only once history covers all of it.';
+  'Glucose, insulin, and carbs for today, or averages over longer periods.';
+export const usage = `import MetricSummary from './components/MetricSummary.jsx';
+
+<MetricSummary
+  summary={summary}
+  dayParts={dayParts}
+  carbs={carbs}
+  insulin={insulin}
+  history={history}
+/>`;
 
 const today = new Date();
 const at = (hours, minutes) =>

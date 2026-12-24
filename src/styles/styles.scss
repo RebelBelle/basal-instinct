@@ -265,9 +265,6 @@ footer {
   font-weight: var(--font-weight-light);
   line-height: 1.5;
   margin: 0;
-  max-width: 40em;
-  // No lone word on a last line
-  text-wrap: balance;
 }
 
 // The home hero is the one bigger h1 (see .hero-copy)
@@ -1422,6 +1419,8 @@ input:autofill {
 
 .hero-subhead {
   margin-top: var(--space-lg);
+  max-width: 40em;
+  text-wrap: balance;
 }
 
 // One reassurance line under Connect Dexcom

@@ -7,7 +7,10 @@ import { summarizePatterns } from '../../lib/glucoseAnalytics.js';
 export const name = 'Patterns';
 export const section = 'site';
 export const description =
-  'What keeps happening in recent readings and boluses, with the numbers behind each finding. This example uses sample data.';
+  'What keeps happening lately, with the numbers behind each finding.';
+export const usage = `import PatternsCard from './components/PatternsCard.jsx';
+
+<PatternsCard state="ready" patterns={patterns} now={new Date()} />`;
 
 const HOUR = 60 * 60 * 1000;
 const DAYS = 14;

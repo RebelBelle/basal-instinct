@@ -3,7 +3,15 @@ import ThemeToggle from '../../components/ThemeToggle.jsx';
 
 export const name = 'Switch';
 export const description =
-  'A pill picks one of a few views. The round toggle switches between light and dark.';
+  'A pill picks a view; the round toggle switches light and dark.';
+export const usage = `import ThemeToggle from './components/ThemeToggle.jsx';
+
+<div className="range-switch" role="group" aria-label="Chart Hours">
+  <button type="button" className="active" aria-pressed="true">3h</button>
+  <button type="button" aria-pressed="false">6h</button>
+</div>
+
+<ThemeToggle />`;
 
 const SWITCHES = [
   { label: 'Chart Hours', options: ['3h', '6h', '12h', '24h'] },

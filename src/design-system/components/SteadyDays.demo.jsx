@@ -6,7 +6,10 @@ import { GLUCOSE_TIME_IN_RANGE_GOAL } from '../../config/glucose.js';
 export const name = 'Steady Days';
 export const section = 'site';
 export const description =
-  'Celebrates the past week’s days at or above the time-in-range goal. Hover the card to replay the cheer.';
+  'The past week’s days at or above the time-in-range goal.';
+export const usage = `import SteadyDays from './components/SteadyDays.jsx';
+
+<SteadyDays steadyDays={steadyDays} onConnect={addPump} />`;
 
 // A week ending yesterday; null is a day with too few readings
 function week(shares) {

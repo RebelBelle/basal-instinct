@@ -4,7 +4,12 @@ import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Button';
 export const description =
-  'Primary, secondary, text, and icon-only (ghost) actions, in default and small sizes.';
+  'Primary, secondary, text, and icon-only actions, in two sizes.';
+export const usage = `import Button from './components/Button.jsx';
+
+<Button variant="primary" size="sm" onClick={save}>
+  Save
+</Button>`;
 
 export default function ButtonDemo() {
   return (

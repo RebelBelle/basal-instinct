@@ -5,7 +5,21 @@ import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Tooltip';
 export const description =
-  'Names an icon button or holds short help. Opens on hover, focus, or tap, and closes on Escape.';
+  'Names icon buttons and holds short help, on hover, focus, or tap.';
+export const usage = `import { Settings } from 'lucide-react';
+import Button from './components/Button.jsx';
+import InfoTip from './components/InfoTip.jsx';
+import Tooltip from './components/Tooltip.jsx';
+
+<Tooltip>
+  <Button variant="ghost" aria-label="Open Settings">
+    <Settings aria-hidden="true" size={20} />
+  </Button>
+</Tooltip>
+
+<InfoTip id="range-tip" label="About Time in Range">
+  The share of readings inside your target range.
+</InfoTip>`;
 
 export default function TooltipDemo() {
   return (

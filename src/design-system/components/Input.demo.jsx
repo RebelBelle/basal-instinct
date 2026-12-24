@@ -3,7 +3,16 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'A labeled text, password, token, URL, or select field with hint and error states.';
+  'Text, password, token, URL, and select fields, with hints and errors.';
+export const usage = `import Input from './components/Input.jsx';
+
+<Input
+  icon="Link"
+  label="Nightscout URL"
+  variant="url"
+  hint="Such as http://localhost:1337"
+  error={error}
+/>`;
 
 const STATES = {
   default: 'Default',

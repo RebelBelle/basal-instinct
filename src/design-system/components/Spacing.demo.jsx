@@ -31,7 +31,7 @@ const GROUPS = [
 export const name = 'Spacing & Shape';
 export const section = 'foundations';
 export const description =
-  'The spacing scale, corner radii, and shadows that every screen is built from.';
+  'The spacing scale, corner radii, and shadows behind every screen.';
 
 export default function SpacingDemo() {
   return (

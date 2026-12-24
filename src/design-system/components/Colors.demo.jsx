@@ -62,7 +62,7 @@ function ColorCodes({ oklch, hex }) {
 export const name = 'Colors';
 export const section = 'foundations';
 export const description =
-  'Theme, feature, neutral, and primitive colors, read from the stylesheet’s tokens.';
+  'Theme, feature, neutral, and primitive colors, read from the tokens.';
 
 export default function ColorsDemo() {
   const containerRef = useRef(null);
