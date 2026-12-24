@@ -85,10 +85,9 @@ export const INSULIN_STOP_EVENT_TYPES = Object.freeze({
 // Alarms and fills count when they fall within `matchMinutes` of the stop.
 export const INSULIN_STOP = Object.freeze({
   label: 'Insulin Stop',
-  // For a plain stop or a cartridge change: an alarm or fault isn't the user's.
-  manualLabel: 'Manual Insulin Stop',
   matchMinutes: 5,
   causes: Object.freeze({
+    manual: 'Manual',
     cartridge: 'Cartridge Change',
     alarm: 'Pump Alarm',
     fault: 'Pump Fault',
