@@ -71,7 +71,7 @@ export const description =
 
 export default function TypographyDemo() {
   return (
-    <div className="typography-demo-list">
+    <div className="demo-stack">
       {TYPE_SPECIMENS.map((specimen) => (
         <div className="typography-demo-row" key={specimen.id}>
           <div className="typography-demo-meta">

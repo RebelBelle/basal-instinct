@@ -52,7 +52,7 @@ export default function PatternsCardDemo() {
   const current = STATES[state];
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Card State"
         variant="select"

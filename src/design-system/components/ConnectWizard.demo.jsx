@@ -20,7 +20,7 @@ export default function ConnectWizardDemo() {
   const current = STATES[state];
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Connect Wizard State"
         variant="select"

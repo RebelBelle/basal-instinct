@@ -52,7 +52,7 @@ export default function AccountMenuDemo() {
   const current = STATES[state];
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Account Menu State"
         variant="select"

@@ -25,7 +25,7 @@ export default function CardDemo() {
   const isLoading = state === 'loading';
 
   return (
-    <div className="card-demo">
+    <div className="demo-stack">
       <Input
         label="Card State"
         variant="select"

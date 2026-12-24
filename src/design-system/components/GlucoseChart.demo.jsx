@@ -57,7 +57,7 @@ export default function GlucoseChartDemo() {
   const hasPump = source === 'pump';
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Chart State"
         variant="select"

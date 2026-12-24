@@ -74,15 +74,13 @@ export default function DesignSystem() {
             </nav>
           </aside>
 
-          <article className="card design-system-component" id={id} key={id}>
+          <article className="design-system-component" id={id} key={id}>
             <h2>{name}</h2>
             <p className="lead">{description}</p>
             {tabs ? (
               <DemoTabs Demo={Demo} id={id} name={name} source={source} />
             ) : (
-              <div className="design-system-tabpanel">
-                <Demo />
-              </div>
+              <Demo />
             )}
           </article>
         </div>

@@ -20,7 +20,7 @@ export default function DropdownDemo() {
   );
 
   return (
-    <div className="dropdown-demo">
+    <div className="demo-stack">
       <Input
         label="Dropdown State"
         variant="select"

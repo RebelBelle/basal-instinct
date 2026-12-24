@@ -19,7 +19,7 @@ export default function InputDemo() {
   };
 
   return (
-    <div className="input-demo">
+    <div className="demo-stack">
       <Input
         label="Input State"
         variant="select"

@@ -7,7 +7,7 @@ export const description =
 
 export default function ButtonDemo() {
   return (
-    <div className="button-demo-grid">
+    <div className="demo-row">
       <Button variant="primary">
         Primary <ArrowRight aria-hidden="true" size={16} />
       </Button>

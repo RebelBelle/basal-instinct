@@ -35,10 +35,10 @@ export const description =
 
 export default function SpacingDemo() {
   return (
-    <div className="color-demo-groups">
+    <div className="demo-groups">
       {GROUPS.map((group) => (
         <section
-          className="color-demo-group"
+          className="demo-group"
           aria-labelledby={group.id}
           key={group.id}>
           <h3 id={group.id}>{group.name}</h3>

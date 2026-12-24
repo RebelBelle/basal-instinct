@@ -64,23 +64,25 @@ export default function DemoTabs({ Demo, id, name, source }) {
         })}
       </div>
 
-      <div
-        aria-labelledby={`${id}-preview-tab`}
-        className="design-system-tabpanel"
-        hidden={activeTab !== 'preview'}
-        id={`${id}-preview-panel`}
-        role="tabpanel">
-        <Demo />
-      </div>
+      <div className="design-system-stage">
+        <div
+          aria-labelledby={`${id}-preview-tab`}
+          className="design-system-tabpanel"
+          data-active={activeTab === 'preview'}
+          id={`${id}-preview-panel`}
+          inert={activeTab !== 'preview'}
+          role="tabpanel">
+          <Demo />
+        </div>
 
-      <div
-        aria-labelledby={`${id}-code-tab`}
-        className="design-system-tabpanel"
-        hidden={activeTab !== 'code'}
-        id={`${id}-code-panel`}
-        role="tabpanel">
-        <div className="design-system-code">
-          <pre>
+        <div
+          aria-labelledby={`${id}-code-tab`}
+          className="design-system-tabpanel design-system-code"
+          data-active={activeTab === 'code'}
+          id={`${id}-code-panel`}
+          inert={activeTab !== 'code'}
+          role="tabpanel">
+          <pre tabIndex={0}>
             <code>{exampleSource(source)}</code>
           </pre>
         </div>

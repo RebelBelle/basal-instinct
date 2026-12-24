@@ -1,3 +1,5 @@
+@use '../styles/mixins' as *;
+
 .design-system-layout {
   align-items: start;
   display: grid;
@@ -26,12 +28,11 @@
   }
 
   a {
-    align-items: center;
+    @include theme-flex($justify: space-between);
+
     border-radius: var(--border-radius-sm);
     color: color-mix(in oklch, var(--ink) 75%, transparent);
-    display: flex;
     font-size: var(--font-size-md);
-    justify-content: space-between;
     min-height: var(--tap-target);
     text-decoration: none;
 
@@ -43,18 +44,20 @@
 
   // Hover and the current page: the label slides in and an arrow follows it
   ul a {
+    --nav-duration: calc(var(--motion-duration-view) * 1.75);
+
     transition:
-      background-color var(--motion-duration-view) var(--motion-ease-out),
-      color var(--motion-duration-view) var(--motion-ease-out),
-      padding var(--motion-duration-view) var(--motion-ease-out);
+      background-color var(--nav-duration) var(--motion-ease-out),
+      color var(--nav-duration) var(--motion-ease-out),
+      padding var(--nav-duration) var(--motion-ease-out);
 
     svg {
       flex-shrink: 0;
       opacity: 0;
       transform: translateX(var(--space-sm));
       transition:
-        opacity var(--motion-duration-view) var(--motion-ease-out),
-        transform var(--motion-duration-view) var(--motion-ease-out);
+        opacity var(--nav-duration) var(--motion-ease-out),
+        transform var(--nav-duration) var(--motion-ease-out);
     }
 
     &:hover,
@@ -83,21 +86,64 @@
   scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
 }
 
-.design-system-demo-tabs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .design-system-tablist {
   justify-self: start;
+  margin-bottom: var(--space-base);
+}
+
+// Preview and Code share one frame, so switching never moves the page
+.design-system-stage {
+  background: var(--surface);
+  border: var(--border-hairline);
+  border-radius: var(--border-radius-base);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 20rem;
 }
 
 .design-system-tabpanel {
-  padding-top: var(--space-lg);
+  border-radius: inherit;
+  grid-area: 1 / 1;
+  padding: var(--space-xl);
+  transition:
+    opacity var(--motion-duration-view) var(--motion-ease-out),
+    visibility var(--motion-duration-view);
+
+  &[data-active='false'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+// A grid of small cards needs no frame around it
+.design-system-stage:has(.reference-grid) {
+  background: none;
+  border: 0;
+
+  [data-active] {
+    padding: 0;
+  }
+}
+
+// The code scrolls inside the preview's height
+.design-system-code {
+  background: var(--ink);
+  color: var(--surface);
+  padding: 0;
+  position: relative;
+
+  pre {
+    font-size: var(--font-size-sm);
+    inset: 0;
+    margin: 0;
+    overflow: auto;
+    padding: var(--space-lg);
+    position: absolute;
+  }
 }
 
 // The state picker above a preview
-:is(.card-demo, .input-demo, .dropdown-demo) > .input-group:first-child {
+.demo-stack > .input-group:first-child {
   justify-self: start;
   max-width: 18rem;
   width: 100%;
@@ -109,33 +155,43 @@
   position: static;
 }
 
-.design-system-code {
-  background: var(--ink);
-  border-radius: var(--border-radius-base);
-  color: var(--surface);
-  overflow: hidden;
+.demo-stack,
+.demo-groups,
+.demo-group {
+  display: grid;
+}
 
-  pre {
-    font-size: var(--font-size-sm);
-    margin: 0;
-    overflow: auto;
-    padding: var(--space-lg);
+.demo-stack {
+  gap: var(--space-lg);
+}
+
+.demo-groups {
+  gap: var(--space-xl);
+}
+
+.demo-group {
+  gap: var(--space-base);
+
+  > .button {
+    justify-self: start;
   }
 }
 
-.card-demo {
-  display: grid;
-  gap: var(--space-lg);
+.demo-row {
+  @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
+}
 
-  h4 {
-    font-size: var(--font-size-lg);
-    letter-spacing: var(--heading-letter-spacing);
-    margin: 0;
-  }
+// Every token or value name on the page
+.demo-groups code,
+.color-demo-details code,
+.typography-demo-meta code {
+  color: var(--muted);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+}
 
-  [data-state='error'] .card-demo-copy {
-    color: var(--danger);
-  }
+[data-state='error'] .card-demo-copy {
+  color: var(--danger);
 }
 
 .card-demo-body {
@@ -168,15 +224,8 @@
   }
 }
 
-.button-demo-grid {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-base);
-}
-
 .design-system-tabpanel:has(.dropdown-container) {
-  min-height: 325px;
+  min-height: 24rem;
 }
 
 .design-system-tabpanel .dropdown-container {
@@ -185,15 +234,10 @@
   width: 100%;
 }
 
-.input-demo {
-  display: grid;
-  gap: var(--space-lg);
-}
-
 .demo-grid-3 {
   display: grid;
   gap: var(--space-lg);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 }
 
 .reference-grid {
@@ -250,26 +294,31 @@
   box-shadow: var(--token-demo-value);
 }
 
-.color-demo-groups {
-  display: grid;
-  gap: var(--space-xl);
-}
-
-.color-demo-group {
-  display: grid;
-  gap: var(--space-base);
-}
-
 .reference-grid-tokens .reference-grid-item {
   align-content: space-between;
   gap: var(--space-base);
   padding: var(--space-base);
+}
 
-  code {
-    color: var(--muted);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-  }
+.reference-grid-motion .reference-grid-item {
+  gap: var(--space-sm);
+  justify-items: center;
+  padding: var(--space-lg);
+}
+
+.motion-demo-tile {
+  background-color: var(--primary-soft);
+  border-radius: var(--border-radius-sm);
+  height: var(--size-control);
+  width: var(--size-control);
+}
+
+.motion-demo-tile.view-enter {
+  animation-duration: var(--motion-duration-scene);
+}
+
+.motion-demo-float {
+  animation: how-tile-float 3s ease-in-out infinite;
 }
 
 .reference-grid-colors {
@@ -308,12 +357,6 @@
   strong {
     font-size: var(--font-size-sm);
   }
-
-  code {
-    color: var(--muted);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-  }
 }
 
 .color-demo-soft {
@@ -322,11 +365,6 @@
   gap: var(--space-xs);
   margin-top: var(--space-xs);
   padding-top: var(--space-sm);
-}
-
-.typography-demo-list {
-  display: grid;
-  gap: var(--space-lg);
 }
 
 .typography-demo-row {
@@ -342,19 +380,15 @@
 }
 
 .typography-demo-meta {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
+  @include theme-flex(
+    $justify: null,
+    $align: baseline,
+    $wrap: wrap,
+    $gap: var(--space-sm)
+  );
 
-  strong,
-  code {
+  strong {
     font-size: var(--font-size-sm);
-  }
-
-  code {
-    color: var(--muted);
-    font-family: inherit;
   }
 }
 
@@ -429,18 +463,18 @@
     }
   }
 
-  .demo-grid-3 {
-    grid-template-columns: 1fr;
+  .design-system-tabpanel {
+    padding: var(--space-base);
+  }
+
+  .design-system-code {
+    padding: 0;
   }
 }
 
+// The global reduced-motion rule would only speed this loop up
 @media (prefers-reduced-motion: reduce) {
-  .design-system-sidebar ul a,
-  .design-system-sidebar ul a svg {
-    transition: none;
-  }
-
-  html {
-    scroll-behavior: auto;
+  .motion-demo-float {
+    animation: none;
   }
 }

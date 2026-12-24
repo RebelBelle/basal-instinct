@@ -128,10 +128,10 @@ export default function ColorsDemo() {
   });
 
   return (
-    <div className="color-demo-groups" ref={containerRef}>
+    <div className="demo-groups" ref={containerRef}>
       {groups.map((group) => (
         <section
-          className="color-demo-group"
+          className="demo-group"
           aria-labelledby={group.id}
           key={group.id}>
           <h3 id={group.id}>{group.name}</h3>
