@@ -34,7 +34,7 @@ A calm, one-page glucose dashboard for people with Type 1 diabetes. It shows con
 
 ## Design
 
-**Soft life, sharp data.** Checking your glucose should feel calm. Friendly illustrations add warmth, and the numbers are easy to read.
+**Soft life, sharp data.** Checking your glucose should feel calm. Friendly illustrations add warmth, and the numbers are easy to read. The design rules are in [DESIGN.md](DESIGN.md).
 
 ![Home page with an illustrated woman holding a small dog beside a sample glucose card](docs/screenshots/home.webp)
 
@@ -46,11 +46,11 @@ A calm, one-page glucose dashboard for people with Type 1 diabetes. It shows con
 - **Warm voice.** Short, friendly sentences that stay calm on normal days.
 - **One token source.** Color, type, spacing, and motion live in [`_tokens.scss`](src/styles/_tokens.scss), for both light and dark mode.
 
+![The _tokens.scss color primitives beside the Colors table they produce, with light and dark values](docs/screenshots/code-tokens.webp)
+
 The app also has a design system page at `/design-system`. It uses the same tokens and component contracts as the app.
 
 ![Design system page showing theme colors with their token names](docs/screenshots/design-system.webp)
-
-The illustrations were made with ChatGPT. [DESIGN.md](DESIGN.md) has the design rules.
 
 ## Data
 
