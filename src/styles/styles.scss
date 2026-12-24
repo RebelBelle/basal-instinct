@@ -443,7 +443,7 @@ h4 {
 
   .tooltip-trigger {
     color: var(--muted);
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-sm);
   }
 }
 
@@ -546,13 +546,13 @@ h4 {
       linear-gradient(
         45deg,
         transparent 42%,
-        currentColor 42% 58%,
+        currentcolor 42% 58%,
         transparent 58%
       ),
       linear-gradient(
         -45deg,
         transparent 42%,
-        currentColor 42% 58%,
+        currentcolor 42% 58%,
         transparent 58%
       );
     background-position:
@@ -669,7 +669,7 @@ input:autofill {
 
 .input-supporting {
   color: var(--muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   margin: 0;
 
   &[data-error='true'] {
@@ -1996,7 +1996,7 @@ input:autofill {
 
 .card-now-stretch {
   color: var(--muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   margin: 0;
 }
 
@@ -2439,7 +2439,7 @@ input:autofill {
 .today-detail {
   color: var(--muted);
   font-family: var(--font-family-body);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 .today-stats {
@@ -2791,6 +2791,10 @@ input:autofill {
   margin: 0;
 }
 
+.patterns-note {
+  font-size: var(--font-size-sm);
+}
+
 .patterns-footer {
   @include theme-flex(
     $justify: space-between,
@@ -2890,7 +2894,7 @@ input:autofill {
 
 .patterns-receipt {
   color: var(--muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 .patterns-detail {
@@ -2902,7 +2906,7 @@ input:autofill {
 
 // The receipts, one tap away
 .patterns-why {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 
   summary {
     @include theme-flex($inline: true, $gap: var(--space-xs));
@@ -2994,7 +2998,7 @@ input:autofill {
 
 .disclaimer-updated {
   color: var(--muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
 }
 
 // ==========================================================================
@@ -3030,7 +3034,7 @@ input:autofill {
 .settings-meta,
 .settings-note {
   color: var(--muted);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-sm);
   margin: 0;
 }
 
