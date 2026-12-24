@@ -15,14 +15,6 @@ General coding, styling, accessibility and copy rules live in the global `~/.cod
 
 Don't add other guidance `.md` files (engineering rules, setup notes, proof-of-concept write-ups) unless asked; add a section to the right root file instead. Generated references such as [docs/DESIGN_SYSTEM.generated.md](docs/DESIGN_SYSTEM.generated.md) and skills under `.claude/skills/` are the exceptions.
 
-### Side Quests
-
-- A side quest is an idea, gap, or issue found outside the current task (a bug, a discrepancy, an upstream limitation, a possible improvement). Do not fix it silently and do not bury it in a longer list or document.
-- End each reply that finds one with a `Side quests` list: one line per item, what it is and where.
-- Repeat the list of open side quests at the end of every later reply until each is resolved.
-- "Tackle the side quest" means fix it now, leanly, as its own small change. "Defer the side quest" means add one line to the [PLAN.md](PLAN.md#later) Later list and drop it from the list.
-- If a side quest turns out to need more than a small change, stop and say so before going further.
-
 ## Local Development
 
 Basal Instinct uses React, Vite, and Lucide icons. From the repository root:
