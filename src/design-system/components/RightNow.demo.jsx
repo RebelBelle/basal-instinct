@@ -6,7 +6,7 @@ import { GLUCOSE_STATES, TREND_STYLES } from '../../config/glucose.js';
 export const name = 'Right Now';
 export const section = 'site';
 export const description =
-  'The latest reading, how long it has held, and where it is heading.';
+  'Shows your latest reading, how long it’s held, and where it’s going.';
 export const usage = `import RightNow from './components/RightNow.jsx';
 
 <RightNow

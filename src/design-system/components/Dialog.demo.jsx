@@ -3,8 +3,7 @@ import Button from '../../components/Button.jsx';
 import Dialog from '../../components/Dialog.jsx';
 
 export const name = 'Dialog';
-export const description =
-  'A modal question, answered with equal-width No and Yes buttons.';
+export const description = 'Asks one question and waits for No or Yes.';
 export const usage = `import Dialog from './components/Dialog.jsx';
 
 <Dialog

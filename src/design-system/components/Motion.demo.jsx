@@ -6,7 +6,7 @@ import tokens from '../../styles/_tokens.scss?raw';
 export const name = 'Motion';
 export const section = 'foundations';
 export const description =
-  'Movement that confirms an action or marks a win, and respects settings.';
+  'Confirms an action or marks a win, and respects your motion setting.';
 
 // Names and values come from _tokens.scss, so this page follows it
 const TIMINGS = [...tokens.matchAll(/^\s*(--motion-[\w-]+):\s*([^;]+);/gm)].map(

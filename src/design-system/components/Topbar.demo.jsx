@@ -4,7 +4,7 @@ import Topbar from '../../components/Topbar.jsx';
 export const name = 'Header';
 export const section = 'site';
 export const description =
-  'The logo, the theme toggle, and one page action or the profile menu.';
+  'Keeps the logo, theme toggle, and your menu or next action on top.';
 export const usage = `import Topbar from './components/Topbar.jsx';
 
 <Topbar>{actions}</Topbar>`;

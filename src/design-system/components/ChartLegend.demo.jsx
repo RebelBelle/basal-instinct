@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Chart Legend';
 export const section = 'site';
 export const description =
-  'Names the chart colors, with basal entries when a pump supplies them.';
+  'Explains the chart colors, and adds basal when a pump sends it.';
 export const usage = `import ChartLegend from './components/ChartLegend.jsx';
 
 <ChartLegend basal={hasPump} />`;

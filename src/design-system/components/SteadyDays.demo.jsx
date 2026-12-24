@@ -6,7 +6,7 @@ import { GLUCOSE_TIME_IN_RANGE_GOAL } from '../../config/glucose.js';
 export const name = 'Steady Days';
 export const section = 'site';
 export const description =
-  'The past week’s days at or above the time-in-range goal.';
+  'Shows which days in the past week met your time-in-range goal.';
 export const usage = `import SteadyDays from './components/SteadyDays.jsx';
 
 <SteadyDays steadyDays={steadyDays} onConnect={addPump} />`;

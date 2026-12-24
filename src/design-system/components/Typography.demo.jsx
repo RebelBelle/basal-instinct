@@ -65,7 +65,7 @@ const TYPE_SPECIMENS = Object.freeze([
 export const name = 'Typography';
 export const section = 'foundations';
 export const description =
-  'One type ratio: Outfit for headings, Figtree for everything else.';
+  'Outfit for headings and Figtree for everything else, on one scale.';
 
 export default function TypographyDemo() {
   return (

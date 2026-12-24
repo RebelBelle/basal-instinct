@@ -2,8 +2,7 @@ import DataImport from '../../components/DataImport.jsx';
 
 export const name = 'Data Import';
 export const section = 'site';
-export const description =
-  'The home screen button that opens the connection wizard.';
+export const description = 'Opens the connection wizard from the home screen.';
 export const usage = `import DataImport from './components/DataImport.jsx';
 
 <DataImport

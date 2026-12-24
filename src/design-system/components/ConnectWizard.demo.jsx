@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Connect Wizard';
 export const section = 'site';
 export const description =
-  'First-time setup for Dexcom, then an optional pump. Simulated here.';
+  'Connects Dexcom, then an optional pump. This preview is simulated.';
 export const usage = `import ConnectWizard from './components/ConnectWizard.jsx';
 
 <ConnectWizard

@@ -3,7 +3,7 @@ import { APP_ICON_NAMES } from '../../components/iconRegistry.js';
 
 export const name = 'Icon';
 export const description =
-  'Approved Lucide icons, by name, with consistent size and color.';
+  'One approved set of Lucide icons, sized and colored alike.';
 export const usage = `import Icon from './components/Icon.jsx';
 
 <Icon aria-hidden="true" name="ArrowRight" size={16} />`;

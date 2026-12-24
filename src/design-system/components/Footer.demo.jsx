@@ -3,7 +3,7 @@ import Footer from '../../components/Footer.jsx';
 export const name = 'Footer';
 export const section = 'site';
 export const description =
-  'The medical disclaimer link and tagline that close every page.';
+  'Closes every page with the tagline and medical disclaimer link.';
 export const usage = `import Footer from './components/Footer.jsx';
 
 <Footer />`;

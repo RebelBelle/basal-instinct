@@ -3,7 +3,7 @@ import Scroller from '../../components/Scroller.jsx';
 
 export const name = 'Scroller';
 export const description =
-  'A sideways row with faded edges and Previous and Next buttons.';
+  'Scrolls a row sideways, with Previous and Next buttons.';
 export const usage = `import Scroller from './components/Scroller.jsx';
 
 <Scroller className="patterns-list">

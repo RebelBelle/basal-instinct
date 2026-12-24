@@ -3,7 +3,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'Text, password, token, URL, and select fields, with hints and errors.';
+  'Asks for one value, and says what to fix when it’s wrong.';
 export const usage = `import Input from './components/Input.jsx';
 
 <Input

@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Card';
 export const description =
-  'A surface for related content, with loading, empty, and error states.';
+  'Holds related content, even while it loads, is empty, or fails.';
 export const usage = `import Card, { CardHeader } from './components/Card.jsx';
 
 <Card as="article" aria-labelledby="context-heading">

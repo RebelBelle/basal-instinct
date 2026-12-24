@@ -5,7 +5,7 @@ import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Tooltip';
 export const description =
-  'Names icon buttons and holds short help, on hover, focus, or tap.';
+  'Names an icon button or adds short help on hover, focus, or tap.';
 export const usage = `import { Settings } from 'lucide-react';
 import Button from './components/Button.jsx';
 import InfoTip from './components/InfoTip.jsx';

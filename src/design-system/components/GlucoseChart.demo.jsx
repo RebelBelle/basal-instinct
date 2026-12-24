@@ -11,7 +11,7 @@ const GlucoseChart = lazy(() => import('../../components/GlucoseChart.jsx'));
 export const name = 'Glucose Chart';
 export const section = 'site';
 export const description =
-  'Readings against the target range, plus basal and boluses from a pump.';
+  'Shows readings against your target, plus pump basal and boluses.';
 export const usage = `import GlucoseChart from './components/GlucoseChart.jsx';
 
 <GlucoseChart

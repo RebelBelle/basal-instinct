@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Account Menu';
 export const section = 'site';
 export const description =
-  'Connection status, disconnect, and Sign Out, behind the profile initial.';
+  'Open your initial to check the connection, disconnect, or sign out.';
 export const usage = `import AccountMenu from './components/AccountMenu.jsx';
 
 <AccountMenu

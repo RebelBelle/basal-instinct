@@ -7,7 +7,7 @@ import { summarizePatterns } from '../../lib/glucoseAnalytics.js';
 export const name = 'Patterns';
 export const section = 'site';
 export const description =
-  'What keeps happening lately, with the numbers behind each finding.';
+  'Shows what keeps happening, and the numbers that say so.';
 export const usage = `import PatternsCard from './components/PatternsCard.jsx';
 
 <PatternsCard state="ready" patterns={patterns} now={new Date()} />`;
