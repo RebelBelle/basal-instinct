@@ -439,16 +439,12 @@ test('active extended bolus shows start markers and estimated tooltip details', 
     'aria-label',
     /Extended Bolus in progress: started .+; 2 u delivered now; estimated/,
   );
-  await expect(chart.locator('svg rect[fill="var(--basal)"]')).not.toHaveCount(
-    0,
-  );
+  await expect(chart.locator('svg rect.chart-bar-extended')).not.toHaveCount(0);
   const basalChart = page.locator('.chart-panel-basal');
   await expect(
-    basalChart.locator('svg rect[fill="var(--basal)"]'),
+    basalChart.locator('svg rect.chart-bar-extended'),
   ).not.toHaveCount(0);
-  const extendedBar = basalChart
-    .locator('svg rect[fill="var(--basal)"]')
-    .first();
+  const extendedBar = basalChart.locator('svg rect.chart-bar-extended').first();
   const iconCenters = (scope, icon) =>
     scope.locator(`svg.lucide-${icon}`).evaluateAll((icons) =>
       icons.map((element) => {
