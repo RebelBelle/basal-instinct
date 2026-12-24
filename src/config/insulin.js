@@ -33,7 +33,7 @@ export const PUMP_ACTIVITY = Object.freeze({
     Sleep: 'Sleep Activity',
     Exercise: 'Exercise Activity',
   }),
-  icons: Object.freeze({ Sleep: 'Moon', Exercise: 'Dumbbell' }),
+  icons: Object.freeze({ Sleep: 'Moon', Exercise: 'Running' }),
   // Fetched further back than the chart, for a mode that began before it.
   lookbackHours: 24,
 });

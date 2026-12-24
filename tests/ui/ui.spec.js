@@ -567,5 +567,5 @@ test('the basal chart shows when Sleep and Exercise were on', async ({
   await page.getByRole('button', { name: /24/ }).first().click();
   const basal = page.locator('.chart-panel-basal');
   await expect(basal.locator('svg.lucide-moon')).toHaveCount(1);
-  await expect(basal.locator('svg.lucide-dumbbell')).toHaveCount(1);
+  await expect(basal.locator('svg.lucide-running')).toHaveCount(1);
 });

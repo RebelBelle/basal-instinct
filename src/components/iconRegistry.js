@@ -15,7 +15,6 @@ import {
   Clock,
   Droplet,
   Droplets,
-  Dumbbell,
   Eye,
   EyeOff,
   Flame,
@@ -49,6 +48,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { ArrowDownDouble, ArrowUpDouble } from './trendIcons.js';
+import { Running } from './activityIcons.js';
 
 export const ICONS = Object.freeze({
   ArrowDown,
@@ -69,7 +69,6 @@ export const ICONS = Object.freeze({
   Clock,
   Droplet,
   Droplets,
-  Dumbbell,
   Eye,
   EyeOff,
   Flame,
@@ -87,6 +86,7 @@ export const ICONS = Object.freeze({
   Play,
   Plus,
   Radio,
+  Running,
   Search,
   Settings,
   Smile,
@@ -119,7 +119,6 @@ export const APP_ICON_NAMES = Object.freeze([
   'Clock',
   'Droplet',
   'Droplets',
-  'Dumbbell',
   'Eye',
   'EyeOff',
   'Flame',
@@ -134,6 +133,7 @@ export const APP_ICON_NAMES = Object.freeze([
   'Pause',
   'Play',
   'Plus',
+  'Running',
   'Settings',
   'Smile',
   'Sun',
