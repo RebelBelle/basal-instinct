@@ -126,8 +126,11 @@
   }
 }
 
-// A grid of small cards needs no frame around it
-.design-system-stage:has(.reference-grid) {
+// A preview that is already made of cards needs no frame around it
+.design-system-stage:has(
+  .reference-grid,
+  [role='tabpanel']:first-child .card:not(.dialog, .how-card)
+) {
   background: none;
   border: 0;
 
