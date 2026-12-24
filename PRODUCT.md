@@ -42,7 +42,7 @@ The locally patched tconnectsync uploads these pump values, which the standard v
 - **Bolus time:** when the bolus was requested. The app uses this time. The record's own time is when delivery finished.
 - **Carb ratio and correction factor:** the settings the pump used for that bolus. Boluses sent from the phone record neither.
 - **Basal total:** the pump's running total since midnight. Without it, the app shows no basal total.
-- **Insulin on board:** the pump's own value, about every 10 minutes (hourly while it is zero) and when each standard bolus finished, that bolus included. The chart tooltip shows the last value recorded by the hovered time, and nothing once that value is over 15 minutes old (65 minutes at zero). It is never estimated.
+- **Insulin on board:** the pump's own value, about every 10 minutes (hourly while it is zero) when each standard bolus finished, that bolus included, and when an extended bolus starts its later part and finishes. The chart tooltip shows the last value recorded by the hovered time, and nothing once that value is over 15 minutes old (65 minutes at zero). It is never estimated.
 - **Real event times:** stored times are right even when the pump clock is off (daylight saving, travel).
 - **Settings changes:** dated by when they were made on the pump, not when the sync noticed them.
 
@@ -89,7 +89,6 @@ These formulas stay, because no source supplies the value:
 
 - **Delay:** pump data usually arrives about an hour late, so the newest boluses and basal can be missing.
 - **No sensor, no glucose history:** past glucose comes from the pump, so stretches without a sensor session stay empty: September 7 to 12, October 13 to 20 and October 31 to November 1, 2026. Dexcom Share can't fill them, because it returns only the last 24 hours.
-- **Basal before a gap:** the last basal record keeps the length it was stored with, up to 5 minutes short.
 - **Settings during a gap:** if settings change more than once, only the final ones are stored. The pump's edit records hold every version, so the ones in between could be rebuilt.
 - **Normal gap or real problem:** a gap while Docker is off or has just started is normal. Data that stays old while everything runs means the sync or the phone upload has stopped ([health check](AGENTS.md#health-check)).
 

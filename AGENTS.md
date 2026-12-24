@@ -97,7 +97,7 @@ Keep `--features CGM` alone so pump events aren't uploaded twice. Then add `CGM`
 
 ### Sync Gaps
 
-The normal sync fetches yesterday and today. `catchup.py` in the Nightscout folder, run hourly by the `local.nightscout.catchup` LaunchAgent, adds everything older that is missing. It never starts Docker, adds only missing records and logs to `catchup.log.local`.
+The normal sync fetches yesterday and today. `catchup.py` in the Nightscout folder, run hourly by the `local.nightscout.catchup` LaunchAgent, adds everything older that is missing and lengthens basal records saved cut short. It never starts Docker, changes nothing else and logs to `catchup.log.local`.
 
 - By hand: `python3 catchup.py [--from YYYY-MM-DD] [--dry-run]`.
 - To turn it off: `launchctl bootout gui/$(id -u)/local.nightscout.catchup`.
