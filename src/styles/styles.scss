@@ -2051,6 +2051,20 @@ input:autofill {
   vector-effect: non-scaling-stroke;
 }
 
+// Sleep, Exercise and extended bolus bars: one muted treatment, so they read
+// as background
+.chart-bar {
+  opacity: 0.75;
+}
+
+.chart-bar-activity {
+  fill: color-mix(in oklab, var(--secondary) 70%, var(--muted));
+}
+
+.chart-bar-extended {
+  fill: color-mix(in oklab, var(--basal) 70%, var(--muted));
+}
+
 .chart-meal-guide {
   fill: none;
   stroke: var(--muted);

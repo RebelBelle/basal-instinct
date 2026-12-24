@@ -86,11 +86,13 @@ export const INSULIN_STOP_EVENT_TYPES = Object.freeze({
   suspension: 'Basal Suspension',
   resume: 'Basal Resume',
   alarm: 'Alarm',
-  cartridge: 'Insulin Change',
-  cannula: 'Site Change',
-  // Tubing fills come as a Note whose reason starts with `tubingReason`
-  note: 'Note',
-  tubingReason: 'Tubing Filled',
+  // Every fill has this type; its `reason` starts with one of `fillReasons`
+  fill: 'Site Change',
+  fillReasons: Object.freeze({
+    cartridge: 'Cartridge Filled',
+    tubing: 'Tubing Filled',
+    cannula: 'Cannula Filled',
+  }),
 });
 
 // Why insulin stopped, read from the suspension's `reason` (tconnectsync's

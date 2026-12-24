@@ -133,6 +133,13 @@ export async function mockSignedIn(page) {
           extendedStart: new Date(extendedStart).toISOString(),
         })
         .concat(activity('Sleep', 20, 8 * 60), activity('Exercise', 8, 60))
+        .concat(
+          {
+            ...activity('Site Change', 3),
+            reason: 'Tubing Filled (12u primed)',
+          },
+          activity('Sensor Start', 2),
+        )
         .filter((record) => !eventType || record.eventType === eventType),
     });
   });

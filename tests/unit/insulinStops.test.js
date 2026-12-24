@@ -18,9 +18,9 @@ const event = (eventType, time, reason = '') => ({
 test('a stop with fills during it reads as a cartridge change', () => {
   const [stop] = insulinStops([
     event(TYPES.suspension, at(14, 14), 'UserAborted'),
-    event(TYPES.cartridge, at(14, 20), 'Cartridge Filled (180u filled)'),
-    event(TYPES.note, at(14, 24), 'Tubing Filled (12u primed)'),
-    event(TYPES.cannula, at(14, 30), 'Cannula Filled (0.3u primed)'),
+    event(TYPES.fill, at(14, 20), 'Cartridge Filled (180u filled)'),
+    event(TYPES.fill, at(14, 24), 'Tubing Filled (12u primed)'),
+    event(TYPES.fill, at(14, 30), 'Cannula Filled (0.3u primed)'),
     event(TYPES.resume, at(14, 31)),
   ]);
   assert.equal(stop.cause, 'cartridge');

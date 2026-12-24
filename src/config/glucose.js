@@ -75,7 +75,7 @@ export const GLUCOSE_CHART = Object.freeze({
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's
   // top row.
-  bolusMarker: Object.freeze({ iconSize: 16, barHeight: 4 }),
+  bolusMarker: Object.freeze({ iconSize: 16, barHeight: 3 }),
   // Meal icons sit on the glucose panel's bottom edge, above the bolus icons.
   mealMarker: Object.freeze({ iconSize: 16 }),
 });

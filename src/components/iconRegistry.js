@@ -133,6 +133,7 @@ export const APP_ICON_NAMES = Object.freeze([
   'Pause',
   'Play',
   'Plus',
+  'Radio',
   'Running',
   'Settings',
   'Smile',
