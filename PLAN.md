@@ -181,7 +181,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** the user can see whether Control-IQ or the user stopped each basal stop, and when Sleep or Exercise activity was on.
 
-**Built:** Sleep and Exercise activity show in the chart tooltip with start and end.
+**Built:** Sleep and Exercise activity show in the chart tooltip with start and end, and as bars with a moon or dumbbell icon in the basal panel.
 
 **Decision:** insulin on board shows only in the chart tooltip, as the pump's recorded value and never an estimate. A separate current value was tried and removed.
 
