@@ -184,7 +184,7 @@ const COPY = Object.freeze({
   basalBasis: (bolusFree, hours) =>
     `First ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
   // Tag while collecting vs. once comparing
-  settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed Dec 13"
+  settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed May 3"
   settingsSince: (date) => `Since ${date}`,
   settingsCheckingTitle: 'Tracking your new settings',
   settingsUnavailableTitle: 'Not enough data to compare',
@@ -197,7 +197,7 @@ const COPY = Object.freeze({
   }),
   settingsWholeDays: 'whole days',
   // The proof, like the other patterns' detail line
-  // "84% in range, up from 78% on your Oct 2 settings"
+  // "84% in range, up from 78% on your May 3 settings"
   settingsInRange: (after, before, verdict, since) =>
     `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
   settingsBelow: (after, before, since, goal) =>
@@ -214,7 +214,7 @@ const COPY = Object.freeze({
 
   // Receipt line
   settingsChanged: (names, dates) => `${capitalize(names)} updated ${dates}`,
-  // Example output: "Carb ratio updated Dec 13" or "Carb ratio and correction factor updated Nov 2 – 8"
+  // Example output: "Carb ratio updated May 3" or "Carb ratio and correction factor updated May 3 – 9"
 });
 
 const COUNT_FORMATTER = new Intl.NumberFormat();

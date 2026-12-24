@@ -46,8 +46,8 @@ const MONTH_DAY_FORMATTER = new Intl.DateTimeFormat(undefined, {
   day: 'numeric',
 });
 
-// A short date or date range without the year, such as "Nov 8" or
-// "Nov 2 – 8".
+// A short date or date range without the year, such as "May 3" or
+// "May 3 – 9".
 export function formatMonthDay(start, end = start) {
   return start.toDateString() === end.toDateString()
     ? MONTH_DAY_FORMATTER.format(start)

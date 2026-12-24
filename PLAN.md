@@ -128,7 +128,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** meals are visible alongside glucose and the rise after each meal (peak and time to peak) is known.
 
-**Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise (19 of 58 meals over 14 days, mostly bolused while glucose was falling), and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
+**Built:** meals and their rises on the glucose chart (`mealRises`, `mealAt` in `src/lib/meals.js`; window in `src/config/meals.js`; tests in `tests/unit/meals.test.js`). A meal is a manual bolus with carbs. Hovering or focusing inside a meal's window draws its rise from the reading at the meal to the highest reading within 3 hours, cut short by the next meal, with the time it took. A window still open shows the highest so far, a window the next meal cut short while glucose was still at its highest says so, a highest reading under 1 mmol/L above the meal's reading shows as no clear rise, and a sensor gap shows no rise. The tooltip shows carbs, and the chart's text summary lists each meal.
 
 **Decision:** bolus timing is left out. It can't be measured, and CGM lag is about as long as a typical pre-bolus, so an estimate would be noise.
 
@@ -163,7 +163,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 14. Clearer receipts
 
-**Problem:** "Why we think this" receipts hold the right proof but are dense, and each pattern words them differently. Lines have no labels, ranges are written differently ("5 PM–12 AM" next to "Nov 8 – 22"), and some lines repeat the detail line above them.
+**Problem:** "Why we think this" receipts hold the right proof but are dense, and each pattern words them differently. Lines have no labels, ranges are written differently ("5 PM–12 AM" next to "May 3 – 17"), and some lines repeat the detail line above them.
 
 **Data and limits:** every receipt is three lines (When, Glucose, Basis) built in `PatternsCard.jsx`. Date ranges come from `Intl` `formatRange`, which spaces the dash, and time ranges are joined by hand.
 

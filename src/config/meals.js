@@ -4,8 +4,8 @@
 // highest reading in the next `windowMinutes`, cut short by the next meal.
 // A rise needs `minWear` of the readings its window should hold, so a sensor
 // gap can't hide the peak. A highest reading less than `minRise` mmol/L above
-// the meal's reading is no clear rise: within sensor noise, and in real data
-// mostly the reading at the meal itself while glucose was falling.
+// the meal's reading is no clear rise: within sensor noise, and usually
+// the reading at the meal itself while glucose was falling.
 // Unit of carbs on bolus records.
 export const MEAL_CARB_UNIT = 'g';
 
