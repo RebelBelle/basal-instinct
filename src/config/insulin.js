@@ -84,13 +84,13 @@ export const INSULIN_STOP_EVENT_TYPES = Object.freeze({
 // suspend reason names), or from fills during it. A plain stop has no label.
 // Alarms and fills count when they fall within `matchMinutes` of the stop.
 export const INSULIN_STOP = Object.freeze({
-  label: 'Insulin Stopped',
+  label: 'Insulin Suspend',
   matchMinutes: 5,
   causes: Object.freeze({
     cartridge: 'Cartridge Change',
     alarm: 'Pump Alarm',
     fault: 'Pump Fault',
-    lowSuspend: 'Low Suspend',
+    lowSuspend: 'Low Glucose',
   }),
   reasons: Object.freeze({
     alarm: 'TerminatedByAlarm',

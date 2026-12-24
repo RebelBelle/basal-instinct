@@ -265,10 +265,13 @@ function extendedBolusHeading(bolus) {
   return `Extended Bolus: ${formatInsulinUnits(total)} ${INSULIN_UNIT}${duration}`;
 }
 
-// "Insulin Stopped: Pump Alarm (Occlusion)", its times, then any fills
+// "Insulin Suspend: Pump Alarm (Occlusion)", its times, then any fills
 function insulinStopLines(stop) {
   const cause = INSULIN_STOP.causes[stop.cause];
-  const title = [INSULIN_STOP.label, cause].filter(Boolean).join(': ');
+  // The pump's own suspend for a low is an Auto Suspend too.
+  const label =
+    stop.cause === 'lowSuspend' ? AUTOMATIC_PAUSE.label : INSULIN_STOP.label;
+  const title = [label, cause].filter(Boolean).join(': ');
   const from = formatClockTime(new Date(stop.start));
   return [
     stop.alarm ? `${title} (${stop.alarm})` : title,
