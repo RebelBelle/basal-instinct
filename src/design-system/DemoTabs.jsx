@@ -7,7 +7,7 @@ const TABS = Object.freeze([
 
 function exampleSource(source) {
   return source
-    .replace(/^export const (description|name|section) = .*\n?/gm, '')
+    .replace(/^export const (description|name|section) =[\s\S]*?;\n/gm, '')
     .trim();
 }
 

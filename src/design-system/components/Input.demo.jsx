@@ -3,7 +3,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'A labeled text, password, or select field with hint and error states.';
+  'A labeled text, password, token, URL, or select field with hint and error states.';
 
 const STATES = {
   default: 'Default',
@@ -44,6 +44,22 @@ export default function InputDemo() {
           label="Password Input"
           variant="password"
           error={isError ? 'Enter a valid password' : undefined}
+          {...stateProps}
+        />
+        <Input
+          icon="KeyRound"
+          label="Token Input"
+          variant="secret"
+          tip="Masked like a password, but never saved as one."
+          error={isError ? 'Enter a valid token' : undefined}
+          {...stateProps}
+        />
+        <Input
+          icon="Link"
+          label="URL Input"
+          variant="url"
+          hint="Such as http://localhost:1337"
+          error={isError ? 'Enter a valid address' : undefined}
           {...stateProps}
         />
         <Input

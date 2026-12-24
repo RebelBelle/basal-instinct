@@ -1,12 +1,17 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import Card from '../../components/Card.jsx';
+import Input from '../../components/Input.jsx';
+import {
+  INSULIN_BASAL_EVENT_TYPE,
+  INSULIN_BOLUS_EVENT_TYPE,
+} from '../../config/insulin.js';
 
 const GlucoseChart = lazy(() => import('../../components/GlucoseChart.jsx'));
 
 export const name = 'Glucose Chart';
 export const section = 'site';
 export const description =
-  'Glucose readings against the target range, shown here with six hours of sample data. A connected pump adds basal and bolus marks.';
+  'Glucose readings against the target range, with six hours of sample data. A connected pump adds basal and bolus marks.';
 
 const RANGE_HOURS = 6;
 const READING_INTERVAL_MINUTES = 5;
@@ -29,19 +34,53 @@ const sampleReadings = Array.from({ length: readingCount + 1 }, (_, index) => {
   };
 });
 
+const hoursAgo = (hours) =>
+  new Date(endTime.getTime() - hours * 60 * 60 * 1000).toISOString();
+
+const sampleTreatments = [
+  ...[1, 0.8, 1.2, 0.9, 1.1, 1].map((rate, index) => ({
+    eventType: INSULIN_BASAL_EVENT_TYPE,
+    created_at: hoursAgo(RANGE_HOURS - index),
+    duration: 60,
+    rate,
+  })),
+  {
+    eventType: INSULIN_BOLUS_EVENT_TYPE,
+    created_at: hoursAgo(3.75),
+    insulin: 4.5,
+    carbs: 45,
+  },
+];
+
 export default function GlucoseChartDemo() {
+  const [source, setSource] = useState('sensor');
+  const hasPump = source === 'pump';
+
   return (
-    <Card className="card-chart">
-      <Suspense
-        fallback={
-          <div className="skeleton skeleton-chart" aria-hidden="true" />
-        }>
-        <GlucoseChart
-          data={sampleReadings}
-          endTime={endTime}
-          rangeHours={RANGE_HOURS}
-        />
-      </Suspense>
-    </Card>
+    <div className="input-demo">
+      <Input
+        label="Chart State"
+        variant="select"
+        value={source}
+        onChange={(event) => setSource(event.target.value)}>
+        <option value="sensor">Sensor Only</option>
+        <option value="pump">With Pump</option>
+      </Input>
+      <Card className="card-chart">
+        <Suspense
+          fallback={
+            <div className="skeleton skeleton-chart" aria-hidden="true" />
+          }>
+          <GlucoseChart
+            key={source}
+            data={sampleReadings}
+            endTime={endTime}
+            rangeHours={RANGE_HOURS}
+            showInsulin={hasPump}
+            treatmentData={hasPump ? sampleTreatments : []}
+          />
+        </Suspense>
+      </Card>
+    </div>
   );
 }

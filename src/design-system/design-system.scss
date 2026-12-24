@@ -72,20 +72,20 @@
 
   // Group labels, not links
   .eyebrow {
-    color: var(--secondary);
     margin: 0;
-    text-transform: uppercase;
   }
 }
 
 .design-system-component {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-base);
   scroll-margin-top: calc(var(--space-2xl) + var(--space-xl));
 }
 
 .design-system-demo-tabs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .design-system-tablist {
@@ -101,6 +101,12 @@
   justify-self: start;
   max-width: 18rem;
   width: 100%;
+}
+
+// The header demo sits inside a card, not at the top of the page
+.design-system-tabpanel .topbar {
+  padding-inline: 0;
+  position: static;
 }
 
 .design-system-code {

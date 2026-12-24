@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Card from '../../components/Card.jsx';
+import Card, { CardHeader } from '../../components/Card.jsx';
 import Input from '../../components/Input.jsx';
 
 export const name = 'Card';
@@ -38,7 +38,12 @@ export default function CardDemo() {
         ))}
       </Input>
       <Card as="article" aria-labelledby="card-demo-heading" data-state={state}>
-        <h4 id="card-demo-heading">Daily Context</h4>
+        <CardHeader
+          id="card-demo-heading"
+          level="h3"
+          icon="ChartSpline"
+          title="Daily Context"
+        />
         <div className="card-demo-body" aria-busy={isLoading}>
           {isLoading ? (
             <div className="card-demo-skeleton" aria-hidden="true">
