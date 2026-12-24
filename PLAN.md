@@ -233,3 +233,4 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Let the user answer a possible forgotten bolus ("Did you eat then?"), once an insight or the detector uses the answer.
 - Let the user type their own questions about their data in a small chat, answered by an LLM from computed facts only (section 9 rules). Sending data is opt-in, keys stay server-side, payloads carry aggregated facts instead of raw readings, and nothing is kept beyond the local session. Choose the provider then: the hosted Claude API, or a local model for privacy.
 - Primary button labels are 3.9:1 on the coral end of `--gradient-brand`, under the 4.5:1 AA target; axe can't measure text on gradients, so the UI check misses it. Kept by choice for now.
+- A hosted demo with sample data only, so visitors can try the dashboard without accounts.
