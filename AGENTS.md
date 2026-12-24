@@ -70,6 +70,7 @@ Connect it to Basal Instinct:
 
 Setup notes:
 
+- Keep the port bound to `127.0.0.1` and set `AUTH_DEFAULT_ROLES=denied`; otherwise anyone on the network can read the data without signing in.
 - `INSECURE_USE_HTTP=true` is required; without it Nightscout redirects to HTTPS, which this setup doesn't serve.
 - The web profile form loops when signed out. tconnectsync's first sync creates missing profiles anyway.
 - The tconnectsync image is `linux/amd64` only. On Apple Silicon it runs under emulation with a harmless platform warning.

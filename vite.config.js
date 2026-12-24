@@ -173,8 +173,9 @@ function dexcomShareApiPlugin(env) {
   }
 
   async function middleware(request, response, next) {
+    // Matched before parsing: URL throws on paths such as //[ and stops the server.
+    if (!request.url.startsWith('/api/dexcom-share/')) return next();
     const url = new URL(request.url, 'http://localhost');
-    if (!url.pathname.startsWith('/api/dexcom-share/')) return next();
 
     try {
       if (url.pathname === '/api/dexcom-share/status') {

@@ -230,8 +230,9 @@ export default function nightscoutApiPlugin(env) {
   }
 
   async function middleware(request, response, next) {
+    // Matched before parsing: URL throws on paths such as //[ and stops the server.
+    if (!request.url.startsWith('/api/nightscout/')) return next();
     const url = new URL(request.url, 'http://localhost');
-    if (!url.pathname.startsWith('/api/nightscout/')) return next();
 
     try {
       if (url.pathname === '/api/nightscout/status') {
