@@ -30,7 +30,7 @@ export const INSULIN_ON_BOARD = Object.freeze({
 // Basal the pump set to 0 by itself, which it records as a basal entry rather
 // than a suspension.
 export const AUTOMATIC_PAUSE = Object.freeze({
-  label: 'Automatic Pause',
+  label: 'Basal Stopped Automatically',
   reason: 'Algorithm',
   // Missing uploads shorter than this don't split one pause into two.
   maxGapMs: 6 * 60 * 1000,

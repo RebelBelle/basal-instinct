@@ -185,7 +185,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Confirmed in the pump data:**
 
-- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm. The chart tooltip names it with its start and end (no mark on the chart).
+- A user's stop is a Basal Suspension. An automatic pause isn't: it is basal at 0 set by the pump's algorithm. The chart tooltip says "Basal Stopped Automatically" with its start and end (no mark on the chart).
 - Sleep and Exercise activity already reach Nightscout, with start and duration.
 
 ## 16. Extended bolus in progress
