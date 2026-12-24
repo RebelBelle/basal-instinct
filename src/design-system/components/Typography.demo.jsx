@@ -20,7 +20,7 @@ const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'eyebrow',
     label: 'Eyebrow',
-    tokens: '--font-size-sm · --font-weight-bold',
+    tokens: '--font-size-md · --font-weight-bold',
     sample: <p className="eyebrow">Updated two minutes ago</p>,
   },
   {

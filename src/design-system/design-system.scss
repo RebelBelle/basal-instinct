@@ -146,7 +146,7 @@
   padding: 0;
 
   pre {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     margin: 0;
     overflow: auto;
     padding: var(--space-lg);
@@ -220,7 +220,7 @@
 
 .design-system-parts {
   color: var(--muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   margin: 0;
 
   a {
@@ -240,7 +240,7 @@
 .typography-demo-meta code {
   color: var(--muted);
   font-family: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
 }
 
 [data-state='error'] .card-demo-copy {
@@ -324,7 +324,7 @@
 
   span {
     color: var(--muted);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
   }
 }
 
@@ -412,7 +412,7 @@
   padding: var(--space-base);
 
   strong {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
   }
 }
 
@@ -445,7 +445,7 @@
   );
 
   strong {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
   }
 }
 

@@ -109,8 +109,8 @@ Two faces split the work. `--font-family-heading` (Outfit) sets headings and hea
 
 Weights build hierarchy: `--font-weight-display` for the page h1 and the hero sample reading, `--font-weight-bold` for headings, labels, and numbers, `--font-weight-base` for body text, and `--font-weight-light` for lead paragraphs (the shared `.lead` class) under a heavy heading, the greeting, and the thin lead-in of the hero heading.
 
-- `--font-size-sm`: tight spots only, such as units, badges, eyebrows, and small labels in charts and cards. The smallest interface size.
-- `--font-size-md`: text people read under base size, such as field labels, hints, switches, legends, timestamps, and descriptions.
+- `--font-size-sm`: exceptions only, where space is fixed: badges, units, chart axes, day labels, and pattern numbers and tags. The smallest interface size.
+- `--font-size-md`: the normal interface text, such as eyebrows, field labels, hints, switches, legends, timestamps, and descriptions.
 - `--font-size-base`: body copy, labels, controls, and standard numbers.
 - `--font-size-lg`: prominent supporting text and metric values.
 - `--font-size-xl`: page headings.
