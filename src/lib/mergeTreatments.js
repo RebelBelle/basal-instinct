@@ -4,7 +4,11 @@ import {
   INSULIN_BOLUS_EVENT_TYPE,
   INSULIN_EXTENDED_BOLUS_NOTE,
 } from '../config/insulin.js';
-import { insulinStopAt, insulinStops } from './insulinStops.js';
+import {
+  automaticPauses,
+  insulinStopAt,
+  insulinStops,
+} from './insulinStops.js';
 
 const isAutomaticBolus = (t) => t.notes === INSULIN_AUTOMATIC_BOLUS_NOTE;
 // The extended part of an extended bolus; see INSULIN_EXTENDED_BOLUS_NOTE.
@@ -164,6 +168,7 @@ export function mergeTreatments(chartPoints, treatments) {
     (t) => t.eventType === INSULIN_BASAL_EVENT_TYPE,
   );
   const stops = insulinStops(treatments);
+  const pauses = automaticPauses(treatments);
 
   const autoCorrectionBolus = treatments.filter(isAutomaticBolus);
   const manualBolus = treatments.filter(isManualBolus);
@@ -186,9 +191,17 @@ export function mergeTreatments(chartPoints, treatments) {
     const insulinStop = insulinStopAt(stops, pointTime);
     const isSuspended = Boolean(insulinStop);
 
+    const basalRate = isSuspended ? 0 : (activeBasal?.rate ?? null);
+
     return {
       ...point,
-      basalRate: isSuspended ? 0 : (activeBasal?.rate ?? null),
+      basalRate,
+      // A suspension already says why insulin stopped.
+      automaticPause:
+        !isSuspended && basalRate === 0
+          ? (pauses.find((p) => pointTime >= p.start && pointTime <= p.end) ??
+            null)
+          : null,
       manualBolus: nearest(manualBolus, pointTime)?.insulin ?? null,
       carbs: Number(nearest(manualBolus, pointTime)?.carbs) || null,
       extendedNowBolus:

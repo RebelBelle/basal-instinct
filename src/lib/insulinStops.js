@@ -1,4 +1,6 @@
 import {
+  AUTOMATIC_PAUSE,
+  INSULIN_BASAL_EVENT_TYPE,
   INSULIN_STOP,
   INSULIN_STOP_EVENT_TYPES as TYPES,
 } from '../config/insulin.js';
@@ -85,4 +87,27 @@ export function insulinStopAt(stops, time) {
       ({ start, end }) => time >= start && (end === null || time < end),
     ) ?? null
   );
+}
+
+// Runs of basal at 0 set by the pump, as { start, end } in ms.
+export function automaticPauses(treatments) {
+  const pauses = [];
+  let current = null;
+  for (const entry of treatments
+    .filter((t) => t.eventType === INSULIN_BASAL_EVENT_TYPE)
+    .sort((a, b) => timeOf(a) - timeOf(b))) {
+    if (entry.reason !== AUTOMATIC_PAUSE.reason || Number(entry.rate) !== 0) {
+      current = null;
+      continue;
+    }
+    const start = timeOf(entry);
+    const end = start + (Number(entry.duration) || 0) * MINUTE_MS;
+    if (current && start - current.end <= AUTOMATIC_PAUSE.maxGapMs) {
+      current.end = Math.max(current.end, end);
+    } else {
+      current = { start, end };
+      pauses.push(current);
+    }
+  }
+  return pauses;
 }

@@ -32,7 +32,11 @@ import {
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
 import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
-import { INSULIN_BOLUS_LABEL, INSULIN_STOP } from '../config/insulin.js';
+import {
+  AUTOMATIC_PAUSE,
+  INSULIN_BOLUS_LABEL,
+  INSULIN_STOP,
+} from '../config/insulin.js';
 import { MEAL_CARB_UNIT } from '../config/meals.js';
 import { mealAt, mealRises } from '../lib/meals.js';
 import Icon from '../components/Icon.jsx';
@@ -336,6 +340,10 @@ function ChartTooltip({ active, payload, rises = [] }) {
                 {line}
               </small>
             ))
+          ) : reading.automaticPause ? (
+            <small>
+              {AUTOMATIC_PAUSE.label}: {periodTimes(reading.automaticPause)}
+            </small>
           ) : reading.tempBasal ? (
             <>
               <small>

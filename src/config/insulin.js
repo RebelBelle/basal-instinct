@@ -27,6 +27,15 @@ export const INSULIN_ON_BOARD = Object.freeze({
   historyHours: 24,
 });
 
+// Basal the pump set to 0 by itself, which it records as a basal entry rather
+// than a suspension.
+export const AUTOMATIC_PAUSE = Object.freeze({
+  label: 'Automatic Pause',
+  reason: 'Algorithm',
+  // Missing uploads shorter than this don't split one pause into two.
+  maxGapMs: 6 * 60 * 1000,
+});
+
 // User-set Temp Rates on Tandem pumps, as labelled by tconnectsync in the
 // Nightscout `reason` field of "Temp Basal" treatments.
 export const TEMP_BASAL = Object.freeze({
