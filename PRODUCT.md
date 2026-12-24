@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Basal Instinct is initially for its creator, a person with Type 1 diabetes who wants to understand their blood sugar throughout the day without navigating a dense clinical interface. It may later support other people with diabetes who want the same calm, legible overview.
+Basal Instinct is for people with Type 1 diabetes who want to understand their blood sugar throughout the day without navigating a dense clinical interface.
 
 The primary job is to check the current glucose state quickly, understand the recent direction and daily context, and eventually receive useful, carefully framed insights from connected health data and LLM agents.
 
@@ -22,7 +22,7 @@ Basal Instinct does not provide medical advice, replace CGM alerts, or serve as 
 
 Setup for each source is in [AGENTS.md](AGENTS.md#dexcom-and-nightscout-setup).
 
-- **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. The creator's Canadian account uses the outside-US Share environment. Still experimental, unofficial and unsupported.
+- **Dexcom Share (primary glucose feed).** Live readings through the unofficial Share service, because the official Dexcom API delays mobile-uploaded data outside the US. Accounts outside the US use the outside-US Share environment. Still experimental, unofficial and unsupported.
   - **Freshness.** The dashboard refreshes once per minute and marks old readings stale.
   - **Sign-in.** Credentials go to the local server and stay in an encrypted, git-ignored session file, never in browser storage. A failed sign-in isn't retried automatically.
 - **Nightscout (insulin pump data and glucose history).** A Tandem t:slim syncs basal, bolus, suspension, and Temp Rate events to a local Nightscout site through tconnectsync. The glucose chart layers these onto Dexcom readings: basal bars, Temp Basal overlay, bolus markers, extended-bolus delivery bars, marks for cartridge, infusion site, sensor and pump settings changes, and in the tooltip: insulin on board, "Auto Suspend" when the pump does that, and Sleep or Exercise Activity, which the basal panel also shows as bars. Correlation happens in this app (`mergeTreatments`, `tempBasal`). Users connect it in the connection wizard or from the Account Menu.
