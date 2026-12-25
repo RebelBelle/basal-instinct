@@ -90,14 +90,6 @@ export default function DesignSystem() {
                 ))}
               </p>
             )}
-            {accessibility && (
-              <p className="design-system-note" role="note">
-                <Icon aria-hidden="true" name="Info" size={16} />
-                <span>
-                  <strong>Accessibility:</strong> {accessibility}
-                </span>
-              </p>
-            )}
             <hr />
             <div
               aria-label={`${name} Example`}
@@ -108,6 +100,14 @@ export default function DesignSystem() {
                 <DemoTabs Demo={Demo} id={id} name={name} usage={usage} />
               ) : (
                 <Demo />
+              )}
+              {accessibility && (
+                <p className="design-system-note" role="note">
+                  <Icon aria-hidden="true" name="Info" size={16} />
+                  <span>
+                    <strong>Accessibility:</strong> {accessibility}
+                  </span>
+                </p>
               )}
             </div>
           </article>

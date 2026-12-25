@@ -146,6 +146,7 @@
   padding: 0;
 
   pre {
+    font-family: var(--font-family-mono);
     font-size: var(--font-size-md);
     margin: 0;
     overflow: auto;
@@ -215,13 +216,22 @@
 }
 
 .design-system-note {
+  // One hue for the fill, border, icon and text
+  --note-ink: light-dark(
+    oklch(from var(--info) 0.42 c h),
+    oklch(from var(--info) 0.88 c h)
+  );
+
   @include theme-flex($justify: null, $gap: var(--space-sm));
 
   background: var(--info-soft);
+  border: var(--border-width) solid
+    color-mix(in oklch, var(--info) 35%, transparent);
   border-radius: var(--border-radius-sm);
+  color: var(--note-ink);
   font-size: var(--font-size-md);
-  margin: 0;
-  padding: var(--space-sm) var(--space-base);
+  margin: var(--space-xl) 0 0;
+  padding: var(--space-base);
 
   svg {
     flex-shrink: 0;
@@ -249,7 +259,7 @@
 .color-demo-details code,
 .typography-demo-meta code {
   color: var(--muted);
-  font-family: inherit;
+  font-family: var(--font-family-mono);
   font-size: var(--font-size-md);
 }
 
@@ -410,7 +420,8 @@
 }
 
 .motion-demo-tile {
-  background-color: var(--primary-soft);
+  // Neutral grey in both themes
+  background-color: color-mix(in oklch, var(--ink) 10%, transparent);
   border-radius: var(--border-radius-sm);
   height: var(--size-control);
   width: var(--size-control);
@@ -418,6 +429,9 @@
 
 // The skeleton's own corners would make this one a circle
 .motion-demo-tile.skeleton {
+  // The same grey as the other tiles, so it shows in dark mode too
+  --skeleton-base: color-mix(in oklch, var(--ink) 10%, transparent);
+
   border-radius: var(--border-radius-sm);
 }
 

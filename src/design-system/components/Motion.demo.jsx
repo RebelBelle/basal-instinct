@@ -5,7 +5,8 @@ import tokens from '../../styles/_tokens.scss?raw';
 
 export const name = 'Motion';
 export const section = 'foundations';
-export const description = 'Confirms an action or marks a win.';
+export const description =
+  'Shows change without words: a view arriving, data loading, or a win. Unlike a toast or inline feedback, it carries no message.';
 export const accessibility =
   'With Reduce Motion on in your device settings, entrances appear at once and loops stay still.';
 
