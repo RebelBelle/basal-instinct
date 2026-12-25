@@ -18,7 +18,7 @@ const TIMINGS = [...tokens.matchAll(/^\s*(--motion-[\w-]+):\s*([^;]+);/gm)].map(
 const MOTIONS = Object.freeze([
   {
     name: 'Page Entrance',
-    use: 'A new view settles in.',
+    use: 'A new view settles in',
     preview: (playing) => (
       <span
         className={`motion-demo-tile${playing ? ' view-enter' : ''}`.trim()}
@@ -27,17 +27,17 @@ const MOTIONS = Object.freeze([
   },
   {
     name: 'Loading Shimmer',
-    use: 'Data is on its way.',
+    use: 'Data is on its way',
     preview: () => <span className="motion-demo-tile skeleton" />,
   },
   {
     name: 'Floating Tile',
-    use: 'Draws the eye on How It Works.',
+    use: 'Draws the eye on How It Works',
     preview: () => <span className="motion-demo-tile motion-demo-float" />,
   },
   {
     name: 'Celebration',
-    use: 'A steady day earns confetti.',
+    use: 'A steady day earns confetti',
     preview: (playing) => (
       <span data-status="steady" style={{ '--day-index': 0 }}>
         <span className="steady-marker">
