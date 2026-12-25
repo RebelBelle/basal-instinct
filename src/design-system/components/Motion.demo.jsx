@@ -32,12 +32,12 @@ const MOTIONS = Object.freeze([
   },
   {
     name: 'Floating Tile',
-    use: 'Draws the eye on How It Works',
+    use: 'Draws the eye to one item',
     preview: () => <span className="motion-demo-tile motion-demo-float" />,
   },
   {
     name: 'Celebration',
-    use: 'A steady day earns confetti',
+    use: 'A win earns confetti',
     preview: (playing) => (
       <span data-status="steady" style={{ '--day-index': 0 }}>
         <span className="steady-marker">
