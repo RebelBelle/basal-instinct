@@ -29,7 +29,7 @@ export default function DesignSystem() {
   // Anything but a demo's link falls back to the first demo
   const selected =
     demos.find((demo) => demo.id === hash) ?? sections[0].demos[0];
-  const { Demo, id, name, description, usage, parts } = selected;
+  const { Demo, id, name, description, usage, accessibility, parts } = selected;
   const { tabs } = SECTIONS.find((section) => section.id === selected.section);
   const navRef = useRef(null);
 
@@ -88,6 +88,14 @@ export default function DesignSystem() {
                     <a href={`#${part.id}`}>{part.name}</a>
                   </Fragment>
                 ))}
+              </p>
+            )}
+            {accessibility && (
+              <p className="design-system-note" role="note">
+                <Icon aria-hidden="true" name="Info" size={16} />
+                <span>
+                  <strong>Accessibility:</strong> {accessibility}
+                </span>
               </p>
             )}
             <hr />

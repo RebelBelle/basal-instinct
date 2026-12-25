@@ -196,10 +196,6 @@
 
 .demo-group {
   gap: var(--space-base);
-
-  > .button {
-    justify-self: start;
-  }
 }
 
 .demo-row {
@@ -215,6 +211,20 @@
   // Room for the buttons' shadow inside the scrolling row
   li {
     padding-block: var(--space-sm);
+  }
+}
+
+.design-system-note {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  background: var(--info-soft);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-md);
+  margin: 0;
+  padding: var(--space-sm) var(--space-base);
+
+  svg {
+    flex-shrink: 0;
   }
 }
 
@@ -357,10 +367,46 @@
   padding: var(--space-base);
 }
 
-.reference-grid-motion .reference-grid-item {
-  gap: var(--space-sm);
+.reference-grid-motion {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+}
+
+.motion-demo-button {
+  align-content: start;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  gap: var(--space-xs);
   justify-items: center;
-  padding: var(--space-lg);
+  padding: var(--space-lg) var(--space-base);
+
+  &:focus-visible {
+    @include focus-ring;
+
+    // Inside the tile, which clips its overflow
+    outline-offset: calc(var(--space-xs) * -1);
+  }
+
+  // Loops wait for a hover, focus or tap
+  &:not([data-playing]) .motion-demo-tile {
+    animation-play-state: paused;
+  }
+}
+
+// Room for the confetti to burst around its marker
+.motion-demo-stage {
+  @include theme-flex;
+
+  height: calc(var(--size-control) * 2);
+}
+
+.motion-demo-use {
+  color: var(--muted);
+  font-size: var(--font-size-md);
+  margin: 0;
 }
 
 .motion-demo-tile {
@@ -370,6 +416,12 @@
   width: var(--size-control);
 }
 
+// The skeleton's own corners would make this one a circle
+.motion-demo-tile.skeleton {
+  border-radius: var(--border-radius-sm);
+}
+
+// Slower than in the app, so the small slide is easy to see
 .motion-demo-tile.view-enter {
   animation-duration: var(--motion-duration-scene);
 }

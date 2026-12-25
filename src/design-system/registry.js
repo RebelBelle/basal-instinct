@@ -59,6 +59,7 @@ const entries = Object.entries(demoModules)
       description: module.description ?? '',
       section: module.section ?? 'components',
       usage: module.usage,
+      accessibility: module.accessibility,
     };
   })
   .sort((first, second) => first.name.localeCompare(second.name));

@@ -1,68 +1,95 @@
 import { useState } from 'react';
-import Button from '../../components/Button.jsx';
-import SteadyDays from '../../components/SteadyDays.jsx';
+import Icon from '../../components/Icon.jsx';
+import { ConfettiBurst } from '../../components/SteadyDays.jsx';
 import tokens from '../../styles/_tokens.scss?raw';
 
 export const name = 'Motion';
 export const section = 'foundations';
-export const description =
-  'Confirms an action or marks a win, and respects your motion setting.';
+export const description = 'Confirms an action or marks a win.';
+export const accessibility =
+  'With Reduce Motion on in your device settings, entrances appear at once and loops stay still.';
 
 // Names and values come from _tokens.scss, so this page follows it
 const TIMINGS = [...tokens.matchAll(/^\s*(--motion-[\w-]+):\s*([^;]+);/gm)].map(
   ([, token, value]) => `${token} · ${value}`,
 );
 
-const day = (offset) => {
-  const date = new Date();
-  date.setHours(0, 0, 0, 0);
-  date.setDate(date.getDate() - offset);
-  return date;
-};
+const MOTIONS = Object.freeze([
+  {
+    name: 'Page Entrance',
+    use: 'A new view settles in.',
+    preview: (playing) => (
+      <span
+        className={`motion-demo-tile${playing ? ' view-enter' : ''}`.trim()}
+      />
+    ),
+  },
+  {
+    name: 'Loading Shimmer',
+    use: 'Data is on its way.',
+    preview: () => <span className="motion-demo-tile skeleton" />,
+  },
+  {
+    name: 'Floating Tile',
+    use: 'Draws the eye on How It Works.',
+    preview: () => <span className="motion-demo-tile motion-demo-float" />,
+  },
+  {
+    name: 'Celebration',
+    use: 'A steady day earns confetti.',
+    preview: (playing) => (
+      <span data-status="steady" style={{ '--day-index': 0 }}>
+        <span className="steady-marker">
+          {playing && <ConfettiBurst />}
+          <Icon name="Check" size={14} strokeWidth={3} />
+        </span>
+      </span>
+    ),
+  },
+]);
 
-// A perfect week, which brings out the full celebration
-const WEEK = {
-  days: [7, 6, 5, 4, 3, 2, 1].map((offset) => ({
-    date: day(offset),
-    inRange: 0.85,
-    status: 'steady',
-  })),
-  steadyCount: 7,
-  judgedCount: 7,
-  streak: 7,
-};
+// Plays on hover, keyboard focus or tap; each play remounts the preview
+function MotionTile({ name, use, preview }) {
+  const [run, setRun] = useState(0);
+  const play = () => setRun((count) => count + 1);
+  const stop = () => setRun(0);
+
+  return (
+    <li className="reference-grid-item">
+      <button
+        type="button"
+        className="motion-demo-button"
+        data-playing={run > 0 || undefined}
+        onClick={play}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') play();
+        }}
+        onPointerLeave={stop}
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) play();
+        }}
+        onBlur={stop}>
+        <span aria-hidden="true" className="motion-demo-stage" key={run}>
+          {preview(run > 0)}
+        </span>
+        <strong>{name}</strong>
+        <span className="motion-demo-use">{use}</span>
+      </button>
+    </li>
+  );
+}
 
 export default function MotionDemo() {
-  const [run, setRun] = useState(0);
-
   return (
     <div className="demo-groups">
       <section className="demo-group" aria-labelledby="motion-moments">
         <h3 id="motion-moments">Moments</h3>
+        <p className="motion-demo-use">Hover or tap a tile to play it.</p>
         <ul className="reference-grid reference-grid-motion">
-          <li className="reference-grid-item" key={`enter-${run}`}>
-            <span aria-hidden="true" className="motion-demo-tile view-enter" />
-            <span>Page Entrance</span>
-          </li>
-          <li className="reference-grid-item">
-            <span aria-hidden="true" className="motion-demo-tile skeleton" />
-            <span>Loading Shimmer</span>
-          </li>
-          <li className="reference-grid-item">
-            <span
-              aria-hidden="true"
-              className="motion-demo-tile motion-demo-float"
-            />
-            <span>Floating Tile</span>
-          </li>
+          {MOTIONS.map((motion) => (
+            <MotionTile key={motion.name} {...motion} />
+          ))}
         </ul>
-        <Button variant="secondary" size="sm" onClick={() => setRun(run + 1)}>
-          Replay Motion
-        </Button>
-      </section>
-      <section className="demo-group" aria-labelledby="motion-celebration">
-        <h3 id="motion-celebration">Celebration</h3>
-        <SteadyDays key={run} steadyDays={WEEK} />
       </section>
       <section className="demo-group" aria-labelledby="motion-timings">
         <h3 id="motion-timings">Timings</h3>
