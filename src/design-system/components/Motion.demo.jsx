@@ -6,7 +6,7 @@ import tokens from '../../styles/_tokens.scss?raw';
 export const name = 'Motion';
 export const section = 'foundations';
 export const description =
-  'Shows change without words: a view arriving, data loading, or a win. Unlike a toast or inline feedback, it carries no message.';
+  'A shared movement language: subtle transitions that show what changed, keep you oriented, and make the screens feel like one product.';
 export const accessibility =
   'With Reduce Motion on in your device settings, entrances appear at once and loops stay still.';
 
