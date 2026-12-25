@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Icon from '../../components/Icon.jsx';
 import { ConfettiBurst } from '../../components/SteadyDays.jsx';
 import tokens from '../../styles/_tokens.scss?raw';
 
@@ -39,11 +38,10 @@ const MOTIONS = Object.freeze([
     name: 'Celebration',
     use: 'A win earns confetti',
     preview: (playing) => (
-      <span data-status="steady" style={{ '--day-index': 0 }}>
-        <span className="steady-marker">
-          {playing && <ConfettiBurst />}
-          <Icon name="Check" size={14} strokeWidth={3} />
-        </span>
+      <span
+        className={`motion-demo-tile${playing ? ' motion-demo-pop' : ''}`}
+        style={{ '--day-index': 0 }}>
+        {playing && <ConfettiBurst />}
       </span>
     ),
   },

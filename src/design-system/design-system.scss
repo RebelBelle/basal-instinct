@@ -440,6 +440,16 @@
   animation-duration: var(--motion-duration-scene);
 }
 
+.motion-demo-pop {
+  animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out) both;
+  position: relative;
+
+  // The burst is sized for a small marker, so it grows to clear the block
+  .steady-confetti {
+    scale: 1.75;
+  }
+}
+
 .motion-demo-float {
   animation: how-tile-float 3s ease-in-out infinite;
 }
