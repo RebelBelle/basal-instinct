@@ -216,22 +216,26 @@
 }
 
 .design-system-note {
-  // One hue for the fill, border, icon and text
-  --note-ink: light-dark(
-    oklch(from var(--info) 0.42 c h),
-    oklch(from var(--info) 0.88 c h)
-  );
-
   @include theme-flex($justify: null, $gap: var(--space-sm));
 
-  background: var(--info-soft);
-  border: var(--border-width) solid
-    color-mix(in oklch, var(--info) 35%, transparent);
-  border-radius: var(--border-radius-sm);
-  color: var(--note-ink);
+  background: var(--surface);
+  border: var(--border-hairline);
+  border-left: var(--space-xs) solid var(--info);
+  // Square on the left, so the bar stays straight
+  border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+  box-shadow: var(--shadow-sm);
   font-size: var(--font-size-md);
   margin: var(--space-xl) 0 0;
   padding: var(--space-base);
+
+  // The icon and label take a readable shade of the bar's hue
+  svg,
+  strong {
+    color: light-dark(
+      oklch(from var(--info) 0.42 c h),
+      oklch(from var(--info) 0.88 c h)
+    );
+  }
 
   svg {
     flex-shrink: 0;
