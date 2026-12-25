@@ -31,9 +31,9 @@ Mockups are inspiration only. Build with existing components and `_tokens.scss`,
 
 **Basal Instinct is a calm companion for living with type 1 diabetes.** It talks like a friend who's good with numbers: warm, plain-spoken, never alarmed, and never certain where it can't be.
 
-### Visual Signature: Soft Life, Sharp Data
+### Visual Signature: Fresh, Clean, and Approachable
 
-Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays crisp and exact.
+A modern wellness look that is calm, encouraging, and a little feminine. Hand-drawn scenes of Xtina's everyday life carry the warmth. The data stays crisp and exact.
 
 - **Bloom palette.** Warm white under blush, aqua, and lilac washes, deep plum ink (`--ink`), a berry-rose `--primary`, an orchid `--secondary`, and the coral-to-orchid `--gradient-brand` saved for brand moments.
 - **One number at a time.** A big reading in heavy tabular numerals, with its unit and trend pill on the same line.
