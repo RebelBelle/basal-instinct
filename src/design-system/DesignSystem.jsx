@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
+import Callout from '../components/Callout.jsx';
 import Icon from '../components/Icon.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
@@ -102,12 +103,7 @@ export default function DesignSystem() {
                 <Demo />
               )}
               {accessibility && (
-                <p className="design-system-note" role="note">
-                  <Icon aria-hidden="true" name="Info" size={16} />
-                  <span>
-                    <strong>Accessibility:</strong> {accessibility}
-                  </span>
-                </p>
+                <Callout title="Accessibility">{accessibility}</Callout>
               )}
             </div>
           </article>
