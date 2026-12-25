@@ -112,6 +112,10 @@ src/
   design-system/  Component contracts and the /design-system page
 server/           Nightscout API and sync health check
 tests/            Unit and UI tests
+AGENTS.md         Code rules for coding agents
+PRODUCT.md        What the app does and what the data means
+DESIGN.md         Look and voice
+PLAN.md           Roadmap and decisions
 ```
 
 ## Run It
@@ -145,19 +149,15 @@ A few things to know:
 I direct coding agents the way I would direct a small team: written rules, small pull requests, and review at every step. This project is also where I learn where agents help, where they go wrong, and how to catch it.
 
 1. **Plan.** Each feature starts in [PLAN.md](PLAN.md) with the problem, the data limits, a definition of done, and recorded decisions.
-2. **Explore.** For new interface work, I compare design directions before anything is built.
+2. **Explore.** I start by studying how other products solve the same problem, inside health and out, and work out why the best ones work. Then I compare a few directions in Claude Design, using a library synced with the app's own tokens. By the time I choose one, it already speaks the app's visual language, so little gets lost between design and code.
 3. **Build.** A coding agent opens a draft pull request that reuses existing components and tokens.
-4. **Review.** I review the code first. Then I check the design in a prototyping tool, and the changes go into the same pull request. I merge only after both.
-5. **Guard.** If a mistake can be caught automatically, it becomes a lint rule or a test.
+4. **Review.** I review the code by hand, and the agent works through my comments. When it's quicker, I push the fix myself. Then I audit the UI in the browser, looking for the inconsistencies and edge cases that automated tests miss. By the time a feature is merged, the agent and I have both vetted it.
+5. **Automate.** If I have to tell the agent something more than once, I build it into the project: a rule in a guidance file, a lint check, an npm command, or a custom skill. Each feature makes the next one faster to build, and my reviews stay focused on what needs human judgment.
 
-Between features, I run audits that automated checks can't replace:
+I periodically run deeper audits to catch anything that has drifted or been overlooked as the project grows:
 
 - **Security:** leaked secrets, git history, unsafe configuration, and vulnerable dependencies. Findings are reported first and fixed only once I approve them.
-- **UI:** a capped design critique of the screens that changed, so the important problems get fixed first.
+- **UI:** a design critique of the screens that changed, with findings ranked by priority so the biggest problems get fixed first.
 - **Accessibility:** reviews of keyboard use, contrast, and screen sizes, on top of the axe checks in the UI tests.
-
-I also write my own agent skills for work I repeat, such as security audits, theme refreshes, and keeping design tokens in step between code and design tools.
-
-Agents follow rules split by purpose: [AGENTS.md](AGENTS.md) for code, [PRODUCT.md](PRODUCT.md) for the product and data, and [DESIGN.md](DESIGN.md) for look and voice.
 
 <sub>All rights reserved. The code is published for viewing only. See [LICENSE](LICENSE). Basal Instinct is not affiliated with Dexcom, Tandem Diabetes Care, or the Nightscout project.</sub>
