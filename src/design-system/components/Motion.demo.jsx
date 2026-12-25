@@ -5,7 +5,7 @@ import tokens from '../../styles/_tokens.scss?raw';
 export const name = 'Motion';
 export const section = 'foundations';
 export const description =
-  'A shared movement language: subtle transitions that show what changed and keep you oriented.';
+  'A shared movement language: subtle transitions to communicate hierarchy, indicate status changes, and make the app feel more dynamic.';
 export const accessibility =
   'With Reduce Motion on in your device settings, entrances appear at once and loops stay still.';
 
