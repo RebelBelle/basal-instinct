@@ -218,6 +218,12 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Built (PR 14):** marks on the glucose chart for cartridge, infusion site, sensor and pump settings changes, named in the tooltip. The insulin stop tooltip now labels tubing fills correctly.
 
+## 18. Checks on every pull request
+
+**Problem:** `npm run check` runs only when someone remembers to run it, so nothing stops a failing change from merging.
+
+**Done when:** a GitHub Actions workflow runs `npm run check` on every pull request, and a rule on `main`, turned on in GitHub settings, blocks a merge when it fails. The README line can then go back to "Every change has to pass `npm run check`".
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
