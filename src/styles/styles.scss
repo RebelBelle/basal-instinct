@@ -1457,7 +1457,8 @@ input:autofill {
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out'] :is(h1, .hero-subhead, .hero-point, .connect-actions) {
+  &[data-phase='intro-out']
+    :is(h1, .hero-subhead, .hero-point, .connect-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
