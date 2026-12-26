@@ -29,11 +29,6 @@ export default function TooltipDemo() {
           <Settings aria-hidden="true" size={20} />
         </Button>
       </Tooltip>
-      <Tooltip content="Sunday, December 20" side="bottom">
-        <Button variant="secondary" size="sm">
-          Below the Button
-        </Button>
-      </Tooltip>
       <span className="demo-label">
         Time in Range
         <InfoTip id="tooltip-demo-tip" label="About Time in Range">

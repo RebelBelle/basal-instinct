@@ -3,7 +3,8 @@ import Button from '../../components/Button.jsx';
 import Dialog from '../../components/Dialog.jsx';
 
 export const name = 'Dialog';
-export const description = 'Asks one question and waits for No or Yes.';
+export const description =
+  'A focused modal prompt for a single yes-or-no decision, used to confirm destructive or irreversible actions before they run.';
 export const usage = `import Dialog from './components/Dialog.jsx';
 
 <Dialog

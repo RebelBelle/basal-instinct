@@ -1,20 +1,31 @@
-import Button from '../../components/Button.jsx';
+import AccountMenu from '../../components/AccountMenu.jsx';
 import Topbar from '../../components/Topbar.jsx';
 
 export const name = 'Header';
 export const section = 'site';
 export const description =
-  'Keeps the logo, theme toggle, and your menu or next action on top.';
-export const usage = `import Topbar from './components/Topbar.jsx';
+  'Persistent top bar housing the logo, light/dark mode toggle, account actions, and menu.';
+export const usage = `import AccountMenu from './components/AccountMenu.jsx';
+import Topbar from './components/Topbar.jsx';
 
-<Topbar>{actions}</Topbar>`;
+<Topbar>
+  <AccountMenu {...account} />
+</Topbar>`;
+
+const OK = { state: 'ok', label: 'Updated 2 min ago' };
 
 export default function TopbarDemo() {
   return (
     <Topbar>
-      <Button variant="secondary" size="sm" className="topbar-connect">
-        Connect Dexcom
-      </Button>
+      <AccountMenu
+        firstName="Alex"
+        dexcomHealth={OK}
+        pump={{ available: true, connected: true }}
+        pumpHealth={OK}
+        onDisconnectDexcom={async () => {}}
+        onDisconnectPump={async () => {}}
+        onSignOut={async () => {}}
+      />
     </Topbar>
   );
 }

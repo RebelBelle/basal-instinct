@@ -3,7 +3,7 @@ import ThemeToggle from '../../components/ThemeToggle.jsx';
 
 export const name = 'Switch';
 export const description =
-  'Switches views with a pill, or light and dark with a round toggle.';
+  'Segmented controls for picking a view or range, and toggle switches for on/off states.';
 export const usage = `import ThemeToggle from './components/ThemeToggle.jsx';
 
 <div className="range-switch" role="group" aria-label="Chart Hours">

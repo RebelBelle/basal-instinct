@@ -11,7 +11,7 @@ const GlucoseChart = lazy(() => import('../../components/GlucoseChart.jsx'));
 export const name = 'Glucose Chart';
 export const section = 'site';
 export const description =
-  'Shows readings against your target, plus pump basal and boluses.';
+  'Time-series chart plotting glucose readings against target ranges, and optionally, insulin basal and bolus data.';
 export const usage = `import GlucoseChart from './components/GlucoseChart.jsx';
 
 <GlucoseChart

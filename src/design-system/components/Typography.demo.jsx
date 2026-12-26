@@ -1,3 +1,24 @@
+const TYPEFACES = Object.freeze([
+  {
+    name: 'Outfit',
+    role: 'Headings',
+    token: '--font-family-heading',
+    face: 'heading',
+  },
+  {
+    name: 'Figtree',
+    role: 'Body text and controls',
+    token: '--font-family-body',
+    face: 'body',
+  },
+  {
+    name: 'Inter',
+    role: 'Logo wordmark',
+    token: '--font-family-brand',
+    face: 'brand',
+  },
+]);
+
 const TYPE_SPECIMENS = Object.freeze([
   {
     id: 'heading-1',
@@ -65,20 +86,43 @@ const TYPE_SPECIMENS = Object.freeze([
 export const name = 'Typography';
 export const section = 'foundations';
 export const description =
-  'Outfit for headings and Figtree for everything else, on one scale.';
+  'Type styles and sizes that establish hierarchy and keep text readable across the app.';
 
 export default function TypographyDemo() {
   return (
-    <div className="demo-stack">
-      {TYPE_SPECIMENS.map((specimen) => (
-        <div className="typography-demo-row" key={specimen.id}>
-          <div className="typography-demo-meta">
-            <strong>{specimen.label}</strong>
-            <code>{specimen.tokens}</code>
-          </div>
-          <div className="typography-demo-sample">{specimen.sample}</div>
+    <div className="demo-groups">
+      <section className="demo-group" aria-labelledby="typefaces">
+        <h3 id="typefaces">Typefaces</h3>
+        <ul className="reference-grid reference-grid-typefaces">
+          {TYPEFACES.map(({ name, role, token, face }) => (
+            <li className="reference-grid-item" key={name}>
+              <span
+                aria-hidden="true"
+                className={`typography-demo-face typography-demo-face-${face}`}>
+                Aa
+              </span>
+              <a href={`https://fonts.google.com/specimen/${name}`}>{name}</a>
+              <span className="typography-demo-supporting">{role}</span>
+              <code>{token}</code>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="demo-group" aria-labelledby="type-styles">
+        <h3 id="type-styles">Styles</h3>
+        <div className="demo-stack">
+          {TYPE_SPECIMENS.map((specimen) => (
+            <div className="typography-demo-row" key={specimen.id}>
+              <div className="typography-demo-meta">
+                <strong>{specimen.label}</strong>
+                <code>{specimen.tokens}</code>
+              </div>
+              <div className="typography-demo-sample">{specimen.sample}</div>
+            </div>
+          ))}
         </div>
-      ))}
+      </section>
     </div>
   );
 }

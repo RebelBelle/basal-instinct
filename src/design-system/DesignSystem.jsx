@@ -1,5 +1,8 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
+import Callout from '../components/Callout.jsx';
 import Icon from '../components/Icon.jsx';
+import PageAccountMenu from '../components/PageAccountMenu.jsx';
+import Scroller from '../components/Scroller.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -29,7 +32,7 @@ export default function DesignSystem() {
   // Anything but a demo's link falls back to the first demo
   const selected =
     demos.find((demo) => demo.id === hash) ?? sections[0].demos[0];
-  const { Demo, id, name, description, usage, parts } = selected;
+  const { Demo, id, name, description, usage, accessibility, parts } = selected;
   const { tabs } = SECTIONS.find((section) => section.id === selected.section);
   const navRef = useRef(null);
 
@@ -38,7 +41,8 @@ export default function DesignSystem() {
     const nav = navRef.current;
     const link = nav.querySelector('[aria-current]');
     if (!link) return;
-    nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+    const row = nav.querySelector('.design-system-nav');
+    row.scrollLeft = link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
     const sidebar = nav.parentElement;
     if (sidebar.scrollHeight > sidebar.clientHeight)
       link.scrollIntoView({ block: 'nearest' });
@@ -46,33 +50,37 @@ export default function DesignSystem() {
 
   return (
     <div className="app-shell">
-      <Topbar />
+      <Topbar>
+        <PageAccountMenu />
+      </Topbar>
 
       <main className="main">
         <div className="design-system-layout">
           <aside className="design-system-sidebar">
             <nav aria-label="Design System Sections" ref={navRef}>
-              {sections.map((section) => (
-                <div className="design-system-nav-group" key={section.id}>
-                  <h2 className="eyebrow">{section.label}</h2>
-                  <ul>
-                    {section.demos.map((demo) => (
-                      <li key={demo.id}>
-                        <a
-                          href={`#${demo.id}`}
-                          aria-current={demo.id === id ? 'page' : undefined}>
-                          {demo.name}
-                          <Icon
-                            aria-hidden="true"
-                            name="ArrowRight"
-                            size={14}
-                          />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+              <Scroller className="design-system-nav">
+                {sections.map((section) => (
+                  <li className="design-system-nav-group" key={section.id}>
+                    <h2 className="eyebrow">{section.label}</h2>
+                    <ul>
+                      {section.demos.map((demo) => (
+                        <li key={demo.id}>
+                          <a
+                            href={`#${demo.id}`}
+                            aria-current={demo.id === id ? 'page' : undefined}>
+                            {demo.name}
+                            <Icon
+                              aria-hidden="true"
+                              name="ArrowRight"
+                              size={14}
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </Scroller>
             </nav>
           </aside>
 
@@ -100,6 +108,9 @@ export default function DesignSystem() {
                 <DemoTabs Demo={Demo} id={id} name={name} usage={usage} />
               ) : (
                 <Demo />
+              )}
+              {accessibility && (
+                <Callout title="Accessibility">{accessibility}</Callout>
               )}
             </div>
           </article>

@@ -5,7 +5,7 @@ import Button from './Button.jsx';
 import ConnectWizard from './ConnectWizard.jsx';
 import Icon from './Icon.jsx';
 
-export default function DataImport({
+export default function ConnectDevices({
   onImport,
   share,
   onShareConnect,
@@ -61,7 +61,7 @@ export default function DataImport({
       : '');
 
   return (
-    <div className={`import-area${empty ? ' hero-import' : ''}`}>
+    <div className={`connect-area${empty ? ' hero-connect' : ''}`}>
       {/* Opened only by the Import CSV button, so it stays out of the tab order. */}
       {DATA_SOURCE_FEATURES.clarityCsvImport && (
         <input
@@ -76,7 +76,7 @@ export default function DataImport({
       )}
       <>
         {(!showLoginForm || DATA_SOURCE_FEATURES.clarityCsvImport) && (
-          <div className="data-actions">
+          <div className="connect-actions">
             {!showLoginForm && (
               <Button
                 ref={connectRef}

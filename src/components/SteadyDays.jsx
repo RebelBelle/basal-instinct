@@ -109,7 +109,7 @@ function CheerNote({ emoji, text, replay }) {
   );
 }
 
-function ConfettiBurst({ replay }) {
+export function ConfettiBurst({ replay }) {
   return (
     <span
       className="steady-confetti"

@@ -136,6 +136,8 @@ $color-groups: (
     'Figtree', ui-sans-serif, -apple-system, 'BlinkMacSystemFont', 'Segoe UI',
     sans-serif;
   --font-family-heading: 'Outfit', var(--font-family-body);
+  --font-family-mono:
+    ui-monospace, 'SF Mono', 'Cascadia Code', menlo, consolas, monospace;
 
   // One ratio drives every size; lg to xl jumps on purpose
   --font-size-root: 1rem;

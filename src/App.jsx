@@ -68,7 +68,7 @@ import Topbar from './components/Topbar.jsx';
 import Button from './components/Button.jsx';
 import Card, { CardHeader } from './components/Card.jsx';
 import ChartLegend from './components/ChartLegend.jsx';
-import DataImport from './components/DataImport.jsx';
+import ConnectDevices from './components/ConnectDevices.jsx';
 import Footer from './components/Footer.jsx';
 import HeroVisual from './components/HeroVisual.jsx';
 import HowItWorks from './components/HowItWorks.jsx';
@@ -200,7 +200,7 @@ function EmptyState({
   onFinish,
   connectRequest = 0,
   onWizardOpenChange,
-  ...dataImportProps
+  ...connectDevicesProps
 }) {
   const copy = EMPTY_STATE_MODES[mode];
   const [phase, setPhase] = useState(copy.initialStep ? 'wizard' : 'intro');
@@ -266,7 +266,7 @@ function EmptyState({
           {copy.subhead && !wizardOpen && (
             <p className="lead hero-subhead">{copy.subhead}</p>
           )}
-          <DataImport
+          <ConnectDevices
             empty
             initialStep={copy.initialStep}
             wizardOpen={wizardOpen}
@@ -275,7 +275,7 @@ function EmptyState({
               copy.initialStep ? onFinish : () => setPhase('wizard-out')
             }
             onFinish={onFinish}
-            {...dataImportProps}
+            {...connectDevicesProps}
           />
           {copy.point && !wizardOpen && (
             <p className="hero-point">

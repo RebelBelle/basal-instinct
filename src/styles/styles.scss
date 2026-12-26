@@ -15,18 +15,19 @@
 //  11. Range Switch
 //  12. Legends
 //  13. Scroller
-//  14. Header and Account Menu
-//  15. Home
-//  16. Connect Wizard
-//  17. Dashboard Grid
-//  18. Right Now
-//  19. Glucose Chart
-//  20. Steady Days
-//  21. Today
-//  22. Patterns
-//  23. Medical Disclaimer
-//  24. Settings
-//  25. How It Works
+//  14. Callout
+//  15. Header and Account Menu
+//  16. Home
+//  17. Connect Wizard
+//  18. Dashboard Grid
+//  19. Right Now
+//  20. Glucose Chart
+//  21. Steady Days
+//  22. Today
+//  23. Patterns
+//  24. Medical Disclaimer
+//  25. Settings
+//  26. How It Works
 
 @use 'tokens';
 @use 'mixins' as *;
@@ -1191,7 +1192,40 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 14. Header and Account Menu
+// == 14. Callout
+// A static note with an accent bar
+// ==========================================================================
+
+.callout {
+  @include theme-flex($justify: null, $gap: var(--space-sm));
+
+  background: var(--surface);
+  border: var(--border-hairline);
+  border-left: var(--space-xs) solid var(--info);
+
+  // Square on the left, so the bar stays straight
+  border-radius: 0 var(--border-radius-sm) var(--border-radius-sm) 0;
+  box-shadow: var(--shadow-sm);
+  font-size: var(--font-size-md);
+  margin: 0;
+  padding: var(--space-base);
+
+  // The icon and label take a readable shade of the bar's hue
+  svg,
+  strong {
+    color: light-dark(
+      oklch(from var(--info) 42% c h),
+      oklch(from var(--info) 88% c h)
+    );
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// ==========================================================================
+// == 15. Header and Account Menu
 // Top bar, logo, theme toggle, avatar and connection status
 // ==========================================================================
 
@@ -1393,7 +1427,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 15. Home
+// == 16. Home
 // Signed-out hero: heading, Connect Dexcom, illustration carousel and sample card
 // ==========================================================================
 
@@ -1423,12 +1457,13 @@ input:autofill {
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out'] :is(h1, .hero-subhead, .hero-point, .data-actions) {
+  &[data-phase='intro-out']
+    :is(h1, .hero-subhead, .hero-point, .connect-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
 
-  &[data-returned] :is(h1, .hero-subhead, .hero-point, .data-actions) {
+  &[data-returned] :is(h1, .hero-subhead, .hero-point, .connect-actions) {
     animation: hero-intro-enter var(--motion-duration-scene)
       var(--motion-ease-out) both;
   }
@@ -1496,7 +1531,7 @@ input:autofill {
   }
 }
 
-.data-actions {
+.connect-actions {
   @include theme-flex(
     $justify: null,
     $align: null,
@@ -1505,14 +1540,14 @@ input:autofill {
   );
 }
 
-.import-area {
+.connect-area {
   @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
 
   margin-top: var(--space-xl);
   padding-top: var(--space-lg);
 }
 
-.hero-import {
+.hero-connect {
   border: 0;
   margin-top: var(--space-xl);
   padding: 0;
@@ -1734,7 +1769,7 @@ input:autofill {
 }
 
 @media (width <= 760px) {
-  .import-area {
+  .connect-area {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -1775,7 +1810,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 16. Connect Wizard
+// == 17. Connect Wizard
 // Steps for connecting Dexcom and a pump
 // ==========================================================================
 
@@ -1882,7 +1917,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 17. Dashboard Grid
+// == 18. Dashboard Grid
 // The greeting and the card grid
 // ==========================================================================
 
@@ -1932,7 +1967,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 18. Right Now
+// == 19. Right Now
 // The current reading and its state colors
 // ==========================================================================
 
@@ -2041,7 +2076,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 19. Glucose Chart
+// == 20. Glucose Chart
 // ==========================================================================
 
 .card-chart .chart-wrap {
@@ -2159,7 +2194,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 20. Steady Days
+// == 21. Steady Days
 // ==========================================================================
 
 // Steady Days: whole days at or above the time-in-range goal
@@ -2378,7 +2413,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 21. Today
+// == 22. Today
 // Time in range, day parts, stats and the empty state
 // ==========================================================================
 
@@ -2763,7 +2798,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 22. Patterns
+// == 23. Patterns
 // Patterns spotted in today's data and lately, each with its receipts
 // ==========================================================================
 
@@ -2954,7 +2989,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 23. Medical Disclaimer
+// == 24. Medical Disclaimer
 // ==========================================================================
 
 .disclaimer-page {
@@ -3002,7 +3037,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 24. Settings
+// == 25. Settings
 // ==========================================================================
 
 .settings-page {
@@ -3137,7 +3172,7 @@ input:autofill {
 }
 
 // ==========================================================================
-// == 25. How It Works
+// == 26. How It Works
 // Home: a centered walkthrough below the hero, one picture per highlight
 // ==========================================================================
 

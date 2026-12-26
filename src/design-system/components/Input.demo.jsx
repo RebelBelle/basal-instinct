@@ -3,7 +3,7 @@ import Input from '../../components/Input.jsx';
 
 export const name = 'Input';
 export const description =
-  'Asks for one value, and says what to fix when it’s wrong.';
+  'Form controls for collecting text or selection values, including error feedback and validation states.';
 export const usage = `import Input from './components/Input.jsx';
 
 <Input

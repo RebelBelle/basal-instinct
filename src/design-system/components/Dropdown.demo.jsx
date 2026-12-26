@@ -5,7 +5,7 @@ import { contracts } from '../contracts/components.js';
 
 export const name = 'Dropdown';
 export const description =
-  'Opens a menu of choices or actions, where some can be unavailable.';
+  'A menu of options that opens on demand, used to pick a value or trigger an action from the current view.';
 export const usage = `import Dropdown from './components/Dropdown.jsx';
 
 <Dropdown

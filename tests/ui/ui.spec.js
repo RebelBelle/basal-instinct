@@ -359,6 +359,16 @@ for (const target of PAGES) {
           await openPage(page, target, width, theme);
           await checkLayoutAndAxe(page, '');
 
+          // On phones the nav bleeds into the gutter by design
+          const sidebar = page.locator('.design-system-sidebar');
+          if (width > 760 && (await sidebar.count()))
+            expect
+              .soft(
+                await sidebar.evaluate((el) => el.scrollWidth - el.clientWidth),
+                'sideways scroll in the sidebar',
+              )
+              .toBe(0);
+
           // A demo's state menu: check the states it doesn't open with
           const menu = page.locator(
             '.demo-stack > .input-group:first-child select',
