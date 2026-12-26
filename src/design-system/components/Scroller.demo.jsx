@@ -3,7 +3,7 @@ import Scroller from '../../components/Scroller.jsx';
 
 export const name = 'Scroller';
 export const description =
-  'Scrolls a row sideways, with Previous and Next buttons.';
+  'A horizontal strip for browsing overflowing items with Previous and Next controls, keeping tight spaces scannable.';
 export const usage = `import Scroller from './components/Scroller.jsx';
 
 <Scroller className="patterns-list">
