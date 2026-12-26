@@ -1457,12 +1457,12 @@ input:autofill {
   }
 
   // Intro and wizard swap: one side slides out, then the other slides in.
-  &[data-phase='intro-out'] :is(h1, .hero-subhead, .hero-point, .data-actions) {
+  &[data-phase='intro-out'] :is(h1, .hero-subhead, .hero-point, .connect-actions) {
     animation: hero-intro-leave var(--motion-duration-view)
       var(--motion-ease-out) both;
   }
 
-  &[data-returned] :is(h1, .hero-subhead, .hero-point, .data-actions) {
+  &[data-returned] :is(h1, .hero-subhead, .hero-point, .connect-actions) {
     animation: hero-intro-enter var(--motion-duration-scene)
       var(--motion-ease-out) both;
   }
@@ -1530,7 +1530,7 @@ input:autofill {
   }
 }
 
-.data-actions {
+.connect-actions {
   @include theme-flex(
     $justify: null,
     $align: null,
@@ -1539,14 +1539,14 @@ input:autofill {
   );
 }
 
-.import-area {
+.connect-area {
   @include theme-flex($justify: null, $wrap: wrap, $gap: var(--space-base));
 
   margin-top: var(--space-xl);
   padding-top: var(--space-lg);
 }
 
-.hero-import {
+.hero-connect {
   border: 0;
   margin-top: var(--space-xl);
   padding: 0;
@@ -1768,7 +1768,7 @@ input:autofill {
 }
 
 @media (width <= 760px) {
-  .import-area {
+  .connect-area {
     align-items: flex-start;
     flex-direction: column;
   }

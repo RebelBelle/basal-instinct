@@ -1,11 +1,11 @@
-import DataImport from '../../components/DataImport.jsx';
+import ConnectDevices from '../../components/ConnectDevices.jsx';
 
-export const name = 'Data Import';
+export const name = 'Connect Devices';
 export const section = 'site';
 export const description = 'Opens the connection wizard from the home screen.';
-export const usage = `import DataImport from './components/DataImport.jsx';
+export const usage = `import ConnectDevices from './components/ConnectDevices.jsx';
 
-<DataImport
+<ConnectDevices
   share={share}
   onImport={importReadings}
   onShareConnect={connectDexcom}
@@ -13,9 +13,9 @@ export const usage = `import DataImport from './components/DataImport.jsx';
 
 const SHARE_STATUS = { configured: true, loading: false, error: '' };
 
-export default function DataImportDemo() {
+export default function ConnectDevicesDemo() {
   return (
-    <DataImport
+    <ConnectDevices
       onImport={() => {}}
       onShareConnect={async () => {}}
       share={SHARE_STATUS}
