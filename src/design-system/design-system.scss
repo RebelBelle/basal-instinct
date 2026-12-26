@@ -12,15 +12,17 @@
   top: calc(var(--space-2xl) + var(--space-xl));
 
   nav,
+  .design-system-nav,
   .design-system-nav-group {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  nav {
+  .design-system-nav {
     gap: var(--space-lg);
   }
 
-  ul {
+  .design-system-nav-group ul {
     display: grid;
     list-style: none;
     margin: var(--space-xs) 0 0;
@@ -43,8 +45,11 @@
   }
 
   // Hover and the current page: the label slides in and an arrow follows it
-  ul a {
+  .design-system-nav-group a {
     --nav-duration: calc(var(--motion-duration-view) * 1.75);
+
+    // The arrow waits off to the side, which would count as overflow
+    overflow: clip;
 
     transition:
       background-color var(--nav-duration) var(--motion-ease-out),
@@ -556,6 +561,14 @@
   font-weight: var(--font-weight-bold);
 }
 
+// The sidebar lists every link, so its Scroller has nothing to scroll or fade
+@media (width > 760px) {
+  .design-system-sidebar .design-system-nav {
+    mask-image: none;
+    overflow: visible;
+  }
+}
+
 // The page fills the window: the nav and each example scroll on their own,
 // under a heading and lead that stay put
 @media (width > 760px) and (height > 600px) {
@@ -606,22 +619,31 @@
       white-space: nowrap;
     }
 
-    // Bleeds to the screen edges so the row scrolls past the page gutter
+    // Bleeds into the page gutter to give the links more room
     nav {
+      margin-inline: calc(50% - 50vw);
+      padding-inline: var(--space-sm);
+    }
+
+    .design-system-nav {
       display: flex;
       gap: var(--space-base);
-      margin-inline: calc(50% - 50vw);
-      overflow-x: auto;
-      padding-inline: calc(50vw - 50%);
+
+      // Room for focus rings inside the scrolling row
+      padding-block: var(--space-xs);
       position: relative;
-      scrollbar-width: none;
+      scroll-snap-type: none;
     }
 
     .design-system-nav-group,
-    ul {
+    .design-system-nav-group ul {
       display: flex;
       flex-shrink: 0;
       gap: var(--space-xs);
+      margin: 0;
+    }
+
+    .eyebrow {
       margin: 0;
     }
 
@@ -630,7 +652,7 @@
     }
 
     // No room to slide in a scrolling row
-    ul a {
+    .design-system-nav-group a {
       padding-inline: var(--space-sm);
 
       svg {

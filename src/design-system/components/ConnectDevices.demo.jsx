@@ -6,7 +6,8 @@ export const section = 'site';
 // eslint-disable-next-line react-refresh/only-export-components
 export const description = (
   <>
-    Action button that launches the <a href="#connectwizard">Connect Wizard</a> from the home screen.
+    Action button that launches the <a href="#connectwizard">Connect Wizard</a>{' '}
+    from the home screen.
   </>
 );
 export const usage = `import ConnectDevices from './components/ConnectDevices.jsx';
