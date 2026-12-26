@@ -4,7 +4,7 @@ import Tooltip from '../../components/Tooltip.jsx';
 
 export const name = 'Button';
 export const description =
-  'Buttons that start an action, with text or an icon, in two sizes.';
+  'Interactive controls that trigger actions with text, icons, or both.';
 export const usage = `import Button from './components/Button.jsx';
 
 <Button variant="primary" size="sm" onClick={save}>

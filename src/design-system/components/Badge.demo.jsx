@@ -1,5 +1,5 @@
 export const name = 'Badge';
-export const description = 'Small pills that mark wins and counts.';
+export const description = 'Compact pills used to display counts, statuses, and highlights.';
 export const usage = `<span className="badge badge-reward">5 of 7 days</span>`;
 
 export default function BadgeDemo() {
