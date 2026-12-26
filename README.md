@@ -2,7 +2,7 @@
 
 A calm, one-page glucose dashboard for people with Type 1 diabetes. It turns dense device data into something you can read at a glance, and brings product design, data work, and code together in one project.
 
-![Dashboard with a six-hour glucose chart, the current reading, Steady Days, a daily summary, and Patterns](docs/screenshots/dashboard.webp)
+![Dashboard in light and dark mode, with a six-hour glucose chart, the current reading, and Steady Days](docs/screenshots/dashboard.webp)
 
 <sub>All screenshots use sample or synthetic data.</sub>
 
@@ -15,7 +15,7 @@ A calm, one-page glucose dashboard for people with Type 1 diabetes. It turns den
 - [Data](#data)
 - [Engineering](#engineering)
 - [Run It](#run-it)
-- [How I Build It](#how-i-build-it)
+- [Working With AI Agents](#working-with-ai-agents)
 
 ## What It Does
 
@@ -57,7 +57,7 @@ The full rules are in [DESIGN.md](DESIGN.md).
 </p>
 <p align="center">
   <a href="docs/screenshots/code-tokens.webp"><img src="docs/screenshots/code-tokens.webp" width="405" alt="The _tokens.scss color primitives beside the Colors table they produce, with light and dark values"></a>
-  <a href="docs/screenshots/design-system.webp"><img src="docs/screenshots/design-system.webp" width="405" alt="Typography page of the design system, showing each text style with its tokens"></a>
+  <a href="docs/screenshots/design-system.webp"><img src="docs/screenshots/design-system.webp" width="405" alt="Typography page of the design system, showing the typefaces and text styles with their tokens"></a>
 </p>
 
 ## Data
@@ -144,7 +144,7 @@ A few things to know:
 - For now, glucose is shown in mmol/L, with a target range of 3.9 to 10.0.
 - Live readings come through Dexcom Share, an unofficial service that could change or stop.
 
-## How I Build It
+## Working With AI Agents
 
 I direct coding agents the way I would direct a small team: written rules, small pull requests, and review at every step. This project is also where I learn where agents help, where they go wrong, and how to catch it.
 
