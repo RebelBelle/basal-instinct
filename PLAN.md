@@ -224,6 +224,16 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** a GitHub Actions workflow runs `npm run check` on every pull request, and a rule on `main`, turned on in GitHub settings, blocks a merge when it fails. The README line can then go back to "Every change has to pass `npm run check`".
 
+## 19. Gradual move to TypeScript
+
+**Problem:** the app is all JavaScript, so a wrong unit or a missing value in the glucose and insulin math shows up only when the code runs.
+
+**Done when:** the data and math code in `src/lib` is TypeScript, and `npm run check` fails on a type error.
+
+**Decisions:**
+
+- Convert `src/lib` first, then components a few at a time as they're changed. JavaScript and TypeScript run side by side until then.
+
 ## Later
 
 - Validate the live Dexcom Share connection over a longer period.
