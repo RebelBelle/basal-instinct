@@ -10,7 +10,7 @@ import {
 export const name = 'Metric Summary';
 export const section = 'site';
 export const description =
-  'Summary card for tracking glucose time-in-range, averages, and insulin or carb totals across one day or multi-day window.';
+  'Summary card for tracking glucose time-in-range, averages, and insulin or carb totals across one day or a multi-day window.';
 export const usage = `import MetricSummary from './components/MetricSummary.jsx';
 
 <MetricSummary
