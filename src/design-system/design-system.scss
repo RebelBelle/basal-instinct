@@ -276,13 +276,13 @@
   }
 }
 
-.design-system-tabpanel:has(.dropdown-container) {
+.design-system-tabpanel:has(.demo-stack > .dropdown-container) {
   align-content: start;
   min-height: 30rem;
 }
 
 // Wide enough for the open menu, with the trigger in its middle
-.design-system-tabpanel .dropdown-container {
+.design-system-tabpanel .demo-stack > .dropdown-container {
   display: flex;
   justify-content: center;
   margin-inline: auto;

@@ -14,6 +14,11 @@ const SHOWN_ON = Object.freeze({
   ThemeToggle: 'Switch',
 });
 
+// Parts a page passes in, so the component doesn't import them
+const SLOTTED = Object.freeze({
+  Topbar: ['AccountMenu'],
+});
+
 // Shared pieces that are CSS classes, so no import gives them away
 const CLASS_PARTS = Object.freeze({
   Badge: /\bbadge badge-/,
@@ -68,6 +73,10 @@ export const demos = entries.map((demo) => ({
   ...demo,
   parts: entries.filter(
     (other) =>
-      other !== demo && partsOf(demo.file, pageFiles).includes(other.file),
+      other !== demo &&
+      [
+        ...partsOf(demo.file, pageFiles),
+        ...(SLOTTED[demo.file] ?? []),
+      ].includes(other.file),
   ),
 }));

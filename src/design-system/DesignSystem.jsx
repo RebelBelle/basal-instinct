@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react';
 import Callout from '../components/Callout.jsx';
 import Icon from '../components/Icon.jsx';
+import PageAccountMenu from '../components/PageAccountMenu.jsx';
 import Topbar from '../components/Topbar.jsx';
 import DemoTabs from './DemoTabs.jsx';
 import { demos } from './registry.js';
@@ -47,7 +48,9 @@ export default function DesignSystem() {
 
   return (
     <div className="app-shell">
-      <Topbar />
+      <Topbar>
+        <PageAccountMenu />
+      </Topbar>
 
       <main className="main">
         <div className="design-system-layout">
