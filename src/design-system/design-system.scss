@@ -121,11 +121,8 @@
   }
 }
 
-// A preview that is already made of cards needs no frame around it
-.design-system-stage:has(
-  .reference-grid,
-  [role='tabpanel']:first-child .card:not(.dialog, .how-card)
-) {
+// A grid of small cards needs no frame around it
+.design-system-stage:has(.reference-grid) {
   background: none;
   border: 0;
 
@@ -212,6 +209,12 @@
 
 .design-system-body > .callout {
   margin-top: var(--space-xl);
+}
+
+// A link inside a description reads at the description's size
+.design-system-component > .lead a {
+  color: var(--ink);
+  font-size: inherit;
 }
 
 .design-system-parts {
@@ -474,6 +477,39 @@
   gap: var(--space-xs);
   margin-top: var(--space-xs);
   padding-top: var(--space-sm);
+}
+
+.reference-grid-typefaces {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+
+  .reference-grid-item {
+    gap: var(--space-xs);
+    justify-items: start;
+    padding: var(--space-lg);
+  }
+
+  a {
+    color: var(--ink);
+  }
+}
+
+.typography-demo-face {
+  font-size: var(--font-size-2xl);
+  line-height: 1.2;
+}
+
+.typography-demo-face-heading {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+}
+
+.typography-demo-face-body {
+  font-family: var(--font-family-body);
+}
+
+.typography-demo-face-brand {
+  font-family: var(--font-family-brand);
+  font-weight: var(--font-weight-brand);
 }
 
 .typography-demo-row {
