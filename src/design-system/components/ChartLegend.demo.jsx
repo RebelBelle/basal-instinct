@@ -5,7 +5,7 @@ import Input from '../../components/Input.jsx';
 export const name = 'Chart Legend';
 export const section = 'site';
 export const description =
-  'Explains the chart colors, and adds basal when a pump sends it.';
+  'A key using colors and shapes to explain glucose ranges and, optionally, pump basal delivery on the Glucose Chart.';
 export const usage = `import ChartLegend from './components/ChartLegend.jsx';
 
 <ChartLegend basal={hasPump} />`;

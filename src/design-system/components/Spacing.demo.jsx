@@ -28,10 +28,10 @@ const GROUPS = [
   },
 ];
 
-export const name = 'Spacing & Shape';
+export const name = 'Layout & Elevation';
 export const section = 'foundations';
 export const description =
-  'The gaps, corners, and shadows behind every screen.';
+  'Spacing, corner radius, and elevation tokens for consistent gaps, rounding, and depth.';
 
 export default function SpacingDemo() {
   return (

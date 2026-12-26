@@ -62,7 +62,7 @@ function ColorCodes({ oklch, hex }) {
 export const name = 'Colors';
 export const section = 'foundations';
 export const description =
-  'The app’s colors, read straight from the design tokens.';
+  'Color gives the system its voice, guiding attention, signaling status, and building visual hierarchy.';
 
 export default function ColorsDemo() {
   const containerRef = useRef(null);

@@ -7,7 +7,7 @@ import { summarizePatterns } from '../../lib/glucoseAnalytics.js';
 export const name = 'Patterns';
 export const section = 'site';
 export const description =
-  'Shows what keeps happening, and the numbers that say so.';
+  'Summary card that spots recurring glucose habits, such as lingering post-meal highs, from recent readings and boluses.';
 export const usage = `import PatternsCard from './components/PatternsCard.jsx';
 
 <PatternsCard state="ready" patterns={patterns} now={new Date()} />`;
