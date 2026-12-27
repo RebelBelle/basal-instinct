@@ -63,20 +63,21 @@ An extended bolus delivers part now and the rest later. It is stored as an activ
 
 These formulas stay, because no source supplies the value:
 
-| Value                          | Formula                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| mmol/L                         | mg/dL × 0.0555, to one decimal                                                                    |
-| Average glucose                | Mean of the readings                                                                              |
-| GMI                            | 3.31 + 0.02392 × average glucose in mg/dL (Bergenstal et al., 2018)                               |
-| Time in range, below and above | Share of readings from 3.9 to 10.0 mmol/L, below 3.9 and above 10.0                               |
-| Part of day, over several days | Mean of each day's shares, for days with at least 70% sensor wear in that part                    |
-| Sensor wear                    | Readings received ÷ readings expected (one every 5 minutes)                                       |
-| Recent change                  | Latest reading − the reading about 15 minutes before it                                           |
-| Meal rise                      | Highest reading within 3 hours of the meal, or until the next meal − the reading nearest the meal |
-| Total insulin                  | Basal + boluses                                                                                   |
-| Insulin and carbs per day      | Totals of the 24-hour stretches with enough pump data ÷ the number of those stretches             |
-| Temp Rate %                    | `tempRate` ÷ `profileBasalRate`, both recorded by the pump                                        |
-| Patterns                       | Counts and shares of the readings and boluses above, with thresholds in `src/config/patterns.js`  |
+| Value                          | Formula                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| mmol/L                         | mg/dL × 0.0555, to one decimal                                                                      |
+| Average glucose                | Mean of the readings                                                                                |
+| GMI                            | 3.31 + 0.02392 × average glucose in mg/dL (Bergenstal et al., 2018)                                 |
+| Time in range, below and above | Share of readings from 3.9 to 10.0 mmol/L, below 3.9 and above 10.0                                 |
+| Range dates                    | First and last date of the period's window. "7 days" is the last 168 hours, so it can touch 8 dates |
+| Part of day, over several days | Mean of each day's shares, for days with at least 70% sensor wear in that part                      |
+| Sensor wear                    | Readings received ÷ readings expected (one every 5 minutes)                                         |
+| Recent change                  | Latest reading − the reading about 15 minutes before it                                             |
+| Meal rise                      | Highest reading within 3 hours of the meal, or until the next meal − the reading nearest the meal   |
+| Total insulin                  | Basal + boluses                                                                                     |
+| Insulin and carbs per day      | Totals of the 24-hour stretches with enough pump data ÷ the number of those stretches               |
+| Temp Rate %                    | `tempRate` ÷ `profileBasalRate`, both recorded by the pump                                          |
+| Patterns                       | Counts and shares of the readings and boluses above, with thresholds in `src/config/patterns.js`    |
 
 **One exception:** the pump records how much of a running extended bolus it has delivered, about every 5 minutes. The app still estimates it as planned amount × time elapsed ÷ duration, because pump records can arrive an hour late.
 
