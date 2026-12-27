@@ -242,6 +242,25 @@ test('more lows needs time below to miss its goal', () => {
   assert.equal(outcome.verdict, 'more-lows');
 });
 
+test('a rise in lows is flagged while still within goal', () => {
+  const history = settingsHistory([
+    pumpProfile(0, {}),
+    pumpProfile(30, { carbs: 5 }),
+  ]);
+  // 15 minutes a day below range in the parts compared: about 2%
+  const data = [
+    ...readingsBy(0, 30, () => 12),
+    ...readingsBy(30, 50, () => 7).map((reading) =>
+      reading.timestamp.getHours() === 13 && reading.timestamp.getMinutes() < 15
+        ? { ...reading, value: 3 }
+        : reading,
+    ),
+  ];
+  const outcome = summarizeSettingsOutcome(history, data, { now: day(50) });
+  assert.equal(outcome.verdict, 'better');
+  assert.equal(outcome.values.lowsRose, true);
+});
+
 test('the outcome leaves once it has been shown long enough', () => {
   const history = settingsHistory([
     pumpProfile(0, {}),

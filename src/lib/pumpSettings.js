@@ -399,6 +399,11 @@ export function summarizeSettingsOutcome(
     sampleSize: beforeShares.readingCount + afterShares.readingCount,
     values: {
       ...base.values,
+      // On the rounded percentages, so it matches the numbers shown
+      lowsRose:
+        Math.round(afterShares.below * 100) -
+          Math.round(beforeShares.below * 100) >=
+        Math.round(PUMP_SETTINGS_OUTCOME.belowStep * 100),
       before: {
         ...beforeShares,
         start: new Date(beforeStart),

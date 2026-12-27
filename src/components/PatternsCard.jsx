@@ -202,6 +202,8 @@ const COPY = Object.freeze({
     `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
   settingsBelow: (after, before, since, goal) =>
     `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
+  settingsLowsRose: (before, after, goal) =>
+    `Below ${LOW} up from ${before}% to ${after}% (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -272,6 +274,8 @@ function describeSettings(fact) {
       : COPY.settingsWholeDays,
   );
   const lows = verdict === 'more-lows';
+  const lowsRose = !lows && values.lowsRose;
+  const lowsGoal = percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low);
   const afterDates = formatMonthDay(after.start, after.end);
   const beforeDates = formatMonthDay(before.start, before.end);
   return {
@@ -286,7 +290,7 @@ function describeSettings(fact) {
           percent(after.below),
           percent(before.below),
           since,
-          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
+          lowsGoal,
         )
       : COPY.settingsInRange(
           percent(after.inRange),
@@ -294,9 +298,16 @@ function describeSettings(fact) {
           verdict,
           since,
         ),
-    more: ['worse', 'more-lows'].includes(verdict)
-      ? [COPY.careTeam(COPY.thisChange)]
-      : [],
+    more: [
+      lowsRose &&
+        COPY.settingsLowsRose(
+          percent(before.below),
+          percent(after.below),
+          lowsGoal,
+        ),
+      ['worse', 'more-lows'].includes(verdict) &&
+        COPY.careTeam(COPY.thisChange),
+    ].filter(Boolean),
     receipt: COPY.receipt(
       before.days === after.days
         ? COPY.settingsWhen(afterDates, beforeDates, after.days)
@@ -306,9 +317,13 @@ function describeSettings(fact) {
             percent(before.inRange),
             percent(after.inRange),
           )
-        : COPY.settingsOtherBelow(percent(before.below), percent(after.below)),
+        : !lowsRose &&
+            COPY.settingsOtherBelow(
+              percent(before.below),
+              percent(after.below),
+            ),
       changed,
-    ),
+    ).filter(Boolean),
   };
 }
 
