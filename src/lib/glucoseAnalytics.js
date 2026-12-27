@@ -216,6 +216,8 @@ export function summarizeHistory(allReadings, end, days, historyStart = null) {
 
   return {
     days,
+    start: new Date(start),
+    end,
     daysCovered,
     readingCount: readings.length,
     dayParts,

@@ -35,6 +35,7 @@ test('history day-part splits average equally across adequately covered days', (
   const summary = summarizeHistory(readings, end, 2, start);
   const evening = summary.dayParts.find(({ id }) => id === 'evening');
 
+  assert.equal(summary.end - summary.start, 2 * 24 * 60 * 60 * 1000);
   assert.equal(evening.inRange, 0.5);
   assert.equal(evening.above, 0.5);
   assert.equal(evening.status, 'available');

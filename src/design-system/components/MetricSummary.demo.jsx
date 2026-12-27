@@ -76,6 +76,8 @@ const periodSummary = ({
   average,
 }) => ({
   days,
+  start: new Date(new Date(today).setDate(today.getDate() - days)),
+  end: today,
   daysCovered,
   readingCount: Math.round(daysCovered * 288 * sensorWear),
   below,
