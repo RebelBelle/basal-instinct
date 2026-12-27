@@ -437,6 +437,16 @@ h4 {
   width: var(--size-chip);
 }
 
+// A heading with a smaller detail beside it, such as a date range
+.card-title-text {
+  @include theme-flex(
+    $justify: null,
+    $align: baseline,
+    $wrap: wrap,
+    $gap: 0 var(--space-sm)
+  );
+}
+
 // The bottom-right note on a card, such as when it was last updated
 .card-meta {
   margin: 0;

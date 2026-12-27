@@ -233,10 +233,10 @@ export default function MetricSummary({
         id="today-heading"
         icon="ChartColumn"
         title={
-          <>
+          <span className="card-title-text">
             {current.heading}
             {dates && <small className="today-detail">{dates}</small>}
-          </>
+          </span>
         }>
         {history && (
           <div
