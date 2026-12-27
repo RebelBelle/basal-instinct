@@ -4,7 +4,11 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
-import { formatSpanMinutes, formatTime } from '../lib/dateFormatters.js';
+import {
+  formatMonthDay,
+  formatSpanMinutes,
+  formatTime,
+} from '../lib/dateFormatters.js';
 import Card, { CardHeader } from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import CardEmptyState from './CardEmptyState.jsx';
@@ -215,9 +219,25 @@ export default function MetricSummary({
   ];
   const current = options.find((item) => item.id === selected) ?? options[0];
 
+  // Only windows with numbers get dates.
+  const period = history?.periods.find((item) => item.days === current.id);
+  const today = summary?.highest.timestamp;
+  let dates = null;
+  if (current.id === 'today') dates = today && formatMonthDay(today);
+  else if (history.state === 'ready' && period?.status === 'ready')
+    dates = formatMonthDay(period.summary.start, period.summary.end);
+
   return (
     <Card as="section" className="card-today" aria-labelledby="today-heading">
-      <CardHeader id="today-heading" icon="ChartColumn" title={current.heading}>
+      <CardHeader
+        id="today-heading"
+        icon="ChartColumn"
+        title={
+          <span className="card-title-text">
+            {current.heading}
+            {dates && <small className="today-detail">{dates}</small>}
+          </span>
+        }>
         {history && (
           <div
             className="range-switch"
