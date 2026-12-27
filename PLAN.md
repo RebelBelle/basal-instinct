@@ -84,7 +84,6 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 2. **Show the receipts.** Each insight can show its time window and the numbers behind it.
 3. **Gently actionable, never prescriptive.** At most one next step the user controls, phrased as an option. Never insulin amounts, rates, ratios or setting values; recurring patterns and setting questions point to the care team.
 4. **Honest uncertainty.** Nothing after the last pump sync is judged, and too little data means no insight.
-5. **Costs stay visible.** When a settings change raises time below range by 2 points or more, the card says so beside the result, even within goal. It isn't a separate pattern, since both numbers come from one change.
 
 **Done when:** the user can tell at a glance what's worth a look today and lately, trusts why each item was raised, and knows when something belongs with the care team.
 
