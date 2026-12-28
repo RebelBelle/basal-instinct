@@ -353,9 +353,6 @@ export function summarizeSettingsOutcome(
     window: { start: group.start, end: group.end },
     values: {
       changeCount: group.changes.length,
-      // When the settings compared against were set (or first uploaded), so
-      // "before" names a set of settings, not just "before your change"
-      previousSince: before.time,
       ranges,
       dia:
         before.dia !== after.dia ? { from: before.dia, to: after.dia } : null,
