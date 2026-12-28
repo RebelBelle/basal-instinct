@@ -2474,17 +2474,14 @@ input:autofill {
   letter-spacing: var(--heading-letter-spacing);
   line-height: 1;
   margin: 0;
-
-  .today-detail {
-    font-weight: var(--font-weight-base);
-    letter-spacing: normal;
-  }
 }
 
 .today-detail {
   color: var(--muted);
   font-family: var(--font-family-body);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-base);
+  letter-spacing: normal;
 }
 
 .today-stats {

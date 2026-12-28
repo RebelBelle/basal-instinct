@@ -62,9 +62,10 @@ const COPY = Object.freeze({
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
   // "Worth asking your care team about your carb ratio"
   careTeam: (topic) => `Worth asking your care team about ${topic}`,
-  // "your 11 AM–5 PM carb ratio"
-  yourSetting: (setting, hours = '') => `your${hours} ${setting.toLowerCase()}`,
+  // "your carb ratio"
+  yourSetting: (setting) => `your ${setting.toLowerCase()}`,
   thisChange: 'this change',
+  thoseHours: ' for those hours',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
   connectAction: 'Add Pump',
@@ -78,10 +79,10 @@ const COPY = Object.freeze({
         ? 'Bolus'
         : 'Boluses',
   // Only boluses given in range are counted, so the line says so:
-  // "2 of 3 meals given in range", "Your 10:36 AM bolus, given in range,"
-  bolusSubject: (count, total, noun, time) =>
+  // "2 of 3 meals given in range", "Your bolus given in range"
+  bolusSubject: (count, total, noun) =>
     total === 1
-      ? `Your ${time} ${noun.toLowerCase()}, given in range,`
+      ? `Your ${noun.toLowerCase()} given in range`
       : `${count} of ${total} ${noun.toLowerCase()} given in range`,
   bolusVerb: (total) => (total === 1 ? 'was' : 'were'),
   wentLowTitle: (noun) => `Low after ${noun.toLowerCase()}`,
@@ -107,26 +108,18 @@ const COPY = Object.freeze({
   basalHighTitle: 'Rising between meals',
   basalHigh: (high, total) =>
     `Drifted up or got an ${INSULIN_BOLUS_LABEL.automatic.one.toLowerCase()} in ${high} of ${total} stretches with no meal bolus`,
-  // Every receipt has three lines, When, Glucose and Basis, so they compare
-  // at a glance.
-  // New kinds of insight (meals, infusion sites) may need their own format.
-  receipt: (when, glucose, basis) => [when, glucose, basis],
-  riseWhen: (start, end) => `${start}–${end}`,
-  riseGlucose: (from, to) => `${from} → ${to} ${GLUCOSE_TARGET.unit}`,
-  riseBasis: 'No bolus from an hour before',
-  bolusGlucose: (counts) => `${counts} at ${WINDOW_HOURS} hours`,
+  // Receipts add only what the rows above don't already say
+  riseGlucose: (from, to, end) =>
+    `${from} → ${to} ${GLUCOSE_TARGET.unit} by ${end}`,
+  bolusOthers: (counts) => `Others: ${counts}`,
   bolusCount: (count, state) => `${count} ${state}`,
   bolusStates: Object.freeze({
     low: `below ${LOW}`,
     high: `above ${HIGH}`,
     inRange: 'in range',
   }),
-  bolusBasis: 'Boluses that started in range',
-  dayPartWhen: (hours, days) => `${hours}, last ${days} days`,
   dayPartHours: (from, to) => `${from}–${to}`,
-  dayPartGlucose: (shares, direction) =>
-    `${shares} readings ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`}`,
-  dayPartBasis: (goal) => `Consensus goal under ${goal}%`,
+  dayPartWhen: (hours, readings) => `${hours}, ${readings} readings`,
   // "Mostly after meals: 93% of these highs came within 3 hours of a carb
   // bolus, 21% after 2 or more"
   causeLeads: Object.freeze({
@@ -153,7 +146,6 @@ const COPY = Object.freeze({
     `Typical rise ${extended} with an extended bolus, vs ${other} for other meals`,
   extendedRise: (rise, minutes) =>
     `${rise.toFixed(1)} ${GLUCOSE_TARGET.unit}${minutes === null ? '' : ` after ${formatSpanMinutes(minutes, { withMinutes: true })}`}`,
-  extendedWhen: (days) => `Meals, last ${days} days`,
   extendedCounts: (extended, other, extendedCarbs, otherCarbs) =>
     `${extended} extended, ${other} other; typical carbs ${extendedCarbs} vs ${otherCarbs} ${MEAL_CARB_UNIT}`,
   extendedBasis: `Meals started in range, with a full ${MEAL_WINDOW_HOURS}-hour window`,
@@ -176,13 +168,10 @@ const COPY = Object.freeze({
   // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
   bolusSetting: (count, total, noun, direction) =>
     `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
-  basalWhen: (days) => `Daytime, last ${days} days`,
-  basalGlucose: (count, total, low) =>
-    `${count} of ${total} stretches ${low ? `below ${LOW}` : 'drifted up or corrected'}`,
   driftGlucose: (drift) =>
-    `typical rise ${drift.toFixed(1)} ${GLUCOSE_TARGET.unit}`,
+    `Typical rise ${drift.toFixed(1)} ${GLUCOSE_TARGET.unit}`,
   basalBasis: (bolusFree, hours) =>
-    `First ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
+    `Daytime, first ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
   // Tag while collecting vs. once comparing
   settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed May 3"
   settingsSince: (date) => `Since ${date}`,
@@ -209,15 +198,16 @@ const COPY = Object.freeze({
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
     'Needs a full week of readings with steady sensor wear on each side',
-  settingsWhen: (after, before, days) =>
-    `${after} vs ${before}, ${days} days each`,
-  settingsWhenUneven: (after, before) => `${after} vs ${before}`,
+  // The tag already shows the days after the change
+  settingsWhen: (before, days) => `Compared with ${before}, ${days} days each`,
+  settingsWhenUneven: (before) => `Compared with ${before}`,
   settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
   settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
 
   // Receipt line
   settingsChanged: (names, dates) => `${capitalize(names)} updated ${dates}`,
-  // Example output: "Carb ratio updated May 3" or "Carb ratio and correction factor updated May 3 – 9"
+  // The title of a result already names the settings
+  settingsUpdated: (dates) => `Updated ${dates}`,
 });
 
 const COUNT_FORMATTER = new Intl.NumberFormat();
@@ -226,6 +216,13 @@ const MINUTE_MS = 60_000;
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+// Which bolus count each title's state already states
+const COUNTED = Object.freeze({
+  low: 'low',
+  high: 'high',
+  'in-range': 'inRange',
+});
 
 const percent = (share) => Math.round(share * 100);
 
@@ -242,10 +239,7 @@ function describeSettings(fact) {
     values.dia && PUMP_SETTINGS_DIA.label.toLowerCase(),
     values.profile && 'profile',
   ].filter(Boolean);
-  const changed = COPY.settingsChanged(
-    formatList(names),
-    formatMonthDay(fact.window.start, fact.window.end),
-  );
+  const changedDates = formatMonthDay(fact.window.start, fact.window.end);
 
   if (status !== 'ready')
     return {
@@ -264,7 +258,7 @@ function describeSettings(fact) {
           ? COPY.settingsWaiting(values.daysNeeded, values.daysSoFar)
           : COPY.settingsUnavailable,
       whyLabel: COPY.whySettingsPending,
-      receipt: [changed],
+      receipt: [COPY.settingsChanged(formatList(names), changedDates)],
     };
 
   const { before, after } = values;
@@ -291,18 +285,18 @@ function describeSettings(fact) {
     more: ['worse', 'more-lows'].includes(verdict)
       ? [COPY.careTeam(COPY.thisChange)]
       : [],
-    receipt: COPY.receipt(
+    receipt: [
       before.days === after.days
-        ? COPY.settingsWhen(afterDates, beforeDates, after.days)
-        : COPY.settingsWhenUneven(afterDates, beforeDates),
+        ? COPY.settingsWhen(beforeDates, after.days)
+        : COPY.settingsWhenUneven(beforeDates),
       lows
         ? COPY.settingsOtherInRange(
             percent(before.inRange),
             percent(after.inRange),
           )
         : COPY.settingsOtherBelow(percent(before.below), percent(after.below)),
-      changed,
-    ),
+      COPY.settingsUpdated(changedDates),
+    ],
   };
 }
 
@@ -318,24 +312,17 @@ function describe(fact) {
       title: COPY.riseTitle,
       tag: COPY.today,
       text: COPY.rise(formatTime(fact.window.start)),
-      receipt: COPY.receipt(
-        COPY.riseWhen(
-          formatTime(fact.window.start),
+      receipt: [
+        COPY.riseGlucose(
+          values.from.toFixed(1),
+          values.to.toFixed(1),
           formatTime(fact.window.end),
         ),
-        COPY.riseGlucose(values.from.toFixed(1), values.to.toFixed(1)),
-        COPY.riseBasis,
-      ),
+      ],
     };
   if (fact.kind === 'bolus-outcomes') {
     const noun = COPY.noun(fact.sampleSize, values.withCarbs);
-    const share = (count) =>
-      COPY.bolusSubject(
-        count,
-        fact.sampleSize,
-        noun,
-        formatTime(values.times[0]),
-      );
+    const share = (count) => COPY.bolusSubject(count, fact.sampleSize, noun);
     const verb = COPY.bolusVerb(fact.sampleSize);
     const [title, text, state] = values.wentLow
       ? [COPY.wentLowTitle(noun), COPY.wentLow(share(values.wentLow)), 'low']
@@ -350,26 +337,25 @@ function describe(fact) {
             COPY.inRange(share(values.backInRange), verb),
             'in-range',
           ];
+    // The outcomes the text didn't count
+    const others = [
+      ['low', values.wentLow],
+      ['high', values.stillHigh],
+      ['inRange', values.backInRange],
+    ]
+      .filter(([key, count]) => count > 0 && key !== COUNTED[state])
+      .map(([key, count]) => COPY.bolusCount(count, COPY.bolusStates[key]))
+      .join(', ');
     return {
       icon: 'Droplet',
       tone: state,
       title,
       tag: COPY.today,
       text,
-      receipt: COPY.receipt(
+      receipt: [
         formatTimeList(values.times),
-        COPY.bolusGlucose(
-          [
-            [values.wentLow, COPY.bolusStates.low],
-            [values.stillHigh, COPY.bolusStates.high],
-            [values.backInRange, COPY.bolusStates.inRange],
-          ]
-            .filter(([count]) => count > 0)
-            .map(([count, state]) => COPY.bolusCount(count, state))
-            .join(', '),
-        ),
-        COPY.bolusBasis,
-      ),
+        others && COPY.bolusOthers(others),
+      ].filter(Boolean),
     };
   }
   if (fact.kind === 'day-part') {
@@ -411,27 +397,18 @@ function describe(fact) {
           ].filter(Boolean)
         : [],
       receipt: [
-        ...COPY.receipt(
-          COPY.dayPartWhen(
-            formatList(
-              parts.map(({ startHour, endHour }) =>
-                COPY.dayPartHours(
-                  formatHour(startHour),
-                  formatHour(endHour % 24),
-                ),
+        COPY.dayPartWhen(
+          formatList(
+            parts.map(({ startHour, endHour }) =>
+              COPY.dayPartHours(
+                formatHour(startHour),
+                formatHour(endHour % 24),
               ),
             ),
-            fact.window.days,
           ),
-          COPY.dayPartGlucose(
-            formatList(
-              parts.map(({ percent, sampleSize }) =>
-                COPY.dayPartShare(percent, COUNT_FORMATTER.format(sampleSize)),
-              ),
-            ),
-            values.direction,
+          COUNT_FORMATTER.format(
+            parts.reduce((total, { sampleSize }) => total + sampleSize, 0),
           ),
-          COPY.dayPartBasis(values.goalPercent),
         ),
         cause?.between &&
           COPY.causeBetween(
@@ -453,8 +430,7 @@ function describe(fact) {
         COPY.extendedRise(extended.rise, extended.minutesToPeak),
         COPY.extendedRise(other.rise, other.minutesToPeak),
       ),
-      receipt: COPY.receipt(
-        COPY.extendedWhen(values.days),
+      receipt: [
         COPY.extendedCounts(
           extended.meals,
           other.meals,
@@ -462,7 +438,7 @@ function describe(fact) {
           Math.round(other.carbs),
         ),
         COPY.extendedBasis,
-      ),
+      ],
     };
   }
   if (fact.kind === 'bolus-setting') {
@@ -479,7 +455,10 @@ function describe(fact) {
       tone: direction,
       title: COPY.bolusSettingTitles[group][direction](hours),
       tag: COPY.lastDays(fact.window.days),
-      text: COPY.careTeam(COPY.yourSetting(setting, hours)),
+      // The title already gives the hours
+      text: COPY.careTeam(
+        `${COPY.yourSetting(setting)}${segment ? COPY.thoseHours : ''}`,
+      ),
       receipt: [
         formatMonthDay(values.times[0], values.times.at(-1)),
         COPY.bolusSetting(
@@ -504,18 +483,12 @@ function describe(fact) {
     more: [
       COPY.careTeam(COPY.yourSetting(PUMP_SETTINGS_SCHEDULES.basal.label)),
     ],
-    receipt: COPY.receipt(
-      COPY.basalWhen(values.days),
-      [
-        COPY.basalGlucose(low ? values.low : values.high, values.windows, low),
-        !low &&
-          values.typicalDrift !== null &&
-          COPY.driftGlucose(values.typicalDrift),
-      ]
-        .filter(Boolean)
-        .join(', '),
+    receipt: [
+      !low &&
+        values.typicalDrift !== null &&
+        COPY.driftGlucose(values.typicalDrift),
       COPY.basalBasis(PATTERN_QUIET.bolusFreeHours, PATTERN_BASAL.windowHours),
-    ),
+    ].filter(Boolean),
   };
 }
 

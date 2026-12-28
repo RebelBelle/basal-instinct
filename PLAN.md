@@ -93,6 +93,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - The next fact is insulin on board at a high: near zero suggests the dose, a lot suggests timing. Temp Basal outcomes and infusion site day come after it.
 - Recurring patterns stay in the card for a set time after they stop, marked Resolved with their dates. One-day patterns, such as today's, are left out.
 - The Patterns card uses fixed templates only, with no LLM. An LLM belongs only to typed questions on the Later list.
+- Later: separate patterns for highs down (or up) and lows up after a settings change. The settings outcome stays one experiment result, better or worse, but a rise in lows shouldn't go unnoticed, even within goal.
 
 ## 10. Pump settings and what changed
 
