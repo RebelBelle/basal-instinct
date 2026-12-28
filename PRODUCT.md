@@ -18,8 +18,6 @@ Basal Instinct turns continuous glucose data into a clear one-page view. Success
 
 Basal Instinct does not provide medical advice, replace CGM alerts, or serve as an alarm or dosing system. It does not provide meal, insulin, exercise, or general event entry; dedicated diabetes-management tools already serve that workflow, and this product stays focused on viewing glucose state and patterns.
 
-An improvement never hides its cost: when a settings change raises time below range by 2 points or more, Patterns says so in the result, even within goal. A settings result always accounts for highs as well as lows.
-
 ## Data Sources
 
 Setup for each source is in [AGENTS.md](AGENTS.md#dexcom-and-nightscout-setup).

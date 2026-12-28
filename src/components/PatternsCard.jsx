@@ -196,15 +196,12 @@ const COPY = Object.freeze({
     same: (scope) => `${scope} about the same`,
   }),
   settingsWholeDays: 'whole days',
-  settingsFewerHighs: (scope) => `${scope}: fewer highs, slightly more lows`,
-  // "Highs down from 41% to 27%, lows up from 1% to 3%"
-  settingsChange: (label, before, after) =>
-    before === after
-      ? `${label} steady at ${after}%`
-      : `${label} ${after > before ? 'up' : 'down'} from ${before}% to ${after}%`,
-  settingsHighs: 'Highs',
-  settingsLows: 'lows',
-  settingsLowGoal: (goal) => `Goal: under ${goal}% below ${LOW}`,
+  // The proof, like the other patterns' detail line
+  // "84% in range, up from 78% on your May 3 settings"
+  settingsInRange: (after, before, verdict, since) =>
+    `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
+  settingsBelow: (after, before, since, goal) =>
+    `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -212,6 +209,7 @@ const COPY = Object.freeze({
   settingsWhen: (after, before, days) =>
     `${after} vs ${before}, ${days} days each`,
   settingsWhenUneven: (after, before) => `${after} vs ${before}`,
+  settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
   settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
 
   // Receipt line
@@ -245,6 +243,7 @@ function describeSettings(fact) {
     formatList(names),
     formatMonthDay(fact.window.start, fact.window.end),
   );
+  const since = formatMonthDay(values.previousSince);
 
   if (status !== 'ready')
     return {
@@ -280,38 +279,36 @@ function describeSettings(fact) {
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
       'question',
-    title:
-      verdict === 'better' && values.lowsRose
-        ? COPY.settingsFewerHighs(scope)
-        : COPY.settingsTitles[verdict](scope),
+    title: COPY.settingsTitles[verdict](scope),
     tag: afterDates,
-    text: [
-      COPY.settingsChange(
-        COPY.settingsHighs,
-        percent(before.above),
-        percent(after.above),
-      ),
-      COPY.settingsChange(
-        COPY.settingsLows,
-        percent(before.below),
-        percent(after.below),
-      ),
-    ].join(', '),
+    text: lows
+      ? COPY.settingsBelow(
+          percent(after.below),
+          percent(before.below),
+          since,
+          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
+        )
+      : COPY.settingsInRange(
+          percent(after.inRange),
+          percent(before.inRange),
+          verdict,
+          since,
+        ),
     more: ['worse', 'more-lows'].includes(verdict)
       ? [COPY.careTeam(COPY.thisChange)]
       : [],
-    receipt: [
+    receipt: COPY.receipt(
       before.days === after.days
         ? COPY.settingsWhen(afterDates, beforeDates, after.days)
         : COPY.settingsWhenUneven(afterDates, beforeDates),
-      COPY.settingsOtherInRange(
-        percent(before.inRange),
-        percent(after.inRange),
-      ),
-      (lows || values.lowsRose) &&
-        COPY.settingsLowGoal(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low)),
+      lows
+        ? COPY.settingsOtherInRange(
+            percent(before.inRange),
+            percent(after.inRange),
+          )
+        : COPY.settingsOtherBelow(percent(before.below), percent(after.below)),
       changed,
-    ].filter(Boolean),
+    ),
   };
 }
 

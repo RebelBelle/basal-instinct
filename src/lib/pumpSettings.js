@@ -353,6 +353,9 @@ export function summarizeSettingsOutcome(
     window: { start: group.start, end: group.end },
     values: {
       changeCount: group.changes.length,
+      // When the settings compared against were set (or first uploaded), so
+      // "before" names a set of settings, not just "before your change"
+      previousSince: before.time,
       ranges,
       dia:
         before.dia !== after.dia ? { from: before.dia, to: after.dia } : null,
@@ -396,11 +399,6 @@ export function summarizeSettingsOutcome(
     sampleSize: beforeShares.readingCount + afterShares.readingCount,
     values: {
       ...base.values,
-      // On the rounded percentages, so it matches the numbers shown
-      lowsRose:
-        Math.round(afterShares.below * 100) -
-          Math.round(beforeShares.below * 100) >=
-        Math.round(PUMP_SETTINGS_OUTCOME.belowStep * 100),
       before: {
         ...beforeShares,
         start: new Date(beforeStart),
