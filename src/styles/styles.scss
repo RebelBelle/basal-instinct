@@ -2610,6 +2610,13 @@ input:autofill {
 }
 
 // Range split: one bar in three state segments, labelled below
+.range-split-previous {
+  color: var(--muted);
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-base);
+}
+
 .range-split-bar {
   border-radius: var(--border-radius-sm);
   display: flex;
@@ -2940,6 +2947,12 @@ input:autofill {
 .patterns-receipt {
   color: var(--muted);
   font-size: var(--font-size-sm);
+}
+
+.patterns-split {
+  display: grid;
+  gap: var(--space-sm);
+  margin-block: var(--space-sm);
 }
 
 .patterns-detail {

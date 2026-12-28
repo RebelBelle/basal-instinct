@@ -67,7 +67,7 @@ export default function RangeSplit({ shares, formatShare }) {
             />
             <span className="day-strip-label">{part.label}</span>
             <strong className="day-strip-value">
-              {formatShare(part.share)}
+              {formatShare(part.share, SHARE_KEY[part.id])}
             </strong>
           </li>
         ))}

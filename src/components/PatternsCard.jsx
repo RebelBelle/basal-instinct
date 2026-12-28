@@ -30,6 +30,7 @@ import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
 import Icon from './Icon.jsx';
+import RangeSplit from './RangeSplit.jsx';
 import Scroller from './Scroller.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
@@ -196,14 +197,11 @@ const COPY = Object.freeze({
     same: (scope) => `${scope} about the same`,
   }),
   settingsWholeDays: 'whole days',
-  // The proof, like the other patterns' detail line
-  // "84% in range, up from 78% on your May 3 settings"
-  settingsInRange: (after, before, verdict, since) =>
-    `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
-  settingsBelow: (after, before, since, goal) =>
-    `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
-  settingsLowsRose: (before, after, goal) =>
-    `Below ${LOW} up from ${before}% to ${after}% (goal: under ${goal}%)`,
+  settingsFewerHighs: (scope) => `${scope}: fewer highs, slightly more lows`,
+  // "was" values in the range split are from these settings
+  settingsCompared: (since) => `Compared with your ${since} settings`,
+  settingsLowGoal: (goal) => `Goal: under ${goal}% below ${LOW}`,
+  settingsPrevious: (share) => `was ${share}%`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -211,8 +209,6 @@ const COPY = Object.freeze({
   settingsWhen: (after, before, days) =>
     `${after} vs ${before}, ${days} days each`,
   settingsWhenUneven: (after, before) => `${after} vs ${before}`,
-  settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
-  settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
 
   // Receipt line
   settingsChanged: (names, dates) => `${capitalize(names)} updated ${dates}`,
@@ -274,8 +270,6 @@ function describeSettings(fact) {
       : COPY.settingsWholeDays,
   );
   const lows = verdict === 'more-lows';
-  const lowsRose = !lows && values.lowsRose;
-  const lowsGoal = percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low);
   const afterDates = formatMonthDay(after.start, after.end);
   const beforeDates = formatMonthDay(before.start, before.end);
   return {
@@ -283,47 +277,24 @@ function describeSettings(fact) {
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
       'question',
-    title: COPY.settingsTitles[verdict](scope),
+    title:
+      verdict === 'better' && values.lowsRose
+        ? COPY.settingsFewerHighs(scope)
+        : COPY.settingsTitles[verdict](scope),
     tag: afterDates,
-    text: lows
-      ? COPY.settingsBelow(
-          percent(after.below),
-          percent(before.below),
-          since,
-          lowsGoal,
-        )
-      : COPY.settingsInRange(
-          percent(after.inRange),
-          percent(before.inRange),
-          verdict,
-          since,
-        ),
-    more: [
-      lowsRose &&
-        COPY.settingsLowsRose(
-          percent(before.below),
-          percent(after.below),
-          lowsGoal,
-        ),
-      ['worse', 'more-lows'].includes(verdict) &&
-        COPY.careTeam(COPY.thisChange),
-    ].filter(Boolean),
-    receipt: COPY.receipt(
+    split: { before, after },
+    more: ['worse', 'more-lows'].includes(verdict)
+      ? [COPY.careTeam(COPY.thisChange)]
+      : [],
+    receipt: [
       before.days === after.days
         ? COPY.settingsWhen(afterDates, beforeDates, after.days)
         : COPY.settingsWhenUneven(afterDates, beforeDates),
-      lows
-        ? COPY.settingsOtherInRange(
-            percent(before.inRange),
-            percent(after.inRange),
-          )
-        : !lowsRose &&
-            COPY.settingsOtherBelow(
-              percent(before.below),
-              percent(after.below),
-            ),
+      COPY.settingsCompared(since),
+      (lows || values.lowsRose) &&
+        COPY.settingsLowGoal(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low)),
       changed,
-    ).filter(Boolean),
+    ].filter(Boolean),
   };
 }
 
@@ -557,6 +528,7 @@ function PatternItem({ fact, index }) {
     title,
     tag,
     text,
+    split,
     more = [],
     receipt,
     whyLabel,
@@ -574,7 +546,22 @@ function PatternItem({ fact, index }) {
             <Icon name={icon} size={14} />
           </span>
         </p>
-        <p className="patterns-detail">{text}</p>
+        {text && <p className="patterns-detail">{text}</p>}
+        {split && (
+          <div className="patterns-split">
+            <RangeSplit
+              shares={split.after}
+              formatShare={(share, key) => (
+                <>
+                  {percent(share)}%
+                  <span className="range-split-previous">
+                    {COPY.settingsPrevious(percent(split.before[key]))}
+                  </span>
+                </>
+              )}
+            />
+          </div>
+        )}
         {more.map((line) => (
           <p className="patterns-detail" key={line}>
             {line}
