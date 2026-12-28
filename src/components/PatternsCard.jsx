@@ -188,7 +188,9 @@ const COPY = Object.freeze({
   settingsSince: (date) => `Since ${date}`,
   settingsCheckingTitle: 'Tracking your new settings',
   settingsUnavailableTitle: 'Not enough data to compare',
-  // "Whole days more in range", "Afternoons and evenings dip lower"
+  // "New carb ratio: afternoons more in range"
+  settingsNew: (names, result) =>
+    `New ${names.length === 1 ? names[0] : 'settings'}: ${result}`,
   settingsTitles: Object.freeze({
     better: (scope) => `${scope} more in range`,
     worse: (scope) => `${scope} less in range`,
@@ -196,12 +198,13 @@ const COPY = Object.freeze({
     same: (scope) => `${scope} about the same`,
   }),
   settingsWholeDays: 'whole days',
-  // The proof, like the other patterns' detail line
-  // "84% in range, up from 78% on your May 3 settings"
-  settingsInRange: (after, before, verdict, since) =>
-    `${after}% in range, ${verdict === 'same' ? 'was' : verdict === 'better' ? 'up from' : 'down from'} ${before}% on your ${since} settings`,
-  settingsBelow: (after, before, since, goal) =>
-    `${after}% below ${LOW}, up from ${before}% on your ${since} settings (goal: under ${goal}%)`,
+  // "Time in range is up from 58% to 70%"
+  settingsInRange: (before, after) =>
+    before === after
+      ? `Time in range held at ${after}%`
+      : `Time in range is ${after > before ? 'up' : 'down'} from ${before}% to ${after}%`,
+  settingsBelow: (before, after, goal) =>
+    `Time below ${LOW} is up from ${before}% to ${after}% (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -243,7 +246,6 @@ function describeSettings(fact) {
     formatList(names),
     formatMonthDay(fact.window.start, fact.window.end),
   );
-  const since = formatMonthDay(values.previousSince);
 
   if (status !== 'ready')
     return {
@@ -266,11 +268,9 @@ function describeSettings(fact) {
     };
 
   const { before, after } = values;
-  const scope = capitalize(
-    values.parts
-      ? formatList(values.parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]))
-      : COPY.settingsWholeDays,
-  );
+  const scope = values.parts
+    ? formatList(values.parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]))
+    : COPY.settingsWholeDays;
   const lows = verdict === 'more-lows';
   const afterDates = formatMonthDay(after.start, after.end);
   const beforeDates = formatMonthDay(before.start, before.end);
@@ -279,21 +279,15 @@ function describeSettings(fact) {
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
       'question',
-    title: COPY.settingsTitles[verdict](scope),
+    title: COPY.settingsNew(names, COPY.settingsTitles[verdict](scope)),
     tag: afterDates,
     text: lows
       ? COPY.settingsBelow(
-          percent(after.below),
           percent(before.below),
-          since,
+          percent(after.below),
           percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
         )
-      : COPY.settingsInRange(
-          percent(after.inRange),
-          percent(before.inRange),
-          verdict,
-          since,
-        ),
+      : COPY.settingsInRange(percent(before.inRange), percent(after.inRange)),
     more: ['worse', 'more-lows'].includes(verdict)
       ? [COPY.careTeam(COPY.thisChange)]
       : [],
