@@ -458,7 +458,7 @@ test('Steady Days celebrates a goal-hit day on load and hover', async ({
   await expect(card.locator('.steady-count')).toHaveText(/[1-7] of 7 days/);
   const burst = card.locator('.steady-confetti');
   await expect(burst).toHaveCount(1);
-  await expect(burst.locator('.steady-confetti-piece')).toHaveCount(12);
+  await expect(burst.locator('.steady-confetti-piece')).toHaveCount(20);
   const firstParticle = burst.locator('.steady-confetti-piece').first();
   await expect(firstParticle).toHaveCSS('animation-name', 'animate-confetti');
   expect(await burst.getAttribute('data-replay')).toBeNull();

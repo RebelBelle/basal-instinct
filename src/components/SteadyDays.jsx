@@ -46,7 +46,7 @@ const COPY = Object.freeze({
   connectAction: 'Add Pump',
 });
 
-const CONFETTI_PARTICLES = Array.from({ length: 12 }, (_, index) => index);
+const CONFETTI_PARTICLES = Array.from({ length: 20 }, (_, index) => index);
 
 const percent = (share) => `${Math.round(share * 100)}%`;
 
