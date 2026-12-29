@@ -29,6 +29,7 @@
 //  25. Settings
 //  26. How It Works
 
+@use 'sass:math';
 @use 'tokens';
 @use 'mixins' as *;
 
@@ -2307,6 +2308,8 @@ input:autofill {
   }
 }
 
+$confetti-pieces: 12;
+
 .steady-confetti {
   inset: 50% auto auto 50%;
   pointer-events: none;
@@ -2319,69 +2322,44 @@ input:autofill {
     var(--motion-ease-out) both;
   animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
   background: var(--reward);
-  border-radius: var(--border-radius-full);
-  height: calc(var(--size-marker) / 4);
+  clip-path: polygon(
+    50% 0%,
+    63% 32%,
+    98% 35%,
+    72% 57%,
+    79% 91%,
+    50% 73%,
+    21% 91%,
+    28% 57%,
+    2% 35%,
+    37% 32%
+  );
+  height: calc(var(--size-marker) / 2);
   left: 0;
   position: absolute;
   top: 0;
-  width: calc(var(--size-marker) / 4);
+  translate: -50% -50%;
+  width: calc(var(--size-marker) / 2);
 
-  --confetti-x: calc(var(--space-base) * -1.5);
-  --confetti-y: calc(var(--space-base) * -1.25);
-  --confetti-rotate: -120deg;
+  // A ring of stars, alternating long and short throws
+  @for $i from 1 through $confetti-pieces {
+    $angle: math.div(360deg, $confetti-pieces) * $i;
+    $reach: if($i % 2 == 0, 2.5, 1.5);
 
-  &:nth-child(2) {
-    --confetti-x: calc(var(--space-base) * -0.5);
-    --confetti-y: calc(var(--space-base) * -1.75);
-    --confetti-rotate: 60deg;
-
-    background: var(--secondary);
+    &:nth-child(#{$i}) {
+      --confetti-x: calc(var(--space-base) * #{math.cos($angle) * $reach});
+      --confetti-y: calc(var(--space-base) * #{math.sin($angle) * $reach});
+      --confetti-rotate: #{if($i % 4 < 2, 180deg, -180deg)};
+      --confetti-scale: #{if($i % 2 == 0, 0.75, 1.15)};
+    }
   }
 
-  &:nth-child(3) {
-    --confetti-x: calc(var(--space-base) * 0.75);
-    --confetti-y: calc(var(--space-base) * -1.5);
-    --confetti-rotate: 120deg;
-
+  &:nth-child(3n) {
     background: var(--primary);
   }
 
-  &:nth-child(4) {
-    --confetti-x: calc(var(--space-base) * 1.75);
-    --confetti-y: calc(var(--space-base) * -0.75);
-    --confetti-rotate: -45deg;
-
-    background: var(--warning);
-  }
-
-  &:nth-child(5) {
-    --confetti-x: calc(var(--space-base) * -1.75);
-    --confetti-y: calc(var(--space-base) * 0.5);
-    --confetti-rotate: 60deg;
-
-    background: var(--success);
-  }
-
-  &:nth-child(6) {
-    --confetti-x: calc(var(--space-base) * -0.75);
-    --confetti-y: calc(var(--space-base) * 1.5);
-    --confetti-rotate: -120deg;
-
-    background: var(--primary);
-  }
-
-  &:nth-child(7) {
-    --confetti-x: calc(var(--space-base) * 0.75);
-    --confetti-y: calc(var(--space-base) * 1.5);
-    --confetti-rotate: 90deg;
-
+  &:nth-child(3n + 1) {
     background: var(--secondary);
-  }
-
-  &:nth-child(8) {
-    --confetti-x: calc(var(--space-base) * 1.75);
-    --confetti-y: calc(var(--space-base) * 0.75);
-    --confetti-rotate: 120deg;
   }
 }
 
@@ -2389,11 +2367,30 @@ input:autofill {
   animation-delay: 0ms;
 }
 
+// Stars pop out, hang, then drop as they shrink away
 @keyframes animate-confetti {
-  to {
+  0% {
     opacity: 0;
+    transform: scale(0.2);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
     transform: translate(var(--confetti-x), var(--confetti-y))
-      rotate(var(--confetti-rotate));
+      rotate(var(--confetti-rotate)) scale(var(--confetti-scale));
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+        var(--confetti-x),
+        calc(var(--confetti-y) + var(--space-base))
+      )
+      rotate(calc(var(--confetti-rotate) * 1.5)) scale(0.3);
   }
 }
 
