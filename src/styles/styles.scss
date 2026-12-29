@@ -2323,7 +2323,7 @@ $confetti-pieces: 20;
 
 // Slanted chips, with a star for every third piece
 .steady-confetti-piece {
-  animation: animate-confetti calc(var(--motion-duration-scene) * 2.5) linear
+  animation: animate-confetti calc(var(--motion-duration-scene) * 2.2) linear
     both;
   animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
   background: var(--reward);
@@ -2392,16 +2392,16 @@ $confetti-pieces: 20;
     transform: translate(0, 0) rotate(0deg) rotateY(0turn) scale(0.3);
   }
 
-  5% {
+  6% {
     opacity: 1;
   }
 
-  22% {
+  25% {
     transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
       rotateY(0.5turn) scale(0.6);
   }
 
-  28% {
+  32% {
     transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
       rotateY(1turn) scale(1);
   }
