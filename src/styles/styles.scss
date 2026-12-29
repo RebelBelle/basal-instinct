@@ -29,6 +29,7 @@
 //  25. Settings
 //  26. How It Works
 
+@use 'sass:math';
 @use 'tokens';
 @use 'mixins' as *;
 
@@ -2248,7 +2249,11 @@ input:autofill {
 // A transition, not an animation, so a quick hover stays smooth
 .steady-tip .tooltip-trigger {
   border-radius: var(--border-radius-full);
+  position: relative;
   transition: transform var(--motion-duration-view) var(--motion-ease-out);
+
+  // Confetti flies over the day's tooltip
+  z-index: 4;
 
   [data-status='steady'] &:hover,
   [data-status='steady'] &:focus-visible {
@@ -2307,6 +2312,8 @@ input:autofill {
   }
 }
 
+$confetti-pieces: 20;
+
 .steady-confetti {
   inset: 50% auto auto 50%;
   pointer-events: none;
@@ -2314,74 +2321,62 @@ input:autofill {
   z-index: 1;
 }
 
+// Slanted chips, with a star for every third piece
 .steady-confetti-piece {
-  animation: animate-confetti var(--motion-duration-scene)
-    var(--motion-ease-out) both;
+  animation: animate-confetti calc(var(--motion-duration-scene) * 2.2) linear
+    both;
   animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
   background: var(--reward);
-  border-radius: var(--border-radius-full);
+  clip-path: polygon(30% 0%, 100% 0%, 70% 100%, 0% 100%);
   height: calc(var(--size-marker) / 4);
   left: 0;
   position: absolute;
   top: 0;
-  width: calc(var(--size-marker) / 4);
+  translate: -50% -50%;
+  width: calc(var(--size-marker) / 3);
 
-  --confetti-x: calc(var(--space-base) * -1.5);
-  --confetti-y: calc(var(--space-base) * -1.25);
-  --confetti-rotate: -120deg;
+  // An upward fan with uneven heights, narrow enough to stay on a phone
+  @for $i from 1 through $confetti-pieces {
+    // Stepping by 3 spreads the stars, every third piece, across the fan
+    $slot: math.div(($i * 3) % $confetti-pieces, $confetti-pieces - 1);
+    $angle: 200deg + 140deg * $slot;
+    $height: 2.5 + ($i * 2) % 5 * 0.6;
 
-  &:nth-child(2) {
-    --confetti-x: calc(var(--space-base) * -0.5);
-    --confetti-y: calc(var(--space-base) * -1.75);
-    --confetti-rotate: 60deg;
-
-    background: var(--secondary);
+    &:nth-child(#{$i}) {
+      --confetti-x: calc(var(--space-base) * #{math.cos($angle) * 3});
+      --confetti-y: calc(var(--space-base) * #{math.sin($angle) * $height});
+      --confetti-rotate: #{if($i % 2 == 0, 1, -1) * (90deg + $i % 4 * 45deg)};
+      --confetti-flip: #{2 + $i % 3}turn;
+    }
   }
 
-  &:nth-child(3) {
-    --confetti-x: calc(var(--space-base) * 0.75);
-    --confetti-y: calc(var(--space-base) * -1.5);
-    --confetti-rotate: 120deg;
+  &:nth-child(3n + 1) {
+    clip-path: polygon(
+      50% 0%,
+      63% 32%,
+      98% 35%,
+      72% 57%,
+      79% 91%,
+      50% 73%,
+      21% 91%,
+      28% 57%,
+      2% 35%,
+      37% 32%
+    );
+    height: calc(var(--size-marker) * 2 / 3);
+    width: calc(var(--size-marker) * 2 / 3);
+  }
 
+  &:nth-child(4n + 2) {
     background: var(--primary);
   }
 
-  &:nth-child(4) {
-    --confetti-x: calc(var(--space-base) * 1.75);
-    --confetti-y: calc(var(--space-base) * -0.75);
-    --confetti-rotate: -45deg;
-
-    background: var(--warning);
+  &:nth-child(4n + 3) {
+    background: var(--secondary);
   }
 
-  &:nth-child(5) {
-    --confetti-x: calc(var(--space-base) * -1.75);
-    --confetti-y: calc(var(--space-base) * 0.5);
-    --confetti-rotate: 60deg;
-
+  &:nth-child(4n) {
     background: var(--success);
-  }
-
-  &:nth-child(6) {
-    --confetti-x: calc(var(--space-base) * -0.75);
-    --confetti-y: calc(var(--space-base) * 1.5);
-    --confetti-rotate: -120deg;
-
-    background: var(--primary);
-  }
-
-  &:nth-child(7) {
-    --confetti-x: calc(var(--space-base) * 0.75);
-    --confetti-y: calc(var(--space-base) * 1.5);
-    --confetti-rotate: 90deg;
-
-    background: var(--secondary);
-  }
-
-  &:nth-child(8) {
-    --confetti-x: calc(var(--space-base) * 1.75);
-    --confetti-y: calc(var(--space-base) * 0.75);
-    --confetti-rotate: 120deg;
   }
 }
 
@@ -2389,11 +2384,39 @@ input:autofill {
   animation-delay: 0ms;
 }
 
+// A quick burst upward while small, then a slow, flipping fall at full size
 @keyframes animate-confetti {
-  to {
+  0% {
+    animation-timing-function: var(--motion-ease-out);
     opacity: 0;
-    transform: translate(var(--confetti-x), var(--confetti-y))
-      rotate(var(--confetti-rotate));
+    transform: translate(0, 0) rotate(0deg) rotateY(0turn) scale(0.3);
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  25% {
+    transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
+      rotateY(0.5turn) scale(0.6);
+  }
+
+  32% {
+    transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
+      rotateY(1turn) scale(1);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(
+        var(--confetti-x),
+        calc(var(--confetti-y) + var(--space-base) * 3)
+      )
+      rotate(var(--confetti-rotate)) rotateY(var(--confetti-flip)) scale(1);
   }
 }
 
@@ -2418,6 +2441,7 @@ input:autofill {
 
   .steady-confetti-piece {
     animation-delay: 0ms;
+    animation-duration: var(--motion-duration-scene);
     animation-name: animate-confetti-fade;
   }
 }
