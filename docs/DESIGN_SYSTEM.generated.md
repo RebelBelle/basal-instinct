@@ -100,6 +100,7 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --container-max-width
 - --coral
 - --danger
+- --danger-blend
 - --danger-soft
 - --focus-ring
 - --focus-ring-offset
@@ -174,9 +175,11 @@ Use semantic role tokens where available. Spacing tokens may serve both margin a
 - --space-xl
 - --space-xs
 - --success
+- --success-blend
 - --success-soft
 - --surface
 - --tap-target
 - --type-ratio
 - --warning
+- --warning-blend
 - --warning-soft

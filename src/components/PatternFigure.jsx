@@ -1,17 +1,26 @@
+import { useId } from 'react';
+
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 const RADIUS = 44;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 function Ring({ share, tone }) {
+  const gradient = useId();
+
   return (
     <span className={`patterns-ring patterns-tone-${tone}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
+        <linearGradient id={gradient} x2="1" y2="1">
+          <stop />
+          <stop offset="1" />
+        </linearGradient>
         <circle cx="50" cy="50" r={RADIUS} />
         <circle
           cx="50"
           cy="50"
           r={RADIUS}
+          stroke={`url(#${gradient})`}
           strokeDasharray={`${CIRCUMFERENCE * share} ${CIRCUMFERENCE}`}
           transform="rotate(-90 50 50)"
         />
@@ -90,7 +99,8 @@ export default function PatternFigure({ chart, tone, children }) {
       {children}
       {chart?.type === 'number' && (
         <p className="patterns-number-figure">
-          <strong>{chart.value}</strong> {chart.unit}
+          <strong className={`patterns-tone-${tone}`}>{chart.value}</strong>{' '}
+          {chart.unit}
           <span>{chart.caption}</span>
         </p>
       )}

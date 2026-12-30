@@ -22,6 +22,9 @@
       { "token": "--primary-light", "label": "Primary Light" },
       { "token": "--reward", "label": "Reward" },
       { "token": "--reward-soft", "label": "Reward Soft" },
+      { "token": "--warning-blend", "label": "Warning Blend" },
+      { "token": "--danger-blend", "label": "Danger Blend" },
+      { "token": "--success-blend", "label": "Success Blend" },
       { "token": "--basal", "label": "Basal" },
       { "token": "--basal-temp", "label": "Basal Temp" }
     ]

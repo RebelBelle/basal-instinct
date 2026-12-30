@@ -325,7 +325,7 @@ function describe(fact) {
   if (fact.kind === 'settings-outcome') return describeSettings(fact);
   if (fact.kind === 'unlogged-rise')
     return {
-      tone: 'question',
+      tone: 'high',
       title: COPY.riseTitle,
       mark: 'Quick rise',
       chart: {
