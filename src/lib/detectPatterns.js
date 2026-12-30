@@ -620,23 +620,25 @@ export function detectExtendedMissPattern(
   first.setDate(first.getDate() - (days - 1));
   first.setHours(0, 0, 0, 0);
   const lastEnd = Math.min(end.getTime(), pumpSyncedAt.getTime());
-  const extensionEnds = new Map(
-    extendedBoluses(treatments)
-      .filter((b) => !b.active && b.bolusId && b.requested === null)
-      .map((b) => [b.bolusId, b.end]),
+  // A completed record is timed at its end, so the request time comes from
+  // the bolus, not the meal
+  const extensions = extendedBoluses(treatments).filter(
+    (b) => !b.active && b.bolusId && b.requested === null,
   );
   const allMeals = meals(treatments);
   const results = [];
-  for (const { time, bolusId } of allMeals) {
-    const extensionEnd = extensionEnds.get(bolusId);
+  for (const { bolusId, bolusStart: time, end: extensionEnd } of extensions) {
     const start = readingAt(readings, time);
-    if (!extensionEnd || !start) continue;
+    if (!start || !allMeals.some((meal) => meal.bolusId === bolusId)) continue;
     const until = extensionEnd + afterMinutes * MINUTE_MS;
     if (
       time < first.getTime() ||
       until > lastEnd ||
       glucoseStateFor(start.value) !== GLUCOSE_STATES.inRange ||
-      allMeals.some((other) => other.time > time && other.time <= until)
+      allMeals.some(
+        (meal) =>
+          meal.bolusId !== bolusId && meal.time > time && meal.time <= until,
+      )
     )
       continue;
     const after = readings.filter(({ timestamp }) => {

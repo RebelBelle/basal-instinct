@@ -432,6 +432,13 @@ test('an occasional miss makes no pattern', () => {
   );
 });
 
+test('a completed record is judged from when the bolus was requested', () => {
+  // Low at 13:00, during an extension whose record is timed at its 14:00 end
+  const pattern = missPattern((minute) => (minute === 120 ? 3 : 6));
+  assert.equal(pattern.miss, 'low-during');
+  assert.equal(pattern.times[0].getHours(), 12);
+});
+
 test('boluses stopped early are left out', () => {
   assert.equal(missPattern(highAt15, { extendedRequested: 4 }), null);
 });

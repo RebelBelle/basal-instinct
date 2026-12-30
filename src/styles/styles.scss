@@ -3087,6 +3087,10 @@ $confetti-pieces: 20;
   span:not([class]) {
     color: var(--gray-400);
   }
+
+  span[data-empty] {
+    visibility: hidden;
+  }
 }
 
 .patterns-axis {

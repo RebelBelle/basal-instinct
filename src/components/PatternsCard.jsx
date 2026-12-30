@@ -96,9 +96,9 @@ const COPY = Object.freeze({
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
   // "Less time in range between 12 PM and 5 PM"
-  dayPartTitle: (hours) => `Less ${COPY.timeInRange} between ${hours}`,
+  dayPartTitle: (when) => `Less ${COPY.timeInRange} ${when}`,
   timeInRange: 'time in range',
-  dayPartSpan: (from, to) => `${from} and ${to}`,
+  dayPartSpan: (from, to) => `between ${from} and ${to}`,
   readings: (count) => `${count} readings`,
   // "39% of afternoon and 31% of evening time above 10.0 (goal: under 25%)"
   dayPart: (shares, direction, goal) =>
@@ -185,8 +185,8 @@ const COPY = Object.freeze({
     same: 'about the same',
   }),
   settingsWholeDays: 'whole days',
-  settingsBelow: (before, after, goal) =>
-    `Time below ${LOW} is up from ${before}% to ${after}% (goal: under ${goal}%)`,
+  // The chart gives both shares
+  settingsBelow: (goal) => `Time below ${LOW} is over the ${goal}% goal`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -283,11 +283,7 @@ function describeSettings(fact) {
     title: COPY.settingsNew(names, `${scope} ${COPY.settingsResults[verdict]}`),
     tag: afterDates,
     text: lows
-      ? COPY.settingsBelow(
-          percent(before.below),
-          percent(after.below),
-          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
-        )
+      ? COPY.settingsBelow(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low))
       : null,
     receipt: [
       before.days === after.days
@@ -361,7 +357,8 @@ function describe(fact) {
     return {
       tone: state,
       title,
-      mark: state === 'low' ? 'Low' : state === 'high' ? 'high' : 'in range',
+      mark:
+        state === 'low' ? 'Low' : state === 'high' ? 'stayed high' : 'in range',
       chart:
         fact.sampleSize > 1
           ? { type: 'ring', share: counted / fact.sampleSize }
@@ -399,12 +396,15 @@ function describe(fact) {
         ends: [formatHour(0), formatHour(12), formatHour(0)],
         label: COPY.hourlyLabel,
       },
+      // One span reads as "between", several as a list of ranges
       title: COPY.dayPartTitle(
-        formatList(
-          spans.map(([from, to]) =>
-            COPY.dayPartSpan(formatHour(from), formatHour(to % 24)),
-          ),
-        ),
+        spans.length === 1
+          ? COPY.dayPartSpan(...spans[0].map((hour) => formatHour(hour % 24)))
+          : formatList(
+              spans.map(([from, to]) =>
+                formatTimeRange(formatHour(from), formatHour(to % 24)),
+              ),
+            ),
       ),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.dayPart(
@@ -487,7 +487,8 @@ function describe(fact) {
     title: low ? COPY.basalLowTitle : COPY.basalHighTitle,
     mark: low ? 'Lows' : 'Rising',
     chart:
-      !low && values.typicalDrift !== null
+      // Stretches counted for corrections alone can have no rise to show
+      !low && values.typicalDrift >= 0.1
         ? {
             type: 'number',
             value: `+${values.typicalDrift.toFixed(1)}`,
@@ -549,7 +550,7 @@ function PatternItem({ fact, index }) {
           <MarkedTitle title={title} mark={mark} tone={tone} />
         </p>
         <PatternFigure chart={chart} tone={tone}>
-          <p className="patterns-detail">{text}</p>
+          {text && <p className="patterns-detail">{text}</p>}
         </PatternFigure>
         {more.map((line) => (
           <p className="patterns-detail" key={line}>

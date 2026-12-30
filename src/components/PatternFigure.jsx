@@ -48,6 +48,7 @@ function Hours({ chart, tone }) {
                 ? `patterns-tone-${tone}`
                 : undefined
             }
+            data-empty={share === null || undefined}
             key={hour}
             style={{ '--hour-share': share ?? 0 }}
           />
@@ -118,8 +119,7 @@ function Periods({ chart, tone, label }) {
 }
 
 // A pattern's sentence with its chart: a ring for how often, period averages
-// for before and after,
-// hourly bars for when, a big number for a rise
+// for before and after, hourly bars for when, a big number for a rise
 export default function PatternFigure({ chart, tone, children }) {
   if (chart?.type === 'ring')
     return (
