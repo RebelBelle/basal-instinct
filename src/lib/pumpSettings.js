@@ -297,17 +297,6 @@ function sharesWithin(readings, start, end, parts) {
     : null;
 }
 
-// The shares of each day in a window, null for a day without readings
-const dailyShares = (readings, start, days, parts) =>
-  Array.from({ length: days }, (_, day) =>
-    sharesWithin(
-      readings,
-      start + day * DAY_MS,
-      start + (day + 1) * DAY_MS,
-      parts,
-    ),
-  );
-
 // 'more-lows' when time below rose by `belowStep` and now misses its
 // consensus goal, then 'better' or 'worse' when time in range moved by
 // `inRangeStep`, otherwise 'same'.
@@ -413,12 +402,6 @@ export function summarizeSettingsOutcome(
         end: new Date(beforeEnd),
         days: comparison.before.days,
         sensorWear: comparison.before.summary.sensorWear,
-        daily: dailyShares(
-          readings,
-          beforeStart,
-          comparison.before.days,
-          parts,
-        ),
       },
       after: {
         ...afterShares,
@@ -426,7 +409,6 @@ export function summarizeSettingsOutcome(
         end: new Date(afterEnd),
         days: comparison.after.days,
         sensorWear: comparison.after.summary.sensorWear,
-        daily: dailyShares(readings, afterStart, comparison.after.days, parts),
       },
     },
   };

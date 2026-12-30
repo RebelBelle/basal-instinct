@@ -2959,64 +2959,29 @@ $confetti-pieces: 20;
   margin: 0;
 }
 
-.patterns-figure-ring {
+.patterns-figure-side {
   align-items: center;
   grid-template-columns: auto minmax(0, 1fr);
 }
 
-.patterns-periods {
-  block-size: 6.5rem;
-  justify-self: stretch;
-  position: relative;
+.patterns-bars {
+  align-items: flex-end;
+  block-size: 6rem;
+  display: flex;
+  gap: var(--space-sm);
+  inline-size: 6rem;
+  justify-content: center;
 
-  svg {
-    fill: none;
-    height: calc(100% - 3rem);
-    inset: 1.5rem 0;
-    overflow: visible;
-    position: absolute;
-    width: 100%;
+  span {
+    background: currentcolor;
+    border-radius: var(--border-radius-sm);
+    height: calc(var(--bar-share) * 100%);
+    min-height: var(--size-dot);
+    width: var(--space-lg);
   }
 
-  path {
-    stroke: var(--gray-400);
-    stroke-width: 2.5;
-    vector-effect: non-scaling-stroke;
-  }
-}
-
-// Its top border is the average, at the same height as that value on the line
-.patterns-period {
-  border-top: 6px solid currentcolor;
-  font-family: var(--font-family-heading);
-  inset-inline-start: calc(var(--period-start) * 100%);
-  line-height: 1.2;
-  position: absolute;
-  text-align: center;
-  top: calc(1.5rem + (1 - var(--period-level)) * (100% - 3rem) - 3px);
-  width: calc(var(--period-span) * 100% - var(--space-xs));
-
-  // Both labels sit on the card color, so the daily line never crosses them
-  strong,
-  small {
-    background: var(--surface);
-    inline-size: fit-content;
-    margin-inline: auto;
-    padding-inline: var(--space-xs);
-  }
-
-  strong {
-    bottom: calc(100% + var(--space-xs));
-    color: var(--ink);
-    inset-inline: 0;
-    position: absolute;
-  }
-
-  small {
-    color: var(--muted);
-    display: block;
-    font-size: var(--font-size-sm);
-    margin-top: var(--space-xs);
+  span:not([class]) {
+    color: var(--gray-400);
   }
 }
 

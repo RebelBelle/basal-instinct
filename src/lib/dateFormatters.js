@@ -118,7 +118,7 @@ export function formatSpanMinutes(minutes, { withMinutes = false } = {}) {
   const keepTogether = (text) => text.replace(/\s/g, '\u00a0');
   return withMinutes && rest
     ? `${keepTogether(hours)} ${keepTogether(SPAN_FORMATTERS.minute.format(rest))}`
-    : hours;
+    : keepTogether(hours);
 }
 
 const LIST_FORMATTER = new Intl.ListFormat(undefined, {

@@ -54,9 +54,6 @@ const COPY = Object.freeze({
     settings: 'pump settings',
   }),
   hourlyLabel: 'Time in range by hour',
-  days: (count) => `${count} days`,
-  inRangeLabel: 'In range',
-  belowLabel: `Below ${LOW}`,
   // "01", so numbers line up
   number: (index) => String(index + 1).padStart(2, '0'),
   today: 'Today',
@@ -185,8 +182,13 @@ const COPY = Object.freeze({
     same: 'about the same',
   }),
   settingsWholeDays: 'whole days',
-  // The chart gives both shares
-  settingsBelow: (goal) => `Time below ${LOW} is over the ${goal}% goal`,
+  // "Time in range went from 58% to 72%"
+  settingsInRange: (before, after) =>
+    before === after
+      ? `Time in range held at ${after}%`
+      : `Time in range went from ${before}% to ${after}%`,
+  settingsBelow: (before, after, goal) =>
+    `Time below ${LOW} went from ${before}% to ${after}% (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -286,21 +288,8 @@ function describeSettings(fact) {
   return {
     mark: COPY.settingsResults[verdict],
     chart: {
-      type: 'periods',
-      periods: [
-        [before, 'muted'],
-        [after, null],
-      ].map(([side, tone]) => ({
-        share: lows ? side.below : side.inRange,
-        daily: side.daily.map((day) =>
-          day ? day[lows ? 'below' : 'inRange'] : null,
-        ),
-        label: COPY.days(side.days),
-        tone,
-      })),
-      measure: lows ? COPY.belowLabel : COPY.inRangeLabel,
-      // Otherwise the title or sentence names what's measured
-      showMeasure: verdict === 'same',
+      type: 'bars',
+      shares: [before, after].map((side) => (lows ? side.below : side.inRange)),
     },
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
@@ -308,8 +297,12 @@ function describeSettings(fact) {
     title: COPY.settingsNew(names, `${scope} ${COPY.settingsResults[verdict]}`),
     tag: afterDates,
     text: lows
-      ? COPY.settingsBelow(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low))
-      : null,
+      ? COPY.settingsBelow(
+          percent(before.below),
+          percent(after.below),
+          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
+        )
+      : COPY.settingsInRange(percent(before.inRange), percent(after.inRange)),
     receipt: [
       before.days === after.days
         ? COPY.settingsWhen(beforeDates, after.days)
@@ -594,7 +587,7 @@ function PatternItem({ fact, index }) {
           <MarkedTitle title={title} mark={mark} tone={tone} />
         </p>
         <PatternFigure chart={chart} tone={tone}>
-          {text && <p className="patterns-detail">{text}</p>}
+          <p className="patterns-detail">{text}</p>
         </PatternFigure>
         {more.map((line) => (
           <p className="patterns-detail" key={line}>

@@ -54,14 +54,12 @@ const bolusSetting = (group, setting, direction, counts) => ({
     ...counts,
   },
 });
-const daily = (values) => values.map((inRange) => ({ inRange, below: 0.02 }));
-const settingsPeriod = (start, inRange, shares) => ({
+const settingsPeriod = (start, inRange) => ({
   inRange,
   below: 0.02,
   start: day(start),
-  end: day(start + shares.length),
-  days: shares.length,
-  daily: daily(shares),
+  end: day(start + 7),
+  days: 7,
 });
 const everySettingsOutcome = {
   id: 'every-settings',
@@ -74,8 +72,8 @@ const everySettingsOutcome = {
     dia: null,
     profile: null,
     parts: [{ id: 'afternoon' }],
-    before: settingsPeriod(1, 0.58, [0.52, 0.66, 0.49, 0.6, 0.55, 0.7, 0.54]),
-    after: settingsPeriod(9, 0.72, [0.68, 0.8, 0.66, 0.74, 0.7, 0.78, 0.69]),
+    before: settingsPeriod(1, 0.58),
+    after: settingsPeriod(9, 0.72),
   },
 };
 const everyPattern = {
