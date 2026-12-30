@@ -36,11 +36,6 @@ export function formatTime(date) {
   return formatClockTime(date);
 }
 
-// Hours as the chart's range switch writes them, such as "3h"
-export function formatShortHours(hours) {
-  return `${hours}h`;
-}
-
 // Spaced like Intl's date ranges, which would add dates to a range ending at
 // midnight
 export function formatTimeRange(from, to) {

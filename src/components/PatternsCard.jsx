@@ -21,7 +21,7 @@ import {
   formatHour,
   formatList,
   formatMonthDay,
-  formatShortHours,
+  formatSpanMinutes,
   formatTime,
   formatTimeList,
   formatTimeOfDay,
@@ -36,7 +36,7 @@ import Scroller from './Scroller.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
 const HIGH = GLUCOSE_TARGET.high.toFixed(1);
-const WINDOW = formatShortHours(PATTERN_BOLUS_WINDOW_MINUTES / 60);
+const WINDOW = formatSpanMinutes(PATTERN_BOLUS_WINDOW_MINUTES);
 const { mealHours: MEAL_HOURS, stackedMeals: STACKED_MEALS } =
   PATTERN_HIGH_CAUSE;
 
@@ -78,7 +78,7 @@ const COPY = Object.freeze({
         ? 'Bolus'
         : 'Boluses',
   // What happened after a bolus, said the same way on every pattern:
-  // "1 in 3 corrections led to a low (< 3.9) within 3h"
+  // "1 in 3 corrections led to a low (< 3.9) within 3 hr"
   results: Object.freeze({
     low: `led to a low (<\u00a0${LOW}) within ${WINDOW}`,
     high: `stayed high (>\u00a0${HIGH}) ${WINDOW} later`,
@@ -129,7 +129,7 @@ const COPY = Object.freeze({
     mixed: '',
   }),
   cause: (lead, share, stacked) =>
-    `${lead}${share}% of these highs came within ${formatShortHours(MEAL_HOURS)} of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
+    `${lead}${share}% of these highs came within ${formatSpanMinutes(MEAL_HOURS * 60)} of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedNoun: 'extended meals',
@@ -148,7 +148,7 @@ const COPY = Object.freeze({
     }),
   }),
   extendedBasis: (hours) =>
-    `Meals started in range, with no other carbs until ${formatShortHours(hours)} after the extension`,
+    `Meals started in range, with no other carbs until ${formatSpanMinutes(hours * 60)} after the extension`,
   // "Meals 11 AM–5 PM often stay high"
   bolusSettingTitles: Object.freeze({
     meal: Object.freeze({
@@ -167,9 +167,9 @@ const COPY = Object.freeze({
       counted: 'corrections',
     }),
   }),
-  driftCaption: (hours) => `typical rise over ${formatShortHours(hours)}`,
+  driftCaption: (hours) => `typical rise over ${formatSpanMinutes(hours * 60)}`,
   basalBasis: (bolusFree, hours) =>
-    `Daytime, first ${formatShortHours(hours)}, at least ${formatShortHours(bolusFree)} after a manual bolus`,
+    `Daytime, first ${formatSpanMinutes(hours * 60)}, at least ${formatSpanMinutes(bolusFree * 60)} after a manual bolus`,
   // Tag while collecting vs. once comparing
   settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed May 3"
   settingsSince: (date) => `Since ${date}`,
