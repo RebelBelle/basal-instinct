@@ -376,8 +376,7 @@ const inDayParts = (parts, date) =>
 
 // What lay behind the highs in `partIds` over the last `days` days (see
 // PATTERN_HIGH_CAUSE). `between` summarizes the quiet stretches in the same
-// parts, or is null when too few. `ask` is 'basal' when they drift up, else
-// null.
+// parts, or is null when too few.
 export function detectHighCause(
   readings,
   treatments,
@@ -443,7 +442,6 @@ export function detectHighCause(
     windows.length >= PATTERN_BASAL.minWindows
       ? summarizeQuietWindows(windows)
       : null;
-  const ask = between?.direction === 'high' ? 'basal' : null;
 
   return {
     type: 'high-cause',
@@ -452,7 +450,6 @@ export function detectHighCause(
     stacked: stacked >= stackedShare ? stacked : null,
     lead,
     between,
-    ask,
   };
 }
 

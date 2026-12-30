@@ -330,7 +330,7 @@ const lunches = Array.from({ length: 14 }, (_, index) =>
   bolus(at(index + 1, 15), { carbs: 50 }),
 );
 
-test('highs after meals with level stretches between ask nothing, which the bolus check answers', () => {
+test('highs after meals with level stretches between read as meal highs', () => {
   const { lately } = summarizePatterns(
     highAfternoons(),
     [...breakfasts, ...lunches],
@@ -342,16 +342,15 @@ test('highs after meals with level stretches between ask nothing, which the bolu
   assert.equal(cause.afterMeals, 1);
   assert.equal(cause.stacked, null);
   assert.equal(cause.between.direction, 'steady');
-  assert.equal(cause.ask, null);
 });
 
-test('highs after meals with drift between them point to basal', () => {
+test('highs after meals with drift between them report the drift', () => {
   const { lately } = summarizePatterns(
     highAfternoons({ drift: 2 }),
     [...breakfasts, ...lunches],
     { now: lateNight, pumpSyncedAt: lateNight },
   );
-  assert.equal(lately[0].values.cause.ask, 'basal');
+  assert.equal(lately[0].values.cause.between.direction, 'high');
 });
 
 test('a high that began after a meal counts for the meal however long it lasts', () => {
@@ -372,7 +371,6 @@ test('highs with no meal before them read as between meals', () => {
     pumpSyncedAt: lateNight,
   });
   assert.equal(lately[0].values.cause.lead, 'between-meals');
-  assert.equal(lately[0].values.cause.ask, null);
 });
 
 test('stacked meals before highs are noted', () => {

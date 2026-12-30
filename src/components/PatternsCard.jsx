@@ -65,12 +65,6 @@ const COPY = Object.freeze({
   // Only when there's no pattern at all, so the card isn't empty
   nothing: 'Nothing stands out right now',
   unavailable: "Patterns are unavailable while Nightscout can't be reached",
-  // "Worth asking your care team about your carb ratio"
-  careTeam: (topic) => `Worth asking your care team about ${topic}`,
-  // "your carb ratio"
-  yourSetting: (setting) => `your ${setting.toLowerCase()}`,
-  thisChange: 'this change',
-  thoseHours: ' for those hours',
   ghostHeading: 'Spot Patterns',
   ghostBody: 'Sync Nightscout to spot patterns in your readings and boluses',
   connectAction: 'Add Pump',
@@ -135,9 +129,6 @@ const COPY = Object.freeze({
   }),
   cause: (lead, share, stacked) =>
     `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
-  // "Rising between meals: worth asking your care team about your basal rate"
-  causeAsk: (setting) =>
-    `Rising between meals: worth asking your care team about your ${setting.toLowerCase()}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
   extendedMisses: Object.freeze({
@@ -298,9 +289,6 @@ function describeSettings(fact) {
           percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
         )
       : null,
-    more: ['worse', 'more-lows'].includes(verdict)
-      ? [COPY.careTeam(COPY.thisChange)]
-      : [],
     receipt: [
       before.days === after.days
         ? COPY.settingsWhen(beforeDates, after.days)
@@ -435,9 +423,7 @@ function describe(fact) {
               percent(cause.afterMeals),
               cause.stacked === null ? null : percent(cause.stacked),
             ),
-            cause.ask &&
-              COPY.causeAsk(PUMP_SETTINGS_SCHEDULES[cause.ask].label),
-          ].filter(Boolean)
+          ]
         : [],
       receipt: [
         COPY.readings(
@@ -472,7 +458,6 @@ function describe(fact) {
   }
   if (fact.kind === 'bolus-setting') {
     const { direction, group, segment } = values;
-    const setting = PUMP_SETTINGS_SCHEDULES[values.setting].label;
     const hours = segment
       ? ` ${formatTimeRange(
           formatTimeOfDay(segment.start),
@@ -492,12 +477,6 @@ function describe(fact) {
         COPY.bolusSettingNouns[group],
         direction,
       ),
-      // The title already gives the hours
-      more: [
-        COPY.careTeam(
-          `${COPY.yourSetting(setting)}${segment ? COPY.thoseHours : ''}`,
-        ),
-      ],
       receipt: [formatMonthDay(values.times[0], values.times.at(-1))],
     };
   }
@@ -520,9 +499,6 @@ function describe(fact) {
     text: low
       ? COPY.basalLow(values.low, values.windows)
       : COPY.basalHigh(values.high, values.windows),
-    more: [
-      COPY.careTeam(COPY.yourSetting(PUMP_SETTINGS_SCHEDULES.basal.label)),
-    ],
     receipt: [
       COPY.basalBasis(PATTERN_QUIET.bolusFreeHours, PATTERN_BASAL.windowHours),
     ],
