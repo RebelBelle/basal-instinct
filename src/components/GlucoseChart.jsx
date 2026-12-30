@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -540,6 +540,8 @@ export default function GlucoseChart({
 }) {
   const [profiles, setProfiles] = useState([]);
   const chartRef = useRef(null);
+  const fadeId = useId().replace(/\W/g, '');
+  const glucoseFill = `${fadeId}-glucose`;
   const [chartWidth, setChartWidth] = useState(0);
 
   useEffect(() => {
@@ -674,6 +676,18 @@ export default function GlucoseChart({
             data={chartPoints}
             margin={glucoseMargin}
             accessibilityLayer>
+            <defs>
+              <linearGradient id={glucoseFill} x1="0" y1="0" x2="0" y2="1">
+                {GLUCOSE_CHART.fade.map((opacity, offset) => (
+                  <stop
+                    key={offset}
+                    offset={offset}
+                    stopColor="var(--success-blend)"
+                    stopOpacity={opacity}
+                  />
+                ))}
+              </linearGradient>
+            </defs>
             <CartesianGrid
               yAxisId="glucose"
               stroke="var(--border-color)"
@@ -757,7 +771,9 @@ export default function GlucoseChart({
               type="linear"
               dataKey="value"
               stroke="none"
-              fill="none"
+              fill={`url(#${glucoseFill})`}
+              fillOpacity={1}
+              baseValue={GLUCOSE_TARGET.low}
               isAnimationActive={true}
               activeDot={hoverDot(
                 (props) => glucosePointColor(props.payload.value),

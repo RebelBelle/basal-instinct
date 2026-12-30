@@ -32,6 +32,9 @@ export function glucoseStateFor(value, { urgentLow = null } = {}) {
 // Share of readings in range that counts as a steady stretch of the day.
 export const GLUCOSE_TIME_IN_RANGE_GOAL = 0.7;
 
+// Below the goal but at least this much reads as middling, under it as poor
+export const GLUCOSE_TIME_IN_RANGE_FAIR = 0.5;
+
 // The Steady Days card counts this many whole days before today. A day
 // counts only with GLUCOSE_HISTORY.minSensorWear of its readings. A week with
 // `goodWeek` steady days earns its own cheer.
@@ -71,6 +74,8 @@ export const GLUCOSE_CHART = Object.freeze({
   // One class styles axis, tick and target range lines in every chart,
   // so they change together (see .chart-rule in styles.scss).
   ruleClass: 'chart-rule',
+  // Opacity of the soft wash under the readings, top to bottom
+  fade: Object.freeze([0.35, 0]),
   // One hover dot for every series on both charts.
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's

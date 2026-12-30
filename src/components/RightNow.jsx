@@ -4,6 +4,7 @@ import {
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
 import { formatSpanMinutes } from '../lib/dateFormatters.js';
+import { toneClass } from '../lib/tones.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
@@ -46,8 +47,8 @@ export default function RightNow({
   details,
   onReconnect,
 }) {
-  const stateClass = state ? ` reading-block-${state.id}` : '';
-  const staleClass = isStale ? ' reading-block-stale' : '';
+  // Stale readings lose their state color so they never pass for live
+  const valueTone = isStale ? 'muted' : state?.id;
   const live = details && !isStale;
   const change =
     live && details.change !== null
@@ -71,7 +72,7 @@ export default function RightNow({
   return (
     <Card
       as="section"
-      className={`card-now reading-block${stateClass}${staleClass}`}
+      className="card-now reading-block"
       aria-labelledby="now-heading">
       <CardHeader
         id="now-heading"
@@ -80,7 +81,9 @@ export default function RightNow({
         title={COPY.heading}
       />
 
-      <p className="reading-value" id="glucose-heading">
+      <p
+        className={`reading-value${valueTone ? ` ${toneClass(valueTone)}` : ''}`}
+        id="glucose-heading">
         {value?.toFixed(1) ?? GLUCOSE_NULL_PLACEHOLDER}
         {value !== null && (
           <span className="arrow-trend">

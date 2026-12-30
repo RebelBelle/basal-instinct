@@ -406,6 +406,7 @@ export function summarizePatterns(
         stillHigh: count(GLUCOSE_STATES.high),
         withCarbs: outcomes.every(({ bolus }) => Number(bolus.carbs) > 0),
         times: outcomes.map(({ time }) => time),
+        endValue: outcomes.at(-1).value,
       },
     });
   }

@@ -123,6 +123,7 @@ export function bolusOutcomes(readings, treatments) {
       bolus,
       time: new Date(start),
       state: glucoseStateFor(after.value),
+      value: after.value,
       wentLow: readings.some(({ timestamp, value }) => {
         const t = timestamp.getTime();
         return (

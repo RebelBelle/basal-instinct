@@ -74,7 +74,7 @@ A clear chart starts with data you can trust. Basal Instinct shows every reading
 
 ![Data flow: the CGM feeds Dexcom Share and the insulin pump feeds Nightscout through tconnectsync. A local server reads both, then the app merges, summarizes, and detects patterns](docs/screenshots/data-flow.webp)
 
-![Patterns card with a meal that landed in range and an evening high, with its explanation open](docs/screenshots/patterns.webp)
+![Patterns card with a meal that landed in range, time in range before and after a carb ratio change, and an evening high](docs/screenshots/patterns.webp)
 
 ## Engineering
 

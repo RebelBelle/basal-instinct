@@ -14,7 +14,7 @@ const SHARE_KEY = Object.freeze({
   above: 'above',
 });
 
-const LEGEND_STATE = Object.freeze({
+const RANGE_TONE = Object.freeze({
   below: 'danger',
   'in-range': 'success',
   above: 'warning',
@@ -27,7 +27,7 @@ export function RangeSplitBar({ shares }) {
     <span className="range-split-bar" aria-hidden="true">
       {RANGES.filter((id) => shares[SHARE_KEY[id]] > 0).map((id) => (
         <span
-          className="range-split-segment"
+          className={`range-split-segment tone-${RANGE_TONE[id]}`}
           data-range={id}
           key={id}
           style={{ '--range-share': shares[SHARE_KEY[id]] }}
@@ -62,7 +62,7 @@ export default function RangeSplit({ shares, formatShare }) {
         {parts.map((part) => (
           <li className="range-split-part" key={part.id}>
             <i
-              className={`icon-legend ${LEGEND_STATE[part.id]}`}
+              className={`icon-legend ${RANGE_TONE[part.id]}`}
               aria-hidden="true"
             />
             <span className="day-strip-label">{part.label}</span>
