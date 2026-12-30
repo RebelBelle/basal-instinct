@@ -3,7 +3,7 @@ import {
   PATTERN_BOLUS_SETTINGS,
   PATTERN_BOLUS_WINDOW_MINUTES,
   PATTERN_CURVE_STEP_MINUTES,
-  PATTERN_EXTENDED_MEALS,
+  PATTERN_EXTENDED_SPLITS,
   PATTERN_HIGH_CAUSE,
   PATTERN_OVERNIGHT,
   PATTERN_QUIET,
@@ -24,9 +24,8 @@ import {
   INSULIN_EXTENDED_BOLUS_NOTE,
   INSULIN_OVERRIDE_NOTES,
 } from '../config/insulin.js';
-import { MEAL_RISE } from '../config/meals.js';
-import { mealRises, meals } from './meals.js';
-import { bolusTime, isExtendedBolusPart } from './mergeTreatments.js';
+import { meals } from './meals.js';
+import { bolusTime, extendedBoluses } from './mergeTreatments.js';
 
 // The period detectors take readings already limited to the period being
 // summarized; `days` names that window in the result.
@@ -378,20 +377,10 @@ export function detectBasalPattern(
     stops,
   );
   if (windows.length < PATTERN_BASAL.minWindows) return null;
-  const summary = summarizeQuietWindows(windows);
-  // Only the stretches that show the pattern
-  const matching = windows.filter(({ wentLow, roseHigh }) =>
-    summary.direction === 'low' ? wentLow : roseHigh,
-  );
   return {
     type: 'basal',
     days: PATTERN_BASAL.days,
-    ...summary,
-    curve: typicalCurve(
-      readings,
-      matching.map(({ start }) => start.getTime()),
-      PATTERN_BASAL.windowHours * 60,
-    ),
+    ...summarizeQuietWindows(windows),
   };
 }
 
@@ -634,93 +623,116 @@ export function detectBolusSettings(
     : null;
 }
 
-// Typical rise, time to peak and carbs of meals given as extended boluses
-// against other meals (see PATTERN_EXTENDED_MEALS), with how the extended
-// ones differ: `rise` 'higher' or 'lower', `peak` 'later' or 'sooner', or
-// null. Null when either group is too small or nothing differs.
-export function detectExtendedMealPattern(
+// "50/50 over 2 hr" for each completed extended bolus that ran its full
+// length, by pump bolus ID. Early stops don't test the split.
+function extendedSplits(treatments) {
+  const { percentStep, durationStepMinutes } = PATTERN_EXTENDED_SPLITS;
+  const roundTo = (value, step) => Math.round(value / step) * step;
+  return new Map(
+    extendedBoluses(treatments)
+      .filter(
+        (b) =>
+          !b.active &&
+          b.bolusId &&
+          b.requested === null &&
+          b.start !== null &&
+          b.now > 0 &&
+          b.insulin > 0,
+      )
+      .map((b) => [
+        b.bolusId,
+        {
+          nowPercent: roundTo((b.now / (b.now + b.insulin)) * 100, percentStep),
+          minutes: roundTo((b.end - b.start) / MINUTE_MS, durationStepMinutes),
+        },
+      ]),
+  );
+}
+
+// How glucose went after meals on each of the two most used extended bolus
+// splits (see PATTERN_EXTENDED_SPLITS), the one with more time in range
+// first. Null without two such splits that differ enough.
+export function detectExtendedSplitPattern(
   readings,
   treatments,
   end,
   pumpSyncedAt,
 ) {
   if (!pumpSyncedAt) return null;
-  const { days, minMeals, minPeakDifferenceMinutes, minRiseDifference } =
-    PATTERN_EXTENDED_MEALS;
+  const {
+    days,
+    windowMinutes,
+    minMeals,
+    minCoverage,
+    minDifference,
+    durationStepMinutes,
+  } = PATTERN_EXTENDED_SPLITS;
   const first = new Date(end);
   first.setDate(first.getDate() - (days - 1));
   first.setHours(0, 0, 0, 0);
-  const windowMs = MEAL_RISE.windowMinutes * MINUTE_MS;
-  // An extended bolus still delivering has no completed record yet.
-  const completed = new Set(
-    treatments
-      .filter((t) => isExtendedBolusPart(t) && !t.extendedActive)
-      .map((t) => t.extendedBolusId),
-  );
-  // Comparable meals: started in range, full window before the last sync.
-  const rises = mealRises(readings, treatments, {
-    now: new Date(Math.min(end.getTime(), pumpSyncedAt.getTime())),
-  }).filter(
-    (meal) =>
-      meal.time >= first.getTime() &&
-      meal.peak &&
-      glucoseStateFor(meal.start.value) === GLUCOSE_STATES.inRange &&
-      ['peak', 'no-clear-rise'].includes(meal.outcome) &&
-      meal.windowEnd - meal.time === windowMs &&
-      (!meal.extended || !meal.bolusId || completed.has(meal.bolusId)),
-  );
-  // Time to peak only where there was a clear peak.
-  const typical = (group) => {
-    const peaks = group.filter(({ outcome }) => outcome === 'peak');
-    return {
-      meals: group.length,
-      rise: median(group.map(({ rise }) => rise)),
-      minutesToPeak:
-        peaks.length >= minMeals
-          ? median(peaks.map(({ minutesToPeak }) => minutesToPeak))
-          : null,
-      carbs: median(group.map(({ carbs }) => carbs)),
-    };
-  };
-  const extendedMeals = rises.filter(({ extended }) => extended);
-  const otherMeals = rises.filter(({ extended }) => !extended);
-  if (extendedMeals.length < minMeals || otherMeals.length < minMeals)
-    return null;
+  const windowMs = windowMinutes * MINUTE_MS;
+  const lastEnd = Math.min(end.getTime(), pumpSyncedAt.getTime());
+  const expected = windowMinutes / GLUCOSE_HISTORY.readingIntervalMinutes;
+  const splits = extendedSplits(treatments);
+  const allMeals = meals(treatments);
+  const groups = new Map();
+  for (const { time, bolusId } of allMeals) {
+    const split = splits.get(bolusId);
+    const start = readingAt(readings, time);
+    if (
+      !split ||
+      time < first.getTime() ||
+      time + windowMs > lastEnd ||
+      !start ||
+      glucoseStateFor(start.value) !== GLUCOSE_STATES.inRange ||
+      allMeals.some(
+        (other) => other.time > time && other.time <= time + windowMs,
+      )
+    )
+      continue;
+    const after = readings.filter(({ timestamp }) => {
+      const t = timestamp.getTime();
+      return t > time && t <= time + windowMs;
+    });
+    if (after.length < expected * minCoverage) continue;
+    const key = `${split.nowPercent} ${split.minutes}`;
+    const group = groups.get(key) ?? { ...split, results: [] };
+    group.results.push({
+      time,
+      inRange:
+        after.filter(
+          ({ value }) => glucoseStateFor(value) === GLUCOSE_STATES.inRange,
+        ).length / after.length,
+      low: after.some(({ value }) => value < GLUCOSE_TARGET.low),
+    });
+    groups.set(key, group);
+  }
 
-  const extended = typical(extendedMeals);
-  const other = typical(otherMeals);
-  const riseDifference = extended.rise - other.rise;
-  const peakDifference =
-    extended.minutesToPeak === null || other.minutesToPeak === null
-      ? 0
-      : extended.minutesToPeak - other.minutesToPeak;
-  const rise =
-    Math.abs(riseDifference) < minRiseDifference
-      ? null
-      : riseDifference > 0
-        ? 'higher'
-        : 'lower';
-  const peak =
-    Math.abs(peakDifference) < minPeakDifferenceMinutes
-      ? null
-      : peakDifference > 0
-        ? 'later'
-        : 'sooner';
-  if (!rise && !peak) return null;
-  const curve = (group) =>
-    typicalCurve(
-      readings,
-      group.map(({ time }) => time),
-      MEAL_RISE.windowMinutes,
-    );
-  return {
-    type: 'extended-meals',
-    days,
-    extended: { ...extended, curve: curve(extendedMeals) },
-    other: { ...other, curve: curve(otherMeals) },
-    rise,
-    peak,
-  };
+  const compared = [...groups.values()]
+    .filter(
+      ({ results, minutes }) =>
+        results.length >= minMeals && minutes >= durationStepMinutes,
+    )
+    .sort((a, b) => b.results.length - a.results.length)
+    .slice(0, 2)
+    .map(({ nowPercent, minutes, results }) => ({
+      nowPercent,
+      minutes,
+      meals: results.length,
+      inRange:
+        results.reduce((sum, { inRange }) => sum + inRange, 0) / results.length,
+      lows: results.filter(({ low }) => low).length,
+      curve: typicalCurve(
+        readings,
+        results.map(({ time }) => time),
+        windowMinutes,
+      ),
+    }))
+    .sort((a, b) => b.inRange - a.inRange);
+  if (compared.length < 2) return null;
+  const [better, other] = compared;
+  if (better.inRange - other.inRange < minDifference) return null;
+  return { type: 'extended-splits', days, better, other };
 }
 
 // The last PATTERN_OVERNIGHT.nights nights that ended by `end`, each read as

@@ -15,12 +15,11 @@ import {
   PATTERNS_MAX_TODAY,
   PATTERN_BOLUS_WINDOW_MINUTES,
   PATTERN_DAY_PARTS,
-  PATTERN_RISE_CONTEXT_MINUTES,
 } from '../config/patterns.js';
 import {
   bolusOutcomes,
   detectBasalPattern,
-  detectExtendedMealPattern,
+  detectExtendedSplitPattern,
   hourlyShares,
   detectBolusSettings,
   detectHighCause,
@@ -366,7 +365,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // check; `lately` holds the day part that most missed its
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
-// given as extended boluses differ from other meals, and which bolus setting
+// on each extended bolus split turned out, and which bolus setting
 // meal or correction boluses point to.
 export function summarizePatterns(
   allReadings,
@@ -410,7 +409,6 @@ export function summarizePatterns(
       },
     });
   }
-  const contextMs = PATTERN_RISE_CONTEXT_MINUTES * MINUTE_MS;
   for (const rise of detectUnloggedRises(readings, boluses, pumpSyncedAt))
     facts.push({
       id: `rise-${rise.start.getTime()}`,
@@ -418,17 +416,7 @@ export function summarizePatterns(
       priority: 1,
       window: { start: rise.start, end: rise.end },
       sampleSize: 1,
-      values: {
-        from: rise.from,
-        to: rise.to,
-        curve: readings
-          .filter(
-            ({ timestamp }) =>
-              timestamp >= rise.start.getTime() - contextMs &&
-              timestamp <= rise.end.getTime() + contextMs,
-          )
-          .map(({ value }) => value),
-      },
+      values: { from: rise.from, to: rise.to },
     });
 
   const basal = detectBasalPattern(
@@ -465,7 +453,7 @@ export function summarizePatterns(
           stops,
         })
       : null;
-  const extendedMeals = detectExtendedMealPattern(
+  const extendedSplit = detectExtendedSplitPattern(
     allReadings,
     boluses,
     now,
@@ -517,12 +505,12 @@ export function summarizePatterns(
         sampleSize: basal.windows,
         values: basal,
       },
-      extendedMeals && {
-        id: 'extended-meals',
-        kind: 'extended-meals',
-        window: { days: extendedMeals.days },
-        sampleSize: extendedMeals.extended.meals + extendedMeals.other.meals,
-        values: extendedMeals,
+      extendedSplit && {
+        id: 'extended-splits',
+        kind: 'extended-splits',
+        window: { days: extendedSplit.days },
+        sampleSize: extendedSplit.better.meals + extendedSplit.other.meals,
+        values: extendedSplit,
       },
       ...settingLines,
     ].filter(Boolean),

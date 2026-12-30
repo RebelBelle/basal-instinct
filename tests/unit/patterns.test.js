@@ -11,7 +11,7 @@ import {
   bolusOutcomes,
   detectBasalPattern,
   detectBolusSettings,
-  detectExtendedMealPattern,
+  detectExtendedSplitPattern,
   detectOvernightPattern,
   detectUnloggedRises,
   hourlyShares,
@@ -390,60 +390,52 @@ test('stacked meals before highs are noted', () => {
   assert.ok(lately[0].values.cause.stacked > 0.2);
 });
 
-// A noon meal each day of November 1–12, extended boluses on even days:
-// those peak at 14:30, the rest at 13:00, both 5 mmol/L above 6.
-const mealDays = Array.from({ length: 12 }, (_, index) => index + 1);
-const mealReadings = mealDays.flatMap((day) => {
-  const peakMinute = day % 2 ? 60 : 150;
-  return readings(at(day, 11), 300, (minute) => {
-    const sinceMeal = minute - 60;
-    if (sinceMeal <= 0) return 6;
-    if (sinceMeal <= peakMinute) return 6 + (sinceMeal / peakMinute) * 5;
-    return Math.max(6, 11 - ((sinceMeal - peakMinute) / 60) * 2);
-  });
+// A noon meal each day of November 1–8. Odd days give 50% now and stay at 6;
+// even days give 75% now and spend an hour at 12.
+const splitDays = Array.from({ length: 8 }, (_, index) => index + 1);
+const splitReadings = splitDays.flatMap((day) =>
+  readings(at(day, 11), 360, (minute) =>
+    day % 2 === 0 && minute > 120 && minute <= 180 ? 12 : 6,
+  ),
+);
+const extendedMeal = (day, now, extra = {}) => ({
+  ...bolus(at(day, 14), { carbs: 60 }),
+  created_at: at(day, 14).toISOString(),
+  bolusStartedAt: at(day, 12).toISOString(),
+  extendedStart: at(day, 12).toISOString(),
+  extendedBolusId: `split-${day}`,
+  extendedNowDelivered: now,
+  insulin: 4 - now,
+  notes: INSULIN_EXTENDED_BOLUS_NOTE,
+  ...extra,
 });
-const mealBoluses = mealDays.map((day) => ({
-  ...bolus(at(day, 12), { carbs: 60 }),
-  notes: day % 2 ? '' : INSULIN_EXTENDED_BOLUS_NOTE,
-}));
+const splitMeals = splitDays.map((day) => extendedMeal(day, day % 2 ? 2 : 3));
+const splitPattern = (treatments) =>
+  detectExtendedSplitPattern(splitReadings, treatments, at(10, 12), at(10, 12));
 
-test('extended meals that peak later make a pattern', () => {
-  const pattern = detectExtendedMealPattern(
-    mealReadings,
-    mealBoluses,
-    at(14, 12),
-    at(14, 12),
-  );
-  assert.equal(pattern.extended.meals, 6);
-  assert.equal(pattern.other.meals, 6);
-  assert.equal(pattern.peak, 'later');
-  assert.equal(pattern.rise, null);
-  assert.equal(pattern.extended.minutesToPeak, 150);
+test('two extended splits are compared on time in range', () => {
+  const { better, other } = splitPattern(splitMeals);
+  assert.equal(better.nowPercent, 50);
+  assert.equal(other.nowPercent, 75);
+  assert.equal(better.minutes, 120);
+  assert.equal(better.meals, 4);
+  assert.equal(better.inRange, 1);
+  assert.equal(other.inRange, 0.75);
 });
 
-test('too few extended meals make no pattern', () => {
+test('one extended split makes no comparison', () => {
   assert.equal(
-    detectExtendedMealPattern(
-      mealReadings,
-      mealBoluses.filter(({ notes }, index) => notes === '' || index < 6),
-      at(14, 12),
-      at(14, 12),
-    ),
+    splitPattern(splitDays.map((day) => extendedMeal(day, 2))),
     null,
   );
 });
 
-test('extended meals like other meals make no pattern', () => {
+test('boluses stopped early do not test a split', () => {
   assert.equal(
-    detectExtendedMealPattern(
-      mealDays.flatMap((day) =>
-        readings(at(day, 11), 300, (minute) =>
-          minute <= 60 ? 6 : minute <= 120 ? 6 + (minute - 60) / 12 : 11,
-        ),
+    splitPattern(
+      splitDays.map((day) =>
+        extendedMeal(day, day % 2 ? 2 : 3, { extendedRequested: 4 }),
       ),
-      mealBoluses,
-      at(14, 12),
-      at(14, 12),
     ),
     null,
   );

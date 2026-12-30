@@ -72,7 +72,7 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 - **Cause of part-of-day highs:** when Part of day flags time above range, one line gives the share of those highs that began within 3 hours of a carb bolus, and the share that began after 2+ carb boluses once it reaches 20% (`detectHighCause`). Quiet stretches in the same parts, read as in `detectBasalPattern`, decide the question: carb ratio only when they stay level, basal too when they drift up, nothing when too few.
-- **Extended meal boluses:** typical rise and time to peak of completed extended-bolus meals against other meals that started in range, over all 90 loaded days, shown only with 5+ of each and a clear difference (`detectExtendedMealPattern`).
+- **Extended bolus splits:** time in range and lows in the 4 hours after meals on the two most used splits (share given now and duration), over all 90 loaded days. Meals start in range with no other carbs in that time, 3+ per split, 10 points apart; boluses stopped early are left out (`detectExtendedSplitPattern`).
 
 Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out for now; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 
@@ -174,7 +174,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Decision:** receipts have no line labels, and hold only what the pattern doesn't already say.
 
-**Built:** each pattern marks its key words in its color and draws the chart that suits it: a ring for how often, the daily line with each period’s average for before and after, hourly bars for when, a curve for how glucose moves (`PatternFigure`). Every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`).
+**Built:** each pattern marks its key words in its color and draws the chart that suits it: a ring for how often, the daily line with each period’s average for before and after, hourly bars for when, a big number for a rise, curves to compare two bolus splits (`PatternFigure`). Every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`).
 
 ## 15. Pump activity alongside glucose
 

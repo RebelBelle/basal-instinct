@@ -81,7 +81,7 @@ function Curve({ chart, tone, label }) {
   const low = Math.min(...all);
   const high = Math.max(...all);
   return (
-    <>
+    <div className="patterns-curve-chart">
       <svg
         className={`patterns-curve patterns-tone-${tone}`}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -108,7 +108,7 @@ function Curve({ chart, tone, label }) {
           ))}
         </span>
       )}
-    </>
+    </div>
   );
 }
 
@@ -157,7 +157,8 @@ function Periods({ chart, tone, label }) {
 }
 
 // A pattern's sentence with its chart: a ring for how often, period averages
-// for before and after, a curve for when or how glucose moves
+// for before and after,
+// hourly bars for when, a big number for a rise, curves to compare bolus splits
 export default function PatternFigure({ chart, tone, title, children }) {
   if (chart?.type === 'ring')
     return (
@@ -169,6 +170,12 @@ export default function PatternFigure({ chart, tone, title, children }) {
   return (
     <div className="patterns-figure">
       {children}
+      {chart?.type === 'number' && (
+        <p className="patterns-number-figure">
+          <strong>{chart.value}</strong> {chart.unit}
+          <span>{chart.caption}</span>
+        </p>
+      )}
       {chart?.type === 'periods' && (
         <Periods
           chart={chart}
