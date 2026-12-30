@@ -72,7 +72,7 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 - **Cause of part-of-day highs:** when Part of day flags time above range, one line gives the share of those highs that began within 3 hours of a carb bolus, and the share that began after 2+ carb boluses once it reaches 20% (`detectHighCause`). Quiet stretches in the same parts, read as in `detectBasalPattern`, decide the question: carb ratio only when they stay level, basal too when they drift up, nothing when too few.
-- **Extended meal boluses:** typical rise and time to peak of completed extended-bolus meals against other meals that started in range, over all 90 loaded days, shown only with 5+ of each and a clear difference (`detectExtendedMealPattern`).
+- **Extended bolus misses:** how often completed extended boluses went low while the extension ran, or high in the 2 hours after it, whatever the meal, over all 90 loaded days. Meals start in range with no other carbs in that time, 5+ of them, half or more missing the same way (`detectExtendedMissPattern`).
 
 Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out for now; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 
@@ -82,10 +82,10 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 1. **Facts first, words second.** Deterministic code computes the facts, and fixed templates word them.
 2. **Show the receipts.** Each insight can show its time window and the numbers behind it.
-3. **Gently actionable, never prescriptive.** At most one next step the user controls, phrased as an option. Never insulin amounts, rates, ratios or setting values; recurring patterns and setting questions point to the care team.
+3. **Gently actionable, never prescriptive.** At most one next step the user controls, phrased as an option. Never insulin amounts, rates, ratios or setting values, and no line telling the user to ask their care team; the Medical Disclaimer covers that.
 4. **Honest uncertainty.** Nothing after the last pump sync is judged, and too little data means no insight.
 
-**Done when:** the user can tell at a glance what's worth a look today and lately, trusts why each item was raised, and knows when something belongs with the care team.
+**Done when:** the user can tell at a glance what's worth a look today and lately, and trusts why each item was raised.
 
 **Decisions:**
 
@@ -101,7 +101,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Data and limits:** Nightscout profiles carry `created_at`. Two changes close together blur any before and after. A change to one time of day (a 15:00 carb ratio) shows mostly in that part of the day.
 
-**Rules:** as in section 9. A change may prompt a question for the care team, never a suggested value. The outcome may show the value before the change as a receipt, but never recommends reverting to it or any other value.
+**Rules:** as in section 9. A change never comes with a suggested value. The outcome may show the value before the change as a receipt, but never recommends reverting to it or any other value.
 
 **Done when:** the user can see their current settings, see what changed and when, and compare glucose before and after a change, with enough data shown to judge whether the comparison is fair.
 
@@ -117,7 +117,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 - Settings history, change grouping and before/after comparison (`settingsHistory`, `groupChanges`, `compareSettingsChanges` in `src/lib/pumpSettings.js`; windows in `src/config/pumpSettings.js`; tests in `tests/unit/pumpSettings.test.js`).
 - Settings page at `/settings` (`src/Settings.jsx`), opened from the Account Menu: current pump schedule, active profile, insulin duration and the date of the last change, with the values that change touched marked. Targets are left out until it's known what tconnectsync uploads for them.
-- Outcome of the latest change (or group of close changes) in the Patterns card (`summarizeSettingsOutcome`, `changedRanges`): it waits for 7 days after the change, then compares the parts of the day the change touched. Like the other patterns it names the days compared, the part of the day that moved and the number behind it; its receipt shows both windows, the other glucose number and what changed. Old and new values stay on the Settings page. It leaves 14 days after its after window fills (`PUMP_SETTINGS_OUTCOME`). More lows counts only when time below also misses the consensus goal, and both more lows and less in range add the care-team line.
+- Outcome of the latest change (or group of close changes) in the Patterns card (`summarizeSettingsOutcome`, `changedRanges`): it waits for 7 days after the change, then compares the parts of the day the change touched. Like the other patterns it names the days compared, the part of the day that moved and the number behind it; its receipt shows both windows, the other glucose number and what changed. Old and new values stay on the Settings page. It leaves 14 days after its after window fills (`PUMP_SETTINGS_OUTCOME`). More lows counts only when time below also misses the consensus goal.
 
 ## 11. Meals and bolus timing
 
@@ -147,7 +147,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 ## 13. Carb ratio or correction factor
 
-**Problem:** a pattern such as running high after meals can come from the carb ratio, the correction factor, carb counting or timing. The user wants to know which setting a pattern points to, so they know what to bring to their care team.
+**Problem:** a pattern such as running high after meals can come from the carb ratio, the correction factor, carb counting or timing. The user wants to know which setting a pattern points to, so they know where to look.
 
 **Data and limits:** the pump splits each bolus into meal and correction insulin, and the patched tconnectsync now uploads that split (`foodBolus`, `correctionBolus`), backfilled for 90 days. The split is the pump's suggestion, so it doesn't match an Override bolus. Control-IQ adjusts basal at the same time, carb counts are estimates, and a meal bolus given while high mixes both settings.
 
@@ -160,7 +160,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 - Meal-only boluses that started in range test the carb ratio; correction-only boluses that started high test the correction factor. Mixed, Override, extended and Control-IQ boluses stay out.
 - Each time slot of a setting gets its own pattern line, counting only boluses on its current value: the carb ratio or correction factor the pump recorded with the bolus. Boluses sent from the phone record neither, so those use the settings synced at the time. It shows with at least 10 boluses, when half stayed high or a quarter went low; fewer is too noisy to call "often". **Cause of part-of-day highs** keeps only its basal question.
 
-**Built:** a Patterns line per time slot of the carb ratio or correction factor (`detectBolusSettings`), judged 3 hours after each bolus over 30 days for meals and 90 for corrections, which are rarer. Its receipt shows the dates and the count behind it. Patterns that need the care team now name what to ask about, instead of a card footer line.
+**Built:** a Patterns line per time slot of the carb ratio or correction factor (`detectBolusSettings`), judged 3 hours after each bolus over 30 days for meals and 90 for corrections, which are rarer. Its receipt shows the dates and the count behind it.
 
 ## 14. Clearer receipts
 
@@ -172,7 +172,9 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** a person can read any receipt at a glance, every pattern's receipt follows one format, and ranges look the same everywhere.
 
-**Decision:** every receipt shows three labeled lines, When, Glucose and Basis, in the same format for every pattern.
+**Decision:** receipts have no line labels, and hold only what the pattern doesn't already say.
+
+**Built:** each pattern marks its key words in its color and draws the chart that suits it: a ring for how often, two bars for before and after, hourly bars for when, and a big number for a rise (`PatternFigure`). Every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`).
 
 ## 15. Pump activity alongside glucose
 

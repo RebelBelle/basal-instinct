@@ -548,7 +548,7 @@ test('active extended bolus shows start markers and estimated tooltip details', 
 
   const tooltip = chart.locator('.chart-tooltip');
   await expect(tooltip).toContainText(
-    /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
+    /Extended Bolus: 5 u over 3\shr\(.+ – .+\)/,
   );
   await expect(tooltip).toContainText('Upfront: 2 u delivered');
   await expect(tooltip).toContainText(/Extended: ~.+ of 3 u delivered/);
@@ -609,7 +609,7 @@ test('active extended bolus shows start markers and estimated tooltip details', 
     const { y, height } = await basalChart.boundingBox();
     await page.mouse.move(markerX, y + height / 2);
     await expect(upfrontTooltip).toContainText(
-      /Extended Bolus: 5 u over 3 hr\(.+ – .+\)/,
+      /Extended Bolus: 5 u over 3\shr\(.+ – .+\)/,
       { timeout: 1000 },
     );
   }).toPass();

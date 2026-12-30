@@ -17,6 +17,18 @@ export const styleInputs = [
     source: 'src/components/SteadyDays.jsx',
   },
   {
+    name: '--bar-share',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
+    name: '--hour-share',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
+    name: '--ring-blend',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },

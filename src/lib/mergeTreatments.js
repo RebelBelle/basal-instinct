@@ -128,6 +128,7 @@ export function extendedBoluses(treatments) {
     })
     .map((t) => ({
       active: t.extendedActive === true,
+      bolusId: t.extendedBolusId ?? null,
       end: t.extendedActive
         ? Date.parse(t.extendedEnd)
         : new Date(t.created_at).getTime(),

@@ -2915,30 +2915,30 @@ $confetti-pieces: 20;
   font-size: var(--font-size-sm);
 }
 
-.icon-pattern {
-  @include theme-flex($inline: true);
+.patterns-tone-low {
+  --tone-blend: var(--danger-blend);
 
-  background: var(--secondary-soft);
-  block-size: var(--space-lg);
-  border-radius: var(--border-radius-full);
+  color: var(--danger);
+}
+
+.patterns-tone-in-range {
+  --tone-blend: var(--success-blend);
+
+  color: var(--success);
+}
+
+.patterns-tone-high {
+  --tone-blend: var(--warning-blend);
+
+  color: var(--warning);
+}
+
+.patterns-tone-question {
   color: var(--secondary);
-  flex-shrink: 0;
-  inline-size: var(--space-lg);
+}
 
-  &.icon-pattern-low {
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-
-  &.icon-pattern-in-range {
-    background: var(--success-soft);
-    color: var(--success);
-  }
-
-  &.icon-pattern-high {
-    background: var(--warning-soft);
-    color: var(--warning);
-  }
+.patterns-tone-muted {
+  color: var(--muted);
 }
 
 .patterns-text {
@@ -2953,9 +2953,138 @@ $confetti-pieces: 20;
 }
 
 .patterns-title {
-  @include theme-flex($justify: null, $gap: var(--space-sm));
-
   color: var(--ink);
+  font-size: var(--font-size-lg);
+  line-height: 1.25;
+}
+
+.patterns-figure {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  margin: 0;
+}
+
+.patterns-figure-side {
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.patterns-bars {
+  align-items: flex-end;
+  block-size: 6rem;
+  display: flex;
+  gap: var(--space-sm);
+  inline-size: 6rem;
+  justify-content: center;
+
+  span {
+    background: linear-gradient(
+      to top,
+      var(--tone-blend, currentcolor),
+      currentcolor
+    );
+    border-radius: var(--border-radius-sm);
+    height: calc(var(--bar-share) * 100%);
+    min-height: var(--size-dot);
+    width: var(--space-lg);
+  }
+
+  span:not([class]) {
+    color: var(--gray-400);
+  }
+}
+
+.patterns-ring {
+  display: grid;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  inline-size: 6rem;
+  justify-items: center;
+
+  svg {
+    fill: none;
+    grid-area: 1 / 1;
+    stroke-width: 9;
+    width: 100%;
+  }
+
+  .patterns-ring-track {
+    stroke: var(--border-color);
+  }
+
+  .patterns-ring-arc,
+  .patterns-ring-end {
+    stroke: color-mix(
+      in oklch,
+      var(--tone-blend, currentcolor) var(--ring-blend),
+      currentcolor
+    );
+  }
+
+  .patterns-ring-end {
+    stroke-linecap: round;
+  }
+
+  span {
+    align-self: center;
+    color: var(--ink);
+    grid-area: 1 / 1;
+  }
+}
+
+.patterns-number-figure {
+  color: var(--muted);
+  font-size: var(--font-size-md);
+
+  strong {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+  }
+
+  span {
+    display: block;
+  }
+}
+
+.patterns-hours {
+  align-items: flex-end;
+  block-size: 4rem;
+  display: grid;
+  gap: 2px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  justify-self: stretch;
+
+  span {
+    background: linear-gradient(
+      to top,
+      var(--tone-blend, currentcolor),
+      currentcolor
+    );
+    border-radius: var(--border-radius-sm);
+    height: calc(var(--hour-share) * 100%);
+
+    // An hour never in range still shows
+    min-height: var(--size-dot);
+  }
+
+  span:not([class]) {
+    color: var(--gray-400);
+  }
+
+  span[data-empty] {
+    visibility: hidden;
+  }
+}
+
+.patterns-axis {
+  @include theme-flex($justify: space-between, $gap: var(--space-base));
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  justify-self: stretch;
 }
 
 .patterns-receipt {

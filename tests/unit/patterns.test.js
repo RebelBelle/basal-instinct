@@ -11,10 +11,12 @@ import {
   bolusOutcomes,
   detectBasalPattern,
   detectBolusSettings,
-  detectExtendedMealPattern,
+  detectExtendedMissPattern,
   detectOvernightPattern,
   detectUnloggedRises,
+  hourlyShares,
 } from '../../src/lib/detectPatterns.js';
+import { GLUCOSE_STATES } from '../../src/config/glucose.js';
 import { summarizePatterns } from '../../src/lib/glucoseAnalytics.js';
 
 const MINUTE_MS = 60_000;
@@ -328,7 +330,7 @@ const lunches = Array.from({ length: 14 }, (_, index) =>
   bolus(at(index + 1, 15), { carbs: 50 }),
 );
 
-test('highs after meals with level stretches between ask nothing, which the bolus check answers', () => {
+test('highs after meals with level stretches between read as meal highs', () => {
   const { lately } = summarizePatterns(
     highAfternoons(),
     [...breakfasts, ...lunches],
@@ -340,16 +342,15 @@ test('highs after meals with level stretches between ask nothing, which the bolu
   assert.equal(cause.afterMeals, 1);
   assert.equal(cause.stacked, null);
   assert.equal(cause.between.direction, 'steady');
-  assert.equal(cause.ask, null);
 });
 
-test('highs after meals with drift between them point to basal', () => {
+test('highs after meals with drift between them report the drift', () => {
   const { lately } = summarizePatterns(
     highAfternoons({ drift: 2 }),
     [...breakfasts, ...lunches],
     { now: lateNight, pumpSyncedAt: lateNight },
   );
-  assert.equal(lately[0].values.cause.ask, 'basal');
+  assert.equal(lately[0].values.cause.between.direction, 'high');
 });
 
 test('a high that began after a meal counts for the meal however long it lasts', () => {
@@ -370,7 +371,6 @@ test('highs with no meal before them read as between meals', () => {
     pumpSyncedAt: lateNight,
   });
   assert.equal(lately[0].values.cause.lead, 'between-meals');
-  assert.equal(lately[0].values.cause.ask, null);
 });
 
 test('stacked meals before highs are noted', () => {
@@ -388,63 +388,59 @@ test('stacked meals before highs are noted', () => {
   assert.ok(lately[0].values.cause.stacked > 0.2);
 });
 
-// A noon meal each day of November 1–12, extended boluses on even days:
-// those peak at 14:30, the rest at 13:00, both 5 mmol/L above 6.
-const mealDays = Array.from({ length: 12 }, (_, index) => index + 1);
-const mealReadings = mealDays.flatMap((day) => {
-  const peakMinute = day % 2 ? 60 : 150;
-  return readings(at(day, 11), 300, (minute) => {
-    const sinceMeal = minute - 60;
-    if (sinceMeal <= 0) return 6;
-    if (sinceMeal <= peakMinute) return 6 + (sinceMeal / peakMinute) * 5;
-    return Math.max(6, 11 - ((sinceMeal - peakMinute) / 60) * 2);
-  });
+// A noon meal each day of November 1–6, extended for 2 hours. `valueAt`
+// gives the glucose at minutes since 11:00.
+const extendedDays = [1, 2, 3, 4, 5, 6];
+const extendedMeal = (day, extra = {}) => ({
+  ...bolus(at(day, 14), { carbs: 60 }),
+  bolusStartedAt: at(day, 12).toISOString(),
+  extendedStart: at(day, 12).toISOString(),
+  extendedBolusId: `extended-${day}`,
+  notes: INSULIN_EXTENDED_BOLUS_NOTE,
+  ...extra,
 });
-const mealBoluses = mealDays.map((day) => ({
-  ...bolus(at(day, 12), { carbs: 60 }),
-  notes: day % 2 ? '' : INSULIN_EXTENDED_BOLUS_NOTE,
-}));
-
-test('extended meals that peak later make a pattern', () => {
-  const pattern = detectExtendedMealPattern(
-    mealReadings,
-    mealBoluses,
-    at(14, 12),
-    at(14, 12),
-  );
-  assert.equal(pattern.extended.meals, 6);
-  assert.equal(pattern.other.meals, 6);
-  assert.equal(pattern.peak, 'later');
-  assert.equal(pattern.rise, null);
-  assert.equal(pattern.extended.minutesToPeak, 150);
-});
-
-test('too few extended meals make no pattern', () => {
-  assert.equal(
-    detectExtendedMealPattern(
-      mealReadings,
-      mealBoluses.filter(({ notes }, index) => notes === '' || index < 6),
-      at(14, 12),
-      at(14, 12),
+const missPattern = (valueAt, extra) =>
+  detectExtendedMissPattern(
+    extendedDays.flatMap((day) =>
+      readings(at(day, 11), 360, (minute) => valueAt(minute, day)),
     ),
+    extendedDays.map((day) => extendedMeal(day, extra)),
+    at(10, 12),
+    at(10, 12),
+  );
+const highAt15 = (minute, day) => (day <= 4 && minute === 240 ? 12 : 6);
+
+test('extended boluses that often end high make a pattern', () => {
+  const pattern = missPattern(highAt15);
+  assert.equal(pattern.miss, 'high-after');
+  assert.equal(pattern.count, 4);
+  assert.equal(pattern.meals, 6);
+});
+
+test('lows while the extension runs come first', () => {
+  const pattern = missPattern((minute, day) =>
+    minute === 120 && day <= 3 ? 3 : highAt15(minute, day),
+  );
+  assert.equal(pattern.miss, 'low-during');
+  assert.equal(pattern.count, 3);
+});
+
+test('an occasional miss makes no pattern', () => {
+  assert.equal(
+    missPattern((minute, day) => (day === 1 && minute === 240 ? 12 : 6)),
     null,
   );
 });
 
-test('extended meals like other meals make no pattern', () => {
-  assert.equal(
-    detectExtendedMealPattern(
-      mealDays.flatMap((day) =>
-        readings(at(day, 11), 300, (minute) =>
-          minute <= 60 ? 6 : minute <= 120 ? 6 + (minute - 60) / 12 : 11,
-        ),
-      ),
-      mealBoluses,
-      at(14, 12),
-      at(14, 12),
-    ),
-    null,
-  );
+test('a completed record is judged from when the bolus was requested', () => {
+  // Low at 13:00, during an extension whose record is timed at its 14:00 end
+  const pattern = missPattern((minute) => (minute === 120 ? 3 : 6));
+  assert.equal(pattern.miss, 'low-during');
+  assert.equal(pattern.times[0].getHours(), 12);
+});
+
+test('boluses stopped early are left out', () => {
+  assert.equal(missPattern(highAt15, { extendedRequested: 4 }), null);
 });
 
 // A manual bolus with the pump's split into meal and correction insulin
@@ -639,4 +635,14 @@ test('boluses without the pump split, pump settings or a sync are not judged', (
   assert.equal(detect(plain), null);
   assert.equal(detect(noonMeals(10), { pumpSyncedAt: at(5, 0) }), null);
   assert.equal(detect(noonMeals(10), { settings: null }), null);
+});
+
+test('hourly shares give each hour its own share, null without readings', () => {
+  const shares = hourlyShares(
+    readings(at(20, 12), 115, (minute) => (minute < 60 ? 12 : 6)),
+    GLUCOSE_STATES.high,
+  );
+  assert.equal(shares[12], 1);
+  assert.equal(shares[13], 0);
+  assert.equal(shares[14], null);
 });

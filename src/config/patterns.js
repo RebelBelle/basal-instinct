@@ -81,16 +81,18 @@ export const PATTERN_HIGH_CAUSE = Object.freeze({
   minHighs: 12,
 });
 
-// Meals given as extended boluses compared with other meals over the last
-// `days` days (all loaded history, since extended boluses are rare). Each
-// group needs `minMeals` that started in range and had a full rise window.
-// A typical rise `minRiseDifference` mmol/L apart, or a typical time to peak
-// `minPeakDifferenceMinutes` apart, makes a pattern.
-export const PATTERN_EXTENDED_MEALS = Object.freeze({
+// How extended boluses miss over the last `days` days, all loaded history
+// since they're rare: low while the extension runs, or high in the
+// `afterMinutes` that follow it, whatever the meal was. Each meal needs to
+// start in range, have no other carbs until then and readings for
+// `minCoverage` of it. A miss in `share` of at least `minMeals` makes a
+// pattern.
+export const PATTERN_EXTENDED_MISSES = Object.freeze({
   days: GLUCOSE_HISTORY_DAYS,
+  afterMinutes: 120,
   minMeals: 5,
-  minRiseDifference: 1,
-  minPeakDifferenceMinutes: 30,
+  minCoverage: 0.8,
+  share: 0.5,
 });
 
 // Carb ratio and correction factor check, per time slot of each schedule.

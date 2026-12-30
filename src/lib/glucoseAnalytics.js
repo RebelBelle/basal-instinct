@@ -19,7 +19,8 @@ import {
 import {
   bolusOutcomes,
   detectBasalPattern,
-  detectExtendedMealPattern,
+  detectExtendedMissPattern,
+  hourlyShares,
   detectBolusSettings,
   detectHighCause,
   detectTimeOfDayPatterns,
@@ -364,7 +365,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // check; `lately` holds the day part that most missed its
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
-// given as extended boluses differ from other meals, and which bolus setting
+// given as extended boluses turned out, and which bolus setting
 // meal or correction boluses point to.
 export function summarizePatterns(
   allReadings,
@@ -427,10 +428,11 @@ export function summarizePatterns(
   );
   const recentStart = new Date(dayStart);
   recentStart.setDate(recentStart.getDate() - (PATTERN_DAY_PARTS.days - 1));
+  const recent = allReadings.filter(
+    ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
+  );
   const missedParts = detectTimeOfDayPatterns(
-    allReadings.filter(
-      ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
-    ),
+    recent,
     PATTERN_DAY_PARTS.days,
   ).filter(({ partId }) => !PATTERN_DAY_PARTS.skipParts.includes(partId));
   // Every part that misses the same goal as the worst one, in day order
@@ -451,7 +453,7 @@ export function summarizePatterns(
           stops,
         })
       : null;
-  const extendedMeals = detectExtendedMealPattern(
+  const extendedMisses = detectExtendedMissPattern(
     allReadings,
     boluses,
     now,
@@ -493,6 +495,7 @@ export function summarizePatterns(
           goalPercent: dayPart.goalPercent,
           parts: dayParts,
           cause: highCause,
+          hourly: hourlyShares(recent, GLUCOSE_STATES.inRange),
         },
       },
       ['low', 'high'].includes(basal?.direction) && {
@@ -502,12 +505,12 @@ export function summarizePatterns(
         sampleSize: basal.windows,
         values: basal,
       },
-      extendedMeals && {
-        id: 'extended-meals',
-        kind: 'extended-meals',
-        window: { days: extendedMeals.days },
-        sampleSize: extendedMeals.extended.meals + extendedMeals.other.meals,
-        values: extendedMeals,
+      extendedMisses && {
+        id: 'extended-misses',
+        kind: 'extended-misses',
+        window: { days: extendedMisses.days },
+        sampleSize: extendedMisses.meals,
+        values: extendedMisses,
       },
       ...settingLines,
     ].filter(Boolean),

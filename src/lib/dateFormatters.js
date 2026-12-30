@@ -36,6 +36,12 @@ export function formatTime(date) {
   return formatClockTime(date);
 }
 
+// Spaced like Intl's date ranges, which would add dates to a range ending at
+// midnight
+export function formatTimeRange(from, to) {
+  return `${from} – ${to}`;
+}
+
 // A date with its year, such as "November 22, 2026".
 export function formatCalendarDate(date) {
   return CALENDAR_DATE_FORMATTER.format(date);
@@ -112,7 +118,7 @@ export function formatSpanMinutes(minutes, { withMinutes = false } = {}) {
   const keepTogether = (text) => text.replace(/\s/g, '\u00a0');
   return withMinutes && rest
     ? `${keepTogether(hours)} ${keepTogether(SPAN_FORMATTERS.minute.format(rest))}`
-    : hours;
+    : keepTogether(hours);
 }
 
 const LIST_FORMATTER = new Intl.ListFormat(undefined, {
