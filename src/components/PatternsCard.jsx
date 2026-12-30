@@ -92,6 +92,8 @@ const COPY = Object.freeze({
   wentLowTitle: (noun) => `Low after ${noun.toLowerCase()}`,
   stillHighTitle: (noun) => `${noun} stayed high`,
   inRangeTitle: (noun) => `${noun} landed in range`,
+  // "3 hr after your meal"
+  afterCaption: (noun) => `${WINDOW} after your ${noun.toLowerCase()}`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
   // "Less time in range between 12 PM and 5 PM"
@@ -374,7 +376,17 @@ function describe(fact) {
       title,
       mark:
         state === 'low' ? 'Low' : state === 'high' ? 'stayed high' : 'in range',
-      chart: single ? null : { type: 'ring', share: counted / fact.sampleSize },
+      // One in-range bolus has no share to ring, so it shows where it landed
+      chart: !single
+        ? { type: 'ring', share: counted / fact.sampleSize }
+        : state === 'in-range'
+          ? {
+              type: 'number',
+              value: values.endValue.toFixed(1),
+              unit: GLUCOSE_TARGET.unit,
+              caption: COPY.afterCaption(noun),
+            }
+          : null,
       tag: COPY.today,
       text,
       receipt: [

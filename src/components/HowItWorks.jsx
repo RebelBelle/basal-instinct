@@ -6,6 +6,7 @@ import {
   GLUCOSE_TIME_IN_RANGE_GOAL,
   STEADY_DAYS,
 } from '../config/glucose.js';
+import { toneClass } from '../lib/tones.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import Icon from './Icon.jsx';
@@ -159,7 +160,7 @@ function PatternScene() {
           {parts.map((part) => (
             <span
               key={part.id}
-              className={`how-pattern-bar${part.high ? ' how-pattern-bar-high' : ''}`}
+              className={`how-pattern-bar ${toneClass(part.high ? 'high' : 'in-range')}`}
             />
           ))}
           {parts.map((part) => (

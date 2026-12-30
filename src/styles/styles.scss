@@ -3588,13 +3588,9 @@ $confetti-pieces: 20;
 }
 
 .how-pattern-bar {
-  background: var(--success);
+  background: linear-gradient(to right, currentcolor, var(--tone-blend));
   border-radius: var(--border-radius-full);
   height: var(--size-bar);
-}
-
-.how-pattern-bar-high {
-  background: var(--warning);
 }
 
 .how-pattern-label {

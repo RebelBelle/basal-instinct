@@ -94,6 +94,7 @@ test('bolus outcomes split in range, still high and went low', () => {
     bolus(at(20, 16, 5)),
   ]);
   assert.equal(outcomes.length, 3);
+  assert.equal(outcomes[0].value, 8);
   assert.deepEqual(
     outcomes.map(({ state, wentLow }) => [state.id, wentLow]),
     [
