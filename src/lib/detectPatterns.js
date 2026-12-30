@@ -2,6 +2,7 @@ import {
   PATTERN_BASAL,
   PATTERN_BOLUS_SETTINGS,
   PATTERN_BOLUS_WINDOW_MINUTES,
+  PATTERN_CURVE_STEP_MINUTES,
   PATTERN_EXTENDED_MEALS,
   PATTERN_HIGH_CAUSE,
   PATTERN_OVERNIGHT,
@@ -66,6 +67,33 @@ export function detectTimeOfDayPatterns(readings, days) {
 }
 
 const MINUTE_MS = 60_000;
+
+// The median glucose at each step after the `starts` (ms), over `minutes`
+function typicalCurve(readings, starts, minutes) {
+  const stepMs = PATTERN_CURVE_STEP_MINUTES * MINUTE_MS;
+  const steps = Array.from(
+    { length: Math.floor(minutes / PATTERN_CURVE_STEP_MINUTES) },
+    () => [],
+  );
+  for (const { timestamp, value } of readings)
+    for (const start of starts) {
+      const step = Math.floor((timestamp.getTime() - start) / stepMs);
+      steps[step]?.push(value);
+    }
+  return steps.filter((values) => values.length).map(median);
+}
+
+// The share of readings in `state` for each hour of the day, null for an hour
+// without readings
+export function hourlyShares(readings, state) {
+  const hours = Array.from({ length: 24 }, () => ({ total: 0, matching: 0 }));
+  for (const { timestamp, value } of readings) {
+    const hour = hours[timestamp.getHours()];
+    hour.total += 1;
+    if (glucoseStateFor(value) === state) hour.matching += 1;
+  }
+  return hours.map(({ total, matching }) => (total ? matching / total : null));
+}
 
 const isManualBolus = (treatment) =>
   Number(treatment.insulin) > 0 &&
@@ -350,10 +378,20 @@ export function detectBasalPattern(
     stops,
   );
   if (windows.length < PATTERN_BASAL.minWindows) return null;
+  const summary = summarizeQuietWindows(windows);
+  // Only the stretches that show the pattern
+  const matching = windows.filter(({ wentLow, roseHigh }) =>
+    summary.direction === 'low' ? wentLow : roseHigh,
+  );
   return {
     type: 'basal',
     days: PATTERN_BASAL.days,
-    ...summarizeQuietWindows(windows),
+    ...summary,
+    curve: typicalCurve(
+      readings,
+      matching.map(({ start }) => start.getTime()),
+      PATTERN_BASAL.windowHours * 60,
+    ),
   };
 }
 
@@ -669,7 +707,20 @@ export function detectExtendedMealPattern(
         ? 'later'
         : 'sooner';
   if (!rise && !peak) return null;
-  return { type: 'extended-meals', days, extended, other, rise, peak };
+  const curve = (group) =>
+    typicalCurve(
+      readings,
+      group.map(({ time }) => time),
+      MEAL_RISE.windowMinutes,
+    );
+  return {
+    type: 'extended-meals',
+    days,
+    extended: { ...extended, curve: curve(extendedMeals) },
+    other: { ...other, curve: curve(otherMeals) },
+    rise,
+    peak,
+  };
 }
 
 // The last PATTERN_OVERNIGHT.nights nights that ended by `end`, each read as

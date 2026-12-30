@@ -31,6 +31,7 @@ import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
 import Icon from './Icon.jsx';
+import PatternFigure from './PatternFigure.jsx';
 import Scroller from './Scroller.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
@@ -53,6 +54,16 @@ const COPY = Object.freeze({
     boluses: 'boluses',
     settings: 'pump settings',
   }),
+  hourlyLabel: (direction) =>
+    `Time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} by hour`,
+  extendedLegend: Object.freeze({ extended: 'Extended', other: 'Other' }),
+  start: 'Start',
+  meal: 'Meal',
+  hoursLater: (hours) => `${formatSpanMinutes(hours * 60)} later`,
+  before: 'Before',
+  after: 'After',
+  inRangeLabel: 'In range',
+  belowLabel: `Below ${LOW}`,
   // "01", so numbers line up
   number: (index) => String(index + 1).padStart(2, '0'),
   today: 'Today',
@@ -242,7 +253,6 @@ function describeSettings(fact) {
 
   if (status !== 'ready')
     return {
-      icon: 'Hourglass',
       tone: 'question',
       title:
         status === 'collecting'
@@ -268,7 +278,19 @@ function describeSettings(fact) {
   const afterDates = formatMonthDay(after.start, after.end);
   const beforeDates = formatMonthDay(before.start, before.end);
   return {
-    icon: 'FlaskConical',
+    mark: scope,
+    chart: {
+      type: 'rings',
+      rings: [
+        [COPY.before, before, 'muted'],
+        [COPY.after, after, null],
+      ].map(([label, shares, tone]) => ({
+        label,
+        share: lows ? shares.below : shares.inRange,
+        tone,
+      })),
+      caption: lows ? COPY.belowLabel : COPY.inRangeLabel,
+    },
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
       'question',
@@ -306,9 +328,14 @@ function describe(fact) {
   if (fact.kind === 'settings-outcome') return describeSettings(fact);
   if (fact.kind === 'unlogged-rise')
     return {
-      icon: 'ArrowUpRight',
       tone: 'question',
       title: COPY.riseTitle,
+      mark: 'Quick rise',
+      chart: {
+        type: 'curve',
+        series: [{ values: values.curve }],
+        ends: [formatTime(fact.window.start), formatTime(fact.window.end)],
+      },
       tag: COPY.today,
       text: COPY.rise(formatTime(fact.window.start)),
       receipt: [
@@ -345,10 +372,18 @@ function describe(fact) {
       .filter(([key, count]) => count > 0 && key !== COUNTED[state])
       .map(([key, count]) => COPY.bolusCount(count, COPY.bolusStates[key]))
       .join(', ');
+    const counted =
+      values[
+        { low: 'wentLow', high: 'stillHigh', 'in-range': 'backInRange' }[state]
+      ];
     return {
-      icon: 'Droplet',
       tone: state,
       title,
+      mark: state === 'low' ? 'Low' : state === 'high' ? 'high' : 'in range',
+      chart:
+        fact.sampleSize > 1
+          ? { type: 'ring', share: counted / fact.sampleSize }
+          : null,
       tag: COPY.today,
       text,
       receipt: [
@@ -369,8 +404,20 @@ function describe(fact) {
     const { cause } = values;
     const drifting = cause?.between?.direction === 'high';
     return {
-      icon: parts.every(({ id }) => id === 'evening') ? 'Moon' : 'Sun',
       tone: low ? 'low' : 'high',
+      mark: capitalize(plurals),
+      chart: {
+        type: 'curve',
+        series: [{ values: values.hourly }],
+        floor: 0,
+        goal: values.goalPercent / 100,
+        highlight: parts.map(({ startHour, endHour }) => [
+          startHour / 24,
+          endHour / 24,
+        ]),
+        ends: [formatHour(0), formatHour(12), formatHour(0)],
+        caption: COPY.hourlyLabel(values.direction),
+      },
       title: low
         ? COPY.dayPartLowTitle(plurals)
         : COPY.dayPartHighTitle(plurals),
@@ -418,9 +465,21 @@ function describe(fact) {
   if (fact.kind === 'extended-meals') {
     const { extended, other } = values;
     return {
-      icon: 'Utensils',
       tone: 'question',
       title: COPY.extendedTitles[values.peak ?? values.rise],
+      mark: 'Extended meals',
+      chart: {
+        type: 'curve',
+        series: [
+          {
+            values: other.curve,
+            tone: 'muted',
+            label: COPY.extendedLegend.other,
+          },
+          { values: extended.curve, label: COPY.extendedLegend.extended },
+        ],
+        ends: [COPY.meal, COPY.hoursLater(MEAL_WINDOW_HOURS)],
+      },
       tag: COPY.lastDays(values.days),
       text: COPY.extended(
         COPY.extendedRise(extended.rise, extended.minutesToPeak),
@@ -447,9 +506,10 @@ function describe(fact) {
         )}`
       : '';
     return {
-      icon: group === 'meal' ? 'Utensils' : 'Syringe',
       tone: direction,
       title: COPY.bolusSettingTitles[group][direction](hours),
+      mark: group === 'meal' ? 'Meals' : 'Corrections',
+      chart: { type: 'ring', share: values[direction] / values.boluses },
       tag: COPY.lastDays(fact.window.days),
       // The title already gives the hours
       text: COPY.careTeam(
@@ -469,9 +529,14 @@ function describe(fact) {
   // Basal check between meals
   const low = values.direction === 'low';
   return {
-    icon: 'Clock',
     tone: low ? 'low' : 'high',
     title: low ? COPY.basalLowTitle : COPY.basalHighTitle,
+    mark: low ? 'Lows' : 'Rising',
+    chart: {
+      type: 'curve',
+      series: [{ values: values.curve }],
+      ends: [COPY.start, COPY.hoursLater(PATTERN_BASAL.windowHours)],
+    },
     tag: COPY.lastDays(values.days),
     text: low
       ? COPY.basalLow(values.low, values.windows)
@@ -488,6 +553,19 @@ function describe(fact) {
   };
 }
 
+// The title with its key words in the pattern's color
+function MarkedTitle({ title, mark, tone }) {
+  const at = mark ? title.indexOf(mark) : -1;
+  if (at === -1) return <strong>{title}</strong>;
+  return (
+    <strong>
+      {title.slice(0, at)}
+      <span className={`patterns-tone-${tone}`}>{mark}</span>
+      {title.slice(at + mark.length)}
+    </strong>
+  );
+}
+
 function PatternsRow({ facts }) {
   return (
     <Scroller className="patterns-list">
@@ -500,9 +578,10 @@ function PatternsRow({ facts }) {
 
 function PatternItem({ fact, index }) {
   const {
-    icon,
     tone,
     title,
+    mark,
+    chart,
     tag,
     text,
     more = [],
@@ -515,14 +594,11 @@ function PatternItem({ fact, index }) {
       <div className="patterns-text">
         <p className="patterns-tag">{tag}</p>
         <p className="patterns-title">
-          <strong>{title}</strong>
-          <span
-            className={`icon-pattern icon-pattern-${tone}`}
-            aria-hidden="true">
-            <Icon name={icon} size={14} />
-          </span>
+          <MarkedTitle title={title} mark={mark} tone={tone} />
         </p>
-        <p className="patterns-detail">{text}</p>
+        <PatternFigure chart={chart} tone={tone} title={title}>
+          <p className="patterns-detail">{text}</p>
+        </PatternFigure>
         {more.map((line) => (
           <p className="patterns-detail" key={line}>
             {line}

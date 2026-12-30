@@ -2915,30 +2915,24 @@ $confetti-pieces: 20;
   font-size: var(--font-size-sm);
 }
 
-.icon-pattern {
-  @include theme-flex($inline: true);
+.patterns-tone-low {
+  color: var(--danger);
+}
 
-  background: var(--secondary-soft);
-  block-size: var(--space-lg);
-  border-radius: var(--border-radius-full);
+.patterns-tone-in-range {
+  color: var(--success);
+}
+
+.patterns-tone-high {
+  color: var(--warning);
+}
+
+.patterns-tone-question {
   color: var(--secondary);
-  flex-shrink: 0;
-  inline-size: var(--space-lg);
+}
 
-  &.icon-pattern-low {
-    background: var(--danger-soft);
-    color: var(--danger);
-  }
-
-  &.icon-pattern-in-range {
-    background: var(--success-soft);
-    color: var(--success);
-  }
-
-  &.icon-pattern-high {
-    background: var(--warning-soft);
-    color: var(--warning);
-  }
+.patterns-tone-muted {
+  color: var(--muted);
 }
 
 .patterns-text {
@@ -2953,9 +2947,95 @@ $confetti-pieces: 20;
 }
 
 .patterns-title {
-  @include theme-flex($justify: null, $gap: var(--space-sm));
-
   color: var(--ink);
+  font-size: var(--font-size-lg);
+  line-height: 1.25;
+}
+
+.patterns-figure {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+  margin: 0;
+}
+
+.patterns-figure-ring {
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.patterns-rings {
+  @include theme-flex($justify: null, $gap: var(--space-base));
+}
+
+.patterns-ring {
+  display: grid;
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  inline-size: 6rem;
+  justify-items: center;
+
+  svg {
+    fill: none;
+    grid-area: 1 / 1;
+    stroke-width: 9;
+    width: 100%;
+  }
+
+  circle:first-child {
+    stroke: var(--border-color);
+  }
+
+  circle:last-child {
+    stroke: currentcolor;
+    stroke-linecap: round;
+  }
+
+  span {
+    align-self: center;
+    color: var(--ink);
+    grid-area: 1 / 1;
+  }
+}
+
+.patterns-curve {
+  block-size: 4rem;
+  fill: none;
+  inline-size: 100%;
+  justify-self: stretch;
+  overflow: visible;
+
+  path {
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  rect {
+    fill: currentcolor;
+    opacity: 0.12;
+  }
+
+  line {
+    stroke: var(--muted);
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.patterns-axis,
+.patterns-legend {
+  @include theme-flex($justify: space-between, $gap: var(--space-base));
+
+  color: var(--muted);
+  font-size: var(--font-size-sm);
+  justify-self: stretch;
+}
+
+.patterns-legend {
+  justify-content: flex-start;
 }
 
 .patterns-receipt {

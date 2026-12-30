@@ -101,3 +101,9 @@ export const PATTERN_BOLUS_SETTINGS = Object.freeze({
   lowShare: 0.25,
   highShare: 0.5,
 });
+
+// Minutes per point on a pattern card's typical curve
+export const PATTERN_CURVE_STEP_MINUTES = 15;
+
+// Readings shown either side of a quick rise on its curve
+export const PATTERN_RISE_CONTEXT_MINUTES = 30;

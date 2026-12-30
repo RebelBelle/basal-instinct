@@ -15,11 +15,13 @@ import {
   PATTERNS_MAX_TODAY,
   PATTERN_BOLUS_WINDOW_MINUTES,
   PATTERN_DAY_PARTS,
+  PATTERN_RISE_CONTEXT_MINUTES,
 } from '../config/patterns.js';
 import {
   bolusOutcomes,
   detectBasalPattern,
   detectExtendedMealPattern,
+  hourlyShares,
   detectBolusSettings,
   detectHighCause,
   detectTimeOfDayPatterns,
@@ -408,6 +410,7 @@ export function summarizePatterns(
       },
     });
   }
+  const contextMs = PATTERN_RISE_CONTEXT_MINUTES * MINUTE_MS;
   for (const rise of detectUnloggedRises(readings, boluses, pumpSyncedAt))
     facts.push({
       id: `rise-${rise.start.getTime()}`,
@@ -415,7 +418,17 @@ export function summarizePatterns(
       priority: 1,
       window: { start: rise.start, end: rise.end },
       sampleSize: 1,
-      values: { from: rise.from, to: rise.to },
+      values: {
+        from: rise.from,
+        to: rise.to,
+        curve: readings
+          .filter(
+            ({ timestamp }) =>
+              timestamp >= rise.start.getTime() - contextMs &&
+              timestamp <= rise.end.getTime() + contextMs,
+          )
+          .map(({ value }) => value),
+      },
     });
 
   const basal = detectBasalPattern(
@@ -427,10 +440,11 @@ export function summarizePatterns(
   );
   const recentStart = new Date(dayStart);
   recentStart.setDate(recentStart.getDate() - (PATTERN_DAY_PARTS.days - 1));
+  const recent = allReadings.filter(
+    ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
+  );
   const missedParts = detectTimeOfDayPatterns(
-    allReadings.filter(
-      ({ timestamp }) => timestamp >= recentStart && timestamp <= now,
-    ),
+    recent,
     PATTERN_DAY_PARTS.days,
   ).filter(({ partId }) => !PATTERN_DAY_PARTS.skipParts.includes(partId));
   // Every part that misses the same goal as the worst one, in day order
@@ -493,6 +507,7 @@ export function summarizePatterns(
           goalPercent: dayPart.goalPercent,
           parts: dayParts,
           cause: highCause,
+          hourly: hourlyShares(recent, GLUCOSE_STATES[dayPart.direction]),
         },
       },
       ['low', 'high'].includes(basal?.direction) && {

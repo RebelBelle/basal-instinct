@@ -14,7 +14,9 @@ import {
   detectExtendedMealPattern,
   detectOvernightPattern,
   detectUnloggedRises,
+  hourlyShares,
 } from '../../src/lib/detectPatterns.js';
+import { GLUCOSE_STATES } from '../../src/config/glucose.js';
 import { summarizePatterns } from '../../src/lib/glucoseAnalytics.js';
 
 const MINUTE_MS = 60_000;
@@ -639,4 +641,14 @@ test('boluses without the pump split, pump settings or a sync are not judged', (
   assert.equal(detect(plain), null);
   assert.equal(detect(noonMeals(10), { pumpSyncedAt: at(5, 0) }), null);
   assert.equal(detect(noonMeals(10), { settings: null }), null);
+});
+
+test('hourly shares give each hour its own share, null without readings', () => {
+  const shares = hourlyShares(
+    readings(at(20, 12), 115, (minute) => (minute < 60 ? 12 : 6)),
+    GLUCOSE_STATES.high,
+  );
+  assert.equal(shares[12], 1);
+  assert.equal(shares[13], 0);
+  assert.equal(shares[14], null);
 });
