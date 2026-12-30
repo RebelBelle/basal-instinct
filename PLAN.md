@@ -172,7 +172,9 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Done when:** a person can read any receipt at a glance, every pattern's receipt follows one format, and ranges look the same everywhere.
 
-**Decision:** every receipt shows three labeled lines, When, Glucose and Basis, in the same format for every pattern.
+**Decision:** receipts have no line labels, and hold only what the pattern doesn't already say.
+
+**Built:** every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`), on receipts and in the chart tooltip.
 
 ## 15. Pump activity alongside glucose
 

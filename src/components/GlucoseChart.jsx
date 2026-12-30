@@ -32,7 +32,11 @@ import {
   mergeTreatments,
   treatmentChartPoints,
 } from '../lib/mergeTreatments.js';
-import { formatClockTime, formatSpanMinutes } from '../lib/dateFormatters.js';
+import {
+  formatClockTime,
+  formatSpanMinutes,
+  formatTimeRange,
+} from '../lib/dateFormatters.js';
 import {
   AUTOMATIC_PAUSE,
   INSULIN_BOLUS_LABEL,
@@ -310,7 +314,7 @@ function tempBasalPercent(period) {
 function periodTimes(period) {
   const start = formatClockTime(new Date(period.start));
   const stop = period.ongoing ? 'Now' : formatClockTime(new Date(period.end));
-  return `${start} – ${stop}`;
+  return formatTimeRange(start, stop);
 }
 
 // Delivered units, and the requested units when it was stopped early
@@ -345,7 +349,7 @@ function insulinStopLines(stop) {
     stop.alarm ? `${title} (${stop.alarm})` : title,
     stop.end === null
       ? `Since ${from}`
-      : `${from}–${formatClockTime(new Date(stop.end))}`,
+      : formatTimeRange(from, formatClockTime(new Date(stop.end))),
     ...stop.fills.map(({ kind, units }) =>
       [
         INSULIN_STOP.fills[kind],
@@ -489,8 +493,10 @@ function ChartTooltip({ active, payload, rises = [] }) {
             <>
               <br />
               <small>
-                ({formatClockTime(new Date(extendedBolus.start))} –{' '}
-                {formatClockTime(new Date(extendedBolus.end))})
+                {`(${formatTimeRange(
+                  formatClockTime(new Date(extendedBolus.start)),
+                  formatClockTime(new Date(extendedBolus.end)),
+                )})`}
               </small>
             </>
           )}

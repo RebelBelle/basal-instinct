@@ -25,6 +25,7 @@ import {
   formatTime,
   formatTimeList,
   formatTimeOfDay,
+  formatTimeRange,
 } from '../lib/dateFormatters.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
@@ -118,7 +119,6 @@ const COPY = Object.freeze({
     high: `above ${HIGH}`,
     inRange: 'in range',
   }),
-  dayPartHours: (from, to) => `${from}–${to}`,
   dayPartWhen: (hours, readings) => `${hours}, ${readings} readings`,
   // "Mostly after meals: 93% of these highs came within 3 hours of a carb
   // bolus, 21% after 2 or more"
@@ -160,7 +160,6 @@ const COPY = Object.freeze({
       low: (hours) => `Corrections${hours} often go low`,
     }),
   }),
-  bolusSettingHours: (from, to) => ` ${from}–${to}`,
   bolusSettingNouns: Object.freeze({
     meal: 'meal boluses given in range',
     correction: 'correction boluses',
@@ -400,10 +399,7 @@ function describe(fact) {
         COPY.dayPartWhen(
           formatList(
             parts.map(({ startHour, endHour }) =>
-              COPY.dayPartHours(
-                formatHour(startHour),
-                formatHour(endHour % 24),
-              ),
+              formatTimeRange(formatHour(startHour), formatHour(endHour % 24)),
             ),
           ),
           COUNT_FORMATTER.format(
@@ -445,10 +441,10 @@ function describe(fact) {
     const { direction, group, segment } = values;
     const setting = PUMP_SETTINGS_SCHEDULES[values.setting].label;
     const hours = segment
-      ? COPY.bolusSettingHours(
+      ? ` ${formatTimeRange(
           formatTimeOfDay(segment.start),
           formatTimeOfDay(segment.end),
-        )
+        )}`
       : '';
     return {
       icon: group === 'meal' ? 'Utensils' : 'Syringe',
