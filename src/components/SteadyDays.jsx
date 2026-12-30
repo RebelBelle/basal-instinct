@@ -151,7 +151,6 @@ export default function SteadyDays({ steadyDays, onConnect }) {
   const [confetti, setConfetti] = useState({ dayIndex: null, replay: 0 });
   if (onConnect) return <SteadyDaysGhost onConnect={onConnect} />;
   const { days, steadyCount, judgedCount } = steadyDays;
-  const firstSteadyDay = days.findIndex(({ status }) => status === 'steady');
   const note = insight(steadyDays);
 
   return (
@@ -180,6 +179,9 @@ export default function SteadyDays({ steadyDays, onConnect }) {
           </p>
         )}
       </CardHeader>
+
+      {/* The first burst celebrates the week, from the middle of the card */}
+      {steadyCount > 0 && confetti.dayIndex === null && <ConfettiBurst />}
 
       <ul className="steady-week" aria-label={COPY.week}>
         {days.map((day, index) => {
@@ -223,15 +225,12 @@ export default function SteadyDays({ steadyDays, onConnect }) {
                         }
                       : undefined
                   }>
-                  {day.status === 'steady' &&
-                    (confetti.dayIndex === null
-                      ? index === firstSteadyDay
-                      : confetti.dayIndex === index) && (
-                      <ConfettiBurst
-                        key={`${index}-${confetti.replay}`}
-                        replay={confetti.replay}
-                      />
-                    )}
+                  {day.status === 'steady' && confetti.dayIndex === index && (
+                    <ConfettiBurst
+                      key={`${index}-${confetti.replay}`}
+                      replay={confetti.replay}
+                    />
+                  )}
                   {day.status === 'steady' && (
                     <Icon name="Check" size={14} strokeWidth={3} />
                   )}

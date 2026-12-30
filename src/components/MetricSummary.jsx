@@ -9,6 +9,7 @@ import {
   formatSpanMinutes,
   formatTime,
 } from '../lib/dateFormatters.js';
+import { timeInRangeTone } from '../lib/tones.js';
 import Card, { CardHeader } from './Card.jsx';
 import DayStrip from './DayStrip.jsx';
 import CardEmptyState from './CardEmptyState.jsx';
@@ -85,9 +86,11 @@ function TodaySummary({ summary, dayParts }) {
     <>
       <div className="today-range">
         <p className="today-range-value">
-          {summary
-            ? `${Math.round(summary.inRange * 100)}%`
-            : GLUCOSE_NULL_PLACEHOLDER}{' '}
+          <span className={summary ? timeInRangeTone(summary.inRange) : ''}>
+            {summary
+              ? `${Math.round(summary.inRange * 100)}%`
+              : GLUCOSE_NULL_PLACEHOLDER}
+          </span>{' '}
           <small className="today-detail">
             {summary ? COPY.inRange(summary.readings.length) : COPY.noReadings}
           </small>

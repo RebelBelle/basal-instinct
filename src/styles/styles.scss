@@ -312,6 +312,34 @@ h4 {
   margin: 0;
 }
 
+// The color of a stat or its chart. `--tone-blend` is the far end of a
+// gradient, and without one a fill stays solid
+.tone-success {
+  --tone-blend: var(--success-blend);
+
+  color: var(--success);
+}
+
+.tone-warning {
+  --tone-blend: var(--warning-blend);
+
+  color: var(--warning);
+}
+
+.tone-danger {
+  --tone-blend: var(--danger-blend);
+
+  color: var(--danger);
+}
+
+.tone-secondary {
+  color: var(--secondary);
+}
+
+.tone-muted {
+  color: var(--muted);
+}
+
 // ==========================================================================
 // == 4. Buttons
 // ==========================================================================
@@ -1979,36 +2007,16 @@ input:autofill {
 
 // ==========================================================================
 // == 19. Right Now
-// The current reading and its state colors
+// The current reading
 // ==========================================================================
 
 .reading-block {
-  --reading-color: var(--ink);
-
   @include theme-flex($direction: column, $align: null);
-}
-
-.reading-block-low {
-  --reading-color: var(--danger);
-}
-
-.reading-block-in-range {
-  --reading-color: var(--success);
-}
-
-.reading-block-high {
-  --reading-color: var(--warning);
-}
-
-// Stale readings lose their state color so they never pass for live
-.reading-block-stale {
-  --reading-color: var(--muted);
 }
 
 .reading-value {
   @include theme-flex($justify: null, $align: baseline);
 
-  color: var(--reading-color);
   font-family: var(--font-family-heading);
   font-size: var(--font-size-2xl);
   letter-spacing: var(--heading-letter-spacing);
@@ -2018,12 +2026,11 @@ input:autofill {
 .arrow-trend {
   @include theme-flex($justify: null, $align: null, $inline: true);
 
-  color: var(--reading-color);
   margin-left: var(--space-xs);
   vertical-align: middle;
 }
 
-// Right Now: the reading card. Its state classes come from .reading-block.
+// Right Now: the reading card
 .card-now {
   align-content: start;
   display: grid;
@@ -2213,6 +2220,14 @@ input:autofill {
   align-content: start;
   display: grid;
   gap: var(--space-sm);
+  position: relative;
+
+  // The card's own burst has room to spread wider than a marker's
+  > .steady-confetti {
+    --confetti-spread: 2;
+
+    z-index: 5;
+  }
 
   .button {
     justify-self: start;
@@ -2301,8 +2316,9 @@ input:autofill {
     animation: steady-pop var(--motion-duration-scene) var(--motion-ease-out)
       both;
     animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
-    background: var(--success);
-    border-color: var(--success);
+    background: linear-gradient(135deg, var(--success-blend), var(--success))
+      border-box;
+    border-color: transparent;
     box-shadow: var(--shadow-sm);
     color: var(--on-brand);
   }
@@ -2325,7 +2341,7 @@ $confetti-pieces: 20;
 .steady-confetti-piece {
   animation: animate-confetti calc(var(--motion-duration-scene) * 2.2) linear
     both;
-  animation-delay: calc(var(--day-index) * var(--motion-duration-view) / 2);
+  animation-delay: calc(var(--day-index, 0) * var(--motion-duration-view) / 2);
   background: var(--reward);
   clip-path: polygon(30% 0%, 100% 0%, 70% 100%, 0% 100%);
   height: calc(var(--size-marker) / 4);
@@ -2397,13 +2413,19 @@ $confetti-pieces: 20;
   }
 
   25% {
-    transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
-      rotateY(0.5turn) scale(0.6);
+    transform: translate(
+        calc(var(--confetti-x) * var(--confetti-spread, 1)),
+        calc(var(--confetti-y) * var(--confetti-spread, 1))
+      )
+      rotate(0deg) rotateY(0.5turn) scale(0.6);
   }
 
   32% {
-    transform: translate(var(--confetti-x), var(--confetti-y)) rotate(0deg)
-      rotateY(1turn) scale(1);
+    transform: translate(
+        calc(var(--confetti-x) * var(--confetti-spread, 1)),
+        calc(var(--confetti-y) * var(--confetti-spread, 1))
+      )
+      rotate(0deg) rotateY(1turn) scale(1);
   }
 
   70% {
@@ -2413,8 +2435,10 @@ $confetti-pieces: 20;
   100% {
     opacity: 0;
     transform: translate(
-        var(--confetti-x),
-        calc(var(--confetti-y) + var(--space-base) * 3)
+        calc(var(--confetti-x) * var(--confetti-spread, 1)),
+        calc(
+          var(--confetti-y) * var(--confetti-spread, 1) + var(--space-base) * 3
+        )
       )
       rotate(var(--confetti-rotate)) rotateY(var(--confetti-flip)) scale(1);
   }
@@ -2640,26 +2664,19 @@ $confetti-pieces: 20;
 }
 
 .range-split-segment {
+  background: linear-gradient(
+    to right,
+    currentcolor,
+    var(--tone-blend, currentcolor)
+  );
   flex: var(--range-share) 0 0;
 
-  &[data-range='below'] {
-    background: var(--danger);
-  }
-
-  &[data-range='in-range'] {
-    background: var(--success);
-  }
-
-  &[data-range='above'] {
-    background: var(--warning);
-  }
-
   &[data-range='basal'] {
-    background: var(--basal);
+    color: var(--basal);
   }
 
   &[data-range='bolus'] {
-    background: var(--primary);
+    color: var(--primary);
   }
 }
 
@@ -2915,32 +2932,6 @@ $confetti-pieces: 20;
   font-size: var(--font-size-sm);
 }
 
-.patterns-tone-low {
-  --tone-blend: var(--danger-blend);
-
-  color: var(--danger);
-}
-
-.patterns-tone-in-range {
-  --tone-blend: var(--success-blend);
-
-  color: var(--success);
-}
-
-.patterns-tone-high {
-  --tone-blend: var(--warning-blend);
-
-  color: var(--warning);
-}
-
-.patterns-tone-question {
-  color: var(--secondary);
-}
-
-.patterns-tone-muted {
-  color: var(--muted);
-}
-
 .patterns-text {
   display: grid;
   flex: 1;
@@ -2977,22 +2968,37 @@ $confetti-pieces: 20;
   gap: var(--space-sm);
   inline-size: 6rem;
   justify-content: center;
+}
 
-  span {
+// The value sits on its bar, which takes the height the value leaves
+.patterns-bar {
+  @include theme-flex($direction: column, $justify: flex-end);
+
+  block-size: 100%;
+
+  &::after {
     background: linear-gradient(
       to top,
       var(--tone-blend, currentcolor),
       currentcolor
     );
-    border-radius: var(--border-radius-sm);
-    height: calc(var(--bar-share) * 100%);
+    border-radius: var(--border-radius-full);
+    content: '';
+    height: calc(var(--bar-share) * (100% - var(--space-lg)));
     min-height: var(--size-dot);
-    width: var(--space-lg);
+    width: var(--space-base);
   }
 
-  span:not([class]) {
-    color: var(--gray-400);
+  &:not([class*='tone-'])::after {
+    background: var(--gray-400);
   }
+}
+
+.patterns-bar-value {
+  color: var(--ink);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--space-lg);
 }
 
 .patterns-ring {

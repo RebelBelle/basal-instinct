@@ -43,13 +43,11 @@ export default function HeroSampleCard() {
   return (
     // Decorative, like the reading badges: the illustration overlaps it on
     // purpose, so screen readers skip it rather than announce a fake reading
-    <figure
-      className="hero-sample-card reading-block reading-block-in-range"
-      aria-hidden="true">
+    <figure className="hero-sample-card reading-block" aria-hidden="true">
       <p className="hero-sample-now">{SAMPLE_COPY.now}</p>
       <p className="hero-sample-value">
         {current.toFixed(1)}
-        <span className="arrow-trend">
+        <span className="arrow-trend tone-success">
           <Icon
             aria-hidden="true"
             name={SAMPLE.trend.icon}

@@ -27,6 +27,7 @@ import {
   formatTimeOfDay,
   formatTimeRange,
 } from '../lib/dateFormatters.js';
+import { toneClass } from '../lib/tones.js';
 import Button from './Button.jsx';
 import Card, { CardHeader } from './Card.jsx';
 import CardMeta from './CardMeta.jsx';
@@ -182,13 +183,10 @@ const COPY = Object.freeze({
     same: 'about the same',
   }),
   settingsWholeDays: 'whole days',
-  // "Time in range went from 58% to 72%"
-  settingsInRange: (before, after) =>
-    before === after
-      ? `Time in range held at ${after}%`
-      : `Time in range went from ${before}% to ${after}%`,
-  settingsBelow: (before, after, goal) =>
-    `Time below ${LOW} went from ${before}% to ${after}% (goal: under ${goal}%)`,
+  // The bars carry the numbers
+  settingsInRange: 'Time in range, before and after',
+  settingsBelow: (goal) =>
+    `Time below ${LOW}, before and after (goal: under ${goal}%)`,
   settingsWaiting: (needed, soFar) =>
     `${needed} days of readings needed (${soFar} of ${needed})`,
   settingsUnavailable:
@@ -297,12 +295,8 @@ function describeSettings(fact) {
     title: COPY.settingsNew(names, `${scope} ${COPY.settingsResults[verdict]}`),
     tag: afterDates,
     text: lows
-      ? COPY.settingsBelow(
-          percent(before.below),
-          percent(after.below),
-          percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low),
-        )
-      : COPY.settingsInRange(percent(before.inRange), percent(after.inRange)),
+      ? COPY.settingsBelow(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low))
+      : COPY.settingsInRange,
     receipt: [
       before.days === after.days
         ? COPY.settingsWhen(beforeDates, after.days)
@@ -550,7 +544,7 @@ function MarkedTitle({ title, mark, tone }) {
   return (
     <strong>
       {title.slice(0, at)}
-      <span className={`patterns-tone-${tone}`}>{mark}</span>
+      <span className={toneClass(tone)}>{mark}</span>
       {title.slice(at + mark.length)}
     </strong>
   );

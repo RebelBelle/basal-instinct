@@ -1,3 +1,5 @@
+import { toneClass } from '../lib/tones.js';
+
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 const RADIUS = 44;
@@ -27,7 +29,7 @@ function Ring({ share, tone }) {
   const step = share / STEPS;
 
   return (
-    <span className={`patterns-ring patterns-tone-${tone}`}>
+    <span className={`patterns-ring ${toneClass(tone)}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle className="patterns-ring-track" cx="50" cy="50" r={RADIUS} />
         {share > 0 && (
@@ -71,7 +73,7 @@ function Hours({ chart, tone }) {
           <span
             className={
               highlight.some(([from, to]) => hour >= from && hour < to)
-                ? `patterns-tone-${tone}`
+                ? toneClass(tone)
                 : undefined
             }
             data-empty={share === null || undefined}
@@ -85,17 +87,21 @@ function Hours({ chart, tone }) {
   );
 }
 
-// Before and after, the taller of the two at full height
+const BAR_NAMES = Object.freeze(['Before', 'After']);
+
+// Before and after with their values, the taller of the two at full height
 function Bars({ shares, tone }) {
   const top = Math.max(...shares) || 1;
   return (
-    <span className="patterns-bars" aria-hidden="true">
+    <span className="patterns-bars">
       {shares.map((share, index) => (
         <span
-          className={index ? `patterns-tone-${tone}` : undefined}
+          className={`patterns-bar${index ? ` ${toneClass(tone)}` : ''}`}
           key={index}
-          style={{ '--bar-share': share / top }}
-        />
+          style={{ '--bar-share': share / top }}>
+          <span className="visually-hidden">{BAR_NAMES[index]} </span>
+          <span className="patterns-bar-value">{percent(share)}</span>
+        </span>
       ))}
     </span>
   );
@@ -120,7 +126,7 @@ export default function PatternFigure({ chart, tone, children }) {
       {children}
       {chart?.type === 'number' && (
         <p className="patterns-number-figure">
-          <strong className={`patterns-tone-${tone}`}>{chart.value}</strong>{' '}
+          <strong className={toneClass(tone)}>{chart.value}</strong>{' '}
           {chart.unit}
           <span>{chart.caption}</span>
         </p>

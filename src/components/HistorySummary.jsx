@@ -3,6 +3,7 @@ import {
   GLUCOSE_NULL_PLACEHOLDER,
   GLUCOSE_TARGET,
 } from '../config/glucose.js';
+import { timeInRangeTone } from '../lib/tones.js';
 import DayStrip from './DayStrip.jsx';
 import Icon from './Icon.jsx';
 import RangeSplit from './RangeSplit.jsx';
@@ -64,7 +65,9 @@ export default function HistorySummary({ history }) {
     <>
       <div className="today-range">
         <p className="today-range-value">
-          {history ? percent(history.inRange) : GLUCOSE_NULL_PLACEHOLDER}{' '}
+          <span className={history ? timeInRangeTone(history.inRange) : ''}>
+            {history ? percent(history.inRange) : GLUCOSE_NULL_PLACEHOLDER}
+          </span>{' '}
           <small className="today-detail">
             {history ? COPY.inRange(history.readingCount) : COPY.noReadings}
           </small>
