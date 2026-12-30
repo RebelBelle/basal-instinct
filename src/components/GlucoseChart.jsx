@@ -49,15 +49,6 @@ import { addChanges, pumpChanges } from '../lib/pumpChanges.js';
 import { settingsHistory } from '../lib/pumpSettings.js';
 import Icon from '../components/Icon.jsx';
 
-function FadeFill({ id, from, to = from, opacity: [start, end] }) {
-  return (
-    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor={from} stopOpacity={start} />
-      <stop offset="1" stopColor={to} stopOpacity={end} />
-    </linearGradient>
-  );
-}
-
 // A text summary for screen readers, since the chart itself is an image.
 function describeChart(data, rangeHours, rises = [], changes = []) {
   const range = `Target range ${GLUCOSE_TARGET.low} to ${GLUCOSE_TARGET.high} ${GLUCOSE_TARGET.unit}`;
@@ -551,8 +542,6 @@ export default function GlucoseChart({
   const chartRef = useRef(null);
   const fadeId = useId().replace(/\W/g, '');
   const glucoseFill = `${fadeId}-glucose`;
-  const basalFill = `${fadeId}-basal`;
-  const tempBasalFill = `${fadeId}-temp-basal`;
   const [chartWidth, setChartWidth] = useState(0);
 
   useEffect(() => {
@@ -688,11 +677,16 @@ export default function GlucoseChart({
             margin={glucoseMargin}
             accessibilityLayer>
             <defs>
-              <FadeFill
-                id={glucoseFill}
-                from="var(--success-blend)"
-                opacity={GLUCOSE_CHART.fade.glucose}
-              />
+              <linearGradient id={glucoseFill} x1="0" y1="0" x2="0" y2="1">
+                {GLUCOSE_CHART.fade.map((opacity, offset) => (
+                  <stop
+                    key={offset}
+                    offset={offset}
+                    stopColor="var(--success-blend)"
+                    stopOpacity={opacity}
+                  />
+                ))}
+              </linearGradient>
             </defs>
             <CartesianGrid
               yAxisId="glucose"
@@ -837,19 +831,6 @@ export default function GlucoseChart({
               data={treatmentPoints}
               margin={basalMargin}
               accessibilityLayer>
-              <defs>
-                <FadeFill
-                  id={basalFill}
-                  from="var(--basal)"
-                  to="var(--info)"
-                  opacity={GLUCOSE_CHART.fade.basal}
-                />
-                <FadeFill
-                  id={tempBasalFill}
-                  from="var(--basal-temp)"
-                  opacity={GLUCOSE_CHART.fade.basal}
-                />
-              </defs>
               <YAxis
                 domain={[0, maxBasal]}
                 allowDataOverflow
@@ -983,8 +964,7 @@ export default function GlucoseChart({
                 type="stepAfter"
                 dataKey="basalRate"
                 stroke="none"
-                fill={`url(#${basalFill})`}
-                fillOpacity={1}
+                fill="var(--basal)"
                 activeDot={hoverDot('var(--basal)')}
                 isAnimationActive={true}
               />
@@ -996,7 +976,7 @@ export default function GlucoseChart({
                   point.tempBasal && !point.suspended ? point.basalRate : null
                 }
                 stroke="none"
-                fill={`url(#${tempBasalFill})`}
+                fill="var(--basal-temp)"
                 fillOpacity={1}
                 activeDot={hoverDot('var(--basal-temp)')}
                 connectNulls={false}

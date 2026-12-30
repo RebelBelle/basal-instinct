@@ -74,9 +74,8 @@ export const GLUCOSE_CHART = Object.freeze({
   // One class styles axis, tick and target range lines in every chart,
   // so they change together (see .chart-rule in styles.scss).
   ruleClass: 'chart-rule',
-  // Area fills fade top to bottom: a soft wash under the readings, and the
-  // basal color running into its partner shade
-  fade: Object.freeze({ glucose: [0.35, 0], basal: [1, 0.15] }),
+  // Opacity of the soft wash under the readings, top to bottom
+  fade: Object.freeze([0.35, 0]),
   // One hover dot for every series on both charts.
   hoverDot: Object.freeze({ radius: 6, strokeWidth: 3 }),
   // Bolus icons, and extended-bolus delivery bars, share the insulin panel's
