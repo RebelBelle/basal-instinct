@@ -174,7 +174,7 @@ Every pattern lives in the Patterns card; the summary card shows numbers only, s
 
 **Decision:** receipts have no line labels, and hold only what the pattern doesn't already say.
 
-**Built:** each pattern marks its key words in its color and draws the chart that suits it: a ring for how often, two rings for before and after, a curve for when or how glucose moves (`PatternFigure`). Every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`).
+**Built:** each pattern marks its key words in its color and draws the chart that suits it: a ring for how often, the daily line with each period’s average for before and after, hourly bars for when, a curve for how glucose moves (`PatternFigure`). Every time and date range is spaced the same way (`formatTimeRange`, `formatMonthDay`).
 
 ## 15. Pump activity alongside glucose
 

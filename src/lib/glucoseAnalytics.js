@@ -507,7 +507,7 @@ export function summarizePatterns(
           goalPercent: dayPart.goalPercent,
           parts: dayParts,
           cause: highCause,
-          hourly: hourlyShares(recent, GLUCOSE_STATES[dayPart.direction]),
+          hourly: hourlyShares(recent, GLUCOSE_STATES.inRange),
         },
       },
       ['low', 'high'].includes(basal?.direction) && {

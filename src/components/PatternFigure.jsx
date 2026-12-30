@@ -7,7 +7,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const WIDTH = 100;
 const HEIGHT = 40;
 
-function Ring({ share, tone, label }) {
+function Ring({ share, tone }) {
   return (
     <span className={`patterns-ring patterns-tone-${tone}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -21,8 +21,40 @@ function Ring({ share, tone, label }) {
         />
       </svg>
       <span>{percent(share)}</span>
-      {label && <small className="patterns-axis">{label}</small>}
     </span>
+  );
+}
+
+function Axis({ ends }) {
+  return (
+    <span className="patterns-axis">
+      {ends.map((end, index) => (
+        <span key={index}>{end}</span>
+      ))}
+    </span>
+  );
+}
+
+// One bar per hour of the day, the pattern's hours in its color
+function Hours({ chart, tone }) {
+  const { shares, highlight, ends, label } = chart;
+  return (
+    <>
+      <div className="patterns-hours" role="img" aria-label={label}>
+        {shares.map((share, hour) => (
+          <span
+            className={
+              highlight.some(([from, to]) => hour >= from && hour < to)
+                ? `patterns-tone-${tone}`
+                : undefined
+            }
+            key={hour}
+            style={{ '--hour-share': share ?? 0 }}
+          />
+        ))}
+      </div>
+      <Axis ends={ends} />
+    </>
   );
 }
 
@@ -42,37 +74,20 @@ function curvePath(values, low, high) {
 }
 
 function Curve({ chart, tone, label }) {
-  const { series, floor, goal, highlight = [], ends, caption } = chart;
+  const { series, ends } = chart;
   const all = series
     .flatMap(({ values }) => values)
     .filter((value) => value !== null);
-  const low = floor ?? Math.min(...all);
-  const high = Math.max(...all, goal ?? low);
+  const low = Math.min(...all);
+  const high = Math.max(...all);
   return (
     <>
-      {caption && <span className="patterns-axis">{caption}</span>}
       <svg
         className={`patterns-curve patterns-tone-${tone}`}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         preserveAspectRatio="none"
         role="img"
         aria-label={label}>
-        {highlight.map(([from, to]) => (
-          <rect
-            key={from}
-            x={from * WIDTH}
-            width={(to - from) * WIDTH}
-            height={HEIGHT}
-          />
-        ))}
-        {goal !== undefined && (
-          <line
-            x1="0"
-            x2={WIDTH}
-            y1={HEIGHT - ((goal - low) / (high - low || 1)) * HEIGHT}
-            y2={HEIGHT - ((goal - low) / (high - low || 1)) * HEIGHT}
-          />
-        )}
         {series.map((line, index) => (
           <path
             className={line.tone && `patterns-tone-${line.tone}`}
@@ -81,11 +96,7 @@ function Curve({ chart, tone, label }) {
           />
         ))}
       </svg>
-      <span className="patterns-axis">
-        {ends.map((end, index) => (
-          <span key={index}>{end}</span>
-        ))}
-      </span>
+      <Axis ends={ends} />
       {series.length > 1 && (
         <span className="patterns-legend">
           {series.map((line) => (
@@ -101,8 +112,52 @@ function Curve({ chart, tone, label }) {
   );
 }
 
-// A pattern's sentence with its chart: a ring for how often, two rings for
-// before and after, a curve for when or how glucose moves
+// The daily line behind, with each period's average drawn across its days
+function Periods({ chart, tone, label }) {
+  const { periods, caption } = chart;
+  const daily = periods.flatMap((period) => period.daily);
+  const all = [
+    ...daily.filter((share) => share !== null),
+    ...periods.map(({ share }) => share),
+  ];
+  const low = Math.min(...all);
+  const high = Math.max(...all);
+  const level = (share) => (share - low) / (high - low || 1);
+  return (
+    <>
+      <span className="patterns-axis">{caption}</span>
+      <div className="patterns-periods" role="img" aria-label={label}>
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          preserveAspectRatio="none"
+          aria-hidden="true">
+          <path d={curvePath(daily, low, high)} />
+        </svg>
+        {periods.map((period, index) => {
+          const before = periods
+            .slice(0, index)
+            .reduce((sum, item) => sum + item.daily.length, 0);
+          return (
+            <span
+              className={`patterns-period patterns-tone-${period.tone ?? tone}`}
+              key={index}
+              style={{
+                '--period-start': before / daily.length,
+                '--period-span': period.daily.length / daily.length,
+                '--period-level': level(period.share),
+              }}>
+              <strong>{percent(period.share)}</strong>
+              <small>{period.label}</small>
+            </span>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+// A pattern's sentence with its chart: a ring for how often, period averages
+// for before and after, a curve for when or how glucose moves
 export default function PatternFigure({ chart, tone, title, children }) {
   if (chart?.type === 'ring')
     return (
@@ -114,19 +169,19 @@ export default function PatternFigure({ chart, tone, title, children }) {
   return (
     <div className="patterns-figure">
       {children}
-      {chart?.type === 'rings' && (
-        <>
-          <div className="patterns-rings">
-            {chart.rings.map((ring) => (
-              <Ring {...ring} key={ring.label} tone={ring.tone ?? tone} />
-            ))}
-          </div>
-          <span className="patterns-axis">{chart.caption}</span>
-        </>
+      {chart?.type === 'periods' && (
+        <Periods
+          chart={chart}
+          tone={tone}
+          label={`${chart.caption}: ${chart.periods
+            .map((period) => `${percent(period.share)} over ${period.label}`)
+            .join(', then ')}`}
+        />
       )}
       {chart?.type === 'curve' && (
-        <Curve chart={chart} tone={tone} label={chart.caption ?? title} />
+        <Curve chart={chart} tone={tone} label={title} />
       )}
+      {chart?.type === 'hours' && <Hours chart={chart} tone={tone} />}
     </div>
   );
 }

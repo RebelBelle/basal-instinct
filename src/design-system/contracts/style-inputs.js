@@ -17,6 +17,22 @@ export const styleInputs = [
     source: 'src/components/SteadyDays.jsx',
   },
   {
+    name: '--period-start',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
+    name: '--period-span',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
+    name: '--period-level',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
+    name: '--hour-share',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },

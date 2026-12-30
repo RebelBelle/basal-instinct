@@ -54,14 +54,12 @@ const COPY = Object.freeze({
     boluses: 'boluses',
     settings: 'pump settings',
   }),
-  hourlyLabel: (direction) =>
-    `Time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} by hour`,
+  hourlyLabel: 'Time in range by hour',
   extendedLegend: Object.freeze({ extended: 'Extended', other: 'Other' }),
   start: 'Start',
   meal: 'Meal',
   hoursLater: (hours) => `${formatSpanMinutes(hours * 60)} later`,
-  before: 'Before',
-  after: 'After',
+  days: (count) => `${count} days`,
   inRangeLabel: 'In range',
   belowLabel: `Below ${LOW}`,
   // "01", so numbers line up
@@ -108,8 +106,11 @@ const COPY = Object.freeze({
     `${subject} ${verb} still in range ${WINDOW_HOURS} hours later`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
-  dayPartHighTitle: (parts) => `${capitalize(parts)} run high`,
-  dayPartLowTitle: (parts) => `${capitalize(parts)} dip low`,
+  // "Less time in range between 12 PM and 5 PM"
+  dayPartTitle: (hours) => `Less ${COPY.timeInRange} between ${hours}`,
+  timeInRange: 'time in range',
+  dayPartSpan: (from, to) => `${from} and ${to}`,
+  readings: (count) => `${count} readings`,
   // "39% of afternoon and 31% of evening time above 10.0 (goal: under 25%)"
   dayPart: (shares, direction, goal) =>
     `${shares} time ${direction === 'low' ? `below ${LOW}` : `above ${HIGH}`} (goal: under ${goal}%)`,
@@ -130,7 +131,6 @@ const COPY = Object.freeze({
     high: `above ${HIGH}`,
     inRange: 'in range',
   }),
-  dayPartWhen: (hours, readings) => `${hours}, ${readings} readings`,
   // "Mostly after meals: 93% of these highs came within 3 hours of a carb
   // bolus, 21% after 2 or more"
   causeLeads: Object.freeze({
@@ -280,13 +280,16 @@ function describeSettings(fact) {
   return {
     mark: scope,
     chart: {
-      type: 'rings',
-      rings: [
-        [COPY.before, before, 'muted'],
-        [COPY.after, after, null],
-      ].map(([label, shares, tone]) => ({
-        label,
-        share: lows ? shares.below : shares.inRange,
+      type: 'periods',
+      periods: [
+        [before, 'muted'],
+        [after, null],
+      ].map(([side, tone]) => ({
+        share: lows ? side.below : side.inRange,
+        daily: side.daily.map((day) =>
+          day ? day[lows ? 'below' : 'inRange'] : null,
+        ),
+        label: COPY.days(side.days),
         tone,
       })),
       caption: lows ? COPY.belowLabel : COPY.inRangeLabel,
@@ -397,30 +400,33 @@ function describe(fact) {
       ...share,
       ...GLUCOSE_DAY_PARTS.find(({ id }) => id === share.partId),
     }));
-    const plurals = formatList(
-      parts.map(({ id }) => GLUCOSE_DAY_PART_PLURALS[id]),
-    );
+    // Parts that touch read as one span
+    const spans = parts.reduce((merged, { startHour, endHour }) => {
+      const last = merged.at(-1);
+      if (last?.[1] === startHour) last[1] = endHour;
+      else merged.push([startHour, endHour]);
+      return merged;
+    }, []);
     const low = values.direction === 'low';
     const { cause } = values;
     const drifting = cause?.between?.direction === 'high';
     return {
       tone: low ? 'low' : 'high',
-      mark: capitalize(plurals),
+      mark: COPY.timeInRange,
       chart: {
-        type: 'curve',
-        series: [{ values: values.hourly }],
-        floor: 0,
-        goal: values.goalPercent / 100,
-        highlight: parts.map(({ startHour, endHour }) => [
-          startHour / 24,
-          endHour / 24,
-        ]),
+        type: 'hours',
+        shares: values.hourly,
+        highlight: spans,
         ends: [formatHour(0), formatHour(12), formatHour(0)],
-        caption: COPY.hourlyLabel(values.direction),
+        label: COPY.hourlyLabel,
       },
-      title: low
-        ? COPY.dayPartLowTitle(plurals)
-        : COPY.dayPartHighTitle(plurals),
+      title: COPY.dayPartTitle(
+        formatList(
+          spans.map(([from, to]) =>
+            COPY.dayPartSpan(formatHour(from), formatHour(to % 24)),
+          ),
+        ),
+      ),
       tag: COPY.lastDays(fact.window.days),
       text: COPY.dayPart(
         formatList(
@@ -443,12 +449,7 @@ function describe(fact) {
           ].filter(Boolean)
         : [],
       receipt: [
-        COPY.dayPartWhen(
-          formatList(
-            parts.map(({ startHour, endHour }) =>
-              formatTimeRange(formatHour(startHour), formatHour(endHour % 24)),
-            ),
-          ),
+        COPY.readings(
           COUNT_FORMATTER.format(
             parts.reduce((total, { sampleSize }) => total + sampleSize, 0),
           ),
@@ -511,19 +512,20 @@ function describe(fact) {
       mark: group === 'meal' ? 'Meals' : 'Corrections',
       chart: { type: 'ring', share: values[direction] / values.boluses },
       tag: COPY.lastDays(fact.window.days),
-      // The title already gives the hours
-      text: COPY.careTeam(
-        `${COPY.yourSetting(setting)}${segment ? COPY.thoseHours : ''}`,
+      // Says what the ring's share counts
+      text: COPY.bolusSetting(
+        values[direction],
+        values.boluses,
+        COPY.bolusSettingNouns[group],
+        direction,
       ),
-      receipt: [
-        formatMonthDay(values.times[0], values.times.at(-1)),
-        COPY.bolusSetting(
-          values[direction],
-          values.boluses,
-          COPY.bolusSettingNouns[group],
-          direction,
+      // The title already gives the hours
+      more: [
+        COPY.careTeam(
+          `${COPY.yourSetting(setting)}${segment ? COPY.thoseHours : ''}`,
         ),
       ],
+      receipt: [formatMonthDay(values.times[0], values.times.at(-1))],
     };
   }
   // Basal check between meals
