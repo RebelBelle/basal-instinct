@@ -73,45 +73,6 @@ function curvePath(values, low, high) {
     .join('');
 }
 
-function Curve({ chart, tone, label }) {
-  const { series, ends } = chart;
-  const all = series
-    .flatMap(({ values }) => values)
-    .filter((value) => value !== null);
-  const low = Math.min(...all);
-  const high = Math.max(...all);
-  return (
-    <div className="patterns-curve-chart">
-      <svg
-        className={`patterns-curve patterns-tone-${tone}`}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={label}>
-        {series.map((line, index) => (
-          <path
-            className={line.tone && `patterns-tone-${line.tone}`}
-            d={curvePath(line.values, low, high)}
-            key={index}
-          />
-        ))}
-      </svg>
-      <Axis ends={ends} />
-      {series.length > 1 && (
-        <span className="patterns-legend">
-          {series.map((line) => (
-            <span
-              className={`patterns-tone-${line.tone ?? tone}`}
-              key={line.label}>
-              ● {line.label}
-            </span>
-          ))}
-        </span>
-      )}
-    </div>
-  );
-}
-
 // The daily line behind, with each period's average drawn across its days
 function Periods({ chart, tone, label }) {
   const { periods, caption } = chart;
@@ -158,8 +119,8 @@ function Periods({ chart, tone, label }) {
 
 // A pattern's sentence with its chart: a ring for how often, period averages
 // for before and after,
-// hourly bars for when, a big number for a rise, curves to compare bolus splits
-export default function PatternFigure({ chart, tone, title, children }) {
+// hourly bars for when, a big number for a rise
+export default function PatternFigure({ chart, tone, children }) {
   if (chart?.type === 'ring')
     return (
       <div className="patterns-figure patterns-figure-ring">
@@ -184,9 +145,6 @@ export default function PatternFigure({ chart, tone, title, children }) {
             .map((period) => `${percent(period.share)} over ${period.label}`)
             .join(', then ')}`}
         />
-      )}
-      {chart?.type === 'curve' && (
-        <Curve chart={chart} tone={tone} label={title} />
       )}
       {chart?.type === 'hours' && <Hours chart={chart} tone={tone} />}
     </div>

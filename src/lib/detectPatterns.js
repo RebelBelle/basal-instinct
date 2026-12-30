@@ -2,8 +2,7 @@ import {
   PATTERN_BASAL,
   PATTERN_BOLUS_SETTINGS,
   PATTERN_BOLUS_WINDOW_MINUTES,
-  PATTERN_CURVE_STEP_MINUTES,
-  PATTERN_EXTENDED_SPLITS,
+  PATTERN_EXTENDED_MISSES,
   PATTERN_HIGH_CAUSE,
   PATTERN_OVERNIGHT,
   PATTERN_QUIET,
@@ -66,21 +65,6 @@ export function detectTimeOfDayPatterns(readings, days) {
 }
 
 const MINUTE_MS = 60_000;
-
-// The median glucose at each step after the `starts` (ms), over `minutes`
-function typicalCurve(readings, starts, minutes) {
-  const stepMs = PATTERN_CURVE_STEP_MINUTES * MINUTE_MS;
-  const steps = Array.from(
-    { length: Math.floor(minutes / PATTERN_CURVE_STEP_MINUTES) },
-    () => [],
-  );
-  for (const { timestamp, value } of readings)
-    for (const start of starts) {
-      const step = Math.floor((timestamp.getTime() - start) / stepMs);
-      steps[step]?.push(value);
-    }
-  return steps.filter((values) => values.length).map(median);
-}
 
 // The share of readings in `state` for each hour of the day, null for an hour
 // without readings
@@ -623,116 +607,75 @@ export function detectBolusSettings(
     : null;
 }
 
-// "50/50 over 2 hr" for each completed extended bolus that ran its full
-// length, by pump bolus ID. Early stops don't test the split.
-function extendedSplits(treatments) {
-  const { percentStep, durationStepMinutes } = PATTERN_EXTENDED_SPLITS;
-  const roundTo = (value, step) => Math.round(value / step) * step;
-  return new Map(
-    extendedBoluses(treatments)
-      .filter(
-        (b) =>
-          !b.active &&
-          b.bolusId &&
-          b.requested === null &&
-          b.start !== null &&
-          b.now > 0 &&
-          b.insulin > 0,
-      )
-      .map((b) => [
-        b.bolusId,
-        {
-          nowPercent: roundTo((b.now / (b.now + b.insulin)) * 100, percentStep),
-          minutes: roundTo((b.end - b.start) / MINUTE_MS, durationStepMinutes),
-        },
-      ]),
-  );
-}
-
-// How glucose went after meals on each of the two most used extended bolus
-// splits (see PATTERN_EXTENDED_SPLITS), the one with more time in range
-// first. Null without two such splits that differ enough.
-export function detectExtendedSplitPattern(
+// The way completed extended boluses most often miss (see
+// PATTERN_EXTENDED_MISSES): `miss` 'low-during' or 'high-after', lows first.
+// Null with too few meals or no miss that repeats. Early stops are left out.
+export function detectExtendedMissPattern(
   readings,
   treatments,
   end,
   pumpSyncedAt,
 ) {
   if (!pumpSyncedAt) return null;
-  const {
-    days,
-    windowMinutes,
-    minMeals,
-    minCoverage,
-    minDifference,
-    durationStepMinutes,
-  } = PATTERN_EXTENDED_SPLITS;
+  const { days, afterMinutes, minMeals, minCoverage, share } =
+    PATTERN_EXTENDED_MISSES;
   const first = new Date(end);
   first.setDate(first.getDate() - (days - 1));
   first.setHours(0, 0, 0, 0);
-  const windowMs = windowMinutes * MINUTE_MS;
   const lastEnd = Math.min(end.getTime(), pumpSyncedAt.getTime());
-  const expected = windowMinutes / GLUCOSE_HISTORY.readingIntervalMinutes;
-  const splits = extendedSplits(treatments);
+  const extensionEnds = new Map(
+    extendedBoluses(treatments)
+      .filter((b) => !b.active && b.bolusId && b.requested === null)
+      .map((b) => [b.bolusId, b.end]),
+  );
   const allMeals = meals(treatments);
-  const groups = new Map();
+  const results = [];
   for (const { time, bolusId } of allMeals) {
-    const split = splits.get(bolusId);
+    const extensionEnd = extensionEnds.get(bolusId);
     const start = readingAt(readings, time);
+    if (!extensionEnd || !start) continue;
+    const until = extensionEnd + afterMinutes * MINUTE_MS;
     if (
-      !split ||
       time < first.getTime() ||
-      time + windowMs > lastEnd ||
-      !start ||
+      until > lastEnd ||
       glucoseStateFor(start.value) !== GLUCOSE_STATES.inRange ||
-      allMeals.some(
-        (other) => other.time > time && other.time <= time + windowMs,
-      )
+      allMeals.some((other) => other.time > time && other.time <= until)
     )
       continue;
     const after = readings.filter(({ timestamp }) => {
       const t = timestamp.getTime();
-      return t > time && t <= time + windowMs;
+      return t > time && t <= until;
     });
+    const expected =
+      (until - time) / (GLUCOSE_HISTORY.readingIntervalMinutes * MINUTE_MS);
     if (after.length < expected * minCoverage) continue;
-    const key = `${split.nowPercent} ${split.minutes}`;
-    const group = groups.get(key) ?? { ...split, results: [] };
-    group.results.push({
-      time,
-      inRange:
-        after.filter(
-          ({ value }) => glucoseStateFor(value) === GLUCOSE_STATES.inRange,
-        ).length / after.length,
-      low: after.some(({ value }) => value < GLUCOSE_TARGET.low),
-    });
-    groups.set(key, group);
-  }
-
-  const compared = [...groups.values()]
-    .filter(
-      ({ results, minutes }) =>
-        results.length >= minMeals && minutes >= durationStepMinutes,
-    )
-    .sort((a, b) => b.results.length - a.results.length)
-    .slice(0, 2)
-    .map(({ nowPercent, minutes, results }) => ({
-      nowPercent,
-      minutes,
-      meals: results.length,
-      inRange:
-        results.reduce((sum, { inRange }) => sum + inRange, 0) / results.length,
-      lows: results.filter(({ low }) => low).length,
-      curve: typicalCurve(
-        readings,
-        results.map(({ time }) => time),
-        windowMinutes,
+    results.push({
+      time: new Date(time),
+      'low-during': after.some(
+        ({ timestamp, value }) =>
+          timestamp.getTime() <= extensionEnd && value < GLUCOSE_TARGET.low,
       ),
-    }))
-    .sort((a, b) => b.inRange - a.inRange);
-  if (compared.length < 2) return null;
-  const [better, other] = compared;
-  if (better.inRange - other.inRange < minDifference) return null;
-  return { type: 'extended-splits', days, better, other };
+      'high-after': after.some(
+        ({ timestamp, value }) =>
+          timestamp.getTime() > extensionEnd && value > GLUCOSE_TARGET.high,
+      ),
+    });
+  }
+  if (results.length < minMeals) return null;
+  results.sort((a, b) => a.time - b.time);
+  for (const miss of ['low-during', 'high-after']) {
+    const count = results.filter((result) => result[miss]).length;
+    if (count / results.length >= share)
+      return {
+        type: 'extended-misses',
+        days,
+        miss,
+        count,
+        meals: results.length,
+        times: results.map(({ time }) => time),
+      };
+  }
+  return null;
 }
 
 // The last PATTERN_OVERNIGHT.nights nights that ended by `end`, each read as

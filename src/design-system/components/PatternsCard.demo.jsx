@@ -117,26 +117,14 @@ const everyPattern = {
     },
     {
       id: 'every-extended',
-      kind: 'extended-splits',
+      kind: 'extended-misses',
       window: { days: 90 },
       values: {
         days: 90,
-        better: {
-          nowPercent: 50,
-          minutes: 120,
-          meals: 4,
-          inRange: 0.82,
-          lows: 0,
-          curve: [6, 6.8, 7.6, 8.4, 9, 9.3, 9.2, 8.8, 8.4, 8, 7.6, 7.2],
-        },
-        other: {
-          nowPercent: 75,
-          minutes: 120,
-          meals: 5,
-          inRange: 0.61,
-          lows: 1,
-          curve: [6, 8, 9.8, 11, 11.4, 10.6, 9.4, 8, 6.8, 5.6, 4.8, 4.4],
-        },
+        miss: 'high-after',
+        count: 4,
+        meals: 6,
+        times: [new Date(2026, 9, 3), new Date(2026, 11, 20)],
       },
     },
     bolusSetting('meal', 'carbRatio', 'high', {

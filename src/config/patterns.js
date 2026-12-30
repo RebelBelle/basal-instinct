@@ -81,19 +81,18 @@ export const PATTERN_HIGH_CAUSE = Object.freeze({
   minHighs: 12,
 });
 
-// The two most used extended bolus splits (share given now, and how long the
-// rest takes) compared over the last `days` days, all loaded history since
-// extended boluses are rare. Each needs `minMeals` that started in range, had
-// no other carbs in the window and readings for `minCoverage` of it. Time in
-// range `minDifference` apart makes a pattern.
-export const PATTERN_EXTENDED_SPLITS = Object.freeze({
+// How extended boluses miss over the last `days` days, all loaded history
+// since they're rare: low while the extension runs, or high in the
+// `afterMinutes` that follow it, whatever the meal was. Each meal needs to
+// start in range, have no other carbs until then and readings for
+// `minCoverage` of it. A miss in `share` of at least `minMeals` makes a
+// pattern.
+export const PATTERN_EXTENDED_MISSES = Object.freeze({
   days: GLUCOSE_HISTORY_DAYS,
-  windowMinutes: 240,
-  minMeals: 3,
+  afterMinutes: 120,
+  minMeals: 5,
   minCoverage: 0.8,
-  minDifference: 0.1,
-  percentStep: 5,
-  durationStepMinutes: 30,
+  share: 0.5,
 });
 
 // Carb ratio and correction factor check, per time slot of each schedule.
@@ -104,6 +103,3 @@ export const PATTERN_BOLUS_SETTINGS = Object.freeze({
   lowShare: 0.25,
   highShare: 0.5,
 });
-
-// Minutes per point on a pattern card's typical curve
-export const PATTERN_CURVE_STEP_MINUTES = 15;

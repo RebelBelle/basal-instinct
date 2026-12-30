@@ -19,7 +19,7 @@ import {
 import {
   bolusOutcomes,
   detectBasalPattern,
-  detectExtendedSplitPattern,
+  detectExtendedMissPattern,
   hourlyShares,
   detectBolusSettings,
   detectHighCause,
@@ -365,7 +365,7 @@ export function summarizeRightNow(readings, { urgentLow = null } = {}) {
 // check; `lately` holds the day part that most missed its
 // goal over the last two weeks, with what lay behind its highs, the
 // between-meals basal check when it found lows or drifting up, and how meals
-// on each extended bolus split turned out, and which bolus setting
+// given as extended boluses turned out, and which bolus setting
 // meal or correction boluses point to.
 export function summarizePatterns(
   allReadings,
@@ -453,7 +453,7 @@ export function summarizePatterns(
           stops,
         })
       : null;
-  const extendedSplit = detectExtendedSplitPattern(
+  const extendedMisses = detectExtendedMissPattern(
     allReadings,
     boluses,
     now,
@@ -505,12 +505,12 @@ export function summarizePatterns(
         sampleSize: basal.windows,
         values: basal,
       },
-      extendedSplit && {
-        id: 'extended-splits',
-        kind: 'extended-splits',
-        window: { days: extendedSplit.days },
-        sampleSize: extendedSplit.better.meals + extendedSplit.other.meals,
-        values: extendedSplit,
+      extendedMisses && {
+        id: 'extended-misses',
+        kind: 'extended-misses',
+        window: { days: extendedMisses.days },
+        sampleSize: extendedMisses.meals,
+        values: extendedMisses,
       },
       ...settingLines,
     ].filter(Boolean),

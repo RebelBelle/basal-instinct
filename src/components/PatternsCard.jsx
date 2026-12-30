@@ -9,7 +9,7 @@ import {
   PATTERNS_MAX_TODAY,
   PATTERN_BASAL,
   PATTERN_BOLUS_WINDOW_MINUTES,
-  PATTERN_EXTENDED_SPLITS,
+  PATTERN_EXTENDED_MISSES,
   PATTERN_HIGH_CAUSE,
   PATTERN_QUIET,
 } from '../config/patterns.js';
@@ -54,8 +54,6 @@ const COPY = Object.freeze({
     settings: 'pump settings',
   }),
   hourlyLabel: 'Time in range by hour',
-  meal: 'Meal',
-  hoursLater: (hours) => `${formatSpanMinutes(hours * 60)} later`,
   days: (count) => `${count} days`,
   inRangeLabel: 'In range',
   belowLabel: `Below ${LOW}`,
@@ -142,16 +140,24 @@ const COPY = Object.freeze({
     `Rising between meals: worth asking your care team about your ${setting.toLowerCase()}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
-  // "50/50 over 2 hr"
-  split: (nowPercent, minutes) =>
-    `${nowPercent}/${100 - nowPercent} over ${formatSpanMinutes(minutes)}`,
-  splitTitle: (split) => `${split} kept you in range longer`,
-  splitText: (hours) => `Time in range in the ${hours} hours after a meal`,
-  splitLegend: (split, percent) => `${split}: ${percent}%`,
-  splitLows: (split, lows, meals) =>
-    `${split}: low after ${lows} of ${meals} meals`,
-  splitCounts: (better, other) => `${better} meals against ${other}`,
-  splitBasis: 'Meals started in range, with no other carbs in that time',
+  extendedMisses: Object.freeze({
+    'low-during': Object.freeze({
+      title: 'Extended boluses often go low',
+      mark: 'go low',
+      text: (count, total) =>
+        `${count} of ${total} extended boluses went below ${LOW} while the extension ran`,
+      next: 'Less up front is worth trying',
+    }),
+    'high-after': Object.freeze({
+      title: 'Extended boluses often end high',
+      mark: 'end high',
+      text: (count, total) =>
+        `${count} of ${total} extended boluses went above ${HIGH} after the extension ended`,
+      next: 'A longer extension is worth trying',
+    }),
+  }),
+  extendedBasis: (hours) =>
+    `Meals started in range, with no other carbs until ${hours} hours after the extension`,
   // "Meals 11 AM–5 PM often stay high"
   bolusSettingTitles: Object.freeze({
     meal: Object.freeze({
@@ -448,30 +454,20 @@ function describe(fact) {
       ].filter(Boolean),
     };
   }
-  if (fact.kind === 'extended-splits') {
-    const { better, other } = values;
-    const name = ({ nowPercent, minutes }) => COPY.split(nowPercent, minutes);
-    const hours = PATTERN_EXTENDED_SPLITS.windowMinutes / 60;
-    const line = (group, tone) => ({
-      values: group.curve,
-      tone,
-      label: COPY.splitLegend(name(group), percent(group.inRange)),
-    });
+  if (fact.kind === 'extended-misses') {
+    const words = COPY.extendedMisses[values.miss];
     return {
-      tone: 'in-range',
-      title: COPY.splitTitle(name(better)),
-      mark: 'in range longer',
-      chart: {
-        type: 'curve',
-        series: [line(other, 'muted'), line(better)],
-        ends: [COPY.meal, COPY.hoursLater(hours)],
-      },
+      tone: values.miss === 'low-during' ? 'low' : 'high',
+      title: words.title,
+      mark: words.mark,
+      chart: { type: 'ring', share: values.count / values.meals },
       tag: COPY.lastDays(values.days),
-      text: COPY.splitText(hours),
-      more: [better, other]
-        .filter(({ lows }) => lows > 0)
-        .map((group) => COPY.splitLows(name(group), group.lows, group.meals)),
-      receipt: [COPY.splitCounts(better.meals, other.meals), COPY.splitBasis],
+      text: words.text(values.count, values.meals),
+      more: [words.next],
+      receipt: [
+        formatMonthDay(values.times[0], values.times.at(-1)),
+        COPY.extendedBasis(PATTERN_EXTENDED_MISSES.afterMinutes / 60),
+      ],
     };
   }
   if (fact.kind === 'bolus-setting') {
@@ -576,7 +572,7 @@ function PatternItem({ fact, index }) {
         <p className="patterns-title">
           <MarkedTitle title={title} mark={mark} tone={tone} />
         </p>
-        <PatternFigure chart={chart} tone={tone} title={title}>
+        <PatternFigure chart={chart} tone={tone}>
           <p className="patterns-detail">{text}</p>
         </PatternFigure>
         {more.map((line) => (

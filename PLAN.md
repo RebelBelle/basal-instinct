@@ -72,7 +72,7 @@ Connections come first: every live source should be easy to set up and reliable 
 - **Basal between meals:** lows, or drifting up and Control-IQ corrections, in daytime stretches 4+ hours after a manual bolus over 14 days (`detectBasalPattern`).
 - **Part of day:** the daytime parts that missed a consensus goal for time below or above range over 14 days, in one line when several miss the same goal (`detectTimeOfDayPatterns`).
 - **Cause of part-of-day highs:** when Part of day flags time above range, one line gives the share of those highs that began within 3 hours of a carb bolus, and the share that began after 2+ carb boluses once it reaches 20% (`detectHighCause`). Quiet stretches in the same parts, read as in `detectBasalPattern`, decide the question: carb ratio only when they stay level, basal too when they drift up, nothing when too few.
-- **Extended bolus splits:** time in range and lows in the 4 hours after meals on the two most used splits (share given now and duration), over all 90 loaded days. Meals start in range with no other carbs in that time, 3+ per split, 10 points apart; boluses stopped early are left out (`detectExtendedSplitPattern`).
+- **Extended bolus misses:** how often completed extended boluses went low while the extension ran, or high in the 2 hours after it, whatever the meal, over all 90 loaded days. Meals start in range with no other carbs in that time, 5+ of them, half or more missing the same way (`detectExtendedMissPattern`).
 
 Every pattern lives in the Patterns card; the summary card shows numbers only, so nothing appears twice or changes with the period switch. Nights are left out for now; `detectOvernightPattern` is kept for when the user can choose which patterns to see.
 

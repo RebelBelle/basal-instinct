@@ -3051,27 +3051,6 @@ $confetti-pieces: 20;
   }
 }
 
-.patterns-curve-chart {
-  display: grid;
-  gap: var(--space-sm);
-  max-inline-size: 15rem;
-}
-
-.patterns-curve {
-  block-size: 4rem;
-  fill: none;
-  inline-size: 100%;
-  justify-self: stretch;
-  overflow: visible;
-
-  path {
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-width: 5;
-    vector-effect: non-scaling-stroke;
-  }
-}
-
 .patterns-number-figure {
   color: var(--muted);
   font-size: var(--font-size-md);
@@ -3110,21 +3089,12 @@ $confetti-pieces: 20;
   }
 }
 
-.patterns-axis,
-.patterns-legend {
-  color: var(--muted);
-  font-size: var(--font-size-sm);
-}
-
 .patterns-axis {
   @include theme-flex($justify: space-between, $gap: var(--space-base));
 
+  color: var(--muted);
+  font-size: var(--font-size-sm);
   justify-self: stretch;
-}
-
-.patterns-legend {
-  display: grid;
-  gap: var(--space-xs);
 }
 
 .patterns-receipt {
