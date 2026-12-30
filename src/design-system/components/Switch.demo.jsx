@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ThemeToggle from '../../components/ThemeToggle.jsx';
+import { formatShortHours } from '../../lib/dateFormatters.js';
 
 export const name = 'Switch';
 export const description =
@@ -14,7 +15,7 @@ export const usage = `import ThemeToggle from './components/ThemeToggle.jsx';
 <ThemeToggle />`;
 
 const SWITCHES = [
-  { label: 'Chart Hours', options: ['3h', '6h', '12h', '24h'] },
+  { label: 'Chart Hours', options: [3, 6, 12, 24].map(formatShortHours) },
   { label: 'Summary Period', options: ['Today', '7d', '14d', '30d', '90d'] },
 ];
 

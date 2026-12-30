@@ -21,7 +21,7 @@ import {
   formatHour,
   formatList,
   formatMonthDay,
-  formatSpanMinutes,
+  formatShortHours,
   formatTime,
   formatTimeList,
   formatTimeOfDay,
@@ -36,7 +36,7 @@ import Scroller from './Scroller.jsx';
 
 const LOW = GLUCOSE_TARGET.low.toFixed(1);
 const HIGH = GLUCOSE_TARGET.high.toFixed(1);
-const WINDOW_HOURS = PATTERN_BOLUS_WINDOW_MINUTES / 60;
+const WINDOW = formatShortHours(PATTERN_BOLUS_WINDOW_MINUTES / 60);
 const { mealHours: MEAL_HOURS, stackedMeals: STACKED_MEALS } =
   PATTERN_HIGH_CAUSE;
 
@@ -77,22 +77,23 @@ const COPY = Object.freeze({
       : total === 1
         ? 'Bolus'
         : 'Boluses',
-  // Only boluses given in range are counted, so the line says so:
-  // "2 of 3 meals given in range", "Your bolus given in range"
-  bolusSubject: (count, total, noun) =>
-    total === 1
-      ? `Your ${noun.toLowerCase()} given in range`
-      : `${count} of ${total} ${noun.toLowerCase()} given in range`,
-  bolusVerb: (total) => (total === 1 ? 'was' : 'were'),
+  // What happened after a bolus, said the same way on every pattern:
+  // "1 in 3 corrections led to a low (< 3.9) within 3h"
+  results: Object.freeze({
+    low: `led to a low (<\u00a0${LOW}) within ${WINDOW}`,
+    high: `stayed high (>\u00a0${HIGH}) ${WINDOW} later`,
+    inRange: `stayed in range ${WINDOW} later`,
+  }),
+  result: (subject, result) => `${subject} ${result}`,
+  yours: (noun) => `Your ${noun.toLowerCase()}`,
+  all: 'All',
+  ratio: (part, whole) => `${part} in ${whole}`,
+  about: (ratio) => `About ${ratio}`,
+  // The exact count behind a ratio: "4 of 12 corrections"
+  counted: (count, total, noun) => `${count} of ${total} ${noun}`,
   wentLowTitle: (noun) => `Low after ${noun.toLowerCase()}`,
-  wentLow: (subject) =>
-    `${subject} went below ${LOW} within ${WINDOW_HOURS} hours`,
   stillHighTitle: (noun) => `${noun} stayed high`,
-  stillHigh: (subject, verb) =>
-    `${subject} ${verb} above ${HIGH} ${WINDOW_HOURS} hours later`,
   inRangeTitle: (noun) => `${noun} landed in range`,
-  inRange: (subject, verb) =>
-    `${subject} ${verb} still in range ${WINDOW_HOURS} hours later`,
   riseTitle: 'Quick rise, no bolus logged',
   rise: (time) => `Did you eat around ${time}?`,
   // "Less time in range between 12 PM and 5 PM"
@@ -128,27 +129,26 @@ const COPY = Object.freeze({
     mixed: '',
   }),
   cause: (lead, share, stacked) =>
-    `${lead}${share}% of these highs came within ${MEAL_HOURS} hours of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
+    `${lead}${share}% of these highs came within ${formatShortHours(MEAL_HOURS)} of a carb bolus${stacked === null ? '' : `, ${stacked}% after ${STACKED_MEALS} or more`}`,
   causeBetween: (count, total, drifting) =>
     `Between meals: ${count} of ${total} stretches ${drifting ? 'drifted up or corrected' : 'stayed level'}`,
+  extendedNoun: 'extended meals',
   extendedMisses: Object.freeze({
     'low-during': Object.freeze({
-      title: 'Extended boluses often go low',
+      title: 'Extended meals often go low',
       mark: 'go low',
-      text: (count, total) =>
-        `${count} of ${total} extended boluses went below ${LOW} while the extension ran`,
+      result: `led to a low (<\u00a0${LOW}) during the extension`,
       next: 'Less up front is worth trying',
     }),
     'high-after': Object.freeze({
-      title: 'Extended boluses often end high',
+      title: 'Extended meals often end high',
       mark: 'end high',
-      text: (count, total) =>
-        `${count} of ${total} extended boluses went above ${HIGH} after the extension ended`,
+      result: `went high (>\u00a0${HIGH}) after the extension`,
       next: 'A longer extension is worth trying',
     }),
   }),
   extendedBasis: (hours) =>
-    `Meals started in range, with no other carbs until ${hours} hours after the extension`,
+    `Meals started in range, with no other carbs until ${formatShortHours(hours)} after the extension`,
   // "Meals 11 AM–5 PM often stay high"
   bolusSettingTitles: Object.freeze({
     meal: Object.freeze({
@@ -161,15 +161,15 @@ const COPY = Object.freeze({
     }),
   }),
   bolusSettingNouns: Object.freeze({
-    meal: 'meal boluses given in range',
-    correction: 'correction boluses',
+    meal: Object.freeze({ plural: 'meals', counted: 'meals given in range' }),
+    correction: Object.freeze({
+      plural: 'corrections',
+      counted: 'corrections',
+    }),
   }),
-  // "7 of 12 meal boluses given in range were above 10.0 3 hours later"
-  bolusSetting: (count, total, noun, direction) =>
-    `${count} of ${total} ${noun} ${direction === 'low' ? `went below ${LOW} within ${WINDOW_HOURS} hours` : `were above ${HIGH} ${WINDOW_HOURS} hours later`}`,
-  driftCaption: (hours) => `typical rise over ${formatSpanMinutes(hours * 60)}`,
+  driftCaption: (hours) => `typical rise over ${formatShortHours(hours)}`,
   basalBasis: (bolusFree, hours) =>
-    `Daytime, first ${hours} hours, ${bolusFree}+ hours after a manual bolus`,
+    `Daytime, first ${formatShortHours(hours)}, at least ${formatShortHours(bolusFree)} after a manual bolus`,
   // Tag while collecting vs. once comparing
   settingsCollectingTag: (date) => `Changed ${date}`, // e.g. "Changed May 3"
   settingsSince: (date) => `Since ${date}`,
@@ -209,6 +209,29 @@ const MINUTE_MS = 60_000;
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+// A share in small numbers: exact, or about the nearest up to fifths
+function ratioFor(count, total) {
+  if (count === total) return COPY.all;
+  const options = [2, 3, 4, 5].flatMap((whole) =>
+    Array.from({ length: whole - 1 }, (_, index) => ({
+      part: index + 1,
+      whole,
+      gap: Math.abs((index + 1) / whole - count / total),
+    })),
+  );
+  const { part, whole, gap } = options.reduce((best, option) =>
+    option.gap < best.gap - 1e-9 ? option : best,
+  );
+  // Too rough to round, as with 1 in 8
+  if (gap > 0.05) return COPY.ratio(count, total);
+  const ratio = COPY.ratio(part, whole);
+  return gap < 1e-9 ? ratio : COPY.about(ratio);
+}
+
+// "1 in 3 corrections", or "All corrections"
+const ratioSubject = (count, total, noun) =>
+  `${ratioFor(count, total)} ${noun}`;
 
 // Which bolus count each title's state already states
 const COUNTED = Object.freeze({
@@ -275,7 +298,9 @@ function describeSettings(fact) {
         label: COPY.days(side.days),
         tone,
       })),
-      caption: lows ? COPY.belowLabel : COPY.inRangeLabel,
+      measure: lows ? COPY.belowLabel : COPY.inRangeLabel,
+      // Otherwise the title or sentence names what's measured
+      showMeasure: verdict === 'same',
     },
     tone:
       { better: 'in-range', worse: 'high', 'more-lows': 'low' }[verdict] ??
@@ -326,21 +351,28 @@ function describe(fact) {
     };
   if (fact.kind === 'bolus-outcomes') {
     const noun = COPY.noun(fact.sampleSize, values.withCarbs);
-    const share = (count) => COPY.bolusSubject(count, fact.sampleSize, noun);
-    const verb = COPY.bolusVerb(fact.sampleSize);
-    const [title, text, state] = values.wentLow
-      ? [COPY.wentLowTitle(noun), COPY.wentLow(share(values.wentLow)), 'low']
-      : values.stillHigh > values.backInRange
-        ? [
-            COPY.stillHighTitle(noun),
-            COPY.stillHigh(share(values.stillHigh), verb),
-            'high',
-          ]
-        : [
-            COPY.inRangeTitle(noun),
-            COPY.inRange(share(values.backInRange), verb),
-            'in-range',
-          ];
+    const state =
+      values.wentLow > 0
+        ? 'low'
+        : values.stillHigh > values.backInRange
+          ? 'high'
+          : 'in-range';
+    const counted =
+      values[
+        { low: 'wentLow', high: 'stillHigh', 'in-range': 'backInRange' }[state]
+      ];
+    const title = {
+      low: COPY.wentLowTitle,
+      high: COPY.stillHighTitle,
+      'in-range': COPY.inRangeTitle,
+    }[state](noun);
+    const single = fact.sampleSize === 1;
+    const text = COPY.result(
+      single
+        ? COPY.yours(noun)
+        : ratioSubject(counted, fact.sampleSize, noun.toLowerCase()),
+      COPY.results[COUNTED[state]],
+    );
     // The outcomes the text didn't count
     const others = [
       ['low', values.wentLow],
@@ -350,22 +382,21 @@ function describe(fact) {
       .filter(([key, count]) => count > 0 && key !== COUNTED[state])
       .map(([key, count]) => COPY.bolusCount(count, COPY.bolusStates[key]))
       .join(', ');
-    const counted =
-      values[
-        { low: 'wentLow', high: 'stillHigh', 'in-range': 'backInRange' }[state]
-      ];
     return {
       tone: state,
       title,
       mark:
         state === 'low' ? 'Low' : state === 'high' ? 'stayed high' : 'in range',
-      chart:
-        fact.sampleSize > 1
-          ? { type: 'ring', share: counted / fact.sampleSize }
-          : null,
+      chart: single ? null : { type: 'ring', share: counted / fact.sampleSize },
       tag: COPY.today,
       text,
       receipt: [
+        !single &&
+          COPY.counted(
+            counted,
+            fact.sampleSize,
+            `${noun.toLowerCase()} given in range`,
+          ),
         formatTimeList(values.times),
         others && COPY.bolusOthers(others),
       ].filter(Boolean),
@@ -448,9 +479,13 @@ function describe(fact) {
       mark: words.mark,
       chart: { type: 'ring', share: values.count / values.meals },
       tag: COPY.lastDays(values.days),
-      text: words.text(values.count, values.meals),
+      text: COPY.result(
+        ratioSubject(values.count, values.meals, COPY.extendedNoun),
+        words.result,
+      ),
       more: [words.next],
       receipt: [
+        COPY.counted(values.count, values.meals, COPY.extendedNoun),
         formatMonthDay(values.times[0], values.times.at(-1)),
         COPY.extendedBasis(PATTERN_EXTENDED_MISSES.afterMinutes / 60),
       ],
@@ -471,13 +506,22 @@ function describe(fact) {
       chart: { type: 'ring', share: values[direction] / values.boluses },
       tag: COPY.lastDays(fact.window.days),
       // Says what the ring's share counts
-      text: COPY.bolusSetting(
-        values[direction],
-        values.boluses,
-        COPY.bolusSettingNouns[group],
-        direction,
+      text: COPY.result(
+        ratioSubject(
+          values[direction],
+          values.boluses,
+          COPY.bolusSettingNouns[group].plural,
+        ),
+        COPY.results[direction],
       ),
-      receipt: [formatMonthDay(values.times[0], values.times.at(-1))],
+      receipt: [
+        COPY.counted(
+          values[direction],
+          values.boluses,
+          COPY.bolusSettingNouns[group].counted,
+        ),
+        formatMonthDay(values.times[0], values.times.at(-1)),
+      ],
     };
   }
   // Basal check between meals

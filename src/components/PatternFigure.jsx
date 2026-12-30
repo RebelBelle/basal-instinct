@@ -76,7 +76,7 @@ function curvePath(values, low, high) {
 
 // The daily line behind, with each period's average drawn across its days
 function Periods({ chart, tone, label }) {
-  const { periods, caption } = chart;
+  const { periods, measure, showMeasure } = chart;
   const daily = periods.flatMap((period) => period.daily);
   const all = [
     ...daily.filter((share) => share !== null),
@@ -87,7 +87,7 @@ function Periods({ chart, tone, label }) {
   const level = (share) => (share - low) / (high - low || 1);
   return (
     <>
-      <span className="patterns-axis">{caption}</span>
+      {showMeasure && <span className="patterns-axis">{measure}</span>}
       <div className="patterns-periods" role="img" aria-label={label}>
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -141,7 +141,7 @@ export default function PatternFigure({ chart, tone, children }) {
         <Periods
           chart={chart}
           tone={tone}
-          label={`${chart.caption}: ${chart.periods
+          label={`${chart.measure}: ${chart.periods
             .map((period) => `${percent(period.share)} over ${period.label}`)
             .join(', then ')}`}
         />

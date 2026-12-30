@@ -39,7 +39,7 @@ import {
   connectionHealth,
   latestTreatmentTime,
 } from './lib/connectionHealth.js';
-import { formatLongDate } from './lib/dateFormatters.js';
+import { formatShortHours, formatLongDate } from './lib/dateFormatters.js';
 import {
   summarizeDay,
   summarizeDayParts,
@@ -1017,7 +1017,7 @@ function App() {
                         className={rangeHours === hours ? 'active' : ''}
                         onClick={() => setRangeHours(hours)}
                         aria-pressed={rangeHours === hours}>
-                        {hours}h
+                        {formatShortHours(hours)}
                       </button>
                     ))}
                   </div>
