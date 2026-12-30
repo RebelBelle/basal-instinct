@@ -2359,9 +2359,11 @@ $confetti-pieces: 20;
     $height: 2.5 + ($i * 2) % 5 * 0.6;
 
     &:nth-child(#{$i}) {
+      $spin: if(sass($i % 2 == 0): 1; else: -1);
+
       --confetti-x: calc(var(--space-base) * #{math.cos($angle) * 3});
       --confetti-y: calc(var(--space-base) * #{math.sin($angle) * $height});
-      --confetti-rotate: #{if($i % 2 == 0, 1, -1) * (90deg + $i % 4 * 45deg)};
+      --confetti-rotate: #{$spin * (90deg + $i % 4 * 45deg)};
       --confetti-flip: #{2 + $i % 3}turn;
     }
   }
