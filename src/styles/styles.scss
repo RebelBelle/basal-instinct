@@ -2980,7 +2980,7 @@ $confetti-pieces: 20;
 
   path {
     stroke: var(--gray-400);
-    stroke-width: 4;
+    stroke-width: 2.5;
     vector-effect: non-scaling-stroke;
   }
 }
@@ -3113,8 +3113,17 @@ $confetti-pieces: 20;
 .patterns-axis,
 .patterns-legend {
   color: var(--muted);
-  display: grid;
   font-size: var(--font-size-sm);
+}
+
+.patterns-axis {
+  @include theme-flex($justify: space-between, $gap: var(--space-base));
+
+  justify-self: stretch;
+}
+
+.patterns-legend {
+  display: grid;
   gap: var(--space-xs);
 }
 
