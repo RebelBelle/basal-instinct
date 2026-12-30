@@ -194,8 +194,7 @@ const COPY = Object.freeze({
   settingsUnavailable:
     'Needs a full week of readings with steady sensor wear on each side',
   // The tag already shows the days after the change
-  settingsWhen: (before, days) => `Compared with ${before}, ${days} days each`,
-  settingsWhenUneven: (before) => `Compared with ${before}`,
+  settingsWhen: (before) => `Compared with ${before}`,
   settingsOtherBelow: (before, after) => `Below ${LOW}: ${before}% → ${after}%`,
   settingsOtherInRange: (before, after) => `In range: ${before}% → ${after}%`,
 
@@ -300,9 +299,7 @@ function describeSettings(fact) {
       ? COPY.settingsBelow(percent(GLUCOSE_TIME_OUT_OF_RANGE_GOALS.low))
       : COPY.settingsInRange,
     receipt: [
-      before.days === after.days
-        ? COPY.settingsWhen(beforeDates, after.days)
-        : COPY.settingsWhenUneven(beforeDates),
+      COPY.settingsWhen(beforeDates),
       lows
         ? COPY.settingsOtherInRange(
             percent(before.inRange),
