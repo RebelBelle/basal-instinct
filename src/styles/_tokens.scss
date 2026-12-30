@@ -37,10 +37,10 @@ $theme-colors: (
 $feature-colors: (
   'primary-light': flip(oklch(from #{primitive('rose')} 92% 0.05 h)),
   'reward': primitive('gold'),
-  // Soft partner shades that chart gradients blend into
-  'warning-blend': primitive('gold'),
-  'danger-blend': primitive('coral'),
-  'success-blend': primitive('aqua'),
+  // Chart gradients end halfway to a soft partner shade
+  'warning-blend': color-mix(in oklch, primitive('orange'), primitive('gold')),
+  'danger-blend': color-mix(in oklch, primitive('red'), primitive('coral')),
+  'success-blend': color-mix(in oklch, primitive('green'), primitive('aqua')),
   'basal': lift(primitive('blue')),
   // A darker step of the basal blue, so a temp rate reads as the same insulin
   'basal-temp': lift(oklch(from #{primitive('blue')} calc(l - 0.18) c h)),
