@@ -3010,20 +3010,21 @@ $confetti-pieces: 20;
     width: 100%;
   }
 
-  circle:first-of-type {
+  .patterns-ring-track {
     stroke: var(--border-color);
   }
 
-  circle:last-of-type {
+  .patterns-ring-arc,
+  .patterns-ring-end {
+    stroke: color-mix(
+      in oklch,
+      var(--tone-blend, currentcolor) var(--ring-blend),
+      currentcolor
+    );
+  }
+
+  .patterns-ring-end {
     stroke-linecap: round;
-  }
-
-  stop:first-child {
-    stop-color: var(--tone-blend, currentcolor);
-  }
-
-  stop:last-child {
-    stop-color: currentcolor;
   }
 
   span {

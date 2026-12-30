@@ -25,6 +25,10 @@ export const styleInputs = [
     source: 'src/components/PatternFigure.jsx',
   },
   {
+    name: '--ring-blend',
+    source: 'src/components/PatternFigure.jsx',
+  },
+  {
     name: '--range-share',
     source: 'src/components/RangeSplit.jsx',
   },

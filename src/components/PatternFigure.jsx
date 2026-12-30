@@ -1,29 +1,50 @@
-import { useId } from 'react';
-
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 const RADIUS = 44;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+// SVG has no gradient that follows a circle, so the arc is drawn in short steps
+const STEPS = 32;
+
+// One stretch of the ring, from and length as shares of the whole circle. A
+// stretch of no length shows as a round end
+function Arc({ from, length, blend }) {
+  return (
+    <circle
+      className={length ? 'patterns-ring-arc' : 'patterns-ring-end'}
+      cx="50"
+      cy="50"
+      r={RADIUS}
+      strokeDasharray={`${CIRCUMFERENCE * length || 0.01} ${CIRCUMFERENCE}`}
+      strokeDashoffset={-CIRCUMFERENCE * from}
+      style={{ '--ring-blend': `${blend * 100}%` }}
+      transform="rotate(-90 50 50)"
+    />
+  );
+}
+
 function Ring({ share, tone }) {
-  const gradient = useId();
+  const step = share / STEPS;
 
   return (
     <span className={`patterns-ring patterns-tone-${tone}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <linearGradient id={gradient} x2="1" y2="1">
-          <stop />
-          <stop offset="1" />
-        </linearGradient>
-        <circle cx="50" cy="50" r={RADIUS} />
-        <circle
-          cx="50"
-          cy="50"
-          r={RADIUS}
-          stroke={`url(#${gradient})`}
-          strokeDasharray={`${CIRCUMFERENCE * share} ${CIRCUMFERENCE}`}
-          transform="rotate(-90 50 50)"
-        />
+        <circle className="patterns-ring-track" cx="50" cy="50" r={RADIUS} />
+        {share > 0 && (
+          <>
+            <Arc from={0} length={0} blend={0} />
+            {Array.from({ length: STEPS }, (_, index) => (
+              <Arc
+                key={index}
+                from={index * step}
+                // A slight overlap hides the seams between steps
+                length={index < STEPS - 1 ? step * 1.2 : step}
+                blend={index / (STEPS - 1)}
+              />
+            ))}
+            <Arc from={share} length={0} blend={1} />
+          </>
+        )}
       </svg>
       <span>{percent(share)}</span>
     </span>
